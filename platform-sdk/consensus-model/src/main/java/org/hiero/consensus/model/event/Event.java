@@ -42,16 +42,8 @@ public interface Event {
     @NonNull
     NodeId getCreatorId();
 
-    /**
-     * A convenience method that supplies every transaction in this event to a consumer.
-     *
-     * @param consumer
-     * 		a transaction consumer
-     */
     default void forEachTransaction(final Consumer<Transaction> consumer) {
-        for (final Iterator<Transaction> transIt = transactionIterator(); transIt.hasNext(); ) {
-            consumer.accept(transIt.next());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

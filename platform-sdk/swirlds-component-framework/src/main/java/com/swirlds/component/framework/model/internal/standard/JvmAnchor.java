@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.model.internal.standard;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
-
 import com.swirlds.base.state.Startable;
 import com.swirlds.base.state.Stoppable;
 
@@ -18,23 +17,18 @@ public class JvmAnchor implements Startable, Stoppable {
      */
     public JvmAnchor() {
         thread = new Thread(this::run, "<jvm-anchor>");
-        thread.setDaemon(false); // important
+        // important
+        thread.setDaemon(false);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        thread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        thread.interrupt();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.has.isvalidalias;
 
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
@@ -21,36 +20,30 @@ import javax.inject.Singleton;
 @Singleton
 public class IsValidAliasTranslator extends AbstractCallTranslator<HasCallAttempt> {
 
-    /** Selector for isValidAlias(address) method. */
-    public static final SystemContractMethod IS_VALID_ALIAS = SystemContractMethod.declare(
-                    "isValidAlias(address)", ReturnTypes.BOOL)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.ALIASES);
+    /**
+     * Selector for isValidAlias(address) method.
+     */
+    public static final SystemContractMethod IS_VALID_ALIAS = SystemContractMethod.declare("isValidAlias(address)", ReturnTypes.BOOL).withModifier(Modifier.VIEW).withCategories(Category.ALIASES);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public IsValidAliasTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public IsValidAliasTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger
         super(SystemContractMethod.SystemContract.HAS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(IS_VALID_ALIAS);
     }
 
     @Override
-    public @NonNull Call callFrom(@NonNull HasCallAttempt attempt) {
-        final Address address =
-                IS_VALID_ALIAS.decodeCall(attempt.input().toArrayUnsafe()).get(0);
-        return new IsValidAliasCall(attempt, address);
+    @NonNull
+    public Call callFrom(@NonNull HasCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
-        requireNonNull(attempt, "attempt");
-
-        return attempt.isMethod(IS_VALID_ALIAS);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

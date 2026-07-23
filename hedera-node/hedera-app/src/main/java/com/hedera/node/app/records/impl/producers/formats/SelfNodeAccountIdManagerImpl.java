@@ -2,7 +2,6 @@
 package com.hedera.node.app.records.impl.producers.formats;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NodeAddressBook;
 import com.hedera.node.app.service.file.ReadableFileStore;
@@ -27,9 +26,13 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class SelfNodeAccountIdManagerImpl implements SelfNodeAccountIdManager {
+
     private static final Logger logger = LogManager.getLogger(SelfNodeAccountIdManagerImpl.class);
+
     private final ConfigProvider configProvider;
+
     private final NodeInfo nodeInfo;
+
     private final State state;
 
     private final AtomicReference<AccountID> accountId = new AtomicReference<>();
@@ -37,33 +40,18 @@ public class SelfNodeAccountIdManagerImpl implements SelfNodeAccountIdManager {
     /**
      * Primary constructor used in production: reads self node account ID from state node details file.
      */
-    public SelfNodeAccountIdManagerImpl(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final State state) {
+    public SelfNodeAccountIdManagerImpl(@NonNull final ConfigProvider configProvider, @NonNull final NetworkInfo networkInfo, @NonNull final State state) {
         this.configProvider = requireNonNull(configProvider);
         this.nodeInfo = requireNonNull(networkInfo).selfNodeInfo();
         this.state = requireNonNull(state);
     }
 
-    /**
-     * Retrieves the self node's account ID.
-     * @return the self node's account ID
-     */
     public AccountID getSelfNodeAccountId() {
-        if (accountId.get() == null) {
-            initSelfNodeAccountId();
-        }
-
-        return accountId.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the self node's account ID in-memory.
-     * @param accountId the new account ID
-     */
     public void setSelfNodeAccountId(@NonNull final AccountID accountId) {
-        this.accountId.set(requireNonNull(accountId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initSelfNodeAccountId() {
@@ -79,17 +67,13 @@ public class SelfNodeAccountIdManagerImpl implements SelfNodeAccountIdManager {
             final var nodeDetailsFile = fileStore.getFileLeaf(nodeDetailsId);
             final Bytes bytes = (nodeDetailsFile == null) ? Bytes.EMPTY : nodeDetailsFile.contents();
             if (bytes.length() == 0) {
-                logger.info(
-                        "Node details file ({}) missing or empty; falling back to self NodeInfo",
-                        filesConfig.nodeDetails());
+                logger.info("Node details file ({}) missing or empty; falling back to self NodeInfo", filesConfig.nodeDetails());
                 accountId.set(nodeInfo.accountId());
                 return;
             }
             final var book = NodeAddressBook.PROTOBUF.parseStrict(bytes);
             final var selfNodeId = nodeInfo.nodeId();
-            final var maybeEntry = book.nodeAddress().stream()
-                    .filter(addr -> addr.nodeId() == selfNodeId)
-                    .findFirst();
+            final var maybeEntry = book.nodeAddress().stream().filter(addr -> addr.nodeId() == selfNodeId).findFirst();
             if (maybeEntry.isPresent() && maybeEntry.get().hasNodeAccountId()) {
                 accountId.set(maybeEntry.get().nodeAccountIdOrThrow());
             } else {
@@ -97,8 +81,7 @@ public class SelfNodeAccountIdManagerImpl implements SelfNodeAccountIdManager {
                 accountId.set(nodeInfo.accountId());
             }
         } catch (ParseException e) {
-            logger.warn(
-                    "Failed to parse node details (file {}); using NodeInfo account id", filesConfig.nodeDetails(), e);
+            logger.warn("Failed to parse node details (file {}); using NodeInfo account id", filesConfig.nodeDetails(), e);
             accountId.set(nodeInfo.accountId());
         }
     }

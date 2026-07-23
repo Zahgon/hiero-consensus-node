@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.grantapproval;
 
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenType;
@@ -34,28 +33,25 @@ import javax.inject.Singleton;
 @Singleton
 public class GrantApprovalTranslator extends AbstractCallTranslator<HtsCallAttempt> {
 
-    /** Selector for approve(address,uint256) method. */
-    public static final SystemContractMethod ERC_GRANT_APPROVAL = SystemContractMethod.declare(
-                    "approve(address,uint256)", ReturnTypes.BOOL)
-            .withVia(CallVia.PROXY)
-            .withVariant(Variant.FT)
-            .withCategories(Category.ERC20, Category.APPROVAL);
-    /** Selector for approve(address,uint256) method. */
-    public static final SystemContractMethod ERC_GRANT_APPROVAL_NFT = SystemContractMethod.declare(
-                    "approve(address,uint256)")
-            .withVia(CallVia.PROXY)
-            .withVariant(Variant.NFT)
-            .withCategories(Category.ERC721, Category.APPROVAL);
-    /** Selector for approve(address,address,uint256) method. */
-    public static final SystemContractMethod GRANT_APPROVAL = SystemContractMethod.declare(
-                    "approve(address,address,uint256)", "(int32,bool)")
-            .withVariant(Variant.FT)
-            .withCategories(Category.ERC20, Category.APPROVAL);
-    /** Selector for approveNFT(address,address,uint256) method. */
-    public static final SystemContractMethod GRANT_APPROVAL_NFT = SystemContractMethod.declare(
-                    "approveNFT(address,address,uint256)", ReturnTypes.INT_64)
-            .withVariant(Variant.NFT)
-            .withCategories(Category.ERC721, Category.APPROVAL);
+    /**
+     * Selector for approve(address,uint256) method.
+     */
+    public static final SystemContractMethod ERC_GRANT_APPROVAL = SystemContractMethod.declare("approve(address,uint256)", ReturnTypes.BOOL).withVia(CallVia.PROXY).withVariant(Variant.FT).withCategories(Category.ERC20, Category.APPROVAL);
+
+    /**
+     * Selector for approve(address,uint256) method.
+     */
+    public static final SystemContractMethod ERC_GRANT_APPROVAL_NFT = SystemContractMethod.declare("approve(address,uint256)").withVia(CallVia.PROXY).withVariant(Variant.NFT).withCategories(Category.ERC721, Category.APPROVAL);
+
+    /**
+     * Selector for approve(address,address,uint256) method.
+     */
+    public static final SystemContractMethod GRANT_APPROVAL = SystemContractMethod.declare("approve(address,address,uint256)", "(int32,bool)").withVariant(Variant.FT).withCategories(Category.ERC20, Category.APPROVAL);
+
+    /**
+     * Selector for approveNFT(address,address,uint256) method.
+     */
+    public static final SystemContractMethod GRANT_APPROVAL_NFT = SystemContractMethod.declare("approveNFT(address,address,uint256)", ReturnTypes.INT_64).withVariant(Variant.NFT).withCategories(Category.ERC721, Category.APPROVAL);
 
     private final GrantApprovalDecoder decoder;
 
@@ -64,50 +60,25 @@ public class GrantApprovalTranslator extends AbstractCallTranslator<HtsCallAttem
      * @param decoder the decoder used to decode transfer calls
      */
     @Inject
-    public GrantApprovalTranslator(
-            @NonNull final GrantApprovalDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public GrantApprovalTranslator(@NonNull final GrantApprovalDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(ERC_GRANT_APPROVAL, ERC_GRANT_APPROVAL_NFT, GRANT_APPROVAL, GRANT_APPROVAL_NFT);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(GRANT_APPROVAL, GRANT_APPROVAL_NFT, ERC_GRANT_APPROVAL);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        if (attempt.isSelector(ERC_GRANT_APPROVAL)) {
-            return bodyForErc(attempt);
-        } else if (attempt.isSelector(GRANT_APPROVAL, GRANT_APPROVAL_NFT)) {
-            return bodyForClassicCall(attempt);
-        } else {
-            return new DispatchForResponseCodeHtsCall(
-                    attempt, bodyForClassic(attempt), GrantApprovalTranslator::gasRequirement);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param body                          the transaction body to be dispatched
-     * @param systemContractGasCalculator   the gas calculator for the system contract
-     * @param enhancement                   the enhancement to use
-     * @param payerId                       the payer of the transaction
-     * @return the required gas
-     */
-    public static long gasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.APPROVE, payerId);
+    public static long gasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(final HtsCallAttempt attempt) {
@@ -121,37 +92,18 @@ public class GrantApprovalTranslator extends AbstractCallTranslator<HtsCallAttem
     private ClassicGrantApprovalCall bodyForClassicCall(final HtsCallAttempt attempt) {
         final var isFungibleCall = attempt.isSelector(GRANT_APPROVAL);
         final var tokenType = isFungibleCall ? TokenType.FUNGIBLE_COMMON : TokenType.NON_FUNGIBLE_UNIQUE;
-        final var call = isFungibleCall
-                ? GrantApprovalTranslator.GRANT_APPROVAL.decodeCall(attempt.inputBytes())
-                : GrantApprovalTranslator.GRANT_APPROVAL_NFT.decodeCall(attempt.inputBytes());
+        final var call = isFungibleCall ? GrantApprovalTranslator.GRANT_APPROVAL.decodeCall(attempt.inputBytes()) : GrantApprovalTranslator.GRANT_APPROVAL_NFT.decodeCall(attempt.inputBytes());
         final var tokenAddress = call.get(0);
         final var spender = attempt.addressIdConverter().convert(call.get(1));
         final var amount = exactLongFrom(call.get(2));
-        return new ClassicGrantApprovalCall(
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.defaultVerificationStrategy(),
-                attempt.senderId(),
-                ConversionUtils.asTokenId(
-                        attempt.enhancement().nativeOperations().entityIdFactory(), (Address) tokenAddress),
-                spender,
-                amount,
-                tokenType);
+        return new ClassicGrantApprovalCall(attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.defaultVerificationStrategy(), attempt.senderId(), ConversionUtils.asTokenId(attempt.enhancement().nativeOperations().entityIdFactory(), (Address) tokenAddress), spender, amount, tokenType);
     }
 
     private ERCGrantApprovalCall bodyForErc(final HtsCallAttempt attempt) {
         final var call = GrantApprovalTranslator.ERC_GRANT_APPROVAL.decodeCall(attempt.inputBytes());
         final var spenderId = attempt.addressIdConverter().convert(call.get(0));
         final var amount = exactLongFrom(call.get(1));
-        return new ERCGrantApprovalCall(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.defaultVerificationStrategy(),
-                attempt.senderId(),
-                requireNonNull(attempt.redirectTokenId()),
-                spenderId,
-                amount,
-                requireNonNull(attempt.redirectTokenType()));
+        return new ERCGrantApprovalCall(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.defaultVerificationStrategy(), attempt.senderId(), requireNonNull(attempt.redirectTokenId()), spenderId, amount, requireNonNull(attempt.redirectTokenType()));
     }
 
     private long exactLongFrom(@NonNull final BigInteger value) {

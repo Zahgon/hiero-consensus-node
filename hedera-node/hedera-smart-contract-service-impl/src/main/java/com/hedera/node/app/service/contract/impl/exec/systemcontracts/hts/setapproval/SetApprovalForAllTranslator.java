@@ -28,15 +28,15 @@ import javax.inject.Singleton;
 @Singleton
 public class SetApprovalForAllTranslator extends AbstractCallTranslator<HtsCallAttempt> {
 
-    /** Selector for setApprovalForAll(address,address,bool) method. */
-    public static final SystemContractMethod SET_APPROVAL_FOR_ALL = SystemContractMethod.declare(
-                    "setApprovalForAll(address,address,bool)", ReturnTypes.INT)
-            .withCategory(Category.APPROVAL);
-    /** Selector for setApprovalForAll(address,bool) method. */
-    public static final SystemContractMethod ERC721_SET_APPROVAL_FOR_ALL = SystemContractMethod.declare(
-                    "setApprovalForAll(address,bool)", ReturnTypes.INT)
-            .withVia(CallVia.PROXY)
-            .withCategories(Category.ERC721, Category.APPROVAL);
+    /**
+     * Selector for setApprovalForAll(address,address,bool) method.
+     */
+    public static final SystemContractMethod SET_APPROVAL_FOR_ALL = SystemContractMethod.declare("setApprovalForAll(address,address,bool)", ReturnTypes.INT).withCategory(Category.APPROVAL);
+
+    /**
+     * Selector for setApprovalForAll(address,bool) method.
+     */
+    public static final SystemContractMethod ERC721_SET_APPROVAL_FOR_ALL = SystemContractMethod.declare("setApprovalForAll(address,bool)", ReturnTypes.INT).withVia(CallVia.PROXY).withCategories(Category.ERC721, Category.APPROVAL);
 
     private final SetApprovalForAllDecoder decoder;
 
@@ -44,49 +44,25 @@ public class SetApprovalForAllTranslator extends AbstractCallTranslator<HtsCallA
      * @param decoder the decoder to use for approve calls
      */
     @Inject
-    public SetApprovalForAllTranslator(
-            final SetApprovalForAllDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public SetApprovalForAllTranslator(final SetApprovalForAllDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(SET_APPROVAL_FOR_ALL, ERC721_SET_APPROVAL_FOR_ALL);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        return attempt.isRedirect()
-                ? attempt.isMethod(ERC721_SET_APPROVAL_FOR_ALL)
-                : attempt.isMethod(SET_APPROVAL_FOR_ALL);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        final var result = bodyForClassic(attempt);
-        return new SetApprovalForAllCall(
-                attempt,
-                result,
-                SetApprovalForAllTranslator::gasRequirement,
-                attempt.isSelector(ERC721_SET_APPROVAL_FOR_ALL));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param body                          the transaction body to be dispatched
-     * @param systemContractGasCalculator   the gas calculator for the system contract
-     * @param enhancement                   the enhancement to use
-     * @param payerId                       the payer of the transaction
-     * @return the required gas
-     */
-    public static long gasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.APPROVE, payerId);
+    public static long gasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(@NonNull final HtsCallAttempt attempt) {

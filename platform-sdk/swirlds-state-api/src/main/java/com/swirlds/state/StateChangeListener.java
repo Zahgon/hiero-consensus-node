@@ -17,13 +17,13 @@ import java.util.Set;
  * All callbacks have default no-op implementations.
  */
 public interface StateChangeListener {
+
     /**
      * The types of state that can change.
      */
     enum StateType {
-        MAP,
-        QUEUE,
-        SINGLETON,
+
+        MAP, QUEUE, SINGLETON
     }
 
     /**
@@ -32,48 +32,23 @@ public interface StateChangeListener {
      */
     Set<StateType> stateTypes();
 
-    /**
-     * Save the state change when an entry is added in to a map.
-     *
-     * @param <K> The type of the key
-     * @param <V> The type of the value
-     * @param stateId The id of the map
-     * @param key The key added to the map
-     * @param value The value added to the map
-     */
-    default <K, V> void mapUpdateChange(int stateId, @NonNull K key, @NonNull V value) {}
+    default <K, V> void mapUpdateChange(int stateId, @NonNull K key, @NonNull V value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Save the state change when an entry is removed from a map.
-     *
-     * @param <K> The type of the key
-     * @param stateId The id of the map
-     * @param key The key removed from the map
-     */
-    default <K> void mapDeleteChange(int stateId, @NonNull K key) {}
+    default <K> void mapDeleteChange(int stateId, @NonNull K key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Save the state change when a value is added to a queue
-     *
-     * @param <V> The type of the value
-     * @param stateId The id of the queue
-     * @param value The value added to the queue
-     */
-    default <V> void queuePushChange(int stateId, @NonNull V value) {}
+    default <V> void queuePushChange(int stateId, @NonNull V value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Save the state change when a value is removed from a queue
-     *
-     * @param stateId The label of the queue
-     */
-    default void queuePopChange(int stateId) {}
+    default void queuePopChange(int stateId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Save the state change when the value of a singleton is written.
-     *
-     * @param <V> The type of the value
-     * @param stateId The id of the singleton
-     * @param value The value of the singleton
-     */
-    default <V> void singletonUpdateChange(int stateId, @NonNull V value) {}
+    default <V> void singletonUpdateChange(int stateId, @NonNull V value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

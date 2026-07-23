@@ -12,9 +12,6 @@ public class ScaleFactorConverter implements ConfigConverter<ScaleFactor> {
 
     @Override
     public ScaleFactor convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return ScaleFactor.from(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

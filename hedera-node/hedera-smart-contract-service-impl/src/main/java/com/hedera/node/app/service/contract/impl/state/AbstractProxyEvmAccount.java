@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.state;
 
 import static com.hedera.node.app.service.contract.impl.state.DispatchingEvmFrameState.HOLLOW_ACCOUNT_KEY;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.pbj.runtime.OneOf;
@@ -34,7 +33,9 @@ import org.hyperledger.besu.evm.worldstate.WorldUpdater;
  * {@link MutableAccount#setStorageValue(UInt256, UInt256)}.
  */
 public abstract class AbstractProxyEvmAccount extends AbstractMutableEvmAccount {
+
     protected final AccountID accountID;
+
     protected final DispatchingEvmFrameState state;
 
     protected AbstractProxyEvmAccount(final AccountID accountID, @NonNull DispatchingEvmFrameState state) {
@@ -44,136 +45,102 @@ public abstract class AbstractProxyEvmAccount extends AbstractMutableEvmAccount 
 
     @Override
     public Address getAddress() {
-        return state.getAddress(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.hapi.node.state.token.Account toNativeAccount() {
-        return state.getNativeAccount(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNonce() {
-        return state.getNonce(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Wei getBalance() {
-        return state.getBalance(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getStorageValue(@NonNull final UInt256 key) {
-        return state.getStorageValue(hederaContractId(), key);
+    @NonNull
+    public UInt256 getStorageValue(@NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getOriginalStorageValue(@NonNull final UInt256 key) {
-        return state.getOriginalStorageValue(hederaContractId(), key);
+    @NonNull
+    public UInt256 getOriginalStorageValue(@NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setNonce(final long value) {
-        state.setNonce(accountID.accountNumOrThrow(), value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCode(@NonNull final Bytes code) {
-        state.setCode(hederaContractId(), code);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setStorageValue(@NonNull final UInt256 key, @NonNull final UInt256 value) {
-        state.setStorageValue(hederaContractId(), key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isTokenFacade() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isRegularAccount() {
-        return !isContract();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isScheduleTxnFacade() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull AccountID hederaId() {
-        return accountID;
+    @NonNull
+    public AccountID hederaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull ContractID hederaContractId() {
-        long shard = accountID.shardNum();
-        long realm = accountID.realmNum();
-        var num = new OneOf<>(ContractID.ContractOneOfType.CONTRACT_NUM, accountID.accountNumOrThrow());
-        return new ContractID(shard, realm, num);
+    @NonNull
+    public ContractID hederaContractId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void becomeImmutable() {
-        throw new UnsupportedOperationException("Not Implemented Yet");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isStorageEmpty() {
-        final com.hedera.pbj.runtime.io.buffer.Bytes key =
-                state.getNativeAccount(accountID).firstContractStorageKey();
-        return key.length() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of treasury titles held by this account.
-     *
-     * @return the number of treasury titles held by this account
-     */
     public int numTreasuryTitles() {
-        return state.getNumTreasuryTitles(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of positive token balances held by this account.
-     *
-     * @return the number of positive token balances held by this account
-     */
     public int numPositiveTokenBalances() {
-        return state.getNumPositiveTokenBalances(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether the account is a contract.
-     *
-     * @return if the account is a contract
-     */
     public boolean isContract() {
-        return state.isContract(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this account is a "hollow" account; i.e. an account created by sending
-     * value to an EVM address that did not already have a corresponding Hedera account.
-     *
-     * @return whether this account is hollow
-     */
     public boolean isHollow() {
-        return HOLLOW_ACCOUNT_KEY.equals(toNativeAccount().key());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

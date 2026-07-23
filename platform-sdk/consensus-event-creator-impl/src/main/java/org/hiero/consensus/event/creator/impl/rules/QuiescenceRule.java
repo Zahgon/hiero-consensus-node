@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.creator.impl.rules;
 
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.QUIESCENCE;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.hiero.consensus.event.creator.impl.EventCreationStatus;
 import org.hiero.consensus.model.quiescence.QuiescenceCommand;
@@ -20,40 +19,26 @@ public class QuiescenceRule implements EventCreationRule {
     /**
      * Constructor.
      */
-    public QuiescenceRule() {}
+    public QuiescenceRule() {
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEventCreationPermitted() {
-
-        return quiescenceCommand != QuiescenceCommand.QUIESCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Informs rule about current quiescence command
-     *
-     * @param quiescenceCommand current command to set
-     */
     public void quiescenceCommand(@NonNull final QuiescenceCommand quiescenceCommand) {
-        this.quiescenceCommand = quiescenceCommand;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventWasCreated() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EventCreationStatus getEventCreationStatus() {
-        return QUIESCENCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,7 +10,6 @@ import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategor
 import static com.hedera.node.app.spi.workflows.record.StreamBuilder.ReversingBehavior.REMOVABLE;
 import static com.hedera.node.app.spi.workflows.record.StreamBuilder.ReversingBehavior.REVERSIBLE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.blocks.impl.BlockStreamBuilder;
 import com.hedera.node.app.blocks.impl.PairedStreamBuilder;
@@ -34,11 +33,13 @@ import java.util.List;
  * that determine how each type of savepoint constructs state change block items.
  */
 public abstract class AbstractSavepoint extends BuilderSinkImpl implements Savepoint {
-    public static final EnumSet<ResponseCodeEnum> SUCCESSES =
-            EnumSet.of(OK, SUCCESS, FEE_SCHEDULE_FILE_PART_UPLOADED, SUCCESS_BUT_MISSING_EXPECTED_OPERATION);
+
+    public static final EnumSet<ResponseCodeEnum> SUCCESSES = EnumSet.of(OK, SUCCESS, FEE_SCHEDULE_FILE_PART_UPLOADED, SUCCESS_BUT_MISSING_EXPECTED_OPERATION);
 
     protected final BuilderSink parent;
+
     protected final WrappedState state;
+
     private Status status = Status.PENDING;
 
     private long nodeFeesCollected = 0;
@@ -50,11 +51,7 @@ public abstract class AbstractSavepoint extends BuilderSinkImpl implements Savep
      * @param maxPreceding the maximum number of preceding builders
      * @param maxFollowing the maximum number of following builders
      */
-    protected AbstractSavepoint(
-            @NonNull final WrappedState state,
-            @NonNull final BuilderSink parent,
-            final int maxPreceding,
-            final int maxFollowing) {
+    protected AbstractSavepoint(@NonNull final WrappedState state, @NonNull final BuilderSink parent, final int maxPreceding, final int maxFollowing) {
         super(maxPreceding, maxFollowing);
         this.state = requireNonNull(state);
         this.parent = requireNonNull(parent);
@@ -66,8 +63,7 @@ public abstract class AbstractSavepoint extends BuilderSinkImpl implements Savep
      * @param parent the parent sink
      * @param maxTotal the maximum number of total builders
      */
-    protected AbstractSavepoint(
-            @NonNull final WrappedState state, @NonNull final BuilderSink parent, final int maxTotal) {
+    protected AbstractSavepoint(@NonNull final WrappedState state, @NonNull final BuilderSink parent, final int maxTotal) {
         super(maxTotal);
         this.state = requireNonNull(state);
         this.parent = requireNonNull(parent);
@@ -75,75 +71,37 @@ public abstract class AbstractSavepoint extends BuilderSinkImpl implements Savep
 
     @Override
     public State state() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void commit() {
-        assertNotFinished();
-
-        commitBuilders();
-        state.commit();
-        status = Status.FINISHED;
-        if (parent instanceof Savepoint savepoint) {
-            savepoint.trackCollectedNodeFee(nodeFeesCollected);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void rollback() {
-        assertNotFinished();
-
-        rollback(precedingBuilders);
-        rollback(followingBuilders);
-        commitBuilders();
-        status = Status.FINISHED;
-        nodeFeesCollected = 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public StreamBuilder createBuilder(
-            @NonNull final StreamBuilder.ReversingBehavior reversingBehavior,
-            @NonNull final HandleContext.TransactionCategory txnCategory,
-            @NonNull final StreamBuilder.SignedTxCustomizer customizer,
-            @NonNull final StreamMode streamMode,
-            final boolean isBaseBuilder) {
-        requireNonNull(reversingBehavior);
-        requireNonNull(txnCategory);
-        requireNonNull(customizer);
-        final var builder =
-                switch (streamMode) {
-                    case RECORDS -> new RecordStreamBuilder(reversingBehavior, customizer, txnCategory);
-                    case BLOCKS -> new BlockStreamBuilder(reversingBehavior, customizer, txnCategory);
-                    case BOTH -> new PairedStreamBuilder(reversingBehavior, customizer, txnCategory);
-                };
-        if (!customizer.isSuppressed()) {
-            // Other code is a bit simpler when we always put the base builder for a stack in its
-            // "following" list, even if the stack is child stack for a preceding child dispatch;
-            // the base builder will still end up in the correct relative position in the parent
-            // sink because of how FirstChildSavepoint implements #commitBuilders()
-            if (txnCategory == PRECEDING && !isBaseBuilder) {
-                addPrecedingOrThrow(builder);
-            } else {
-                addFollowingOrThrow(builder);
-            }
-        }
-        return builder;
+    public StreamBuilder createBuilder(@NonNull final StreamBuilder.ReversingBehavior reversingBehavior, @NonNull final HandleContext.TransactionCategory txnCategory, @NonNull final StreamBuilder.SignedTxCustomizer customizer, @NonNull final StreamMode streamMode, final boolean isBaseBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trackCollectedNodeFee(final long amount) {
-        nodeFeesCollected += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trackRefundedNodeFee(final long amount) {
-        nodeFeesCollected -= amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNodeFeesCollected() {
-        return nodeFeesCollected;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -173,7 +131,7 @@ public abstract class AbstractSavepoint extends BuilderSinkImpl implements Savep
     }
 
     private enum Status {
-        PENDING,
-        FINISHED
+
+        PENDING, FINISHED
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.platform.event.branching;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.swirlds.common.context.PlatformContext;
@@ -44,10 +43,14 @@ public class DefaultBranchReporter implements BranchReporter {
      */
     private final Roster currentRoster;
 
-    /** A map of RosterEntries. */
+    /**
+     * A map of RosterEntries.
+     */
     private final Map<Long, RosterEntry> rosterMap;
 
-    /** The total weight of all RosterEntries. */
+    /**
+     * The total weight of all RosterEntries.
+     */
     private final long rosterTotalWeight;
 
     /**
@@ -87,111 +90,31 @@ public class DefaultBranchReporter implements BranchReporter {
      * @param currentRoster   the current roster
      */
     public DefaultBranchReporter(@NonNull final PlatformContext platformContext, @NonNull final Roster currentRoster) {
-
         this.currentRoster = Objects.requireNonNull(currentRoster);
         this.rosterMap = RosterUtils.toMap(currentRoster);
         this.rosterTotalWeight = RosterUtils.computeTotalWeight(currentRoster);
-
         // The stream MUST be sequential to modify external collections in forEach().
         currentRoster.rosterEntries().stream().map(re -> NodeId.of(re.nodeId())).forEach(nodeId -> {
             nodes.add(nodeId);
             nodeLoggers.put(nodeId, new RateLimitedLogger(logger, platformContext.getTime(), Duration.ofMinutes(10)));
         });
-
         excessiveBranchingLogger = new RateLimitedLogger(logger, platformContext.getTime(), Duration.ofMinutes(10));
-
         Collections.sort(nodes);
-
         metrics = new BranchingMetrics(platformContext);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reportBranch(@NonNull final PlatformEvent event) {
-        if (currentEventWindow == null) {
-            throw new IllegalStateException("Event window must be set before reporting branches");
-        }
-
-        if (currentEventWindow.isAncient(event)) {
-            // Ignore ancient events.
-            return;
-        }
-
-        final NodeId creator = event.getCreatorId();
-        nodeLoggers.get(creator).error(EXCEPTION.getMarker(), "Node {} is branching", creator);
-
-        final EventDescriptorWrapper previousBranchingEvent =
-                mostRecentBranchingEvents.put(creator, event.getDescriptor());
-
-        if (previousBranchingEvent == null) {
-            // This node is now branching but wasn't previously.
-            branchingCount++;
-            branchingWeight += rosterMap.get(creator.id()).weight();
-        }
-
-        metrics.reportBranchingEvent();
-        metrics.reportBranchingNodeCount(branchingCount);
-        final double fraction = (double) branchingWeight / rosterTotalWeight;
-        metrics.reportBranchingWeightFraction(fraction);
-
-        if (Threshold.STRONG_MINORITY.isSatisfiedBy(branchingWeight, rosterTotalWeight)) {
-            // Uh oh. We've violated our assumption that >2/3 nodes in the network are honest.
-
-            final List<NodeId> branchingNodes = new ArrayList<>();
-            for (final NodeId nodeId : nodes) {
-                if (mostRecentBranchingEvents.get(nodeId) != null) {
-                    branchingNodes.add(nodeId);
-                }
-            }
-            final StringBuilder sb = new StringBuilder();
-            for (int index = 0; index < branchingNodes.size(); index++) {
-                sb.append(branchingNodes.get(index));
-                if (index < branchingNodes.size() - 1) {
-                    sb.append(", ");
-                }
-            }
-
-            excessiveBranchingLogger.fatal(
-                    EXCEPTION.getMarker(),
-                    "Excessive branching detected! {} weight, fraction: {}, nodes: {}",
-                    branchingWeight,
-                    fraction,
-                    sb);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updateEventWindow(@NonNull final EventWindow eventWindow) {
-        currentEventWindow = eventWindow;
-
-        for (final NodeId nodeId : nodes) {
-            final EventDescriptorWrapper mostRecentBranchingEvent = mostRecentBranchingEvents.get(nodeId);
-            if (mostRecentBranchingEvent != null && eventWindow.isAncient(mostRecentBranchingEvent)) {
-                // Branching event is ancient, forget it.
-                mostRecentBranchingEvents.put(nodeId, null);
-                branchingCount--;
-                branchingWeight -= rosterMap.get(nodeId.id()).weight();
-            }
-        }
-        metrics.reportBranchingNodeCount(branchingCount);
-        metrics.reportBranchingWeightFraction((double) branchingWeight / rosterTotalWeight);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        currentEventWindow = null;
-        branchingCount = 0;
-        branchingWeight = 0;
-
-        metrics.reportBranchingNodeCount(0);
-        metrics.reportBranchingWeightFraction(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

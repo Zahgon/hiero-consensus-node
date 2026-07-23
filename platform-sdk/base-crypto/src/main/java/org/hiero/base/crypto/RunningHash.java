@@ -41,20 +41,13 @@ public class RunningHash extends AbstractHashable implements FutureHashable {
         super.setHash(hash);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public StandardFuture<Hash> getFutureHash() {
-        return futureHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHash(final Hash hash) {
-        futureHash.complete(hash);
-        super.setHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

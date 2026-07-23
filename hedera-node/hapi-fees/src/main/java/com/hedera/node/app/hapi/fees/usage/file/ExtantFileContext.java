@@ -3,14 +3,17 @@ package com.hedera.node.app.hapi.fees.usage.file;
 
 import static com.hedera.node.app.hapi.fees.usage.file.FileOpsUsage.asKey;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.getAccountKeyStorageSize;
-
 import com.hederahashgraph.api.proto.java.KeyList;
 import java.nio.charset.StandardCharsets;
 
 public class ExtantFileContext {
+
     private final long currentSize;
+
     private final long currentExpiry;
+
     private final String currentMemo;
+
     private final KeyList currentWacl;
 
     private ExtantFileContext(final ExtantFileContext.Builder builder) {
@@ -21,76 +24,72 @@ public class ExtantFileContext {
     }
 
     public long currentNonBaseSb() {
-        return currentSize
-                + currentMemo.getBytes(StandardCharsets.UTF_8).length
-                + getAccountKeyStorageSize(asKey(currentWacl));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long currentSize() {
-        return currentSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long currentExpiry() {
-        return currentExpiry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String currentMemo() {
-        return currentMemo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public KeyList currentWacl() {
-        return currentWacl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder newBuilder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private static final int SIZE_MASK = 1 << 0;
+
         private static final int EXPIRY_MASK = 1 << 1;
+
         private static final int MEMO_MASK = 1 << 2;
+
         private static final int WACL_MASK = 1 << 3;
 
         private static final int ALL_FIELDS_MASK = SIZE_MASK | EXPIRY_MASK | MEMO_MASK | WACL_MASK;
 
         private int mask = 0;
+
         private long currentSize;
+
         private long currentExpiry;
+
         private String currentMemo;
+
         private KeyList currentWacl;
 
-        private Builder() {}
+        private Builder() {
+        }
 
         public ExtantFileContext build() {
-            if (mask != ALL_FIELDS_MASK) {
-                throw new IllegalStateException(String.format("Field mask is %d, not %d!", mask, ALL_FIELDS_MASK));
-            }
-            return new ExtantFileContext(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExtantFileContext.Builder setCurrentSize(final long currentSize) {
-            this.currentSize = currentSize;
-            mask |= SIZE_MASK;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExtantFileContext.Builder setCurrentExpiry(final long currentExpiry) {
-            this.currentExpiry = currentExpiry;
-            mask |= EXPIRY_MASK;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExtantFileContext.Builder setCurrentMemo(final String currentMemo) {
-            this.currentMemo = currentMemo;
-            mask |= MEMO_MASK;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public ExtantFileContext.Builder setCurrentWacl(final KeyList currentWacl) {
-            this.currentWacl = currentWacl;
-            mask |= WACL_MASK;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

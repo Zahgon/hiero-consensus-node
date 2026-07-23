@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.contractsConfigOf;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.headlongAddressOf;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Key;
@@ -43,9 +42,13 @@ public class DispatchForResponseCodeHssCall extends AbstractCall {
     private final TransactionBody syntheticBody;
 
     private final VerificationStrategy verificationStrategy;
+
     private final DispatchGasCalculator dispatchGasCalculator;
+
     private final Set<Key> authorizingKeys;
+
     private final DispatchOptions.UsePresetTxnId usePresetTxnId;
+
     private final Function<ContractCallStreamBuilder, ByteBuffer> resultEncoder;
 
     /**
@@ -55,20 +58,8 @@ public class DispatchForResponseCodeHssCall extends AbstractCall {
      * @param syntheticBody         the synthetic body to dispatch
      * @param dispatchGasCalculator the dispatch gas calculator to use
      */
-    public DispatchForResponseCodeHssCall(
-            @NonNull final HssCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final Set<Key> authorizingKeys) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                attempt.defaultVerificationStrategy(),
-                dispatchGasCalculator,
-                authorizingKeys,
-                e -> ReturnTypes.encodedRc(e.status()));
+    public DispatchForResponseCodeHssCall(@NonNull final HssCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final Set<Key> authorizingKeys) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, attempt.defaultVerificationStrategy(), dispatchGasCalculator, authorizingKeys, e -> ReturnTypes.encodedRc(e.status()));
     }
 
     /**
@@ -79,21 +70,8 @@ public class DispatchForResponseCodeHssCall extends AbstractCall {
      * @param verificationStrategy  the verification strategy to use
      * @param dispatchGasCalculator the dispatch gas calculator to use
      */
-    public DispatchForResponseCodeHssCall(
-            @NonNull final HssCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final Set<Key> authorizingKeys) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                verificationStrategy,
-                dispatchGasCalculator,
-                authorizingKeys,
-                e -> ReturnTypes.encodedRc(e.status()));
+    public DispatchForResponseCodeHssCall(@NonNull final HssCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final VerificationStrategy verificationStrategy, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final Set<Key> authorizingKeys) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, verificationStrategy, dispatchGasCalculator, authorizingKeys, e -> ReturnTypes.encodedRc(e.status()));
     }
 
     /**
@@ -110,61 +88,24 @@ public class DispatchForResponseCodeHssCall extends AbstractCall {
      */
     // too many parameters
     @SuppressWarnings("java:S107")
-    public DispatchForResponseCodeHssCall(
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final AccountID senderId,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final Set<Key> authorizingKeys,
-            @NonNull final Function<ContractCallStreamBuilder, ByteBuffer> resultEncoder) {
+    public DispatchForResponseCodeHssCall(@NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final AccountID senderId, @Nullable final TransactionBody syntheticBody, @NonNull final VerificationStrategy verificationStrategy, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final Set<Key> authorizingKeys, @NonNull final Function<ContractCallStreamBuilder, ByteBuffer> resultEncoder) {
         super(gasCalculator, enhancement, false);
         this.senderId = Objects.requireNonNull(senderId);
         this.syntheticBody = syntheticBody;
         this.verificationStrategy = Objects.requireNonNull(verificationStrategy);
         this.dispatchGasCalculator = Objects.requireNonNull(dispatchGasCalculator);
         this.authorizingKeys = authorizingKeys;
-        this.usePresetTxnId =
-                syntheticBody != null && syntheticBody.hasTransactionID() ? UsePresetTxnId.YES : UsePresetTxnId.NO;
+        this.usePresetTxnId = syntheticBody != null && syntheticBody.hasTransactionID() ? UsePresetTxnId.YES : UsePresetTxnId.NO;
         this.resultEncoder = resultEncoder;
     }
 
     @Override
-    public @NonNull PricedResult execute(@NonNull final MessageFrame frame) {
-        if (syntheticBody == null) {
-            return gasOnly(
-                    haltResult(
-                            ERROR_DECODING_PRECOMPILE_INPUT,
-                            contractsConfigOf(frame).precompileHtsDefaultGasCost()),
-                    INVALID_TRANSACTION_BODY,
-                    false);
-        }
-        final var recordBuilder = systemContractOperations()
-                .dispatch(
-                        syntheticBody,
-                        verificationStrategy,
-                        senderId,
-                        ContractCallStreamBuilder.class,
-                        authorizingKeys,
-                        usePresetTxnId);
-        final var gasRequirement =
-                dispatchGasCalculator.gasRequirement(syntheticBody, gasCalculator, enhancement, senderId);
-        return completionWith(gasRequirement, recordBuilder, resultEncoder.apply(recordBuilder));
+    @NonNull
+    public PricedResult execute(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Encodes the given {@code ContractCallStreamBuilder.status} and {@code ContractCallStreamBuilder.scheduleID} as a
-     * return value for a schedule create call.
-     *
-     * @param recordBuilder the result of the dispatch to encode
-     * @return the encoded status
-     */
     public static ByteBuffer scheduleCreateResultEncode(@NonNull final ContractCallStreamBuilder recordBuilder) {
-        return ReturnTypes.RC_AND_ADDRESS_ENCODER.encode(Tuple.of(
-                (long) recordBuilder.status().protoOrdinal(),
-                recordBuilder.scheduleID() != null
-                        ? headlongAddressOf(recordBuilder.scheduleID())
-                        : ConstantUtils.ZERO_ADDRESS));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -9,16 +9,17 @@ import java.util.Objects;
  * throughout the execution of a single EVM transaction.
  */
 public final class OpsDurationCounter {
+
     private final OpsDurationSchedule schedule;
 
     private long opsDurationUnitsConsumed;
 
     public static OpsDurationCounter disabled() {
-        return new OpsDurationCounter(OpsDurationSchedule.empty());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static OpsDurationCounter withSchedule(final OpsDurationSchedule schedule) {
-        return new OpsDurationCounter(schedule);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private OpsDurationCounter(final OpsDurationSchedule schedule) {
@@ -27,25 +28,24 @@ public final class OpsDurationCounter {
     }
 
     public void recordOpsDurationUnitsConsumed(final long opsDurationUnitsToConsume) {
-        this.opsDurationUnitsConsumed += opsDurationUnitsToConsume;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public OpsDurationSchedule schedule() {
-        return schedule;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long opsDurationUnitsConsumed() {
-        return opsDurationUnitsConsumed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof OpsDurationCounter that)) return false;
-        return opsDurationUnitsConsumed == that.opsDurationUnitsConsumed && Objects.equals(schedule, that.schedule);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, opsDurationUnitsConsumed);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

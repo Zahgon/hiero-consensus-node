@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.gossip.permits;
 
 import static com.swirlds.logging.legacy.LogMarker.SYNC_INFO;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,6 +25,7 @@ public class LruSyncGuard implements SyncGuard {
     private static final Logger logger = LogManager.getLogger(LruSyncGuard.class);
 
     private final int maxConcurrentSyncs;
+
     private final int minimalRoundRobinSize;
 
     /**
@@ -51,49 +51,14 @@ public class LruSyncGuard implements SyncGuard {
         this.minimalRoundRobinSize = minimalRoundRobinSize;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean isSyncAllowed(@NonNull final NodeId nodeId) {
-
-        // if more than allowed number of concurrent syncs is running, reject
-        if (syncsInProgress.size() >= maxConcurrentSyncs) {
-            return false;
-        }
-
-        // if we are already syncing against that node, we have an error
-        checkNotInProgress(nodeId);
-
-        // if that node was never synchronized againsts, accept
-        final int index = recentSyncs.indexOf(nodeId);
-        if (index < 0) {
-            syncsInProgress.add(nodeId);
-            return true;
-        }
-
-        // if we have synchronized against very limited amount of nodes, reject
-        if (recentSyncs.size() < minimalRoundRobinSize) {
-            return false;
-        }
-
-        // if node in question was synced reasonably far in the past, accept
-        if (index < maxConcurrentSyncs) {
-            syncsInProgress.add(nodeId);
-            return true;
-        }
-
-        // otherwise reject
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void onForcedSync(@NonNull final NodeId nodeId) {
-        checkNotInProgress(nodeId);
-        syncsInProgress.add(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkNotInProgress(final NodeId nodeId) {
@@ -103,35 +68,13 @@ public class LruSyncGuard implements SyncGuard {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void onSyncCompleted(@NonNull final NodeId nodeId) {
-        // we don't care if it is there, possibly no-op
-        syncsInProgress.remove(nodeId);
-        recentSyncs.remove(nodeId);
-
-        // but we mark it as recently synced, as it might have been invoked by remote side
-        recentSyncs.add(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public synchronized void addRemovePeers(
-            @NonNull final List<PeerInfo> added, @NonNull final List<PeerInfo> removed) {
-        // TODO: possibly update maxConcurrentSyncs and minimalRoundRobinSize? should it be controlled by caller, or
-        // based on original config parameters?
-        removed.forEach(peerInfo -> {
-            recentSyncs.remove(peerInfo.nodeId());
-            if (syncsInProgress.contains(peerInfo.nodeId())) {
-                logger.error(
-                        SYNC_INFO.getMarker(),
-                        "Connection against {} still in sync, while getting removed from syn permits!",
-                        peerInfo.nodeId());
-            }
-        });
+    public synchronized void addRemovePeers(@NonNull final List<PeerInfo> added, @NonNull final List<PeerInfo> removed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

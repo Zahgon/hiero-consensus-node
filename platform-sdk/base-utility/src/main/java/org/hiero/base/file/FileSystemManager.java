@@ -3,7 +3,6 @@ package org.hiero.base.file;
 
 import static java.nio.file.Files.exists;
 import static org.hiero.base.file.FileUtils.rethrowIO;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.io.UncheckedIOException;
@@ -34,7 +33,9 @@ public class FileSystemManager {
     private static final Path DEFAULT_TMP_DIR = Path.of("tmp");
 
     protected final Path rootPath;
+
     protected final Path tempPath;
+
     private final AtomicLong tmpFileNameIndex = new AtomicLong(0);
 
     /**
@@ -68,81 +69,36 @@ public class FileSystemManager {
         if (!exists(rootPath)) {
             rethrowIO(() -> Files.createDirectories(rootPath));
         }
-
         this.tempPath = rootPath.resolve(tmpDirName);
-
         if (exists(tempPath)) {
             rethrowIO(() -> FileUtils.deleteDirectory(tempPath));
         }
         rethrowIO(() -> Files.createDirectory(tempPath));
     }
 
-    /**
-     * @return path to temporary directory used as root for all directories created by {@link #resolveNewTemp()} methods.
-     */
     @NonNull
     public Path getTempPath() {
-        return tempPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resolve a path relative to the {@code rootPath} of this file system manager.
-     *
-     * @param relativePath the path to resolve against the root directory
-     * @return the resolved path
-     * @throws IllegalArgumentException if the path is "above" the root directory (e.g. resolve("../foo")
-     */
     @NonNull
     public Path resolve(@NonNull final String relativePath) {
-        return resolve(Path.of(relativePath));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resolve a path relative to the {@code rootPath} of this file system manager.
-     *
-     * @param relativePath the path to resolve against the root directory
-     * @return the resolved path
-     * @throws IllegalArgumentException if the path is "above" the root directory (e.g. resolve("../foo")
-     */
     @NonNull
     public Path resolve(@NonNull final Path relativePath) {
-        return requireValidSubPathOf(rootPath, rootPath.resolve(relativePath));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a path relative to the {@code tempPath} directory of the file system manager. There is no file or
-     * directory actually being created after the invocation of this method. All calls to this method will return a
-     * different path. A separate instance pointing to the same {@code rootPath} can create the same paths and should be managed outside this class.
-     *
-     * @return the resolved path
-     * @throws IllegalArgumentException if the path is "above" the root directory (e.g. resolve("../foo")
-     */
     @NonNull
     public Path resolveNewTemp() {
-        return resolveNewTemp(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a path relative to the {@code tempPath} directory of the file system manager. There is no file or
-     * directory actually being created after the invocation of this method. All calls to this method will return a
-     * different path even if {@code tag} is not set. A separate instance pointing to the same {@code rootPath} can
-     * create the same paths and should be managed outside this class.
-     *
-     * @param tag if indicated, will be suffixed to the returned path
-     * @return the resolved path
-     * @throws IllegalArgumentException if the path is "above" the root directory (e.g. resolve("../foo")
-     */
     @NonNull
     public Path resolveNewTemp(@Nullable final String tag) {
-        final StringBuilder nameBuilder = new StringBuilder();
-        nameBuilder.append(System.currentTimeMillis());
-        nameBuilder.append(tmpFileNameIndex.getAndIncrement());
-        if (tag != null) {
-            nameBuilder.append("-");
-            nameBuilder.append(tag);
-        }
-
-        return requireValidSubPathOf(tempPath, tempPath.resolve(nameBuilder.toString()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -159,8 +115,7 @@ public class FileSystemManager {
         final Path relativePath = parent.relativize(path);
         // Check if path is not parent itself and if is contained in parent
         if (relativePath.startsWith("") || relativePath.startsWith("..")) {
-            throw new IllegalArgumentException(
-                    "Requested path is cannot be converted to valid relative path inside of:" + parent);
+            throw new IllegalArgumentException("Requested path is cannot be converted to valid relative path inside of:" + parent);
         }
         return path;
     }

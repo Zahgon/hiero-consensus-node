@@ -4,7 +4,6 @@ package org.hiero.consensus.event.intake.concurrent;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.metrics.api.FloatFormats.FORMAT_10_2;
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -49,6 +48,7 @@ import org.hiero.consensus.roster.RosterUtils;
  * task scheduler.
  */
 public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
+
     private static final Logger logger = LogManager.getLogger(ConcurrentEventIntakeProcessor.class);
 
     private static final Duration MINIMUM_LOG_PERIOD = Duration.ofMinutes(1);
@@ -60,10 +60,10 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
     /**
      * Deduplication map bucketed by birth round.
      */
-    private final ConcurrentHashMap<Long, ConcurrentHashMap<EventDescriptorWrapper, Set<Bytes>>> observedEvents =
-            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, ConcurrentHashMap<EventDescriptorWrapper, Set<Bytes>>> observedEvents = new ConcurrentHashMap<>();
 
     private final Function<PublicKey, BytesSignatureVerifier> verifierFactory;
+
     private volatile RosterHistory rosterHistory;
 
     /**
@@ -78,12 +78,13 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
      * with minimal overhead.
      * This cache is never cleaned up but memory is bounded by nodes × roster_changes × threads and acceptable (before DAB)
      */
-    private final ThreadLocal<HashMap<PublicKey, BytesSignatureVerifier>> threadLocalVerifiers =
-            ThreadLocal.withInitial(HashMap::new);
+    private final ThreadLocal<HashMap<PublicKey, BytesSignatureVerifier>> threadLocalVerifiers = ThreadLocal.withInitial(HashMap::new);
 
-    private record VerifierKey(NodeId nodeId, long birthRound) {}
+    private record VerifierKey(NodeId nodeId, long birthRound) {
+    }
 
     private volatile EventWindow eventWindow = EventWindow.getGenesisEventWindow();
+
     private final IntakeEventCounter intakeEventCounter;
 
     @Nullable
@@ -91,35 +92,39 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
 
     private final RateLimitedLogger rateLimitedLogger;
 
-    private static final LongAccumulator.Config SIG_VALIDATION_FAILED_CONFIG = new LongAccumulator.Config(
-                    PLATFORM_CATEGORY, "eventsFailedSignatureValidation")
-            .withDescription("Events for which signature validation failed")
-            .withUnit("events");
+    private static final LongAccumulator.Config SIG_VALIDATION_FAILED_CONFIG = new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsFailedSignatureValidation").withDescription("Events for which signature validation failed").withUnit("events");
+
     private final LongAccumulator sigValidationFailedAccumulator;
 
     // --- Deduplication metrics ---
-    private static final LongAccumulator.Config DISPARATE_SIGNATURE_CONFIG = new LongAccumulator.Config(
-                    PLATFORM_CATEGORY, "eventsWithDisparateSignature")
-            .withDescription(
-                    "Events received that match a descriptor of a previous event, but with a different signature")
-            .withUnit("events");
+    private static final LongAccumulator.Config DISPARATE_SIGNATURE_CONFIG = new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithDisparateSignature").withDescription("Events received that match a descriptor of a previous event, but with a different signature").withUnit("events");
+
     private final LongAccumulator disparateSignatureAccumulator;
 
     private final CountPerSecond duplicateEventsPerSecond;
 
-    private static final RunningAverageMetric.Config AVG_DUPLICATE_PERCENT_CONFIG = new RunningAverageMetric.Config(
-                    PLATFORM_CATEGORY, "dupEvPercent")
-            .withDescription("percentage of events received that are already known")
-            .withFormat(FORMAT_10_2);
+    private static final RunningAverageMetric.Config AVG_DUPLICATE_PERCENT_CONFIG = new RunningAverageMetric.Config(PLATFORM_CATEGORY, "dupEvPercent").withDescription("percentage of events received that are already known").withFormat(FORMAT_10_2);
+
     private final RunningAverageMetric avgDuplicatePercent;
 
-    /** Stage name for pipeline tracking after hashing. */
+    /**
+     * Stage name for pipeline tracking after hashing.
+     */
     static final String STAGE_HASHING = "hashing";
-    /** Stage name for pipeline tracking after field validation. */
+
+    /**
+     * Stage name for pipeline tracking after field validation.
+     */
     static final String STAGE_VALIDATION = "validation";
-    /** Stage name for pipeline tracking after deduplication. */
+
+    /**
+     * Stage name for pipeline tracking after deduplication.
+     */
     static final String STAGE_DEDUPLICATION = "deduplication";
-    /** Stage name for pipeline tracking after signature verification. */
+
+    /**
+     * Stage name for pipeline tracking after signature verification.
+     */
     static final String STAGE_VERIFICATION = "verification";
 
     /**
@@ -134,101 +139,32 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
      * @param intakeEventCounter tracks event counts in the intake pipeline
      * @param pipelineTracker    optional tracker for per-stage event delay metrics
      */
-    public ConcurrentEventIntakeProcessor(
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final EventHasher eventHasher,
-            @NonNull final EventFieldValidator eventFieldValidator,
-            @NonNull final Function<PublicKey, BytesSignatureVerifier> verifierFactory,
-            @NonNull final RosterHistory rosterHistory,
-            @NonNull final IntakeEventCounter intakeEventCounter,
-            @Nullable final EventPipelineTracker pipelineTracker) {
-
+    public ConcurrentEventIntakeProcessor(@NonNull final Metrics metrics, @NonNull final Time time, @NonNull final EventHasher eventHasher, @NonNull final EventFieldValidator eventFieldValidator, @NonNull final Function<PublicKey, BytesSignatureVerifier> verifierFactory, @NonNull final RosterHistory rosterHistory, @NonNull final IntakeEventCounter intakeEventCounter, @Nullable final EventPipelineTracker pipelineTracker) {
         this.eventHasher = Objects.requireNonNull(eventHasher);
         this.eventFieldValidator = Objects.requireNonNull(eventFieldValidator);
         this.verifierFactory = Objects.requireNonNull(verifierFactory);
         this.rosterHistory = Objects.requireNonNull(rosterHistory);
         this.intakeEventCounter = Objects.requireNonNull(intakeEventCounter);
         this.pipelineTracker = pipelineTracker;
-
         this.rateLimitedLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
-
         // Signature verification metrics
         this.sigValidationFailedAccumulator = metrics.getOrCreate(SIG_VALIDATION_FAILED_CONFIG);
-
         // Deduplication metrics
         this.disparateSignatureAccumulator = metrics.getOrCreate(DISPARATE_SIGNATURE_CONFIG);
-        this.duplicateEventsPerSecond = new CountPerSecond(
-                metrics,
-                new CountPerSecond.Config(PLATFORM_CATEGORY, "dupEv_per_sec")
-                        .withDescription("number of events received per second that are already known")
-                        .withUnit("hz"));
+        this.duplicateEventsPerSecond = new CountPerSecond(metrics, new CountPerSecond.Config(PLATFORM_CATEGORY, "dupEv_per_sec").withDescription("number of events received per second that are already known").withUnit("hz"));
         this.avgDuplicatePercent = metrics.getOrCreate(AVG_DUPLICATE_PERCENT_CONFIG);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public PlatformEvent processUnhashedEvent(@NonNull final PlatformEvent event) {
-        eventHasher.hashEvent(event);
-        recordStage(STAGE_HASHING, event);
-        return processHashedEvent(event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public PlatformEvent processHashedEvent(@NonNull final PlatformEvent event) {
-        // 1. Ancient check — once, before any work
-        if (eventWindow.isAncient(event)) {
-            intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-            return null;
-        }
-
-        // 2. Validate event fields
-        try {
-            if (!eventFieldValidator.isValid(event)) {
-                intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-                return null;
-            }
-        } finally {
-            recordStage(STAGE_VALIDATION, event);
-        }
-
-        // 3. Deduplicate by (descriptor, signature) pair
-        try {
-            if (isDuplicate(event)) {
-                intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-                return null;
-            }
-        } finally {
-            recordStage(STAGE_DEDUPLICATION, event);
-        }
-
-        // 4. Verify signature (RUNTIME events are trusted — we just created and signed them)
-        try {
-            if (event.getOrigin() != EventOrigin.RUNTIME) {
-                if (!isSignatureValid(event)) {
-                    intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-                    sigValidationFailedAccumulator.update(1);
-                    rateLimitedLogger.error(
-                            EXCEPTION.getMarker(),
-                            "Event failed signature check. Event: {}, Signature: {}, Hash: {}",
-                            event,
-                            event.getSignature().toHex(),
-                            event.getHash());
-                    return null;
-                }
-            }
-        } finally {
-            recordStage(STAGE_VERIFICATION, event);
-        }
-
-        return event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -254,22 +190,20 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
      * deduplication lets all versions of the event through that have a unique descriptor/signature pair, and the signature
      * validator later will handle discarding bad versions.
      *
-     *
      * @param event the event to check
      * @return true if the event is a duplicate from a previous observed event
      */
     private boolean isDuplicate(@NonNull final PlatformEvent event) {
         // Two-level lookup: birth round → (descriptor → signatures).
         // computeIfAbsent on both levels is atomic — only one thread creates each bucket/set.
-        final ConcurrentHashMap<EventDescriptorWrapper, Set<Bytes>> bucket =
-                observedEvents.computeIfAbsent(event.getBirthRound(), k -> new ConcurrentHashMap<>());
+        final ConcurrentHashMap<EventDescriptorWrapper, Set<Bytes>> bucket = observedEvents.computeIfAbsent(event.getBirthRound(), k -> new ConcurrentHashMap<>());
         final Set<Bytes> signatures = bucket.computeIfAbsent(event.getDescriptor(), k -> ConcurrentHashMap.newKeySet());
         // thread-safe
-        if (signatures.add(
-                event.getSignature())) { // Either exact duplicate (same descriptor and signature) or different
+        if (signatures.add(event.getSignature())) {
+            // Either exact duplicate (same descriptor and signature) or different
             // signature duplicate
-            if (signatures.size() > 1) { // Same descriptor, different signature — possible malicious node
-
+            if (signatures.size() > 1) {
+                // Same descriptor, different signature — possible malicious node
                 //// spotless:off
                 // Exists a scheduling scenario in the first insertion on the set,
                 // where there is 1 more thread updating disparateSignatureAccumulator than it should,
@@ -282,7 +216,6 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
                 // if(signatures.size() > 1)-> true (should be false)
                 //                                            |if(signatures.size() > 1)-> true
                 //// spotless:on
-
                 disparateSignatureAccumulator.update(1);
             }
             avgDuplicatePercent.update(0);
@@ -309,11 +242,9 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
         if (publicKey == null) {
             return false;
         }
-
         // 2. Get or create a per-thread verifier for this public key (no contention).
         //    Before dynamic address book, this stores at most 2 × nodes verifiers per thread.
         final BytesSignatureVerifier verifier = threadLocalVerifiers.get().computeIfAbsent(publicKey, verifierFactory);
-
         return verifier.verify(event.getHash().getBytes(), event.getSignature());
     }
 
@@ -327,10 +258,7 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
     private PublicKey resolvePublicKey(@NonNull final VerifierKey key) {
         final Roster roster = rosterHistory.getRosterForRound(key.birthRound());
         if (roster == null) {
-            rateLimitedLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Cannot validate events for birth round {} without a roster",
-                    key.birthRound());
+            rateLimitedLogger.error(EXCEPTION.getMarker(), "Cannot validate events for birth round {} without a roster", key.birthRound());
             return null;
         }
         final RosterEntry rosterEntry;
@@ -340,44 +268,26 @@ public class ConcurrentEventIntakeProcessor implements EventIntakeProcessor {
             rateLimitedLogger.error(EXCEPTION.getMarker(), "Node {} doesn't exist in applicable roster", key.nodeId());
             return null;
         }
-
         final X509Certificate cert = RosterUtils.fetchGossipCaCertificate(rosterEntry);
         if (cert == null || cert.getPublicKey() == null) {
-            rateLimitedLogger.error(
-                    EXCEPTION.getMarker(), "Cannot find publicKey for creator with ID: {}", key.nodeId());
+            rateLimitedLogger.error(EXCEPTION.getMarker(), "Cannot find publicKey for creator with ID: {}", key.nodeId());
             return null;
         }
-
         return cert.getPublicKey();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setEventWindow(@NonNull final EventWindow eventWindow) {
-        this.eventWindow = Objects.requireNonNull(eventWindow);
-        // Purge all birth-round buckets below the ancient threshold.
-        // Iterates only round keys (~20), not every event entry.
-        observedEvents.keySet().removeIf(round -> round < eventWindow.ancientThreshold());
-        // Evict ancient public key cache entries. Bounded by nodes × active rounds.
-        publicKeyCache.keySet().removeIf(key -> key.birthRound() < eventWindow.ancientThreshold());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updateRosterHistory(@NonNull final RosterHistory rosterHistory) {
-        this.rosterHistory = Objects.requireNonNull(rosterHistory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        observedEvents.clear();
-        publicKeyCache.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

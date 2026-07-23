@@ -2,12 +2,12 @@
 package com.hedera.node.app.hapi.fees.usage.token;
 
 import static com.hedera.node.app.hapi.fees.usage.SingletonEstimatorUtils.ESTIMATOR_UTILS;
-
 import com.hedera.node.app.hapi.fees.usage.TxnUsageEstimator;
 import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.TransactionBody;
 
 public class TokenAssociateUsage extends TokenTxnUsage<TokenAssociateUsage> {
+
     private long currentExpiry;
 
     public TokenAssociateUsage(TransactionBody tokenOp, TxnUsageEstimator usageEstimator) {
@@ -15,24 +15,19 @@ public class TokenAssociateUsage extends TokenTxnUsage<TokenAssociateUsage> {
     }
 
     public static TokenAssociateUsage newEstimate(TransactionBody tokenOp, TxnUsageEstimator usageEstimator) {
-        return new TokenAssociateUsage(tokenOp, usageEstimator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     TokenAssociateUsage self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenAssociateUsage givenCurrentExpiry(long expiry) {
-        this.currentExpiry = expiry;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData get() {
-        var op = this.op.getTokenAssociate();
-        addEntityBpt();
-        op.getTokensList().forEach(t -> addEntityBpt());
-        novelRelsLasting(op.getTokensCount(), ESTIMATOR_UTILS.relativeLifetime(this.op, currentExpiry));
-        return usageEstimator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

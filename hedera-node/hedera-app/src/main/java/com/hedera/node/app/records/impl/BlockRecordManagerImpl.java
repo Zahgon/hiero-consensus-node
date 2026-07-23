@@ -17,7 +17,6 @@ import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.quiescence.QuiescenceCommand.DONT_QUIESCE;
 import static org.hiero.consensus.model.quiescence.QuiescenceCommand.QUIESCE;
 import static org.hiero.consensus.platformstate.V0540PlatformStateSchema.PLATFORM_STATE_STATE_ID;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.hapi.block.internal.WrappedRecordFileBlockHashes;
 import com.hedera.hapi.block.stream.BlockItem;
@@ -89,18 +88,21 @@ import org.hiero.consensus.platformstate.WritablePlatformStateStore;
  */
 @Singleton
 public final class BlockRecordManagerImpl implements BlockRecordManager {
+
     private static final Logger logger = LogManager.getLogger(BlockRecordManagerImpl.class);
 
     private static final long NO_BLOCK_SIGNING_REQUESTED = -1L;
+
     private static final BlockRecordManager.Lifecycle NO_OP_BLOCK_LIFECYCLE = new BlockRecordManager.Lifecycle() {
+
         @Override
         public void onOpenBlock(@NonNull final State state) {
-            // No-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onCloseBlock(@NonNull final State state) {
-            // No-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 
@@ -112,12 +114,14 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * setting is computed once at startup and used throughout.
      */
     private final int numBlockHashesToKeepBytes;
+
     /**
      * The number of seconds of consensus time in a block period, from configuration. This is computed based on the
      * {@link BlockRecordStreamConfig#logPeriod()} setting. This setting is computed once at startup and used
      * throughout.
      */
     private final long blockPeriodInSeconds;
+
     /**
      * The stream file producer we are using. This is set once during startup, and used throughout the execution of the
      * node. It would be nice to allow this to be a dynamic property, but it just isn't convenient to do so at this
@@ -126,16 +130,25 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
     private final BlockRecordStreamProducer streamFileProducer;
 
     private final QuiescenceController quiescenceController;
+
     private final QuiescedHeartbeat quiescedHeartbeat;
+
     private final ConfigProvider configProvider;
+
     private final Platform platform;
 
     private final AtomicReference<QuiescenceCommand> lastQuiescenceCommand = new AtomicReference<>(DONT_QUIESCE);
+
     private final StreamMode streamMode;
+
     private final int maxSideCarSizeInBytes;
+
     private final int recordFileVersion;
+
     private final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter;
+
     private final BlockHashSigner blockHashSigner;
+
     private final BlockRecordManager.Lifecycle blockLifecycle;
 
     /**
@@ -144,11 +157,13 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * {@code blockStream.streamWrappedRecordBlocks=true}.
      */
     private final Supplier<BlockItemWriter> wrbWriterSupplier;
+
     /**
      * Cached value of {@code blockStream.streamWrappedRecordBlocks} read at construction time. When true,
      * each completed record block has its WRB items forwarded through {@link #wrbWriterSupplier}.
      */
     private final boolean streamWrbEnabled;
+
     /**
      * Holds the open {@link BlockItemWriter} for each WRB whose header + record-file items have been written
      * but whose {@code BlockFooter} / {@code BlockProof} have not yet been produced. Keyed by block number.
@@ -156,29 +171,34 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * and the block is closed.
      */
     private final Map<Long, BlockItemWriter> openWrbWriters = new ConcurrentHashMap<>();
+
     /**
      * Guards the future returned to callers waiting for all open WRB writers to close.
      */
     private final Object noOpenWrbWritersFutureLock = new Object();
+
     /**
      * A future that completes when no WRB writers are open.
      */
     @Nullable
     private CompletableFuture<Void> noOpenWrbWritersFuture = null;
+
     /**
      * Guards the latest WRB signing submission future.
      */
     private final Object latestBlockSigningFutureLock = new Object();
+
     /**
      * The latest WRB block number for which this node has requested signing.
      */
     private long latestBlockSigningBlockNumber = NO_BLOCK_SIGNING_REQUESTED;
+
     /**
      * A future that completes to the latest requested WRB block number when this node submits its partial signature.
      */
     @NonNull
-    private CompletableFuture<Long> latestBlockSigningFuture =
-            CompletableFuture.completedFuture(NO_BLOCK_SIGNING_REQUESTED);
+    private CompletableFuture<Long> latestBlockSigningFuture = CompletableFuture.completedFuture(NO_BLOCK_SIGNING_REQUESTED);
+
     /**
      * Futures for the legacy record file hashes signed by {@code BlockRecordWriter} close. Keyed by block number.
      * WRB RSA signing waits on these futures so its signature list covers exactly the legacy record file hash.
@@ -186,7 +206,9 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
     private final Map<Long, CompletableFuture<Bytes>> recordFileHashFutures = new ConcurrentHashMap<>();
 
     private Bytes currentBlockStartRunningHash;
+
     private final List<RecordStreamItem> currentBlockRecordStreamItems = new ArrayList<>();
+
     private final List<TransactionSidecarRecord> currentBlockSidecarRecords = new ArrayList<>();
 
     /**
@@ -195,14 +217,17 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * time we finish a provisional block.
      */
     private BlockInfo lastBlockInfo;
+
     /**
      * True when we have completed event recovery. This is not yet implemented properly.
      */
     private boolean eventRecoveryCompleted;
+
     /**
      * Keeps the running history of all previous (wrapped record) block hashes.
      */
     private IncrementalStreamingHasher prevWrappedRecordBlockHashes;
+
     /**
      * The most recent wrapped record block root hash.
      */
@@ -216,30 +241,8 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * @param streamFileProducer The stream file producer
      * @param initTrigger The init trigger
      */
-    public BlockRecordManagerImpl(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final State state,
-            @NonNull final BlockRecordStreamProducer streamFileProducer,
-            @NonNull final QuiescenceController quiescenceController,
-            @NonNull final QuiescedHeartbeat quiescedHeartbeat,
-            @NonNull final Platform platform,
-            @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter,
-            @NonNull final Supplier<BlockItemWriter> wrbWriterSupplier,
-            @NonNull final BlockHashSigner blockHashSigner,
-            @NonNull final InitTrigger initTrigger) {
-        this(
-                configProvider,
-                state,
-                streamFileProducer,
-                quiescenceController,
-                quiescedHeartbeat,
-                platform,
-                wrappedRecordHashesDiskWriter,
-                wrbWriterSupplier,
-                blockHashSigner,
-                initTrigger,
-                null,
-                NO_OP_BLOCK_LIFECYCLE);
+    public BlockRecordManagerImpl(@NonNull final ConfigProvider configProvider, @NonNull final State state, @NonNull final BlockRecordStreamProducer streamFileProducer, @NonNull final QuiescenceController quiescenceController, @NonNull final QuiescedHeartbeat quiescedHeartbeat, @NonNull final Platform platform, @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter, @NonNull final Supplier<BlockItemWriter> wrbWriterSupplier, @NonNull final BlockHashSigner blockHashSigner, @NonNull final InitTrigger initTrigger) {
+        this(configProvider, state, streamFileProducer, quiescenceController, quiescedHeartbeat, platform, wrappedRecordHashesDiskWriter, wrbWriterSupplier, blockHashSigner, initTrigger, null, NO_OP_BLOCK_LIFECYCLE);
     }
 
     /**
@@ -250,19 +253,7 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * @param streamFileProducer The stream file producer
      * @param initTrigger The init trigger
      */
-    public BlockRecordManagerImpl(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final State state,
-            @NonNull final BlockRecordStreamProducer streamFileProducer,
-            @NonNull final QuiescenceController quiescenceController,
-            @NonNull final QuiescedHeartbeat quiescedHeartbeat,
-            @NonNull final Platform platform,
-            @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter,
-            @NonNull final Supplier<BlockItemWriter> wrbWriterSupplier,
-            @NonNull final BlockHashSigner blockHashSigner,
-            @NonNull final InitTrigger initTrigger,
-            @Nullable final WrappedRecordBlockHashMigration.Result migrationResult,
-            @NonNull final BlockRecordManager.Lifecycle blockLifecycle) {
+    public BlockRecordManagerImpl(@NonNull final ConfigProvider configProvider, @NonNull final State state, @NonNull final BlockRecordStreamProducer streamFileProducer, @NonNull final QuiescenceController quiescenceController, @NonNull final QuiescedHeartbeat quiescedHeartbeat, @NonNull final Platform platform, @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter, @NonNull final Supplier<BlockItemWriter> wrbWriterSupplier, @NonNull final BlockHashSigner blockHashSigner, @NonNull final InitTrigger initTrigger, @Nullable final WrappedRecordBlockHashMigration.Result migrationResult, @NonNull final BlockRecordManager.Lifecycle blockLifecycle) {
         this.platform = platform;
         requireNonNull(state);
         this.quiescenceController = requireNonNull(quiescenceController);
@@ -277,18 +268,15 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
         this.streamMode = blockStreamConfig.streamMode();
         this.streamWrbEnabled = blockStreamConfig.streamWrappedRecordBlocks();
-
         // FUTURE: check if we were started in event recover mode and if event recovery needs to be completed before we
         // write any new records to stream
         this.eventRecoveryCompleted = false;
-
         // Get static configuration that is assumed not to change while the node is running
         final var recordStreamConfig = configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class);
         this.blockPeriodInSeconds = recordStreamConfig.logPeriod();
         this.numBlockHashesToKeepBytes = recordStreamConfig.numOfBlockHashesInState() * HASH_SIZE;
         this.maxSideCarSizeInBytes = recordStreamConfig.sidecarMaxSizeMb() * 1024 * 1024;
         this.recordFileVersion = recordStreamConfig.recordFileVersion();
-
         final RunningHashes lastRunningHashes;
         if (initTrigger == InitTrigger.GENESIS) {
             this.lastBlockInfo = GENESIS_BLOCK_INFO;
@@ -302,7 +290,6 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
             lastRunningHashes = runningHashState.get();
             assert lastRunningHashes != null : "Cannot be null, because this state is created at genesis";
         }
-
         // Initialize wrapped record block hash tracking
         if (initTrigger != InitTrigger.GENESIS && liveWritePrevWrappedRecordHashes()) {
             // State only holds finalized wrapped-record values after migration root-hash voting
@@ -322,17 +309,11 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
                 initialIntermediates = migrationResult.wrappedIntermediatePreviousBlockRootHashes();
                 initialLeafCount = migrationResult.wrappedIntermediateBlockRootsLeafCount();
                 seededFromMigration = true;
-                logger.info(
-                        "Seeded live wrapped-record hash chain from migration result" + " (leafCount={}, prevHash={})",
-                        initialLeafCount,
-                        initialPrevHash);
+                logger.info("Seeded live wrapped-record hash chain from migration result" + " (leafCount={}, prevHash={})", initialLeafCount, initialPrevHash);
             }
-            final var intermediateHashes =
-                    initialIntermediates.stream().map(Bytes::toByteArray).toList();
-            this.prevWrappedRecordBlockHashes =
-                    new IncrementalStreamingHasher(sha384DigestOrThrow(), intermediateHashes, initialLeafCount);
+            final var intermediateHashes = initialIntermediates.stream().map(Bytes::toByteArray).toList();
+            this.prevWrappedRecordBlockHashes = new IncrementalStreamingHasher(sha384DigestOrThrow(), intermediateHashes, initialLeafCount);
             this.previousWrappedRecordBlockRootHash = initialPrevHash;
-
             // When a state is saved mid-voting, the migrationWrappedHashes queue in BlockInfo
             // holds per-block (consensusTimestampHash, outputItemsTreeRootHash) entries that the
             // vote handler will replay on top of the migration baseline once voting completes
@@ -344,33 +325,18 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
             if (seededFromMigration && !queuedHashes.isEmpty()) {
                 for (final MigrationWrappedHashes queued : queuedHashes) {
                     final var allPrevBlocksRootHash = Bytes.wrap(this.prevWrappedRecordBlockHashes.computeRootHash());
-                    final var blockRootHash = computeWrappedRecordBlockRootHash(
-                            this.previousWrappedRecordBlockRootHash,
-                            allPrevBlocksRootHash,
-                            WrappedRecordFileBlockHashes.newBuilder()
-                                    .consensusTimestampHash(queued.consensusTimestampHash())
-                                    .outputItemsTreeRootHash(queued.outputItemsTreeRootHash())
-                                    .build());
+                    final var blockRootHash = computeWrappedRecordBlockRootHash(this.previousWrappedRecordBlockRootHash, allPrevBlocksRootHash, WrappedRecordFileBlockHashes.newBuilder().consensusTimestampHash(queued.consensusTimestampHash()).outputItemsTreeRootHash(queued.outputItemsTreeRootHash()).build());
                     this.prevWrappedRecordBlockHashes.addNodeByHash(blockRootHash.toByteArray());
                     this.previousWrappedRecordBlockRootHash = blockRootHash;
                 }
-                logger.info(
-                        "Replayed {} queued migration wrapped-hash entries on live hasher"
-                                + " (final leafCount={}, prevHash={})",
-                        queuedHashes.size(),
-                        this.prevWrappedRecordBlockHashes.leafCount(),
-                        this.previousWrappedRecordBlockRootHash);
+                logger.info("Replayed {} queued migration wrapped-hash entries on live hasher" + " (final leafCount={}, prevHash={})", queuedHashes.size(), this.prevWrappedRecordBlockHashes.leafCount(), this.previousWrappedRecordBlockRootHash);
             }
-            logger.info(
-                    "Persisted live wrapped record block root hash (as of block {}): {}",
-                    this.lastBlockInfo.lastBlockNumber(),
-                    this.previousWrappedRecordBlockRootHash);
+            logger.info("Persisted live wrapped record block root hash (as of block {}): {}", this.lastBlockInfo.lastBlockNumber(), this.previousWrappedRecordBlockRootHash);
         } else if (initTrigger == InitTrigger.GENESIS) {
             // Initialize with empty defaults at genesis
             this.prevWrappedRecordBlockHashes = new IncrementalStreamingHasher(sha384DigestOrThrow(), List.of(), 0);
             this.previousWrappedRecordBlockRootHash = HASH_OF_ZERO;
         }
-
         // Initialize the stream file producer. NOTE, if the producer cannot be initialized, and a random exception is
         // thrown here, then startup of the node will fail. This is the intended behavior. We MUST be able to produce
         // record streams, or there really is no point to running the node!
@@ -379,77 +345,22 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
 
     // =================================================================================================================
     // AutoCloseable implementation
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        try {
-            streamFileProducer.close();
-        } catch (final Exception e) {
-            // This is a fairly serious warning. This basically means we cannot guarantee that some records were
-            // produced. However, since the {@link BlockRecordManager} is a singleton, this close method is only called
-            // when the node is being shutdown anyway.
-            logger.warn("Failed to close streamFileProducer properly", e);
-        }
-        try {
-            wrappedRecordHashesDiskWriter.close();
-        } catch (final Exception e) {
-            logger.warn("Failed to close wrappedRecordHashesDiskWriter properly", e);
-        }
-        // Drain any unfinalized WRB writers so their buffered items are persisted as pending blocks
-        // rather than dropped on shutdown.
-        for (final var entry : openWrbWriters.entrySet()) {
-            try {
-                entry.getValue().flushPendingBlock(PendingProof.DEFAULT);
-            } catch (final Exception e) {
-                logger.warn("Failed to flush pending WRB writer for block {}", entry.getKey(), e);
-            }
-        }
-        clearOpenWrbWriters();
-        recordFileHashFutures.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // BlockRecordManager implementation
-
     @Override
-    public @NonNull CompletableFuture<Void> noOpenWrbWritersFuture() {
-        synchronized (noOpenWrbWritersFutureLock) {
-            if (openWrbWriters.isEmpty()) {
-                logger.debug("noOpenWrbWritersFuture requested with no open WRB writers");
-                return CompletableFuture.completedFuture(null);
-            }
-            if (noOpenWrbWritersFuture == null || noOpenWrbWritersFuture.isDone()) {
-                noOpenWrbWritersFuture = new CompletableFuture<>();
-                logger.debug("Recreated noOpenWrbWritersFuture with open WRB writers {}", openWrbWriters.keySet());
-            }
-            logger.debug(
-                    "noOpenWrbWritersFuture requested; openWrbWriters={}, futureDone={}",
-                    openWrbWriters.keySet(),
-                    noOpenWrbWritersFuture.isDone());
-            return noOpenWrbWritersFuture;
-        }
+    @NonNull
+    public CompletableFuture<Void> noOpenWrbWritersFuture() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean allBlocksSigned() {
-        if (!streamWrbEnabled) {
-            return true;
-        }
-        final long latestBlockNumber;
-        final CompletableFuture<Long> latestSigningFuture;
-        synchronized (latestBlockSigningFutureLock) {
-            latestBlockNumber = latestBlockSigningBlockNumber;
-            latestSigningFuture = latestBlockSigningFuture;
-        }
-        try {
-            return latestSigningFuture.isDone()
-                    && latestSigningFuture.getNow(NO_BLOCK_SIGNING_REQUESTED) == latestBlockNumber;
-        } catch (final CancellationException | CompletionException e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addOpenWrbWriter(final long blockNumber, @NonNull final BlockItemWriter writer) {
@@ -496,153 +407,35 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
 
     @Override
     public boolean willOpenNewBlock(@NonNull final Instant consensusTime, @NonNull final State state) {
-        if (isNoBlockOpen()) {
-            return true;
-        }
-        final var currentBlockPeriod = getBlockPeriod(lastBlockInfo.firstConsTimeOfCurrentBlock());
-        final var newBlockPeriod = getBlockPeriod(consensusTime);
-        if (newBlockPeriod > currentBlockPeriod) {
-            return true;
-        }
-        final var platformState = state.getReadableStates(PlatformStateService.NAME)
-                .<PlatformState>getSingleton(PLATFORM_STATE_STATE_ID)
-                .get();
-        requireNonNull(platformState);
-        return platformState.freezeTime() != null
-                && platformState.freezeTimeOrThrow().equals(platformState.lastFrozenTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public boolean startUserTransaction(@NonNull final Instant consensusTime, @NonNull final State state) {
-        final var platformState = state.getReadableStates(PlatformStateService.NAME)
-                .<PlatformState>getSingleton(PLATFORM_STATE_STATE_ID)
-                .get();
-        requireNonNull(platformState);
-        final var isFirstTransactionAfterFreezeRestart = platformState.freezeTime() != null
-                && platformState.freezeTimeOrThrow().equals(platformState.lastFrozenTime());
-        if (isFirstTransactionAfterFreezeRestart) {
-            new WritablePlatformStateStore(state.getWritableStates(PlatformStateService.NAME)).setFreezeTime(null);
-        }
-        if (isNoBlockOpen() || isFirstTransactionAfterFreezeRestart) {
-            // This is the first transaction of the block, so set both the firstConsTimeOfCurrentBlock
-            // and the current consensus time to now
-            final var now = new Timestamp(consensusTime.getEpochSecond(), consensusTime.getNano());
-            lastBlockInfo = lastBlockInfo
-                    .copyBuilder()
-                    .consTimeOfLastHandledTxn(now)
-                    .firstConsTimeOfCurrentBlock(now)
-                    .build();
-            putLastBlockInfo(state);
-            if (lastBlockInfo.lastBlockNumber() < 0) {
-                streamFileProducer.switchBlocks(-1, 0, consensusTime);
-            } else {
-                streamFileProducer.switchBlocks(
-                        lastBlockInfo.lastBlockNumber(), lastBlockInfo.lastBlockNumber() + 1, consensusTime);
-            }
-            if (writeWrappedRecordFileBlockHashesToDisk() || liveWritePrevWrappedRecordHashes()) {
-                beginTrackingNewBlock(streamFileProducer.getRunningHash());
-            }
-            if (streamMode == RECORDS) {
-                blockLifecycle.onOpenBlock(state);
-                quiescenceController.startingBlock(lastBlockInfo.lastBlockNumber() + 1);
-            }
-
-            final var lastBlockHashBytes = streamFileProducer.getRunningHash();
-            final var justFinishedBlockNumber = lastBlockInfo.lastBlockNumber() + 1;
-            // log end of block if needed
-            if (logger.isDebugEnabled()) {
-                logger.debug(
-                        """
-                                --- BLOCK UPDATE ---
-                                  Finished: #{} (started @ {}) with hash {}
-                                  Starting: #{} @ {}""",
-                        justFinishedBlockNumber,
-                        lastBlockInfo.firstConsTimeOfCurrentBlock(),
-                        new Hash(lastBlockHashBytes, DigestType.SHA_384),
-                        justFinishedBlockNumber + 1,
-                        consensusTime);
-            }
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void appendMigrationWrappedHashes(
-            @NonNull final State state,
-            final long justFinishedBlockNumber,
-            @NonNull final WrappedRecordFileBlockHashes wrappedRecordFileBlockHashes) {
-        final var wrappedHashes = MigrationWrappedHashes.newBuilder()
-                .blockNumber(justFinishedBlockNumber)
-                .consensusTimestampHash(wrappedRecordFileBlockHashes.consensusTimestampHash())
-                .outputItemsTreeRootHash(wrappedRecordFileBlockHashes.outputItemsTreeRootHash())
-                .build();
-        final var blockInfoState =
-                state.getWritableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID);
+    private void appendMigrationWrappedHashes(@NonNull final State state, final long justFinishedBlockNumber, @NonNull final WrappedRecordFileBlockHashes wrappedRecordFileBlockHashes) {
+        final var wrappedHashes = MigrationWrappedHashes.newBuilder().blockNumber(justFinishedBlockNumber).consensusTimestampHash(wrappedRecordFileBlockHashes.consensusTimestampHash()).outputItemsTreeRootHash(wrappedRecordFileBlockHashes.outputItemsTreeRootHash()).build();
+        final var blockInfoState = state.getWritableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID);
         final var blockInfo = requireNonNull(blockInfoState.get());
         final var wrappedHashesList = new ArrayList<>(blockInfo.migrationWrappedHashes());
         wrappedHashesList.add(wrappedHashes);
-        final var updatedBlockInfo = blockInfo
-                .copyBuilder()
-                .migrationWrappedHashes(wrappedHashesList)
-                .build();
+        final var updatedBlockInfo = blockInfo.copyBuilder().migrationWrappedHashes(wrappedHashesList).build();
         blockInfoState.put(updatedBlockInfo);
         lastBlockInfo = updatedBlockInfo;
     }
 
-    /**
-     * Computes the wrapped record block root hash for a single block from its constituent hashes.
-     *
-     * @param previousWrappedRecordBlockRootHash the root hash of the previous wrapped record block
-     * @param allPrevBlocksRootHash the Merkle root of all previous block root hashes
-     * @param entry the wrapped record file block hashes for the current block
-     * @return the computed block root hash
-     */
     @VisibleForTesting
-    public static Bytes computeWrappedRecordBlockRootHash(
-            @NonNull final Bytes previousWrappedRecordBlockRootHash,
-            @NonNull final Bytes allPrevBlocksRootHash,
-            @NonNull final WrappedRecordFileBlockHashes entry) {
-        // Branch 1: previousWrappedRecordBlockRootHash
-        // Branch 2: allPrevBlocksRootHash
-        final Bytes depth5Node1 =
-                BlockImplUtils.hashInternalNode(previousWrappedRecordBlockRootHash, allPrevBlocksRootHash);
-
-        // Branches 3/4 (empty — no state hash or consensus header in wrapped record blocks)
-        @SuppressWarnings("UnnecessaryLocalVariable")
-        final Bytes depth5Node2 = EMPTY_INT_NODE;
-
-        // Branch 5: HASH_OF_ZERO (no inputs tree)
-        // Branch 6: outputItemsTreeRootHash
-        final Bytes outputTreeHash = entry.outputItemsTreeRootHash();
-        final Bytes depth5Node3 = BlockImplUtils.hashInternalNode(HASH_OF_ZERO, outputTreeHash);
-
-        // Branches 7/8 (empty — no state changes or trace data in wrapped record blocks)
-        @SuppressWarnings("UnnecessaryLocalVariable")
-        final Bytes depth5Node4 = EMPTY_INT_NODE;
-
-        // Intermediate depths 4, 3, and 2
-        final Bytes depth4Node1 = BlockImplUtils.hashInternalNode(depth5Node1, depth5Node2);
-        final Bytes depth4Node2 = BlockImplUtils.hashInternalNode(depth5Node3, depth5Node4);
-
-        final Bytes depth3Node1 = BlockImplUtils.hashInternalNode(depth4Node1, depth4Node2);
-
-        final Bytes depth2Node1 = entry.consensusTimestampHash();
-        final Bytes depth2Node2 = BlockImplUtils.hashInternalNodeSingleChild(depth3Node1);
-
-        // Final block root (depth 1)
-        return BlockImplUtils.hashInternalNode(depth2Node1, depth2Node2);
+    public static Bytes computeWrappedRecordBlockRootHash(@NonNull final Bytes previousWrappedRecordBlockRootHash, @NonNull final Bytes allPrevBlocksRootHash, @NonNull final WrappedRecordFileBlockHashes entry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void markMigrationRecordsStreamed() {
-        lastBlockInfo =
-                lastBlockInfo.copyBuilder().migrationRecordsStreamed(true).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void observeRecordFileHash(
-            final long blockNumber, @NonNull final CompletableFuture<Bytes> recordFileHashFuture) {
+    private void observeRecordFileHash(final long blockNumber, @NonNull final CompletableFuture<Bytes> recordFileHashFuture) {
         requireNonNull(recordFileHashFuture);
         if (!streamWrbEnabled) {
             return;
@@ -665,71 +458,25 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         });
     }
 
-    /**
-     * If called, checks if the quiescence command has changed and updates the platform accordingly.
-     * @param state the state to use
-     */
     public void maybeQuiesce(@NonNull final State state) {
-        final var lastCommand = lastQuiescenceCommand.get();
-        final var commandNow = quiescenceController.getQuiescenceStatus();
-        if (commandNow != lastCommand && lastQuiescenceCommand.compareAndSet(lastCommand, commandNow)) {
-            logger.info("Updating quiescence command from {} to {}", lastCommand, commandNow);
-            platform.quiescenceCommand(commandNow);
-            if (commandNow == QUIESCE) {
-                final var config = configProvider.getConfiguration();
-                final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
-                quiescedHeartbeat.start(
-                        blockStreamConfig.quiescedHeartbeatInterval(),
-                        new TctProbe(
-                                blockStreamConfig.maxConsecutiveScheduleSecondsToProbe(),
-                                config.getConfigData(StakingConfig.class).periodMins(),
-                                state));
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void putLastBlockInfo(@NonNull final State state) {
         final var states = state.getWritableStates(BlockRecordService.NAME);
         final var blockInfoState = states.<BlockInfo>getSingleton(BLOCKS_STATE_ID);
-
         final var blockInfoInState = requireNonNull(blockInfoState.get());
         if (blockInfoInState.previewStreamOverwritten()) {
             // If the preview block stream has already been overwritten, preserve the cutover-related fields from state
             // rather than overwriting with in-memory values. This is necessary to preserve the integrity of the cutover
             // process when stream mode is still set to both records and block streams.
-            lastBlockInfo = lastBlockInfo
-                    .copyBuilder()
-                    .previousWrappedRecordBlockRootHash(blockInfoInState.previousWrappedRecordBlockRootHash())
-                    .wrappedIntermediatePreviousBlockRootHashes(
-                            blockInfoInState.wrappedIntermediatePreviousBlockRootHashes())
-                    .wrappedIntermediateBlockRootsLeafCount(blockInfoInState.wrappedIntermediateBlockRootsLeafCount())
-                    .previewStreamOverwritten(blockInfoInState.previewStreamOverwritten())
-                    .build();
+            lastBlockInfo = lastBlockInfo.copyBuilder().previousWrappedRecordBlockRootHash(blockInfoInState.previousWrappedRecordBlockRootHash()).wrappedIntermediatePreviousBlockRootHashes(blockInfoInState.wrappedIntermediatePreviousBlockRootHashes()).wrappedIntermediateBlockRootsLeafCount(blockInfoInState.wrappedIntermediateBlockRootsLeafCount()).previewStreamOverwritten(blockInfoInState.previewStreamOverwritten()).build();
         }
-
         blockInfoState.put(lastBlockInfo);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public void endUserTransaction(
-            @NonNull final Stream<SingleTransactionRecord> recordStreamItems, @NonNull final State state) {
-        // check if we need to run event recovery before we can write any new records to stream
-        if (!this.eventRecoveryCompleted) {
-            // FUTURE create event recovery class and call it here. Should this be in startUserTransaction()?
-            this.eventRecoveryCompleted = true;
-        }
-        if (writeWrappedRecordFileBlockHashesToDisk() || liveWritePrevWrappedRecordHashes()) {
-            final var items = recordStreamItems.toList();
-            for (final var item : items) {
-                currentBlockRecordStreamItems.add(new RecordStreamItem(item.transaction(), item.transactionRecord()));
-                currentBlockSidecarRecords.addAll(item.transactionSidecarRecords());
-            }
-            streamFileProducer.writeRecordStreamItems(items.stream());
-        } else {
-            streamFileProducer.writeRecordStreamItems(recordStreamItems);
-        }
+    public void endUserTransaction(@NonNull final Stream<SingleTransactionRecord> recordStreamItems, @NonNull final State state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void beginTrackingNewBlock(@NonNull final Bytes startRunningHash) {
@@ -738,13 +485,9 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         this.currentBlockSidecarRecords.clear();
     }
 
-    private void appendWrappedRecordFileBlockHashesToDisk(
-            final long justFinishedBlockNumber,
-            @NonNull final Timestamp justFinishedBlockCreationTime,
-            @NonNull final Bytes endRunningHash) {
+    private void appendWrappedRecordFileBlockHashesToDisk(final long justFinishedBlockNumber, @NonNull final Timestamp justFinishedBlockCreationTime, @NonNull final Bytes endRunningHash) {
         try {
-            final var input = buildWrappedBlockHashesInput(
-                    justFinishedBlockNumber, justFinishedBlockCreationTime, endRunningHash);
+            final var input = buildWrappedBlockHashesInput(justFinishedBlockNumber, justFinishedBlockCreationTime, endRunningHash);
             wrappedRecordHashesDiskWriter.appendAsync(input);
         } catch (Exception e) {
             logger.warn("Failed to append wrapped record-file block hashes to disk", e);
@@ -755,22 +498,12 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * Builds a {@link WrappedRecordFileBlockHashesComputationInput} snapshot from the current
      * in-memory block state and configuration.
      */
-    private WrappedRecordFileBlockHashesComputationInput buildWrappedBlockHashesInput(
-            final long blockNumber, @NonNull final Timestamp blockCreationTime, @NonNull final Bytes endRunningHash) {
+    private WrappedRecordFileBlockHashesComputationInput buildWrappedBlockHashesInput(final long blockNumber, @NonNull final Timestamp blockCreationTime, @NonNull final Bytes endRunningHash) {
         final var cfg = configProvider.getConfiguration();
         final var cfgServicesVersion = cfg.getConfigData(VersionConfig.class).servicesVersion();
         final var cfgConfigVersion = cfg.getConfigData(HederaConfig.class).configVersion();
-        final var hapiProtoVersion =
-                cfgServicesVersion.copyBuilder().build("" + cfgConfigVersion).build();
-        return new WrappedRecordFileBlockHashesComputationInput(
-                blockNumber,
-                blockCreationTime,
-                hapiProtoVersion,
-                currentBlockStartRunningHash,
-                endRunningHash,
-                List.copyOf(currentBlockRecordStreamItems),
-                List.copyOf(currentBlockSidecarRecords),
-                maxSideCarSizeInBytes);
+        final var hapiProtoVersion = cfgServicesVersion.copyBuilder().build("" + cfgConfigVersion).build();
+        return new WrappedRecordFileBlockHashesComputationInput(blockNumber, blockCreationTime, hapiProtoVersion, currentBlockStartRunningHash, endRunningHash, List.copyOf(currentBlockRecordStreamItems), List.copyOf(currentBlockSidecarRecords), maxSideCarSizeInBytes);
     }
 
     /**
@@ -778,34 +511,23 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * and updates the running {@link #prevWrappedRecordBlockHashes} hasher and
      * {@link #previousWrappedRecordBlockRootHash}.
      */
-    private @Nullable WrappedRecordFileBlockHashes updateWrappedBlockHashes(
-            final long justFinishedBlockNumber,
-            @NonNull final Timestamp justFinishedBlockCreationTime,
-            @NonNull final Bytes endRunningHash) {
+    @Nullable
+    private WrappedRecordFileBlockHashes updateWrappedBlockHashes(final long justFinishedBlockNumber, @NonNull final Timestamp justFinishedBlockCreationTime, @NonNull final Bytes endRunningHash) {
         if (currentBlockRecordStreamItems.isEmpty()) {
-            logger.info(
-                    "Skipping live wrapped record block hash computation for block {} because recordStreamItems is empty",
-                    justFinishedBlockNumber);
+            logger.info("Skipping live wrapped record block hash computation for block {} because recordStreamItems is empty", justFinishedBlockNumber);
             return null;
         }
-
-        final var input =
-                buildWrappedBlockHashesInput(justFinishedBlockNumber, justFinishedBlockCreationTime, endRunningHash);
+        final var input = buildWrappedBlockHashesInput(justFinishedBlockNumber, justFinishedBlockCreationTime, endRunningHash);
         final var result = WrappedRecordFileBlockHashesCalculator.computeWithItems(input);
         final var entry = result.hashes();
-
         final Bytes previousBlockRootHash = requireNonNull(previousWrappedRecordBlockRootHash);
         // Compute the all-previous-blocks root hash from the hasher BEFORE adding this block
         final Bytes allPrevBlocksRootHash = Bytes.wrap(prevWrappedRecordBlockHashes.computeRootHash());
-
         // Compute the wrapped record block root hash for this block
-        final Bytes blockRootHash =
-                computeWrappedRecordBlockRootHash(previousBlockRootHash, allPrevBlocksRootHash, entry);
-
+        final Bytes blockRootHash = computeWrappedRecordBlockRootHash(previousBlockRootHash, allPrevBlocksRootHash, entry);
         // Update running state: add this block's root hash as a leaf to the streaming hasher
         prevWrappedRecordBlockHashes.addNodeByHash(requireNonNull(blockRootHash).toByteArray());
         previousWrappedRecordBlockRootHash = requireNonNull(blockRootHash);
-
         // If enabled, forward the WRB items to a GrpcBlockItemWriter so they reach the BlockBufferService
         // and onward to block nodes. The block is left open until the RSA signature-list future can complete
         // it with a BlockFooter and BlockProof.
@@ -816,12 +538,10 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
                 writer.writePbjItem(result.headerItem());
                 writer.writePbjItem(result.recordFileItem());
                 addOpenWrbWriter(justFinishedBlockNumber, writer);
-                signAndCloseWrbAsync(
-                        justFinishedBlockNumber, blockRootHash, previousBlockRootHash, allPrevBlocksRootHash);
+                signAndCloseWrbAsync(justFinishedBlockNumber, blockRootHash, previousBlockRootHash, allPrevBlocksRootHash);
             } catch (final RuntimeException e) {
                 // Never let WRB streaming failures take down record-stream production
-                logger.warn(
-                        "Failed to forward WRB items for block {} to block item writer", justFinishedBlockNumber, e);
+                logger.warn("Failed to forward WRB items for block {} to block item writer", justFinishedBlockNumber, e);
             }
         }
         return entry;
@@ -831,38 +551,20 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * Initiates signing process over the legacy record file hash and, once enough signatures are gathered,
      * closes the WRB block with a footer and {@link SignedRecordFileProof}.
      */
-    private void signAndCloseWrbAsync(
-            final long blockNumber,
-            @NonNull final Bytes blockRootHash,
-            @NonNull final Bytes previousBlockRootHash,
-            @NonNull final Bytes allPrevBlocksRootHash) {
+    private void signAndCloseWrbAsync(final long blockNumber, @NonNull final Bytes blockRootHash, @NonNull final Bytes previousBlockRootHash, @NonNull final Bytes allPrevBlocksRootHash) {
         requireNonNull(blockRootHash);
         requireNonNull(previousBlockRootHash);
         requireNonNull(allPrevBlocksRootHash);
-        final var recordFileHashFuture =
-                recordFileHashFutures.computeIfAbsent(blockNumber, ignore -> new CompletableFuture<>());
-        final var signingAttemptFuture = recordFileHashFuture
-                .whenComplete((ignore, t) -> recordFileHashFutures.remove(blockNumber, recordFileHashFuture))
-                .thenApply(recordFileHash -> requestRecordFileSignatureList(blockNumber, recordFileHash));
-        trackLatestBlockSigningFuture(
-                blockNumber, signingAttemptFuture.thenCompose(BlockHashSigner.Attempt::submissionFuture));
-        signingAttemptFuture
-                .thenCompose(BlockHashSigner.Attempt::signatureFuture)
-                .thenAcceptAsync(serializedRosterSignatures -> finishWrappedRecordBlockWithSignatureList(
-                        blockNumber,
-                        blockRootHash,
-                        previousBlockRootHash,
-                        allPrevBlocksRootHash,
-                        serializedRosterSignatures))
-                .exceptionally(t -> {
-                    logger.warn(
-                            "Unhandled exception while signing WRB block #{} after record file close", blockNumber, t);
-                    return null;
-                });
+        final var recordFileHashFuture = recordFileHashFutures.computeIfAbsent(blockNumber, ignore -> new CompletableFuture<>());
+        final var signingAttemptFuture = recordFileHashFuture.whenComplete((ignore, t) -> recordFileHashFutures.remove(blockNumber, recordFileHashFuture)).thenApply(recordFileHash -> requestRecordFileSignatureList(blockNumber, recordFileHash));
+        trackLatestBlockSigningFuture(blockNumber, signingAttemptFuture.thenCompose(BlockHashSigner.Attempt::submissionFuture));
+        signingAttemptFuture.thenCompose(BlockHashSigner.Attempt::signatureFuture).thenAcceptAsync(serializedRosterSignatures -> finishWrappedRecordBlockWithSignatureList(blockNumber, blockRootHash, previousBlockRootHash, allPrevBlocksRootHash, serializedRosterSignatures)).exceptionally(t -> {
+            logger.warn("Unhandled exception while signing WRB block #{} after record file close", blockNumber, t);
+            return null;
+        });
     }
 
-    private void trackLatestBlockSigningFuture(
-            final long blockNumber, @NonNull final CompletableFuture<Void> submissionFuture) {
+    private void trackLatestBlockSigningFuture(final long blockNumber, @NonNull final CompletableFuture<Void> submissionFuture) {
         requireNonNull(submissionFuture);
         synchronized (latestBlockSigningFutureLock) {
             latestBlockSigningBlockNumber = blockNumber;
@@ -870,42 +572,25 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         }
     }
 
-    private BlockHashSigner.Attempt requestRecordFileSignatureList(
-            final long blockNumber, @NonNull final Bytes recordFileHash) {
+    private BlockHashSigner.Attempt requestRecordFileSignatureList(final long blockNumber, @NonNull final Bytes recordFileHash) {
         requireNonNull(recordFileHash);
         try {
             return blockHashSigner.sign(recordFileHash, LIST_OF_PARTIAL_SIGNATURES);
         } catch (final RuntimeException e) {
-            logger.warn(
-                    "Failed to request RSA signature list for WRB block #{} with record file hash {}",
-                    blockNumber,
-                    recordFileHash,
-                    e);
+            logger.warn("Failed to request RSA signature list for WRB block #{} with record file hash {}", blockNumber, recordFileHash, e);
             final CompletableFuture<Bytes> signatureFuture = CompletableFuture.failedFuture(e);
             final CompletableFuture<Void> submissionFuture = CompletableFuture.failedFuture(e);
             return new BlockHashSigner.Attempt(null, null, signatureFuture, submissionFuture);
         }
     }
 
-    private void finishWrappedRecordBlockWithSignatureList(
-            final long blockNumber,
-            @NonNull final Bytes blockRootHash,
-            @NonNull final Bytes previousBlockRootHash,
-            @NonNull final Bytes allPrevBlocksRootHash,
-            @NonNull final Bytes serializedRosterSignatures) {
+    private void finishWrappedRecordBlockWithSignatureList(final long blockNumber, @NonNull final Bytes blockRootHash, @NonNull final Bytes previousBlockRootHash, @NonNull final Bytes allPrevBlocksRootHash, @NonNull final Bytes serializedRosterSignatures) {
         final var writer = openWrbWriters.get(blockNumber);
         if (writer == null) {
-            logger.debug(
-                    "Ignoring RSA signature list for already finalized WRB block #{} with hash {}",
-                    blockNumber,
-                    blockRootHash);
+            logger.debug("Ignoring RSA signature list for already finalized WRB block #{} with hash {}", blockNumber, blockRootHash);
             return;
         }
-        final var footer = BlockFooter.newBuilder()
-                .previousBlockRootHash(previousBlockRootHash)
-                .rootHashOfAllBlockHashesTree(allPrevBlocksRootHash)
-                .startOfBlockStateRootHash(HASH_OF_ZERO)
-                .build();
+        final var footer = BlockFooter.newBuilder().previousBlockRootHash(previousBlockRootHash).rootHashOfAllBlockHashesTree(allPrevBlocksRootHash).startOfBlockStateRootHash(HASH_OF_ZERO).build();
         final var footerItem = BlockItem.newBuilder().blockFooter(footer).build();
         writer.writePbjItem(footerItem);
         final var proofItem = signedRecordFileProofItem(blockNumber, serializedRosterSignatures);
@@ -914,8 +599,7 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         removeOpenWrbWriter(blockNumber, writer);
     }
 
-    private BlockItem signedRecordFileProofItem(
-            final long blockNumber, @NonNull final Bytes serializedRosterSignatures) {
+    private BlockItem signedRecordFileProofItem(final long blockNumber, @NonNull final Bytes serializedRosterSignatures) {
         requireNonNull(serializedRosterSignatures);
         final RosterSignatures rosterSignatures;
         try {
@@ -923,106 +607,22 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         } catch (final ParseException e) {
             throw new CompletionException("Unable to parse RSA signature list for WRB block #" + blockNumber, e);
         }
-        final var recordFileSignatures = rosterSignatures.nodeSignatures().stream()
-                .map(nodeSignature -> new RecordFileSignature(nodeSignature.nodeSignature(), nodeSignature.nodeId()))
-                .toList();
+        final var recordFileSignatures = rosterSignatures.nodeSignatures().stream().map(nodeSignature -> new RecordFileSignature(nodeSignature.nodeSignature(), nodeSignature.nodeId())).toList();
         final var signedRecordFileProof = new SignedRecordFileProof(recordFileVersion, recordFileSignatures);
-        final var proof = BlockProof.newBuilder()
-                .block(blockNumber)
-                .signedRecordFileProof(signedRecordFileProof)
-                .build();
+        final var proof = BlockProof.newBuilder().block(blockNumber).signedRecordFileProof(signedRecordFileProof).build();
         return BlockItem.newBuilder().blockProof(proof).build();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void endRound(@NonNull final State state) {
-        // We get the latest running hash from the StreamFileProducer blocking if needed for it to be computed.
-        final var currentRunningHash = streamFileProducer.getRunningHash();
-        // Update running hashes in state with the latest running hash and the previous 3 running hashes.
-        final var states = state.getWritableStates(BlockRecordService.NAME);
-        final var runningHashesState = states.<RunningHashes>getSingleton(RUNNING_HASHES_STATE_ID);
-        final var existingRunningHashes = runningHashesState.get();
-        assert existingRunningHashes != null : "This cannot be null because genesis migration sets it";
-        final var runningHashes = new RunningHashes(
-                currentRunningHash,
-                existingRunningHashes.nMinus1RunningHash(),
-                existingRunningHashes.nMinus2RunningHash(),
-                existingRunningHashes.nMinus3RunningHash());
-        runningHashesState.put(runningHashes);
-        // Commit the changes to the merkle tree.
-        ((WritableSingletonStateBase<RunningHashes>) runningHashesState).commit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void closeCurrentRecordFileIfOpen(@NonNull final State state) {
-        requireNonNull(state);
-        if (isNoBlockOpen()) {
-            return;
-        }
-
-        final var hashOfJustFinishedBlock = streamFileProducer.getRunningHash();
-        final var closedBlockNo = lastBlockInfo.lastBlockNumber() + 1;
-        final var justFinishedBlockCreationTime = lastBlockInfo.firstConsTimeOfCurrentBlockOrThrow();
-
-        Bytes wrappedRecordBlockRootHash = lastBlockInfo.previousWrappedRecordBlockRootHash();
-        List<Bytes> wrappedIntermediateHashes = lastBlockInfo.wrappedIntermediatePreviousBlockRootHashes();
-        long wrappedIntermediateLeafCount = lastBlockInfo.wrappedIntermediateBlockRootsLeafCount();
-        final var votingComplete = migrationRootHashVotingComplete(state);
-        final var queueingEnabled = migrationRootHashVotingQueueingEnabled(state, closedBlockNo);
-
-        if (currentBlockStartRunningHash != null) {
-            if ((votingBlockNumInitialized() || votingComplete) && liveWritePrevWrappedRecordHashes()) {
-                final var wrappedRecordFileBlockHashes =
-                        updateWrappedBlockHashes(closedBlockNo, justFinishedBlockCreationTime, hashOfJustFinishedBlock);
-                if (wrappedRecordFileBlockHashes != null && queueingEnabled) {
-                    appendMigrationWrappedHashes(state, closedBlockNo, wrappedRecordFileBlockHashes);
-                }
-                if (votingComplete) {
-                    wrappedRecordBlockRootHash = previousWrappedRecordBlockRootHash;
-                    wrappedIntermediateHashes = prevWrappedRecordBlockHashes.intermediateHashingState();
-                    wrappedIntermediateLeafCount = prevWrappedRecordBlockHashes.leafCount();
-                }
-            }
-            if (writeWrappedRecordFileBlockHashesToDisk()) {
-                appendWrappedRecordFileBlockHashesToDisk(
-                        closedBlockNo, justFinishedBlockCreationTime, hashOfJustFinishedBlock);
-            }
-        } else if (liveWritePrevWrappedRecordHashes() && votingComplete) {
-            wrappedRecordBlockRootHash = previousWrappedRecordBlockRootHash;
-            wrappedIntermediateHashes = prevWrappedRecordBlockHashes.intermediateHashingState();
-            wrappedIntermediateLeafCount = prevWrappedRecordBlockHashes.leafCount();
-        }
-
-        if (streamMode == RECORDS) {
-            blockLifecycle.onCloseBlock(state);
-        }
-        final var recordFileHashFuture = streamFileProducer.finishCurrentBlock();
-        observeRecordFileHash(closedBlockNo, recordFileHashFuture);
-        if (streamMode == RECORDS) {
-            quiescenceController.finishHandlingInProgressBlock();
-            // All no-ops below if quiescence is disabled.
-            final var nextBlockNo = closedBlockNo + 1;
-            if (quiescenceController.switchTracker(nextBlockNo)) {
-                // There is no asynchronous signing concept in the record stream, do it now.
-                quiescenceController.blockFullySigned(nextBlockNo - 1);
-            }
-        }
-        currentBlockStartRunningHash = null;
-        currentBlockRecordStreamItems.clear();
-        currentBlockSidecarRecords.clear();
-
-        final var updatedInfo = infoOfJustFinishedWithoutOpening(
-                lastBlockInfo,
-                closedBlockNo,
-                hashOfJustFinishedBlock,
-                wrappedRecordBlockRootHash,
-                wrappedIntermediateHashes,
-                wrappedIntermediateLeafCount);
-        updateBlockInfo(updatedInfo, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Indicates whether there is currently no open block.
      *
@@ -1035,182 +635,98 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         return EPOCH.equals(lastBlockInfo.firstConsTimeOfCurrentBlock());
     }
 
-    /**
-     * Returns {@code true} when there is no open block, or when the current block is closed because
-     * {@code roundConsensusTimestamp >= firstConsTimeOfCurrentBlock + logPeriod}; otherwise returns
-     * {@code false} and leaves the current block open.
-     */
     @Override
-    public boolean closeCurrentRecordFileIfConsTimeElapsed(
-            @NonNull final State state, @NonNull final Instant roundConsensusTimestamp) {
-        requireNonNull(state);
-        requireNonNull(roundConsensusTimestamp);
-        if (isNoBlockOpen()) {
-            return true;
-        }
-        final var firstConsTime = asInstant(lastBlockInfo.firstConsTimeOfCurrentBlockOrThrow());
-        if (!roundConsensusTimestamp.isBefore(firstConsTime.plusSeconds(configProvider
-                .getConfiguration()
-                .getConfigData(BlockRecordStreamConfig.class)
-                .logPeriod()))) {
-            closeCurrentRecordFileIfOpen(state);
-            return true;
-        }
-        return false;
+    public boolean closeCurrentRecordFileIfConsTimeElapsed(@NonNull final State state, @NonNull final Instant roundConsensusTimestamp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long lastBlockNo() {
-        return lastBlockInfo.lastBlockNumber();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Instant firstConsTimeOfLastBlock() {
-        return BlockRecordInfoUtils.firstConsTimeOfLastBlock(lastBlockInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Bytes getRunningHash() {
-        return streamFileProducer.getRunningHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     public Bytes lastBlockHash() {
-        return BlockRecordInfoUtils.lastBlockHash(lastBlockInfo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean votingBlockNumInitialized() {
-        return configProvider
-                        .getConfiguration()
-                        .getConfigData(BlockStreamJumpstartConfig.class)
-                        .blockNum()
-                > 0L;
+        return configProvider.getConfiguration().getConfigData(BlockStreamJumpstartConfig.class).blockNum() > 0L;
     }
+
     // ========================================================================================================
     // Running Hash Getter Methods
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Bytes prngSeed() {
-        return streamFileProducer.getNMinus3RunningHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ========================================================================================================
     // BlockRecordInfo Implementation
-
     @Override
     public long blockNo() {
-        return lastBlockInfo.lastBlockNumber() + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Instant consTimeOfLastHandledTxn() {
-        final var lastHandledTxn = lastBlockInfo.consTimeOfLastHandledTxn();
-        return lastHandledTxn != null
-                ? Instant.ofEpochSecond(lastHandledTxn.seconds(), lastHandledTxn.nanos())
-                : Instant.EPOCH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Timestamp blockTimestamp() {
-        return lastBlockInfo.firstConsTimeOfCurrentBlockOrThrow();
+    @NonNull
+    public Timestamp blockTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Bytes blockHashByBlockNumber(final long blockNo) {
-        return BlockRecordInfoUtils.blockHashByBlockNumber(lastBlockInfo, blockNo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setLastTopLevelTime(@NonNull final Instant consensusTime, @NonNull final State state) {
-        final var now = asTimestamp(consensusTime);
-        final var builder =
-                this.lastBlockInfo.copyBuilder().consTimeOfLastHandledTxn(now).lastUsedConsTime(now);
-        updateBlockInfo(builder.build(), state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLastUsedConsensusTime(@NonNull Instant consensusTime, @NonNull State state) {
-        requireNonNull(consensusTime);
-        requireNonNull(state);
-        final var newBlockInfo = new BlockInfo(
-                lastBlockInfo.lastBlockNumber(),
-                lastBlockInfo.firstConsTimeOfLastBlock(),
-                lastBlockInfo.blockHashes(),
-                lastBlockInfo.consTimeOfLastHandledTxn(),
-                lastBlockInfo.migrationRecordsStreamed(),
-                lastBlockInfo.firstConsTimeOfCurrentBlock(),
-                asTimestamp(consensusTime),
-                lastBlockInfo.lastIntervalProcessTime(),
-                lastBlockInfo.previousWrappedRecordBlockRootHash(),
-                lastBlockInfo.wrappedIntermediatePreviousBlockRootHashes(),
-                lastBlockInfo.wrappedIntermediateBlockRootsLeafCount(),
-                lastBlockInfo.votingComplete(),
-                lastBlockInfo.votingCompletionDeadlineBlockNumber(),
-                lastBlockInfo.migrationRootHashVotes(),
-                lastBlockInfo.migrationWrappedHashes(),
-                lastBlockInfo.previewStreamOverwritten());
-        updateBlockInfo(newBlockInfo, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Instant lastUsedConsensusTime() {
-        return lastBlockInfo.hasLastUsedConsTime() ? asInstant(lastBlockInfo.lastUsedConsTimeOrThrow()) : Instant.EPOCH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLastIntervalProcessTime(@NonNull Instant lastIntervalProcessTime, @NonNull final State state) {
-        requireNonNull(lastIntervalProcessTime);
-        requireNonNull(state);
-        final var newBlockInfo = lastBlockInfo
-                .copyBuilder()
-                .lastIntervalProcessTime(asTimestamp(lastIntervalProcessTime))
-                .build();
-        updateBlockInfo(newBlockInfo, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Instant lastIntervalProcessTime() {
-        return lastBlockInfo.hasLastIntervalProcessTime()
-                ? asInstant(lastBlockInfo.lastIntervalProcessTimeOrThrow())
-                : Instant.EPOCH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the consensus time of the last handled transaction is the default value. This is
-     * used to determine if migration records should be streamed
-     *
-     * @param blockInfo the block info object to test
-     * @return true if the given block info has a last handled transaction time that is considered a
-     * 'default' or 'unset' value, false otherwise.
-     */
     public static boolean isDefaultConsTimeOfLastHandledTxn(@Nullable final BlockInfo blockInfo) {
-        if (blockInfo == null || blockInfo.consTimeOfLastHandledTxn() == null) {
-            return true;
-        }
-
-        // If there is a value, it is considered a 'default' value unless it is after Instant.EPOCH
-        var inst = Instant.ofEpochSecond(
-                blockInfo.consTimeOfLastHandledTxn().seconds(),
-                blockInfo.consTimeOfLastHandledTxn().nanos());
-        return !inst.isAfter(Instant.EPOCH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ========================================================================================================
     // Private Methods
-
     /**
      * Get the block period from consensus timestamp. Based on
      * {@link LinkedObjectStreamUtilities#getPeriod(Instant, long)} but updated to work on {@link Instant}.
@@ -1219,12 +735,14 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * @return The block period from epoch the consensus timestamp is in
      */
     private long getBlockPeriod(@Nullable final Instant consensusTimestamp) {
-        if (consensusTimestamp == null) return 0;
+        if (consensusTimestamp == null)
+            return 0;
         return consensusTimestamp.getEpochSecond() / blockPeriodInSeconds;
     }
 
     private long getBlockPeriod(@Nullable final Timestamp consensusTimestamp) {
-        if (consensusTimestamp == null) return 0;
+        if (consensusTimestamp == null)
+            return 0;
         return consensusTimestamp.seconds() / blockPeriodInSeconds;
     }
 
@@ -1236,14 +754,7 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
      * @param justFinishedBlockNumber The new block number
      * @param hashOfJustFinishedBlock The new block hash
      */
-    private BlockInfo infoOfJustFinished(
-            @NonNull final BlockInfo lastBlockInfo,
-            final long justFinishedBlockNumber,
-            @NonNull final Bytes hashOfJustFinishedBlock,
-            @NonNull final Instant currentBlockFirstTransactionTime,
-            @NonNull final Bytes wrappedRecordBlockRootHash,
-            @NonNull final List<Bytes> wrappedIntermediateHashes,
-            final long wrappedIntermediateLeafCount) {
+    private BlockInfo infoOfJustFinished(@NonNull final BlockInfo lastBlockInfo, final long justFinishedBlockNumber, @NonNull final Bytes hashOfJustFinishedBlock, @NonNull final Instant currentBlockFirstTransactionTime, @NonNull final Bytes wrappedRecordBlockRootHash, @NonNull final List<Bytes> wrappedIntermediateHashes, final long wrappedIntermediateLeafCount) {
         // compute new block hashes bytes
         final byte[] blockHashesBytes = lastBlockInfo.blockHashes().toByteArray();
         byte[] newBlockHashesBytes;
@@ -1255,38 +766,16 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         } else {
             // shift bytes left by HASH_SIZE and then set new hash bytes to at end HASH_SIZE bytes
             newBlockHashesBytes = blockHashesBytes;
-            System.arraycopy(
-                    newBlockHashesBytes, HASH_SIZE, newBlockHashesBytes, 0, newBlockHashesBytes.length - HASH_SIZE);
+            System.arraycopy(newBlockHashesBytes, HASH_SIZE, newBlockHashesBytes, 0, newBlockHashesBytes.length - HASH_SIZE);
             hashOfJustFinishedBlock.getBytes(0, newBlockHashesBytes, newBlockHashesBytes.length - HASH_SIZE, HASH_SIZE);
         }
-        return new BlockInfo(
-                justFinishedBlockNumber,
-                lastBlockInfo.firstConsTimeOfCurrentBlock(),
-                Bytes.wrap(newBlockHashesBytes),
-                lastBlockInfo.consTimeOfLastHandledTxn(),
-                lastBlockInfo.migrationRecordsStreamed(),
-                new Timestamp(
-                        currentBlockFirstTransactionTime.getEpochSecond(), currentBlockFirstTransactionTime.getNano()),
-                lastBlockInfo.lastUsedConsTime(),
-                lastBlockInfo.lastIntervalProcessTime(),
-                wrappedRecordBlockRootHash,
-                wrappedIntermediateHashes,
-                wrappedIntermediateLeafCount,
-                lastBlockInfo.votingComplete(),
-                lastBlockInfo.votingCompletionDeadlineBlockNumber(),
-                lastBlockInfo.migrationRootHashVotes(),
-                lastBlockInfo.migrationWrappedHashes(),
-                lastBlockInfo.previewStreamOverwritten());
+        return new BlockInfo(justFinishedBlockNumber, lastBlockInfo.firstConsTimeOfCurrentBlock(), Bytes.wrap(newBlockHashesBytes), lastBlockInfo.consTimeOfLastHandledTxn(), lastBlockInfo.migrationRecordsStreamed(), new Timestamp(currentBlockFirstTransactionTime.getEpochSecond(), currentBlockFirstTransactionTime.getNano()), lastBlockInfo.lastUsedConsTime(), lastBlockInfo.lastIntervalProcessTime(), wrappedRecordBlockRootHash, wrappedIntermediateHashes, wrappedIntermediateLeafCount, lastBlockInfo.votingComplete(), lastBlockInfo.votingCompletionDeadlineBlockNumber(), lastBlockInfo.migrationRootHashVotes(), lastBlockInfo.migrationWrappedHashes(), lastBlockInfo.previewStreamOverwritten());
     }
 
-    /** Produces a {@code BlockInfo} object containing the information of the last closed block, but without updating other properties that imply a new block has opened */
-    private BlockInfo infoOfJustFinishedWithoutOpening(
-            @NonNull final BlockInfo lastBlockInfo,
-            final long justFinishedBlockNumber,
-            @NonNull final Bytes hashOfJustFinishedBlock,
-            @NonNull final Bytes wrappedRecordBlockRootHash,
-            @NonNull final List<Bytes> wrappedIntermediateHashes,
-            final long wrappedIntermediateLeafCount) {
+    /**
+     * Produces a {@code BlockInfo} object containing the information of the last closed block, but without updating other properties that imply a new block has opened
+     */
+    private BlockInfo infoOfJustFinishedWithoutOpening(@NonNull final BlockInfo lastBlockInfo, final long justFinishedBlockNumber, @NonNull final Bytes hashOfJustFinishedBlock, @NonNull final Bytes wrappedRecordBlockRootHash, @NonNull final List<Bytes> wrappedIntermediateHashes, final long wrappedIntermediateLeafCount) {
         final byte[] blockHashesBytes = lastBlockInfo.blockHashes().toByteArray();
         byte[] newBlockHashesBytes;
         if (blockHashesBytes.length < numBlockHashesToKeepBytes) {
@@ -1295,27 +784,10 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
             hashOfJustFinishedBlock.getBytes(0, newBlockHashesBytes, newBlockHashesBytes.length - HASH_SIZE, HASH_SIZE);
         } else {
             newBlockHashesBytes = blockHashesBytes;
-            System.arraycopy(
-                    newBlockHashesBytes, HASH_SIZE, newBlockHashesBytes, 0, newBlockHashesBytes.length - HASH_SIZE);
+            System.arraycopy(newBlockHashesBytes, HASH_SIZE, newBlockHashesBytes, 0, newBlockHashesBytes.length - HASH_SIZE);
             hashOfJustFinishedBlock.getBytes(0, newBlockHashesBytes, newBlockHashesBytes.length - HASH_SIZE, HASH_SIZE);
         }
-        return new BlockInfo(
-                justFinishedBlockNumber,
-                lastBlockInfo.firstConsTimeOfCurrentBlock(),
-                Bytes.wrap(newBlockHashesBytes),
-                lastBlockInfo.consTimeOfLastHandledTxn(),
-                lastBlockInfo.migrationRecordsStreamed(),
-                EPOCH,
-                lastBlockInfo.lastUsedConsTime(),
-                lastBlockInfo.lastIntervalProcessTime(),
-                wrappedRecordBlockRootHash,
-                wrappedIntermediateHashes,
-                wrappedIntermediateLeafCount,
-                lastBlockInfo.votingComplete(),
-                lastBlockInfo.votingCompletionDeadlineBlockNumber(),
-                lastBlockInfo.migrationRootHashVotes(),
-                lastBlockInfo.migrationWrappedHashes(),
-                lastBlockInfo.previewStreamOverwritten());
+        return new BlockInfo(justFinishedBlockNumber, lastBlockInfo.firstConsTimeOfCurrentBlock(), Bytes.wrap(newBlockHashesBytes), lastBlockInfo.consTimeOfLastHandledTxn(), lastBlockInfo.migrationRecordsStreamed(), EPOCH, lastBlockInfo.lastUsedConsTime(), lastBlockInfo.lastIntervalProcessTime(), wrappedRecordBlockRootHash, wrappedIntermediateHashes, wrappedIntermediateLeafCount, lastBlockInfo.votingComplete(), lastBlockInfo.votingCompletionDeadlineBlockNumber(), lastBlockInfo.migrationRootHashVotes(), lastBlockInfo.migrationWrappedHashes(), lastBlockInfo.previewStreamOverwritten());
     }
 
     /**
@@ -1328,17 +800,9 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
         final var states = state.getWritableStates(BlockRecordService.NAME);
         final var blockInfoState = states.<BlockInfo>getSingleton(BLOCKS_STATE_ID);
         final var currentBlockInfo = blockInfoState.get();
-        final var mergedBlockInfo = currentBlockInfo == null
-                ? newBlockInfo
-                : newBlockInfo
-                        .copyBuilder()
-                        // Preserve migration voting data that may have been updated by handlers
-                        // since this manager's cached lastBlockInfo was read.
-                        .votingComplete(currentBlockInfo.votingComplete())
-                        .votingCompletionDeadlineBlockNumber(currentBlockInfo.votingCompletionDeadlineBlockNumber())
-                        .migrationRootHashVotes(currentBlockInfo.migrationRootHashVotes())
-                        .migrationWrappedHashes(currentBlockInfo.migrationWrappedHashes())
-                        .build();
+        final var mergedBlockInfo = currentBlockInfo == null ? newBlockInfo : newBlockInfo.copyBuilder().// Preserve migration voting data that may have been updated by handlers
+        // since this manager's cached lastBlockInfo was read.
+        votingComplete(currentBlockInfo.votingComplete()).votingCompletionDeadlineBlockNumber(currentBlockInfo.votingCompletionDeadlineBlockNumber()).migrationRootHashVotes(currentBlockInfo.migrationRootHashVotes()).migrationWrappedHashes(currentBlockInfo.migrationWrappedHashes()).build();
         blockInfoState.put(mergedBlockInfo);
         // Commit the changes. We don't ever want to roll back when advancing the consensus clock
         ((WritableSingletonStateBase<BlockInfo>) blockInfoState).commit();
@@ -1347,16 +811,12 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
     }
 
     private boolean migrationRootHashVotingComplete(@NonNull final State state) {
-        final var blockInfo = state.getReadableStates(BlockRecordService.NAME)
-                .<BlockInfo>getSingleton(BLOCKS_STATE_ID)
-                .get();
+        final var blockInfo = state.getReadableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID).get();
         return blockInfo != null && blockInfo.votingComplete();
     }
 
     private boolean migrationRootHashVotingQueueingEnabled(@NonNull final State state, final long currentBlockNumber) {
-        final var blockInfo = state.getReadableStates(BlockRecordService.NAME)
-                .<BlockInfo>getSingleton(BLOCKS_STATE_ID)
-                .get();
+        final var blockInfo = state.getReadableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID).get();
         if (blockInfo == null) {
             return false;
         }
@@ -1367,44 +827,15 @@ public final class BlockRecordManagerImpl implements BlockRecordManager {
     }
 
     @Override
-    public void syncFinalizedMigrationHashes(
-            @NonNull final Bytes prevWrappedRecordBlockRootHash,
-            @NonNull final List<Bytes> intermediateHashes,
-            final long leafCount) {
-        requireNonNull(prevWrappedRecordBlockRootHash);
-        requireNonNull(intermediateHashes);
-        if (!liveWritePrevWrappedRecordHashes()) {
-            return;
-        }
-        this.previousWrappedRecordBlockRootHash = prevWrappedRecordBlockRootHash;
-        this.prevWrappedRecordBlockHashes = new IncrementalStreamingHasher(
-                sha384DigestOrThrow(),
-                intermediateHashes.stream().map(Bytes::toByteArray).toList(),
-                leafCount);
-        this.lastBlockInfo = this.lastBlockInfo
-                .copyBuilder()
-                .previousWrappedRecordBlockRootHash(prevWrappedRecordBlockRootHash)
-                .wrappedIntermediatePreviousBlockRootHashes(intermediateHashes)
-                .wrappedIntermediateBlockRootsLeafCount(leafCount)
-                .votingComplete(true)
-                .build();
-        logger.info(
-                "Synced in-memory wrapped hash state from finalized vote: prevHash={}, leafCount={}",
-                prevWrappedRecordBlockRootHash.toHex(),
-                leafCount);
+    public void syncFinalizedMigrationHashes(@NonNull final Bytes prevWrappedRecordBlockRootHash, @NonNull final List<Bytes> intermediateHashes, final long leafCount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean writeWrappedRecordFileBlockHashesToDisk() {
-        return configProvider
-                .getConfiguration()
-                .getConfigData(BlockRecordStreamConfig.class)
-                .writeWrappedRecordFileBlockHashesToDisk();
+        return configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class).writeWrappedRecordFileBlockHashesToDisk();
     }
 
     private boolean liveWritePrevWrappedRecordHashes() {
-        return configProvider
-                .getConfiguration()
-                .getConfigData(BlockRecordStreamConfig.class)
-                .liveWritePrevWrappedRecordHashes();
+        return configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class).liveWritePrevWrappedRecordHashes();
     }
 }

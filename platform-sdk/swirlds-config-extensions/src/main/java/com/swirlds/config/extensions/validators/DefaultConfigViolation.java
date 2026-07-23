@@ -13,50 +13,29 @@ import java.util.Objects;
  * @param exists       defines whether the property that caused the violation exists
  * @param message      message of the violation
  */
-public record DefaultConfigViolation(String propertyName, String value, boolean exists, String message)
-        implements ConfigViolation {
+public record DefaultConfigViolation(String propertyName, String value, boolean exists, String message) implements ConfigViolation {
 
-    /**
-     * Factory method to create a {@link ConfigViolation}.
-     *
-     * @param metadata the metadata of the property that causes the violation
-     * @param message  the violation message
-     * @return a new {@link ConfigViolation} instance
-     */
     public static ConfigViolation of(final PropertyMetadata<?> metadata, final String message) {
-        Objects.requireNonNull(metadata, "metadata can not be null");
-        return new DefaultConfigViolation(metadata.getName(), metadata.getRawValue(), metadata.exists(), message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPropertyName() {
-        return propertyName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getMessage() {
-        return message();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPropertyValue() {
-        return value();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean propertyExists() {
-        return exists();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.UNAUTHORIZED;
 import static com.hedera.node.app.spi.validation.Validations.mustExist;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.hapi.node.base.TopicID;
@@ -36,6 +35,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ConsensusDeleteTopicHandler implements TransactionHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -46,80 +46,26 @@ public class ConsensusDeleteTopicHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final TransactionBody txn = context.body();
-        final ConsensusDeleteTopicTransactionBody op = txn.consensusDeleteTopicOrThrow();
-        validateTruePreCheck(op.hasTopicID(), INVALID_TOPIC_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-
-        final var op = context.body().consensusDeleteTopicOrThrow();
-        final var topicStore = context.createStore(ReadableTopicStore.class);
-        // The topic ID must be present on the transaction and the topic must exist.
-        mustExist(op.topicID(), INVALID_TOPIC_ID);
-        final var topic = topicStore.getTopic(op.topicIDOrThrow());
-        mustExist(topic, INVALID_TOPIC_ID);
-        // To delete a topic, the transaction must be signed by the admin key. If there is no admin
-        // key, then it is impossible to delete the topic.
-        context.requireKeyOrThrow(topic.adminKey(), UNAUTHORIZED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given the appropriate context, deletes a topic.
-     *
-     * @param context the {@link HandleContext} of the active transaction
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
     @Override
     public void handle(@NonNull final HandleContext context) {
-        requireNonNull(context, "The argument 'context' must not be null");
-
-        final var op = context.body().consensusDeleteTopicOrThrow();
-        final var topicStore = context.storeFactory().writableStore(WritableTopicStore.class);
-        final var topicId = op.topicIDOrElse(TopicID.DEFAULT);
-        final Topic topic = topicStore.getTopic(topicId);
-        // preHandle already checks for topic existence, so topic should never be null.
-
-        /* Topics without adminKeys can't be deleted.*/
-        if (topic.adminKey() == null) {
-            throw new HandleException(UNAUTHORIZED);
-        }
-
-        /* Copy all the fields from existing topic and change deleted flag */
-        final var topicBuilder = new Topic.Builder()
-                .topicId(topic.topicId())
-                .adminKey(topic.adminKey())
-                .submitKey(topic.submitKey())
-                .autoRenewAccountId(topic.autoRenewAccountId())
-                .autoRenewPeriod(topic.autoRenewPeriod())
-                .expirationSecond(topic.expirationSecond())
-                .memo(topic.memo())
-                .runningHash(topic.runningHash())
-                .sequenceNumber(topic.sequenceNumber());
-        topicBuilder.deleted(true);
-
-        /* --- Put the modified topic. It will be in underlying state's modifications map.
-        It will not be committed to state until commit is called on the state.--- */
-        topicStore.put(topicBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var op = feeContext.body();
-
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(op), sigValueObj));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private FeeData usageGiven(
-            final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj sigUsage) {
+    private FeeData usageGiven(final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj sigUsage) {
         return ConsensusServiceFeeBuilder.getConsensusDeleteTopicFee(txn, sigUsage);
     }
 }

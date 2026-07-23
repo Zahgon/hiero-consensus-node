@@ -27,12 +27,7 @@ public class EmulatesMapValidator implements ConfigValidator {
     @Override
     @NonNull
     public Stream<ConfigViolation> validate(@NonNull final Configuration configuration) {
-        Objects.requireNonNull(configuration, "Configuration cannot be null");
-        return ConfigReflectionUtils.getAllMatchingPropertiesForConstraintAnnotation(EmulatesMap.class, configuration)
-                .stream()
-                .map(this::convert)
-                .filter(Optional::isPresent)
-                .map(Optional::get);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -40,28 +35,22 @@ public class EmulatesMapValidator implements ConfigValidator {
         Objects.requireNonNull(property, "property cannot be null");
         final Class<?> type = property.propertyType();
         if (!List.class.isAssignableFrom(type) && !Set.class.isAssignableFrom(type)) {
-            final ConfigViolation violation =
-                    create(property, "Property is annotated with @EmulatesMap but is not a Set or List");
+            final ConfigViolation violation = create(property, "Property is annotated with @EmulatesMap but is not a Set or List");
             return Optional.of(violation);
         }
         final Type genericType = property.component().getGenericType();
         if (genericType instanceof ParameterizedType parameterizedType) {
-            final Type singleGenericTypeArgument =
-                    ConfigReflectionUtils.getSingleGenericTypeArgument(parameterizedType);
+            final Type singleGenericTypeArgument = ConfigReflectionUtils.getSingleGenericTypeArgument(parameterizedType);
             if (!KeyValuePair.class.equals(singleGenericTypeArgument)) {
-                final ConfigViolation violation = create(
-                        property, "Property is annotated with @EmulatesMap but is not a Collection of KeyValuePair");
+                final ConfigViolation violation = create(property, "Property is annotated with @EmulatesMap but is not a Collection of KeyValuePair");
                 return Optional.of(violation);
             }
         } else {
-            final ConfigViolation violation =
-                    create(property, "Property is annotated with @EmulatesMap but is not a Collection of KeyValuePair");
+            final ConfigViolation violation = create(property, "Property is annotated with @EmulatesMap but is not a Collection of KeyValuePair");
             return Optional.of(violation);
         }
         final var typedValue = (AnnotatedProperty<EmulatesMap, Collection<KeyValuePair>>) property;
-
-        final long uniqueKeyCount =
-                typedValue.propertyValue().stream().map(p -> p.key()).distinct().count();
+        final long uniqueKeyCount = typedValue.propertyValue().stream().map(p -> p.key()).distinct().count();
         if (uniqueKeyCount != typedValue.propertyValue().size()) {
             final ConfigViolation violation = create(typedValue, "Property contains duplicate keys");
             return Optional.of(violation);
@@ -70,8 +59,7 @@ public class EmulatesMapValidator implements ConfigValidator {
     }
 
     @NonNull
-    private ConfigViolation create(
-            @NonNull final AnnotatedProperty<EmulatesMap, ?> property, @NonNull final String message) {
+    private ConfigViolation create(@NonNull final AnnotatedProperty<EmulatesMap, ?> property, @NonNull final String message) {
         Objects.requireNonNull(property, "AnnotatedProperty cannot be null");
         Objects.requireNonNull(message, "Message cannot be null");
         return new DefaultConfigViolation(property.propertyName(), "VALUE_NOT_AVAILABLE", true, message);

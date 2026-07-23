@@ -19,6 +19,7 @@ import org.hiero.consensus.metrics.extensions.FractionalTimer;
  * @param <OUT> the output type of the scheduler (use {@link Void} for a task scheduler with no output type)
  */
 public class SequentialTaskScheduler<OUT> extends TaskScheduler<OUT> {
+
     /**
      * The next task to be scheduled will be inserted into this placeholder task. When that happens, a new task will be
      * created and inserted into this placeholder.
@@ -26,9 +27,13 @@ public class SequentialTaskScheduler<OUT> extends TaskScheduler<OUT> {
     private final AtomicReference<SequentialTask> nextTaskPlaceholder;
 
     private final ObjectCounter onRamp;
+
     private final ObjectCounter offRamp;
+
     private final FractionalTimer busyTimer;
+
     private final ForkJoinPool pool;
+
     private final long capacity;
 
     /**
@@ -49,66 +54,29 @@ public class SequentialTaskScheduler<OUT> extends TaskScheduler<OUT> {
      * @param insertionIsBlocking      when data is inserted into this task scheduler, will it block until capacity is
      *                                 available?
      */
-    public SequentialTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull ForkJoinPool pool,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final ObjectCounter onRamp,
-            @NonNull final ObjectCounter offRamp,
-            @NonNull final FractionalTimer busyTimer,
-            final long capacity,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled,
-            final boolean insertionIsBlocking) {
-
-        super(
-                model,
-                name,
-                TaskSchedulerType.SEQUENTIAL,
-                uncaughtExceptionHandler,
-                flushEnabled,
-                squelchingEnabled,
-                insertionIsBlocking);
-
+    public SequentialTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull ForkJoinPool pool, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final ObjectCounter onRamp, @NonNull final ObjectCounter offRamp, @NonNull final FractionalTimer busyTimer, final long capacity, final boolean flushEnabled, final boolean squelchingEnabled, final boolean insertionIsBlocking) {
+        super(model, name, TaskSchedulerType.SEQUENTIAL, uncaughtExceptionHandler, flushEnabled, squelchingEnabled, insertionIsBlocking);
         this.pool = Objects.requireNonNull(pool);
         this.onRamp = Objects.requireNonNull(onRamp);
         this.offRamp = Objects.requireNonNull(offRamp);
         this.busyTimer = Objects.requireNonNull(busyTimer);
         this.capacity = capacity;
-
-        this.nextTaskPlaceholder =
-                new AtomicReference<>(new SequentialTask(pool, offRamp, busyTimer, uncaughtExceptionHandler, true));
+        this.nextTaskPlaceholder = new AtomicReference<>(new SequentialTask(pool, offRamp, busyTimer, uncaughtExceptionHandler, true));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.onRamp();
-        scheduleTask(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        final boolean accepted = onRamp.attemptOnRamp();
-        if (accepted) {
-            scheduleTask(handler, data);
-        }
-        return accepted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.forceOnRamp();
-        scheduleTask(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -121,9 +89,7 @@ public class SequentialTaskScheduler<OUT> extends TaskScheduler<OUT> {
         // This method may be called by many threads, but actual execution is required to happen serially. This method
         // organizes tasks into a linked list. Tasks in this linked list are executed one at a time in order.
         // When execution of one task is completed, execution of the next task is scheduled on the pool.
-
-        final SequentialTask nextTask =
-                new SequentialTask(pool, offRamp, busyTimer, getUncaughtExceptionHandler(), false);
+        final SequentialTask nextTask = new SequentialTask(pool, offRamp, busyTimer, getUncaughtExceptionHandler(), false);
         SequentialTask currentTask;
         do {
             currentTask = nextTaskPlaceholder.get();
@@ -131,28 +97,18 @@ public class SequentialTaskScheduler<OUT> extends TaskScheduler<OUT> {
         currentTask.send(nextTask, handler, data);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return onRamp.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        throwIfFlushDisabled();
-        onRamp.waitUntilEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

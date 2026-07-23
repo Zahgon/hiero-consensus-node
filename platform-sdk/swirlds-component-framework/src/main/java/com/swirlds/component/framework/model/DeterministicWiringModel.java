@@ -28,6 +28,7 @@ public class DeterministicWiringModel extends TraceableWiringModel {
      * Metrics instance used to report status.
      */
     private final Metrics metrics;
+
     /**
      * Work that we will perform in the current cycle.
      */
@@ -51,30 +52,15 @@ public class DeterministicWiringModel extends TraceableWiringModel {
      * @param time the time
      * @param taskSchedulerExceptionHandler the global {@link UncaughtExceptionHandler}
      */
-    DeterministicWiringModel(
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @Nullable final UncaughtExceptionHandler taskSchedulerExceptionHandler) {
+    DeterministicWiringModel(@NonNull final Metrics metrics, @NonNull final Time time, @Nullable final UncaughtExceptionHandler taskSchedulerExceptionHandler) {
         super(false);
         this.metrics = Objects.requireNonNull(metrics);
         this.heartbeatScheduler = new DeterministicHeartbeatScheduler(this, time);
         this.taskSchedulerExceptionHandler = taskSchedulerExceptionHandler;
     }
 
-    /**
-     * Advance time. Amount of time that advances depends on how {@link com.swirlds.base.time.Time Time} has been
-     * advanced.
-     */
     public void tick() {
-        for (final Runnable work : currentCycleWork) {
-            work.run();
-        }
-
-        // Note: heartbeats are handled at their destinations during the next cycle.
-        heartbeatScheduler.tick();
-
-        currentCycleWork = nextCycleWork;
-        nextCycleWork = new ArrayList<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,43 +73,28 @@ public class DeterministicWiringModel extends TraceableWiringModel {
         nextCycleWork.add(work);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public <O> TaskSchedulerBuilder<O> schedulerBuilder(@NonNull final String name) {
-        final DeterministicTaskSchedulerBuilder<O> builder =
-                new DeterministicTaskSchedulerBuilder<>(metrics, this, name, this::submitWork);
-        builder.withUncaughtExceptionHandler(getUncaughtExceptionHandler());
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<Instant> buildHeartbeatWire(@NonNull final Duration period) {
-        return heartbeatScheduler.buildHeartbeatWire(period, getUncaughtExceptionHandler());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<Duration> getHealthMonitorWire() {
-        return new NoOpOutputWire<>(this, "HealthMonitor");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Duration getUnhealthyDuration() {
-        return Duration.ZERO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -136,52 +107,26 @@ public class DeterministicWiringModel extends TraceableWiringModel {
         return Optional.ofNullable(taskSchedulerExceptionHandler).orElse(ExceptionHandlers.RETHROW_UNCAUGHT_EXCEPTION);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        throwIfStarted();
-        markAsStarted();
-        isRunning = true;
-        heartbeatScheduler.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        throwIfNotStarted();
-        isRunning = false;
-        heartbeatScheduler.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the wiring model is currently running.
-     *
-     * @return true if the wiring model is running, false otherwise
-     */
     @Override
     public boolean isRunning() {
-        return isRunning;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if there is any pending work in the current or next cycle.
-     *
-     * @return true if there is pending work, false otherwise
-     */
     public boolean hasPendingWork() {
-        return !currentCycleWork.isEmpty() || !nextCycleWork.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Does all pending work in the queues
-     */
     public void doAllWork() {
-        while (this.hasPendingWork()) {
-            this.tick();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

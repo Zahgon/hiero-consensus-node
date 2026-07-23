@@ -25,21 +25,11 @@ public interface ConfigLifecycle {
      */
     boolean isInitialized();
 
-    /**
-     * Throws a {@link IllegalStateException} if the component is initialized.
-     */
     default void throwIfInitialized() {
-        if (isInitialized()) {
-            throw new IllegalStateException(getClass().getName() + " is initialized");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws a {@link IllegalStateException} if the component is not initialized.
-     */
     default void throwIfNotInitialized() {
-        if (!isInitialized()) {
-            throw new IllegalStateException(getClass().getName() + " is not initialized");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

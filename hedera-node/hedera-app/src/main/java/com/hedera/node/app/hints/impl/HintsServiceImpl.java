@@ -7,7 +7,6 @@ import static com.hedera.node.app.hints.schemas.V059HintsSchema.ACTIVE_HINTS_CON
 import static com.hedera.node.app.hints.schemas.V059HintsSchema.NEXT_HINTS_CONSTRUCTION_STATE_ID;
 import static com.hedera.node.app.hints.schemas.V060HintsSchema.CRS_STATE_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.cryptography.hints.HintsLibraryBridge;
 import com.hedera.hapi.node.state.hints.CRSState;
@@ -43,6 +42,7 @@ import org.apache.logging.log4j.Logger;
  * Default implementation of the {@link HintsService}.
  */
 public class HintsServiceImpl implements HintsService, OnHintsFinished {
+
     private static final Logger logger = LogManager.getLogger(HintsServiceImpl.class);
 
     private final HintsServiceComponent component;
@@ -52,18 +52,10 @@ public class HintsServiceImpl implements HintsService, OnHintsFinished {
     @Nullable
     private OnHintsFinished cb;
 
-    public HintsServiceImpl(
-            @NonNull final Metrics metrics,
-            @NonNull final Executor executor,
-            @NonNull final AppContext appContext,
-            @NonNull final HintsLibrary library,
-            @NonNull final Duration blockPeriod,
-            @NonNull final RsaContext rsaContext,
-            @NonNull final ConcurrentMap<Bytes, BlockHashSigning> rsaSignings) {
+    public HintsServiceImpl(@NonNull final Metrics metrics, @NonNull final Executor executor, @NonNull final AppContext appContext, @NonNull final HintsLibrary library, @NonNull final Duration blockPeriod, @NonNull final RsaContext rsaContext, @NonNull final ConcurrentMap<Bytes, BlockHashSigning> rsaSignings) {
         this.library = requireNonNull(library);
         // Fully qualified for benefit of javadoc
-        this.component = com.hedera.node.app.hints.impl.DaggerHintsServiceComponent.factory()
-                .create(library, appContext, executor, metrics, blockPeriod, this, rsaContext, rsaSignings);
+        this.component = com.hedera.node.app.hints.impl.DaggerHintsServiceComponent.factory().create(library, appContext, executor, metrics, blockPeriod, this, rsaContext, rsaSignings);
     }
 
     @VisibleForTesting
@@ -74,175 +66,80 @@ public class HintsServiceImpl implements HintsService, OnHintsFinished {
 
     @Override
     public void onFinishedConstruction(@Nullable final OnHintsFinished cb) {
-        this.cb = cb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void accept(
-            @NonNull final WritableHintsStore hintsStore,
-            @NonNull final HintsConstruction construction,
-            @NonNull final HintsContext context) {
-        requireNonNull(hintsStore);
-        requireNonNull(construction);
-        requireNonNull(context);
-        if (cb != null) {
-            cb.accept(hintsStore, construction, context);
-        }
+    public void accept(@NonNull final WritableHintsStore hintsStore, @NonNull final HintsConstruction construction, @NonNull final HintsContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isReady() {
-        return component.signingContext().isReady();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Bytes verificationKey() {
-        return component.signingContext().verificationKeyOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull SigningResult sign(@NonNull final Bytes blockHash) {
-        requireNonNull(blockHash);
-        if (!isReady()) {
-            throw new IllegalStateException("hinTS service not ready to sign block hash " + blockHash);
-        }
-        final var signing = component.signings().computeIfAbsent(blockHash, b -> component
-                .signingContext()
-                .newSigning(b, () -> component.signings().remove(blockHash)));
-        final var submissionFuture = component.submissions().submitPartialSignature(blockHash);
-        submissionFuture.exceptionally(t -> {
-            logger.warn("Failed to submit partial signature for block hash {}", blockHash, t);
-            return null;
-        });
-        return new SigningResult(signing, submissionFuture);
+    @NonNull
+    public SigningResult sign(@NonNull final Bytes blockHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull TssSubmissions submissions() {
-        return component.submissions();
+    @NonNull
+    public TssSubmissions submissions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable HintsConstruction activeConstruction() {
-        return component.signingContext().activeConstruction();
+    @Nullable
+    public HintsConstruction activeConstruction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void handoff(
-            @NonNull final WritableHintsStore hintsStore,
-            @NonNull final Roster previousRoster,
-            @NonNull final Roster adoptedRoster,
-            @NonNull final Bytes adoptedRosterHash,
-            final boolean forceHandoff) {
-        requireNonNull(hintsStore);
-        requireNonNull(previousRoster);
-        requireNonNull(adoptedRoster);
-        requireNonNull(adoptedRosterHash);
-        if (hintsStore.handoff(previousRoster, adoptedRoster, adoptedRosterHash, forceHandoff)) {
-            HintsLibraryBridge.getInstance().resetCache();
-            final var activeConstruction = requireNonNull(hintsStore.getActiveConstruction());
-            component.signingContext().setConstruction(activeConstruction);
-            logger.info("Updated hinTS construction in signing context to #{}", activeConstruction.constructionId());
-        }
+    public void handoff(@NonNull final WritableHintsStore hintsStore, @NonNull final Roster previousRoster, @NonNull final Roster adoptedRoster, @NonNull final Bytes adoptedRosterHash, final boolean forceHandoff) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void reconcile(
-            @NonNull final ActiveRosters activeRosters,
-            @NonNull final WritableHintsStore hintsStore,
-            @NonNull final Instant now,
-            @NonNull final TssConfig tssConfig,
-            final boolean isActive) {
-        requireNonNull(activeRosters);
-        requireNonNull(hintsStore);
-        requireNonNull(now);
-        requireNonNull(tssConfig);
-        switch (activeRosters.phase()) {
-            case BOOTSTRAP, TRANSITION -> {
-                final var construction = hintsStore.getOrCreateConstruction(activeRosters, now, tssConfig);
-                if (!construction.hasHintsScheme()) {
-                    final var controller = component
-                            .controllers()
-                            .getOrCreateFor(activeRosters, construction, hintsStore, activeConstruction());
-                    controller.advanceConstruction(now, hintsStore, isActive);
-                }
-            }
-            case HANDOFF -> {
-                // No-op
-            }
-        }
+    public void reconcile(@NonNull final ActiveRosters activeRosters, @NonNull final WritableHintsStore hintsStore, @NonNull final Instant now, @NonNull final TssConfig tssConfig, final boolean isActive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void executeCrsWork(
-            @NonNull final WritableHintsStore hintsStore,
-            @NonNull final Instant now,
-            final boolean isActive,
-            @NonNull final NetworkInfo networkInfo) {
-        requireNonNull(hintsStore);
-        requireNonNull(networkInfo);
-        requireNonNull(now);
-        final var controller = component.controllers().getAnyInProgress();
-        // On the very first round the hinTS controller won't be available yet
-        if (controller.isEmpty()) {
-            return;
-        }
-        // Do the work needed to set the CRS for network and start the preprocessing vote
-        var crsState = hintsStore.getCrsState();
-        if (CRSState.DEFAULT.equals(crsState)) {
-            // Must be a TSS cutover situation with tss.hintsEnabled = true but default state, so init here
-            crsState = initialCrsState((short) HintsService.partySizeForRosterNodeCount(
-                    networkInfo.addressBook().size()));
-            hintsStore.setCrsState(crsState);
-        }
-        if (crsState.stage() != COMPLETED) {
-            controller.get().advanceCrsWork(now, hintsStore, isActive);
-        }
+    public void executeCrsWork(@NonNull final WritableHintsStore hintsStore, @NonNull final Instant now, final boolean isActive, @NonNull final NetworkInfo networkInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes activeVerificationKeyOrThrow() {
-        return component.signingContext().verificationKeyOrThrow();
+    @NonNull
+    public Bytes activeVerificationKeyOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HintsHandlers handlers() {
-        return component.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        registry.register(new V059HintsSchema());
-        registry.register(new V060HintsSchema(component.signingContext()));
-        registry.register(new V073HintsSchema(library, component.signingContext()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates,
-            @NonNull final Configuration configuration,
-            final int networkSize) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        writableStates
-                .<HintsConstruction>getSingleton(ACTIVE_HINTS_CONSTRUCTION_STATE_ID)
-                .put(HintsConstruction.DEFAULT);
-        writableStates
-                .<HintsConstruction>getSingleton(NEXT_HINTS_CONSTRUCTION_STATE_ID)
-                .put(HintsConstruction.DEFAULT);
-        final var crsState = writableStates.<CRSState>getSingleton(CRS_STATE_STATE_ID);
-        if (configuration.getConfigData(TssConfig.class).hintsEnabled()) {
-            final var state = initialCrsState((short) HintsService.partySizeForRosterNodeCount(networkSize));
-            crsState.put(state);
-        } else {
-            crsState.put(CRSState.DEFAULT);
-        }
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration, final int networkSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        component.controllers().stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -252,10 +149,6 @@ public class HintsServiceImpl implements HintsService, OnHintsFinished {
      */
     private CRSState initialCrsState(final short initialCrsParties) {
         final var initialCrs = library.newCrs(initialCrsParties);
-        return CRSState.newBuilder()
-                .stage(GATHERING_CONTRIBUTIONS)
-                .nextContributingNodeId(0L)
-                .crs(initialCrs)
-                .build();
+        return CRSState.newBuilder().stage(GATHERING_CONTRIBUTIONS).nextContributingNodeId(0L).crs(initialCrs).build();
     }
 }

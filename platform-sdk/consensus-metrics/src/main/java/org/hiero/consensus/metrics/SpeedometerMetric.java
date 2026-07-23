@@ -5,7 +5,6 @@ import static com.swirlds.metrics.api.Metric.ValueType.MAX;
 import static com.swirlds.metrics.api.Metric.ValueType.MIN;
 import static com.swirlds.metrics.api.Metric.ValueType.STD_DEV;
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.FloatFormats;
 import com.swirlds.metrics.api.Metric;
@@ -23,30 +22,21 @@ import org.hiero.consensus.metrics.config.MetricsConfig;
  */
 public interface SpeedometerMetric extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.SPEEDOMETER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default DataType getDataType() {
-        return DataType.FLOAT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE, MAX, MIN, STD_DEV);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,6 +90,7 @@ public interface SpeedometerMetric extends Metric {
     final class Config extends PlatformMetricConfig<SpeedometerMetric, Config> {
 
         private final double halfLife;
+
         private final boolean useDefaultHalfLife;
 
         /**
@@ -123,130 +114,57 @@ public interface SpeedometerMetric extends Metric {
             this.useDefaultHalfLife = true;
         }
 
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                final double halfLife,
-                final boolean useDefaultHalfLife) {
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, final double halfLife, final boolean useDefaultHalfLife) {
             super(category, name, description, unit, format);
             this.halfLife = halfLife;
             this.useDefaultHalfLife = useDefaultHalfLife;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public SpeedometerMetric.Config withDescription(@NonNull final String description) {
-            return new SpeedometerMetric.Config(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getHalfLife(),
-                    isUseDefaultHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public SpeedometerMetric.Config withUnit(@NonNull final String unit) {
-            return new SpeedometerMetric.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getHalfLife(),
-                    isUseDefaultHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws IllegalArgumentException
-         * 		if {@code format} is {@code null} or consists only of whitespaces
-         */
         @NonNull
         public SpeedometerMetric.Config withFormat(@NonNull final String format) {
-            return new SpeedometerMetric.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getHalfLife(),
-                    isUseDefaultHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code halfLife}.
-         *
-         * @return the {@code halfLife}
-         */
         public double getHalfLife() {
-            return halfLife;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code useDefaultHalfLife}.
-         *
-         * @return the {@code useDefaultHalfLife}
-         */
         public boolean isUseDefaultHalfLife() {
-            return useDefaultHalfLife;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the {@code halfLife}.
-         *
-         * @param halfLife
-         * 		the {@code halfLife}
-         * @return a reference to {@code this}
-         */
         @NonNull
         public SpeedometerMetric.Config withHalfLife(final double halfLife) {
-            return new SpeedometerMetric.Config(
-                    getCategory(), getName(), getDescription(), getUnit(), getFormat(), halfLife, false);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<SpeedometerMetric> getResultClass() {
-            return SpeedometerMetric.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public SpeedometerMetric create(@NonNull final PlatformMetricsFactory factory) {
-            return factory.createSpeedometerMetric(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("halfLife", halfLife)
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

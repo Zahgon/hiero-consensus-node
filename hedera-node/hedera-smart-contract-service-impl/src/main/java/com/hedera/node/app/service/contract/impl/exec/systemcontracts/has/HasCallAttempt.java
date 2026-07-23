@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.has;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.isLongZero;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Function;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.token.Account;
@@ -28,7 +27,10 @@ import org.hyperledger.besu.datatypes.Address;
  * everything it will need to execute.
  */
 public class HasCallAttempt extends AbstractCallAttempt<HasCallAttempt> {
-    /** Selector for redirectForAccount(address,bytes) method. */
+
+    /**
+     * Selector for redirectForAccount(address,bytes) method.
+     */
     public static final Function REDIRECT_FOR_ACCOUNT = new Function("redirectForAccount(address,bytes)");
 
     @Nullable
@@ -37,10 +39,7 @@ public class HasCallAttempt extends AbstractCallAttempt<HasCallAttempt> {
     @NonNull
     private final SignatureVerifier signatureVerifier;
 
-    public HasCallAttempt(
-            @NonNull final Bytes input,
-            @NonNull final CallAttemptOptions<HasCallAttempt> options,
-            @NonNull final SignatureVerifier signatureVerifier) {
+    public HasCallAttempt(@NonNull final Bytes input, @NonNull final CallAttemptOptions<HasCallAttempt> options, @NonNull final SignatureVerifier signatureVerifier) {
         super(input, options, REDIRECT_FOR_ACCOUNT);
         if (isRedirect()) {
             this.redirectAccount = linkedAccount(requireNonNull(redirectAddress));
@@ -52,69 +51,31 @@ public class HasCallAttempt extends AbstractCallAttempt<HasCallAttempt> {
 
     @Override
     protected SystemContract systemContractKind() {
-        return SystemContractMethod.SystemContract.HAS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected HasCallAttempt self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the account that is the target of this redirect, if it existed.
-     *
-     * @return the account that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not an account redirect
-     */
-    public @Nullable Account redirectAccount() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not an account redirect");
-        }
-        return redirectAccount;
+    @Nullable
+    public Account redirectAccount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the id of the account that is the target of this redirect, if it existed.
-     *
-     * @return the id of the account that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not an account redirect
-     */
-    public @Nullable AccountID redirectAccountId() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not a account redirect");
-        }
-        return redirectAccount == null ? null : redirectAccount.accountId();
+    @Nullable
+    public AccountID redirectAccountId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the account at the given Besu address, if it exists.
-     *
-     * @param accountAddress the Besu address of the account to look up
-     * @return the account that is the target of this redirect, or null if it didn't exist
-     */
-    public @Nullable Account linkedAccount(@NonNull final Address accountAddress) {
-        requireNonNull(accountAddress);
-        if (isLongZero(accountAddress)) {
-            return enhancement()
-                    .nativeOperations()
-                    .getAccount(nativeOperations()
-                            .entityIdFactory()
-                            .newAccountId(numberOfLongZero(accountAddress.toArray())));
-        } else {
-            final var config = configuration().getConfigData(HederaConfig.class);
-            final var addressNum = enhancement()
-                    .nativeOperations()
-                    .resolveAlias(
-                            config.shard(),
-                            config.realm(),
-                            com.hedera.pbj.runtime.io.buffer.Bytes.wrap(accountAddress.toArray()));
-            return enhancement()
-                    .nativeOperations()
-                    .getAccount(nativeOperations().entityIdFactory().newAccountId(addressNum));
-        }
+    @Nullable
+    public Account linkedAccount(@NonNull final Address accountAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SignatureVerifier signatureVerifier() {
-        return signatureVerifier;
+    @NonNull
+    public SignatureVerifier signatureVerifier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

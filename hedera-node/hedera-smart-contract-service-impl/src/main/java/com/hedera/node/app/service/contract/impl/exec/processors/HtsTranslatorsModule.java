@@ -52,59 +52,54 @@ import javax.inject.Singleton;
 /**
  * Provides the {@link CallTranslator} implementations for the HTS system contract.
  */
-@Module(includes = {Hts0x16cTranslatorsModule.class, Hts0x167TranslatorsModule.class})
+@Module(includes = { Hts0x16cTranslatorsModule.class, Hts0x167TranslatorsModule.class })
 public interface HtsTranslatorsModule {
+
     @Provides
     @Singleton
     @Named("HtsTranslators")
-    static List<CallTranslator<HtsCallAttempt>> provideCallAttemptTranslators(
-            @NonNull @Named("HtsTranslators") final Set<CallTranslator<HtsCallAttempt>> translators) {
-        return List.copyOf(translators);
+    static List<CallTranslator<HtsCallAttempt>> provideCallAttemptTranslators(@NonNull @Named("HtsTranslators") final Set<CallTranslator<HtsCallAttempt>> translators) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideAssociationsTranslator(
-            @NonNull final AssociationsTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideAssociationsTranslator(@NonNull final AssociationsTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideIsAssociatedTranslator(
-            @NonNull final IsAssociatedTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideIsAssociatedTranslator(@NonNull final IsAssociatedTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideErc20TransfersTranslator(
-            @NonNull final Erc20TransfersTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideErc20TransfersTranslator(@NonNull final Erc20TransfersTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideErc721TransferFromTranslator(
-            @NonNull final Erc721TransferFromTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideErc721TransferFromTranslator(@NonNull final Erc721TransferFromTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideClassicTransfersTranslator(
-            @NonNull final ClassicTransfersTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideClassicTransfersTranslator(@NonNull final ClassicTransfersTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -112,7 +107,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideMintTranslator(@NonNull final MintTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -120,7 +115,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideBurnTranslator(@NonNull final BurnTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -128,16 +123,15 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideBalanceOfTranslator(@NonNull final BalanceOfTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideIsApprovedForAllTranslator(
-            @NonNull final IsApprovedForAllTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideIsApprovedForAllTranslator(@NonNull final IsApprovedForAllTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -145,7 +139,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideNameTranslator(@NonNull final NameTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -153,16 +147,15 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideSymbolTranslator(@NonNull final SymbolTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTotalSupplyTranslator(
-            @NonNull final TotalSupplyTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTotalSupplyTranslator(@NonNull final TotalSupplyTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -170,16 +163,15 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideOwnerOfTranslator(@NonNull final OwnerOfTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideSetApprovalForAllTranslator(
-            @NonNull final SetApprovalForAllTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideSetApprovalForAllTranslator(@NonNull final SetApprovalForAllTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -187,7 +179,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideDecimalsTranslator(@NonNull final DecimalsTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -195,16 +187,15 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideTokenUriTranslator(@NonNull final TokenUriTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideGetAllowanceTranslator(
-            @NonNull final GetAllowanceTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideGetAllowanceTranslator(@NonNull final GetAllowanceTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -212,7 +203,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideGrantApproval(@NonNull final GrantApprovalTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -220,25 +211,23 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> providePausesTranslator(@NonNull final PausesTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideGrantRevokeKycTranslator(
-            @NonNull final GrantRevokeKycTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideGrantRevokeKycTranslator(@NonNull final GrantRevokeKycTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideGetApprovedTranslator(
-            @NonNull final GetApprovedTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideGetApprovedTranslator(@NonNull final GetApprovedTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -246,7 +235,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideWipeTranslator(@NonNull final WipeTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -254,7 +243,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideIsFrozenTranslator(@NonNull final IsFrozenTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -262,7 +251,7 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideIsKycTranslator(@NonNull final IsKycTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -270,34 +259,31 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideIsTokenTranslator(@NonNull final IsTokenTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideDefaultFreezeStatusTranslator(
-            @NonNull final DefaultFreezeStatusTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideDefaultFreezeStatusTranslator(@NonNull final DefaultFreezeStatusTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideDefaultKycStatusTranslator(
-            @NonNull final DefaultKycStatusTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideDefaultKycStatusTranslator(@NonNull final DefaultKycStatusTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideFreezeUnfreezeTranslator(
-            @NonNull final FreezeUnfreezeTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideFreezeUnfreezeTranslator(@NonNull final FreezeUnfreezeTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -305,78 +291,70 @@ public interface HtsTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideDeleteTranslator(@NonNull final DeleteTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenExpiryTranslator(
-            @NonNull final TokenExpiryTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenExpiryTranslator(@NonNull final TokenExpiryTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenCustomFeesTranslator(
-            @NonNull final TokenCustomFeesTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenCustomFeesTranslator(@NonNull final TokenCustomFeesTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideUpdateExpiryTranslator(
-            @NonNull final UpdateExpiryTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideUpdateExpiryTranslator(@NonNull final UpdateExpiryTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideUpdateTokenCustomFeesTranslator(
-            @NonNull final UpdateTokenCustomFeesTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideUpdateTokenCustomFeesTranslator(@NonNull final UpdateTokenCustomFeesTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenAirdropTranslator(
-            @NonNull final TokenAirdropTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenAirdropTranslator(@NonNull final TokenAirdropTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenClaimAirdropDecoder(
-            @NonNull final TokenClaimAirdropTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenClaimAirdropDecoder(@NonNull final TokenClaimAirdropTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenCancelAirdropTranslator(
-            @NonNull final TokenCancelAirdropTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenCancelAirdropTranslator(@NonNull final TokenCancelAirdropTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideTokenRejectsTranslator(
-            @NonNull final RejectTokensTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideTokenRejectsTranslator(@NonNull final RejectTokensTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -36,27 +36,11 @@ public interface Hashable {
      */
     void setHash(Hash hash);
 
-    /**
-     * This method must be called when an object is mutated in a way that makes the current hash no longer valid.
-     * <p>
-     * If this object is not self hashing (i.e. {@link #isSelfHashing()} returns false) then this method should
-     * cause {@link #getHash()} to return null if it is called afterwards.
-     * <p>
-     * If this object is self hashing (i.e. {@link #isSelfHashing()} returns true) then it should either be a
-     * no-op, or it can be used to force the object to recompute its hash (at the implementer's discretion).
-     */
     default void invalidateHash() {
-        if (!isSelfHashing()) {
-            setHash(null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A method by which the object can indicate whether it calculates its own hash or it is hashed externally.
-     *
-     * @return true if this object calculates its own hash, false otherwise
-     */
     default boolean isSelfHashing() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

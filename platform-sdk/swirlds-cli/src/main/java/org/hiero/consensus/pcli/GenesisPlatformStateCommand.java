@@ -4,7 +4,6 @@ package org.hiero.consensus.pcli;
 import static com.swirlds.platform.state.snapshot.SavedStateMetadata.NO_NODE_ID;
 import static com.swirlds.platform.state.snapshot.SignedStateFileWriter.writeSignedStateFilesToDirectory;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.bulkUpdateOf;
-
 import com.hedera.pbj.runtime.ParseException;
 import com.swirlds.common.context.PlatformContext;
 import com.swirlds.config.api.Configuration;
@@ -28,13 +27,12 @@ import org.hiero.consensus.roster.WritableRosterStore;
 import org.hiero.consensus.state.signed.ReservedSignedState;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "genesis",
-        mixinStandardHelpOptions = true,
-        description = "Edit an existing state by replacing the platform state with a new genesis state.")
+@CommandLine.Command(name = "genesis", mixinStandardHelpOptions = true, description = "Edit an existing state by replacing the platform state with a new genesis state.")
 @SubcommandOf(StateCommand.class)
 public class GenesisPlatformStateCommand extends AbstractCommand {
+
     private Path statePath;
+
     private Path outputDir;
 
     /**
@@ -55,37 +53,6 @@ public class GenesisPlatformStateCommand extends AbstractCommand {
 
     @Override
     public Integer call() throws IOException, ExecutionException, InterruptedException, ParseException {
-        final Configuration configuration = DefaultConfiguration.buildBasicConfiguration(ConfigurationBuilder.create());
-        BootstrapUtils.setupConstructableRegistry();
-
-        final PlatformContext platformContext = PlatformContext.create(configuration);
-        final StateLifecycleManager stateLifecycleManager = new VirtualMapStateLifecycleManager(
-                platformContext.getMetrics(),
-                platformContext.getTime(),
-                platformContext.getConfiguration(),
-                platformContext.getFileSystemManager());
-
-        System.out.printf("Reading from %s %n", statePath.toAbsolutePath());
-        final DeserializedSignedState deserializedSignedState =
-                SignedStateFileReader.readState(statePath, platformContext, stateLifecycleManager);
-        final ReservedSignedState reservedSignedState = deserializedSignedState.reservedSignedState();
-        bulkUpdateOf(reservedSignedState.get().getState(), v -> {
-            System.out.printf("Replacing platform data %n");
-            v.setRound(PlatformStateAccessor.GENESIS_ROUND);
-            v.setSnapshot(GenesisSnapshotFactory.newGenesisSnapshot());
-        });
-        System.out.printf("Resetting the RosterService state %n");
-        final State state = reservedSignedState.get().getState();
-        final WritableStates writableStates = state.getWritableStates(RosterStateId.SERVICE_NAME);
-        final WritableRosterStore writableRosterStore = new WritableRosterStore(writableStates);
-        writableRosterStore.resetRosters();
-        ((CommittableWritableStates) writableStates).commit();
-        System.out.printf("Hashing state %n");
-        reservedSignedState.get().getState().getHash(); // calculate hash
-        System.out.printf("Writing modified state to %s %n", outputDir.toAbsolutePath());
-        writeSignedStateFilesToDirectory(
-                platformContext, NO_NODE_ID, outputDir, reservedSignedState, stateLifecycleManager);
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

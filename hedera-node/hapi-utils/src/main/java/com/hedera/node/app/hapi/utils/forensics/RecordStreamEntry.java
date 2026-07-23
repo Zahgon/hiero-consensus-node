@@ -3,7 +3,6 @@ package com.hedera.node.app.hapi.utils.forensics;
 
 import static com.hedera.node.app.hapi.utils.CommonUtils.extractSignatureMap;
 import static com.hedera.node.app.hapi.utils.CommonUtils.timestampToInstant;
-
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.FileID;
@@ -28,116 +27,67 @@ import java.time.Instant;
  * @param txnRecord     the resolved record the transaction
  * @param consensusTime the consensus time
  */
-public record RecordStreamEntry(TransactionParts parts, TransactionRecord txnRecord, Instant consensusTime)
-        implements Comparable<RecordStreamEntry> {
+public record RecordStreamEntry(TransactionParts parts, TransactionRecord txnRecord, Instant consensusTime) implements Comparable<RecordStreamEntry> {
+
     @Override
     public int compareTo(@NonNull RecordStreamEntry that) {
-        return this.consensusTime.compareTo(that.consensusTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a {@link RecordStreamEntry} from a {@link RecordStreamItem}.
-     *
-     * @param item the item to convert
-     * @return the constructed entry
-     */
     public static RecordStreamEntry from(@NonNull final RecordStreamItem item) {
-        final var itemRecord = item.getRecord();
-        return new RecordStreamEntry(
-                TransactionParts.from(item.getTransaction()),
-                itemRecord,
-                timestampToInstant(itemRecord.getConsensusTimestamp()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Transaction submittedTransaction() {
-        return parts.wrapper();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link SignatureMap} from the submitted transaction, throwing an unchecked exception if the
-     * extraction fails.
-     * @return the submitted signature map
-     * @throws IllegalStateException if the signature map cannot be extracted
-     */
     public SignatureMap submittedSignatureMap() {
-        try {
-            return extractSignatureMap(submittedTransaction());
-        } catch (InvalidProtocolBufferException e) {
-            throw new IllegalStateException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody body() {
-        return parts.body();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResponseCodeEnum finalStatus() {
-        return txnRecord.getReceipt().getStatus();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the account ID created by the transaction, if any.
-     *
-     * @return the created account ID
-     */
     public AccountID createdAccountId() {
-        return CommonPbjConverters.toPbj(txnRecord.getReceipt().getAccountID());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the file ID created by the transaction, if any.
-     *
-     * @return the created file ID
-     */
     public FileID createdFileId() {
-        return CommonPbjConverters.toPbj(txnRecord.getReceipt().getFileID());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the schedule ID created by the transaction, if any.
-     *
-     * @return the created schedule ID
-     */
     public ScheduleID createdScheduleId() {
-        return txnRecord.getReceipt().getScheduleID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the transaction ID of the scheduled transaction triggered by this transaction (if any).
-     *
-     * @return the scheduled transaction ID
-     */
     public TransactionID scheduledTransactionId() {
-        return txnRecord.getReceipt().getScheduledTransactionID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public HederaFunctionality function() {
-        return parts.function();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionRecord transactionRecord() {
-        return txnRecord;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the consensus timestamp of the parent transaction.
-     * @return the parent consensus timestamp
-     */
     public Instant parentConsensusTimestamp() {
-        return timestampToInstant(txnRecord.getParentConsensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the transaction ID of the transaction.
-     * @return the transaction ID
-     */
     public TransactionID txnId() {
-        return txnRecord.getTransactionID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format(
-                "RecordStreamEntry{consensusTime=%s, txn=%s, record=%s}", consensusTime, body(), txnRecord);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

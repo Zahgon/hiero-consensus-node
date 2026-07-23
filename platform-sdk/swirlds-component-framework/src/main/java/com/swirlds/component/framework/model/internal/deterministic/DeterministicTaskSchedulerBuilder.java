@@ -3,7 +3,6 @@ package com.swirlds.component.framework.model.internal.deterministic;
 
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.DIRECT_THREADSAFE;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.NO_OP;
-
 import com.swirlds.component.framework.model.DeterministicWiringModel;
 import com.swirlds.component.framework.model.TraceableWiringModel;
 import com.swirlds.component.framework.schedulers.ExceptionHandlers;
@@ -37,59 +36,14 @@ public class DeterministicTaskSchedulerBuilder<OUT> extends AbstractTaskSchedule
      *                        contain alphanumeric characters and underscores.
      * @param submitWork      a method where all work should be submitted
      */
-    public DeterministicTaskSchedulerBuilder(
-            @NonNull final Metrics metrics,
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final Consumer<Runnable> submitWork) {
+    public DeterministicTaskSchedulerBuilder(@NonNull final Metrics metrics, @NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final Consumer<Runnable> submitWork) {
         super(metrics, model, name, ForkJoinPool.commonPool());
         this.submitWork = Objects.requireNonNull(submitWork);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public TaskScheduler<OUT> build() {
-
-        final boolean insertionIsBlocking = unhandledTaskCapacity != UNLIMITED_CAPACITY || externalBackPressure;
-
-        final Counters counters = buildCounters();
-        final FractionalTimer busyFractionTimer = NoOpFractionalTimer.getInstance();
-
-        final TaskScheduler<OUT> scheduler =
-                switch (type) {
-                    case CONCURRENT, SEQUENTIAL, SEQUENTIAL_THREAD ->
-                        new DeterministicTaskScheduler<>(
-                                model,
-                                name,
-                                type,
-                                uncaughtExceptionHandlerOr(ExceptionHandlers.RETHROW_UNCAUGHT_EXCEPTION),
-                                counters.onRamp(),
-                                counters.offRamp(),
-                                unhandledTaskCapacity,
-                                flushingEnabled,
-                                squelchingEnabled,
-                                insertionIsBlocking,
-                                submitWork);
-                    case DIRECT, DIRECT_THREADSAFE ->
-                        new DirectTaskScheduler<>(
-                                model,
-                                name,
-                                uncaughtExceptionHandlerOr(ExceptionHandlers.RETHROW_UNCAUGHT_EXCEPTION),
-                                counters.onRamp(),
-                                counters.offRamp(),
-                                squelchingEnabled,
-                                busyFractionTimer,
-                                type == DIRECT_THREADSAFE);
-                    case NO_OP -> new NoOpTaskScheduler<>(model, name, type, flushingEnabled, squelchingEnabled);
-                };
-
-        if (type != NO_OP) {
-            model.registerScheduler(scheduler, hyperlink);
-        }
-
-        return scheduler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

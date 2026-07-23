@@ -9,7 +9,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.METADATA_TOO_LONG;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.spi.workflows.HandleException;
 import com.hedera.node.app.spi.workflows.PreCheckException;
@@ -25,6 +24,7 @@ import javax.inject.Inject;
  * Token Burn operations in handle.
  */
 public class TokenSupplyChangeOpsValidator {
+
     /**
      * Default constructor for injection.
      */
@@ -33,88 +33,20 @@ public class TokenSupplyChangeOpsValidator {
         // Dagger
     }
 
-    /**
-     * Validate the transaction data for a token mint operation.
-     *
-     * @param fungibleCount the number of fungible tokens to mint
-     * @param metaDataList the list of metadata for the NFTs to mint
-     * @param tokensConfig the tokens configuration
-     * @throws HandleException if the transaction data is invalid
-     */
-    public void validateMint(
-            final long fungibleCount, final List<Bytes> metaDataList, final TokensConfig tokensConfig) {
-        final var numNfts = metaDataList.size();
-        validateCommon(fungibleCount, numNfts, TokensConfig::nftsMaxBatchSizeMint, tokensConfig);
-
-        final var maxNftMetadataBytes = tokensConfig.nftsMaxMetadataBytes();
-        if (fungibleCount <= 0 && numNfts > 0) {
-            validateMetaData(metaDataList, maxNftMetadataBytes);
-        }
+    public void validateMint(final long fungibleCount, final List<Bytes> metaDataList, final TokensConfig tokensConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validate the transaction data for a token mint operation.
-     *
-     * @param fungibleCount the number of fungible tokens to burn
-     * @param nftSerialNums the list of NFT serial numbers to burn
-     * @param tokensConfig  the tokens configuration
-     * @throws HandleException if the transaction data is invalid
-     */
-    public void validateBurn(
-            final long fungibleCount,
-            @NonNull final List<Long> nftSerialNums,
-            @NonNull final TokensConfig tokensConfig) {
-        validateCommon(fungibleCount, nftSerialNums.size(), TokensConfig::nftsMaxBatchSizeBurn, tokensConfig);
+    public void validateBurn(final long fungibleCount, @NonNull final List<Long> nftSerialNums, @NonNull final TokensConfig tokensConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks that the transaction input data for a token operation is valid, specifically for operations
-     * that change the supply of a token (i.e. a token's "instances").
-     *
-     * <p>
-     * This method is static, so we can call it from handler pure checks methods without relying on any object instance
-     *
-     * @param fungibleAmount the amount of fungible tokens to burn
-     * @param serialNums the list of NFT serial numbers to burn
-     * @param hasToken whether the transaction body has a token ID
-     * @param invalidAmountResponseCode the response code to throw if the {@code fungibleAmount} param is invalid
-     * @throws PreCheckException if the transaction data is invalid
-     */
-    public static void verifyTokenInstanceAmounts(
-            final long fungibleAmount,
-            final @NonNull List<Long> serialNums,
-            final boolean hasToken,
-            @NonNull final ResponseCodeEnum invalidAmountResponseCode)
-            throws PreCheckException {
-        validateTruePreCheck(hasToken, INVALID_TOKEN_ID);
-
-        // If a positive fungible fungibleAmount is present, the NFT serial numbers must be empty
-        validateFalsePreCheck(fungibleAmount > 0 && !serialNums.isEmpty(), INVALID_TRANSACTION_BODY);
-
-        // The fungible amount must not be negative, regardless of use case
-        validateFalsePreCheck(fungibleAmount < 0, invalidAmountResponseCode);
-
-        // Validate the NFT serial numbers
-        if (fungibleAmount < 1 && !serialNums.isEmpty()) {
-            for (final var serialNumber : serialNums) {
-                validateTruePreCheck(serialNumber > 0, INVALID_NFT_ID);
-            }
-        }
+    public static void verifyTokenInstanceAmounts(final long fungibleAmount, @NonNull final List<Long> serialNums, final boolean hasToken, @NonNull final ResponseCodeEnum invalidAmountResponseCode) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validate the transaction data for a token mint operation.
-     *
-     * @param fungibleCount the number of fungible tokens to wipe
-     * @param nftSerialNums the list of NFT serial numbers to wipe
-     * @param tokensConfig the tokens configuration
-     * @throws HandleException if the transaction data is invalid
-     */
-    public void validateWipe(
-            final long fungibleCount,
-            @NonNull final List<Long> nftSerialNums,
-            @NonNull final TokensConfig tokensConfig) {
-        validateCommon(fungibleCount, nftSerialNums.size(), TokensConfig::nftsMaxBatchSizeWipe, tokensConfig);
+    public void validateWipe(final long fungibleCount, @NonNull final List<Long> nftSerialNums, @NonNull final TokensConfig tokensConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,11 +57,7 @@ public class TokenSupplyChangeOpsValidator {
      * @param nftCount the number of NFTs the operation will be performed on.
      * @param batchSizeGetter The function to get the corresponding batch size for the token operation.
      */
-    private void validateCommon(
-            final long fungibleCount,
-            final int nftCount,
-            @NonNull final ToIntFunction<TokensConfig> batchSizeGetter,
-            final TokensConfig tokensConfig) {
+    private void validateCommon(final long fungibleCount, final int nftCount, @NonNull final ToIntFunction<TokensConfig> batchSizeGetter, final TokensConfig tokensConfig) {
         // Get needed configurations
         final var maxNftBatchOpSize = batchSizeGetter.applyAsInt(tokensConfig);
         // Validate the NFT count and fungible count are valid

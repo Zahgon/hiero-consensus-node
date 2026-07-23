@@ -6,10 +6,7 @@ import java.nio.file.Path;
 import org.hiero.consensus.pces.impl.common.PcesUtilities;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "compact",
-        mixinStandardHelpOptions = true,
-        description = "Compact the generational span of all PCES files in a given directory tree.")
+@CommandLine.Command(name = "compact", mixinStandardHelpOptions = true, description = "Compact the generational span of all PCES files in a given directory tree.")
 @SubcommandOf(PcesCommand.class)
 public class PcesCompactCommand extends AbstractCommand {
 
@@ -20,13 +17,8 @@ public class PcesCompactCommand extends AbstractCommand {
         this.rootDirectory = pathMustExist(rootDirectory);
     }
 
-    /**
-     * Entry point for program.
-     */
     @Override
     public Integer call() {
-        BootstrapUtils.setupConstructableRegistry();
-        PcesUtilities.compactPreconsensusEventFiles(rootDirectory);
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

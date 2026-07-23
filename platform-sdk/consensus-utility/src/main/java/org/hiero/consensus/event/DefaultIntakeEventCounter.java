@@ -18,6 +18,7 @@ import org.hiero.consensus.model.node.NodeId;
  * through.
  */
 public class DefaultIntakeEventCounter implements IntakeEventCounter {
+
     /**
      * Lambda to update the intake counter when an event exits the intake pipeline. The lambda decrements the counter,
      * but prevents it from going below 0.
@@ -26,8 +27,7 @@ public class DefaultIntakeEventCounter implements IntakeEventCounter {
         if (count > 0) {
             return count - 1;
         } else {
-            throw new IllegalStateException(
-                    "Event processed from peer, but no events from that peer were in the intake pipeline. This shouldn't be possible.");
+            throw new IllegalStateException("Event processed from peer, but no events from that peer were in the intake pipeline. This shouldn't be possible.");
         }
     };
 
@@ -44,48 +44,26 @@ public class DefaultIntakeEventCounter implements IntakeEventCounter {
      */
     public DefaultIntakeEventCounter(@NonNull final Roster roster) {
         this.unprocessedEventCounts = new HashMap<>();
-        roster.rosterEntries()
-                .forEach(entry -> unprocessedEventCounts.put(NodeId.of(entry.nodeId()), new AtomicInteger(0)));
+        roster.rosterEntries().forEach(entry -> unprocessedEventCounts.put(NodeId.of(entry.nodeId()), new AtomicInteger(0)));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasUnprocessedEvents(@NonNull final NodeId peer) {
-        Objects.requireNonNull(peer);
-
-        return unprocessedEventCounts.get(peer).get() > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventEnteredIntakePipeline(@NonNull final NodeId peer) {
-        Objects.requireNonNull(peer);
-
-        unprocessedEventCounts.get(peer).incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventExitedIntakePipeline(@Nullable final NodeId peer) {
-        if (peer == null) {
-            // this will happen if the event wasn't received through normal gossip
-            return;
-        }
-
-        unprocessedEventCounts.get(peer).getAndUpdate(EXIT_INTAKE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        unprocessedEventCounts.forEach((nodeId, unprocessedEventCount) -> unprocessedEventCount.set(0));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

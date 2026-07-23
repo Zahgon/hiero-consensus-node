@@ -18,7 +18,6 @@ import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalseP
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.HookEntityId;
 import com.hedera.hapi.node.base.HookId;
@@ -55,6 +54,7 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 
 @Singleton
 public class HookStoreHandler implements TransactionHandler {
+
     /**
      * Each storage update is a fixed $0.005 fee.
      */
@@ -63,25 +63,15 @@ public class HookStoreHandler implements TransactionHandler {
     public static final long MAX_UPDATE_BYTES_LEN = 32L;
 
     public static class FeeCalculator implements ServiceFeeCalculator {
+
         @Override
         public TransactionBody.DataOneOfType getTransactionType() {
-            return TransactionBody.DataOneOfType.HOOK_STORE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void accumulateServiceFee(
-                @NonNull final TransactionBody txnBody,
-                @NonNull SimpleFeeContext simpleFeeContext,
-                @NonNull final FeeResult feeResult,
-                @NonNull final FeeSchedule feeSchedule) {
-            requireNonNull(txnBody);
-            requireNonNull(feeResult);
-            requireNonNull(feeSchedule);
-            final var fee = lookupServiceFee(feeSchedule, HederaFunctionality.HOOK_STORE);
-            requireNonNull(fee);
-            feeResult.setServiceBaseFeeTinycents(fee.baseFee());
-            final var op = txnBody.hookStoreOrThrow();
-            addExtraFee(feeResult, fee, Extra.HOOK_SLOT_UPDATE, feeSchedule, slotCount(op.storageUpdates()));
+        public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -92,88 +82,23 @@ public class HookStoreHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().hookStoreOrThrow();
-        validateTruePreCheck(op.hasHookId(), INVALID_HOOK_ID);
-        final var hookId = op.hookIdOrThrow();
-        validateTruePreCheck(hookId.hasEntityId(), INVALID_HOOK_ID);
-        final var ownerType = hookId.entityIdOrThrow().entityId().kind();
-        validateTruePreCheck(ownerType != UNSET, INVALID_HOOK_ID);
-        validateFalsePreCheck(op.storageUpdates().isEmpty(), EMPTY_EVM_HOOK_STORAGE_UPDATE);
-        for (final var update : op.storageUpdates()) {
-            if (update.hasStorageSlot()) {
-                validateSlot(update.storageSlotOrThrow());
-            } else if (update.hasMappingEntries()) {
-                final var mappingEntries = update.mappingEntriesOrThrow();
-                validateWord(mappingEntries.mappingSlot());
-                for (final var entry : mappingEntries.entries()) {
-                    validateEntry(entry);
-                }
-            } else {
-                throw new PreCheckException(EMPTY_EVM_HOOK_STORAGE_UPDATE);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().hookStoreOrThrow();
-        final var store = context.createStore(ReadableEvmHookStore.class);
-        // We translate any contract id used at the HAPI boundary for internal simplicity
-        final var hookId = effectiveHookId(op.hookIdOrThrow());
-        final var hook = store.getEvmHook(hookId);
-        // Since we only create hooks using numeric ids, this implicitly asserts hookEntityId uses a numeric id
-        validateTruePreCheck(hook != null, HOOK_NOT_FOUND);
-        validateTruePreCheck(hook.type() == EVM_HOOK, HOOK_IS_NOT_AN_EVM_HOOK);
-        // (FUTURE) As non-account entities acquire hooks, switch on more cases here
-        final var ownerAccountId = hookId.entityIdOrThrow().accountIdOrThrow();
-        if (hook.hasAdminKey()) {
-            // Storage for an EVM with an admin key can be managed by either the creator or the admin
-            context.requireKeyOrThrow(
-                    ownerAccountId,
-                    ownerKey -> Key.newBuilder()
-                            .thresholdKey(ThresholdKey.newBuilder()
-                                    .threshold(1)
-                                    .keys(new KeyList(List.of(ownerKey, hook.adminKeyOrThrow()))))
-                            .build(),
-                    INVALID_HOOK_ID);
-        } else {
-            context.requireKeyOrThrowOnDeleted(ownerAccountId, INVALID_HOOK_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var op = context.body().hookStoreOrThrow();
-        final var evmHookStore = context.storeFactory().writableStore(WritableEvmHookStore.class);
-        final var storageUpdates = op.storageUpdates();
-        final var config = context.configuration().getConfigData(HooksConfig.class);
-        validateTrue(storageUpdates.size() <= config.maxHookStoreUpdates(), TOO_MANY_EVM_HOOK_STORAGE_UPDATES);
-        // We translate any contract id used at the HAPI boundary for internal simplicity
-        final var hookId = effectiveHookId(op.hookIdOrThrow());
-        final int delta = evmHookStore.updateStorage(hookId, op.storageUpdates());
-        validateTrue(
-                evmHookStore.numStorageSlotsInState() <= config.maxEvmHookStorageSlots(),
-                MAX_STORAGE_IN_PRICE_REGIME_HAS_BEEN_USED);
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        tokenServiceApi.updateHookStorageSlots(
-                hookId.entityIdOrThrow().accountIdOrThrow(),
-                delta,
-                // But if the user expected a contract, enforce that here
-                op.hookIdOrThrow().entityIdOrThrow().hasContractId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Fees calculateFees(@NonNull final FeeContext feeContext) {
-        final var calculator = feeContext.feeCalculatorFactory().feeCalculator(SubType.DEFAULT);
-        calculator.resetUsage();
-        final var op = feeContext.body().hookStoreOrThrow();
-        final int n = slotCount(op.storageUpdates());
-        // Simple trick within legacy fee context to ensure ~$0.005 per update, regardless of gas price
-        final long p = feeContext.getGasPriceInTinycents();
-        return calculator.addGas((n * TINYCENTS_PER_UPDATE + (p - 1)) / p).calculate();
+    @NonNull
+    public Fees calculateFees(@NonNull final FeeContext feeContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int slotCount(@NonNull final List<EvmHookStorageUpdate> storageUpdates) {
@@ -211,11 +136,6 @@ public class HookStoreHandler implements TransactionHandler {
      */
     private static HookId effectiveHookId(@NonNull final HookId hookId) {
         final var entityId = hookId.entityIdOrThrow();
-        return entityId.hasContractId()
-                ? HookId.newBuilder()
-                        .entityId(HookEntityId.newBuilder().accountId(asAccountId(entityId.contractIdOrThrow())))
-                        .hookId(hookId.hookId())
-                        .build()
-                : hookId;
+        return entityId.hasContractId() ? HookId.newBuilder().entityId(HookEntityId.newBuilder().accountId(asAccountId(entityId.contractIdOrThrow()))).hookId(hookId.hookId()).build() : hookId;
     }
 }

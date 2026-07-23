@@ -12,16 +12,24 @@ import org.hiero.consensus.metrics.statistics.cycle.CycleDefinition;
  */
 public class CycleTimingStat {
 
-    /** The average amount of time spent on a single cycle. */
+    /**
+     * The average amount of time spent on a single cycle.
+     */
     private final AverageTimeStat totalCycleTimeStat;
 
-    /** The average amount of time spent on each interval in the cycle. */
+    /**
+     * The average amount of time spent on each interval in the cycle.
+     */
     private final List<AverageTimeStat> timePointStats;
 
-    /** The number of intervals in this cycle. */
+    /**
+     * The number of intervals in this cycle.
+     */
     private final int numIntervals;
 
-    /** JVM time points that define the beginning and end of each interval, in nanoseconds */
+    /**
+     * JVM time points that define the beginning and end of each interval, in nanoseconds
+     */
     private final long[] t;
 
     /**
@@ -40,64 +48,25 @@ public class CycleTimingStat {
      * 		the definition of the cycle state
      */
     public CycleTimingStat(final Metrics metrics, final ChronoUnit unit, final CycleDefinition definition) {
-
         this.numIntervals = definition.getNumIntervals();
         t = new long[numIntervals + 1];
-
         timePointStats = new ArrayList<>(numIntervals);
         for (int i = 0; i < numIntervals; i++) {
-            timePointStats.add(new AverageTimeStat(
-                    metrics,
-                    unit,
-                    definition.getCategory(),
-                    definition.getName() + "_" + definition.getIntervalName(i),
-                    definition.getIntervalDescription(i),
-                    AverageStat.WEIGHT_VOLATILE));
+            timePointStats.add(new AverageTimeStat(metrics, unit, definition.getCategory(), definition.getName() + "_" + definition.getIntervalName(i), definition.getIntervalDescription(i), AverageStat.WEIGHT_VOLATILE));
         }
-
-        totalCycleTimeStat = new AverageTimeStat(
-                metrics,
-                unit,
-                definition.getCategory(),
-                definition.getName() + "_total",
-                "average total time spend in the " + definition.getName() + " cycle.",
-                AverageStat.WEIGHT_VOLATILE);
+        totalCycleTimeStat = new AverageTimeStat(metrics, unit, definition.getCategory(), definition.getName() + "_total", "average total time spend in the " + definition.getName() + " cycle.", AverageStat.WEIGHT_VOLATILE);
     }
 
-    /**
-     * Mark the end of the current interval as the time of invocation and begin the next interval.
-     *
-     * @param i
-     * 		the ith time point to record
-     */
     public void setTimePoint(final int i) {
-        if (i <= 0) {
-            throw new IllegalArgumentException(
-                    "Time point must be greater than 0. Use startCycle() to mark the beginning of the cycle.");
-        } else if (i >= numIntervals) {
-            throw new IllegalArgumentException(String.format(
-                    "Time point must be less than %s. Use stopCycle() to mark the end of the cycle.",
-                    numIntervals - 1));
-        } else {
-            t[i] = now();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void startCycle() {
-        t[0] = now();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Capture the end of the cycle time and update all stats for the time periods during the cycle.
-     */
     public void stopCycle() {
-        t[numIntervals] = now();
-
-        for (int i = 0; i < t.length - 1; i++) {
-            timePointStats.get(i).update(t[i], t[i + 1]);
-        }
-
-        totalCycleTimeStat.update(t[0], t[t.length - 1]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

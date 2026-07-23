@@ -39,9 +39,8 @@ public final class ConcurrentNodeStatusTracker {
      * Node status
      */
     public enum Status {
-        UNKNOWN,
-        KNOWN,
-        NOT_KNOWN
+
+        UNKNOWN, KNOWN, NOT_KNOWN
     }
 
     /**
@@ -96,117 +95,16 @@ public final class ConcurrentNodeStatusTracker {
         this.setNodeStatus(0, 0, Status.NOT_KNOWN);
     }
 
-    /**
-     * For a node (specified as a long), we specified its status based
-     * on the information provided by the learner. By default, the status
-     * of each known is <strong>UNKNOWN</strong>, and setting a value with
-     * a status to <strong>UNKNOWN</strong> wil throw an {@link IllegalArgumentException}
-     * because it could be due to a bug that might try to set the status
-     * of a node that already has a status set. Even though the current
-     * status might be <strong>UNKNOWN</strong> setting it again to be
-     * <strong>UNKNOWN</strong> would just unnecessary lock on the internal
-     * {@link BitSet} used to track the values, causing an increase of
-     * unnecessary contention.
-     *
-     * @param value
-     * 		path of the node
-     * @param status
-     * 		the status the learner has reported
-     * @throws IllegalArgumentException
-     * 		if value is zero or less, or equal or greater than the capacity,
-     * 		or if the status is <strong>UNKNOWN</strong>
-     */
     public void set(final long value, final Status status) {
-        if (value <= 0 || value >= capacity) {
-            throw new IllegalArgumentException(
-                    String.format("Value can only be between [0, %d), %d is illegal", capacity, value));
-        }
-
-        if (status == Status.UNKNOWN) {
-            throw new IllegalArgumentException("Status can only be set to KNOWN or NOT_KNOWN");
-        }
-
-        final int index = getIndexInBitSetFor(value);
-        final long bitSetIndex = getBitSetIndexFor(value);
-        setNodeStatus(bitSetIndex, index, status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Gets the status of a node. If the current status of a node
-     * is <strong>UNKNOWN</strong>, then we check the status of
-     * its ascendants, until we find <strong>KNOWN</strong> or
-     * <strong>UNKNOWN</strong>.
-     * </p>
-     * <p>
-     * Notice that one ascendant could have a status of
-     * <strong>NOT_KNOWN</strong>, and we would send
-     * that node to the learner. Later on, we receive the notification
-     * that the learner knows the node, so we sent that node
-     * unnecessarily, but at the point of making the decision of
-     * sending the node, <strong>UNKNOWN</strong> or <strong>NOT_KNOWN</strong>
-     * yield the same result, i.e., we send the node anyway.
-     * </p>
-     * <p>
-     * If one ascendant is <strong>KNOWN</strong>, then we return
-     * <strong>KNOWN</strong>
-     * </p>
-     * <p>
-     * In an <strong>UNKNOWN</strong> scenario the algorithmic complexity of
-     * this method is {@code O(lg n)} where {@code n} is the {@code value}
-     * provided. Otherwise, the method is in {@code O(1)}.
-     * </p>
-     * <p>
-     * Currently, for each check of the status of a node, either direct
-     * or its descendants, executes an atomic operation that blocks the
-     * thread setting status.
-     * </p>
-     *
-     * @param value
-     * 		path of node to check
-     * @return status of a node
-     */
     public Status getStatus(long value) {
-        if (value < 0 || value >= capacity) {
-            throw new IllegalArgumentException(
-                    String.format("Value can only be between [0, %d), %d is illegal", capacity, value));
-        }
-
-        Status status;
-        do {
-            final int index = getIndexInBitSetFor(value);
-            final long bitSetIndex = getBitSetIndexFor(value);
-            status = statusBitSets
-                    .computeIfAbsent(bitSetIndex, k -> new BitSetGroup())
-                    .getStatus(index);
-            value = Path.getParentPath(value);
-        } while (status == Status.UNKNOWN);
-
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the status of a node as reported by the learner, or return UNKNOWN.
-     * <p>
-     * Unlike the getStatus(long value) method above, this method returns the actual
-     * status of the requested node without traversing the tree to its parents.
-     * If the learner hasn't reported a status for this particular node, this method
-     * returns UNKNOWN.
-     *
-     * @param value path of node to check
-     * @return status of the node, or UNKNOWN if its status has never been reported yet
-     */
     public Status getReportedStatus(long value) {
-        if (value < 0 || value >= capacity) {
-            throw new IllegalArgumentException(
-                    String.format("Value can only be between [0, %d), %d is illegal", capacity, value));
-        }
-
-        final int index = getIndexInBitSetFor(value);
-        final long bitSetIndex = getBitSetIndexFor(value);
-        return statusBitSets
-                .computeIfAbsent(bitSetIndex, k -> new BitSetGroup())
-                .getStatus(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -228,7 +126,6 @@ public final class ConcurrentNodeStatusTracker {
             if (bitsetGroup == null) {
                 bitsetGroup = new BitSetGroup();
             }
-
             bitsetGroup.setStatus(valueIndex, status);
             return bitsetGroup;
         });
@@ -273,7 +170,9 @@ public final class ConcurrentNodeStatusTracker {
      * </ul>
      */
     private static final class BitSetGroup {
+
         private final BitSet status;
+
         private final BitSet knowns;
 
         private BitSetGroup() {
@@ -292,7 +191,6 @@ public final class ConcurrentNodeStatusTracker {
             if (!this.knowns.get(index)) {
                 return Status.UNKNOWN;
             }
-
             return status.get(index) ? Status.KNOWN : Status.NOT_KNOWN;
         }
     }

@@ -11,41 +11,31 @@ import java.time.Instant;
 public final class OSTime implements Time {
 
     private static final class InstanceHolder {
+
         private static final Time INSTANCE = new OSTime();
     }
 
-    private OSTime() {}
+    private OSTime() {
+    }
 
-    /**
-     * Get a static instance of a standard time implementation.
-     */
     @NonNull
     public static Time getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long nanoTime() {
-        return System.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long currentTimeMillis() {
-        return System.currentTimeMillis();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Instant now() {
-        return Instant.now();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

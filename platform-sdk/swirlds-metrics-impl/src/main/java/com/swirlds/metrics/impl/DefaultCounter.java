@@ -2,7 +2,6 @@
 package com.swirlds.metrics.impl;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.Counter;
 import com.swirlds.metrics.api.snapshot.Snapshot.SnapshotEntry;
@@ -23,50 +22,29 @@ public class DefaultCounter extends AbstractMetric implements Counter {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        return List.of(new SnapshotEntry(VALUE, get()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long get() {
-        return adder.sum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void add(final long value) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(INCREASE_ONLY_ERROR_MESSAGE);
-        }
-        adder.add(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void increment() {
-        adder.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("value", adder.sum())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

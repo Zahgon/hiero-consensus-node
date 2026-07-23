@@ -2,7 +2,6 @@
 package com.hedera.statevalidation;
 
 import static com.hedera.statevalidation.compaction.Compaction.runCompaction;
-
 import com.hedera.statevalidation.util.StateUtils;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ParentCommand;
@@ -13,15 +12,11 @@ public class CompactionCommand implements Runnable {
     @ParentCommand
     private StateOperatorCommand parent;
 
-    private CompactionCommand() {}
+    private CompactionCommand() {
+    }
 
     @Override
     public void run() {
-        parent.initializeStateDir();
-        try {
-            runCompaction(StateUtils.getDefaultState());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

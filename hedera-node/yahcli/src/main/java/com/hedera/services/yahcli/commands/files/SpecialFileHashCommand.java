@@ -9,11 +9,9 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.ParentCommand;
 
-@Command(
-        name = "hash-check",
-        subcommands = {picocli.CommandLine.HelpCommand.class},
-        description = "Checks the hash of a special file")
+@Command(name = "hash-check", subcommands = { picocli.CommandLine.HelpCommand.class }, description = "Checks the hash of a special file")
 public class SpecialFileHashCommand implements Callable<Integer> {
+
     @ParentCommand
     private SysFilesCommand sysFilesCommand;
 
@@ -22,11 +20,6 @@ public class SpecialFileHashCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        var config = ConfigUtils.configFrom(sysFilesCommand.getYahcli());
-
-        var delegate = new SpecialFileHashSuite(config, specialFile);
-        delegate.runSuiteSync();
-
-        return (delegate.getFinalSpecs().getFirst().getStatus() == HapiSpec.SpecStatus.PASSED) ? 0 : 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

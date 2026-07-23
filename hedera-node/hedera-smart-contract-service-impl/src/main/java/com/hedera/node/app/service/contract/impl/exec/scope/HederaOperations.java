@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.scope;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.contract.ContractCreateTransactionBody;
@@ -25,10 +24,12 @@ import org.hyperledger.besu.datatypes.Address;
  * Provides the Hedera operations that only a {@link ProxyWorldUpdater} needs (but not a {@link DispatchingEvmFrameState}.
  */
 public interface HederaOperations {
+
     /**
      * The types of events that occur when charging gas.
      */
     enum GasChargingAction {
+
         /**
          * An account is charged for gas.
          */
@@ -36,7 +37,7 @@ public interface HederaOperations {
         /**
          * An account is refunded for unused gas.
          */
-        REFUND,
+        REFUND
     }
 
     /**
@@ -46,7 +47,8 @@ public interface HederaOperations {
      * @param amount the amount of gas charged or refunded
      * @param withNonceIncrement whether the account's nonce was incremented
      */
-    record GasChargingEvent(GasChargingAction action, AccountID accountId, long amount, boolean withNonceIncrement) {}
+    record GasChargingEvent(GasChargingAction action, AccountID accountId, long amount, boolean withNonceIncrement) {
+    }
 
     /**
      * A contract id to indicate that a given ContractId has a mismatch with the config.
@@ -208,6 +210,7 @@ public interface HederaOperations {
      * @param netChangeInSlotsUsed      the net change in the number of storage slots used by the contract
      */
     void updateStorageMetadata(ContractID contractID, @NonNull Bytes firstKey, int netChangeInSlotsUsed);
+
     /**
      * Updates the storage slots used for the given account.
      *
@@ -304,20 +307,8 @@ public interface HederaOperations {
      */
     ContractID shardAndRealmValidated(@NonNull ContractID contractId);
 
-    /**
-     * Given a {@link ContractID} and the current Hedera config, returns the given id if its shard and realm
-     * match the config; otherwise, returns {@link #MISSING_CONTRACT_ID}.
-     *
-     * @param contractId the contract ID to validate
-     * @param hederaConfig the current Hedera config
-     * @return the validated contract ID
-     */
     default ContractID configValidated(@NonNull final ContractID contractId, @NonNull final HederaConfig hederaConfig) {
-        requireNonNull(contractId);
-        requireNonNull(hederaConfig);
-        return contractId.shardNum() == hederaConfig.shard() && contractId.realmNum() == hederaConfig.realm()
-                ? contractId
-                : MISSING_CONTRACT_ID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

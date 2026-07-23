@@ -15,6 +15,7 @@ public class IssNotification extends AbstractNotification {
     private final long round;
 
     public enum IssType {
+
         /**
          * Another node is in disagreement with the consensus hash.
          */
@@ -51,17 +52,11 @@ public class IssNotification extends AbstractNotification {
         return null;
     }
 
-    /**
-     * Get the round of the ISS.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The type of the ISS.
-     */
     public IssType getIssType() {
-        return issType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

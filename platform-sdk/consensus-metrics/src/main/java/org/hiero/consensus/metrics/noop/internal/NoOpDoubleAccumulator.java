@@ -10,29 +10,22 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class NoOpDoubleAccumulator extends AbstractNoOpMetric implements DoubleAccumulator {
 
-    public NoOpDoubleAccumulator(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpDoubleAccumulator(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getInitialValue() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final double other) {}
+    public void update(final double other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

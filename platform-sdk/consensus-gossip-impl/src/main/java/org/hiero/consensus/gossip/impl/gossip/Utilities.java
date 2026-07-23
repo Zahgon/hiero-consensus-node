@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.gossip;
 
 import static org.hiero.consensus.crypto.KeyCertPurpose.SIGNING;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,63 +22,21 @@ import org.hiero.consensus.roster.RosterUtils;
  */
 public class Utilities {
 
-    private Utilities() {}
+    private Utilities() {
+    }
 
-    /**
-     * Create a list of PeerInfos from the roster. The list will contain information about all peers but not us.
-     * Peers without valid gossip certificates are not included.
-     *
-     * @param roster
-     * 		the roster to create the list from
-     * @param selfId
-     * 		our ID
-     * @return a list of PeerInfo
-     */
     @NonNull
     public static List<PeerInfo> createPeerInfoList(@NonNull final Roster roster, @NonNull final NodeId selfId) {
-        Objects.requireNonNull(roster);
-        Objects.requireNonNull(selfId);
-        return roster.rosterEntries().stream()
-                .filter(entry -> entry.nodeId() != selfId.id())
-                // Only include peers with valid gossip certificates
-                // https://github.com/hashgraph/hedera-services/issues/16648
-                .filter(entry -> CryptoUtils.checkCertificate((RosterUtils.fetchGossipCaCertificate(entry))))
-                .map(Utilities::toPeerInfo)
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts single roster entry to PeerInfo, which is more abstract class representing information about possible node connection
-     * @param entry data to convert
-     * @return PeerInfo with extracted hostname, port and certificate for remote host
-     */
     @NonNull
     public static PeerInfo toPeerInfo(@NonNull final RosterEntry entry) {
-        Objects.requireNonNull(entry);
-        return new PeerInfo(
-                NodeId.of(entry.nodeId()),
-                // Assume that the first ServiceEndpoint describes the external hostname,
-                // which is the same order in which RosterRetriever.buildRoster(AddressBook) lists them.
-                Objects.requireNonNull(RosterUtils.fetchHostname(entry, 0)),
-                RosterUtils.fetchPort(entry, 0),
-                Objects.requireNonNull(RosterUtils.fetchGossipCaCertificate(entry)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a trust store that contains the public keys of all the members in the peer list
-     *
-     * @param peers all the peers in the network
-     * @return a trust store containing the public keys of all the members
-     * @throws KeyStoreException if there is no provider that supports {@link CryptoConstants#KEYSTORE_TYPE}
-     */
-    public static @NonNull KeyStore createPublicKeyStore(@NonNull final Collection<PeerInfo> peers)
-            throws KeyStoreException {
-        Objects.requireNonNull(peers);
-        final KeyStore store = CryptoUtils.createEmptyTrustStore();
-        for (final PeerInfo peer : peers) {
-            final Certificate sigCert = peer.signingCertificate();
-            store.setCertificateEntry(SIGNING.storeName(peer.nodeId()), sigCert);
-        }
-        return store;
+    @NonNull
+    public static KeyStore createPublicKeyStore(@NonNull final Collection<PeerInfo> peers) throws KeyStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

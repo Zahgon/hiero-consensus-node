@@ -4,19 +4,24 @@ package com.hedera.node.app.hapi.fees.usage.crypto;
 import com.hederahashgraph.api.proto.java.SubType;
 
 public class CryptoTransferMeta {
+
     private int tokenMultiplier = 1;
 
     private final int numTokensInvolved;
+
     private final int numFungibleTokenTransfers;
+
     private final int numNftOwnershipChanges;
 
     private int customFeeTokensInvolved;
+
     private int customFeeHbarTransfers;
+
     private int customFeeTokenTransfers;
+
     private int numHookInvocations;
 
-    public CryptoTransferMeta(
-            int tokenMultiplier, int numTokensInvolved, int numFungibleTokenTransfers, int numNftOwnershipChanges) {
+    public CryptoTransferMeta(int tokenMultiplier, int numTokensInvolved, int numFungibleTokenTransfers, int numNftOwnershipChanges) {
         this.tokenMultiplier = tokenMultiplier;
         this.numTokensInvolved = numTokensInvolved;
         this.numFungibleTokenTransfers = numFungibleTokenTransfers;
@@ -24,70 +29,58 @@ public class CryptoTransferMeta {
     }
 
     public int getTokenMultiplier() {
-        return tokenMultiplier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumTokensInvolved() {
-        return numTokensInvolved;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumFungibleTokenTransfers() {
-        return numFungibleTokenTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTokenMultiplier(int tokenMultiplier) {
-        this.tokenMultiplier = tokenMultiplier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCustomFeeTokensInvolved(final int customFeeTokensInvolved) {
-        this.customFeeTokensInvolved = customFeeTokensInvolved;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getCustomFeeTokensInvolved() {
-        return customFeeTokensInvolved;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCustomFeeTokenTransfers(final int customFeeTokenTransfers) {
-        this.customFeeTokenTransfers = customFeeTokenTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getCustomFeeTokenTransfers() {
-        return customFeeTokenTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCustomFeeHbarTransfers(final int customFeeHbarTransfers) {
-        this.customFeeHbarTransfers = customFeeHbarTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getCustomFeeHbarTransfers() {
-        return customFeeHbarTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumNftOwnershipChanges() {
-        return numNftOwnershipChanges;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumHookInvocations() {
-        return numHookInvocations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNumHookInvocations(final int numHookInvocations) {
-        this.numHookInvocations = numHookInvocations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubType getSubType() {
-        if (numNftOwnershipChanges != 0) {
-            if (customFeeHbarTransfers > 0 || customFeeTokenTransfers > 0) {
-                return SubType.TOKEN_NON_FUNGIBLE_UNIQUE_WITH_CUSTOM_FEES;
-            }
-            return SubType.TOKEN_NON_FUNGIBLE_UNIQUE;
-        }
-        if (numFungibleTokenTransfers != 0) {
-            if (customFeeHbarTransfers > 0 || customFeeTokenTransfers > 0) {
-                return SubType.TOKEN_FUNGIBLE_COMMON_WITH_CUSTOM_FEES;
-            }
-            return SubType.TOKEN_FUNGIBLE_COMMON;
-        }
-        return SubType.DEFAULT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

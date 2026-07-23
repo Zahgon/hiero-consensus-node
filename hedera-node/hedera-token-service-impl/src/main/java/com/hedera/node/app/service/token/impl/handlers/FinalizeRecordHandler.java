@@ -6,7 +6,6 @@ import static com.hedera.node.app.service.token.impl.comparator.TokenComparators
 import static com.hedera.node.app.service.token.impl.handlers.staking.StakingRewardsHelper.asAccountAmounts;
 import static com.hedera.node.app.service.token.impl.handlers.staking.StakingRewardsHelper.requiresExternalization;
 import static java.util.Collections.emptyList;
-
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -48,11 +47,15 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class FinalizeRecordHandler extends RecordFinalizerBase {
+
     private static final Logger logger = LogManager.getLogger(FinalizeRecordHandler.class);
+
     public static final long LEDGER_TOTAL_TINY_BAR_FLOAT = 5000000000000000000L;
 
     private final StakingRewardsHandler stakingRewardsHandler;
+
     private final AccountsConfig accountsConfig;
+
     private final EntityIdFactory entityIdFactory;
 
     @Nullable
@@ -66,11 +69,7 @@ public class FinalizeRecordHandler extends RecordFinalizerBase {
      * @param systemEntitiesCreatedFlag the system entity creation flag, if not already done
      */
     @Inject
-    public FinalizeRecordHandler(
-            @NonNull final StakingRewardsHandler stakingRewardsHandler,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
+    public FinalizeRecordHandler(@NonNull final StakingRewardsHandler stakingRewardsHandler, @NonNull final ConfigProvider configProvider, @NonNull final EntityIdFactory entityIdFactory, @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
         this.stakingRewardsHandler = stakingRewardsHandler;
         this.accountsConfig = configProvider.getConfiguration().getConfigData(AccountsConfig.class);
         this.entityIdFactory = entityIdFactory;
@@ -79,29 +78,19 @@ public class FinalizeRecordHandler extends RecordFinalizerBase {
 
     @Override
     protected boolean systemEntitiesCreated() {
-        return systemEntitiesCreatedFlag == null || systemEntitiesCreatedFlag.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void finalizeStakingRecord(
-            @NonNull final FinalizeContext context,
-            @NonNull final HederaFunctionality functionality,
-            @NonNull final Set<AccountID> explicitRewardReceivers,
-            @NonNull final Map<AccountID, Long> prePaidRewards) {
-        finalizeRecord(context, functionality, explicitRewardReceivers, prePaidRewards);
+    public void finalizeStakingRecord(@NonNull final FinalizeContext context, @NonNull final HederaFunctionality functionality, @NonNull final Set<AccountID> explicitRewardReceivers, @NonNull final Map<AccountID, Long> prePaidRewards) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void finalizeNonStakingRecord(
-            @NonNull final FinalizeContext context, @NonNull final HederaFunctionality functionality) {
-        finalizeRecord(context, functionality, null, null);
+    public void finalizeNonStakingRecord(@NonNull final FinalizeContext context, @NonNull final HederaFunctionality functionality) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void finalizeRecord(
-            @NonNull final FinalizeContext context,
-            @NonNull final HederaFunctionality functionality,
-            @Nullable final Set<AccountID> explicitRewardReceivers,
-            @Nullable final Map<AccountID, Long> prePaidRewards) {
+    private void finalizeRecord(@NonNull final FinalizeContext context, @NonNull final HederaFunctionality functionality, @Nullable final Set<AccountID> explicitRewardReceivers, @Nullable final Map<AccountID, Long> prePaidRewards) {
         final var recordBuilder = context.userTransactionRecordBuilder(CryptoTransferStreamBuilder.class);
-
         // This handler won't ask the context for its transaction, but instead will determine the net hbar transfers and
         // token transfers based on the original value from writable state, and based on changes made during this
         // transaction via
@@ -110,36 +99,30 @@ public class FinalizeRecordHandler extends RecordFinalizerBase {
         final var writableTokenRelStore = context.writableStore(WritableTokenRelationStore.class);
         final var writableNftStore = context.writableStore(WritableNftStore.class);
         final var writableTokenStore = context.writableStore(WritableTokenStore.class);
-
         if (explicitRewardReceivers != null && prePaidRewards != null) {
             // staking rewards are triggered for any balance changes to account's that are staked to
             // a node. They are also triggered if staking related fields are modified
             // Calculate staking rewards and add them also to hbarChanges here, before assessing
             // net changes for transaction record
-            final var rewardsPaid =
-                    stakingRewardsHandler.applyStakingRewards(context, explicitRewardReceivers, prePaidRewards);
+            final var rewardsPaid = stakingRewardsHandler.applyStakingRewards(context, explicitRewardReceivers, prePaidRewards);
             if (requiresExternalization(rewardsPaid)) {
                 recordBuilder.paidStakingRewards(asAccountAmounts(rewardsPaid));
             }
         }
-
         // Hbar changes from transaction including staking rewards
-        final var maxLegalBalance =
-                context.configuration().getConfigData(LedgerConfig.class).totalTinyBarFloat();
+        final var maxLegalBalance = context.configuration().getConfigData(LedgerConfig.class).totalTinyBarFloat();
         final Map<AccountID, Long> hbarChanges;
         try {
             hbarChanges = hbarChangesFrom(writableAccountStore, maxLegalBalance);
         } catch (HandleException e) {
             if (e.getStatus() == FAIL_INVALID) {
-                logHbarFinalizationFailInvalid(
-                        context.userTransactionRecordBuilder(StreamBuilder.class), writableAccountStore);
+                logHbarFinalizationFailInvalid(context.userTransactionRecordBuilder(StreamBuilder.class), writableAccountStore);
             }
             throw e;
         }
         // If the function is not a crypto transfer, then we filter all zero amounts from token transfer list.
         // To be compatible with mono-service records, we _don't_ filter zero token transfers in the record
-        final var isCryptoTransfer =
-                functionality == HederaFunctionality.CRYPTO_TRANSFER ? IsCryptoTransfer.YES : IsCryptoTransfer.NO;
+        final var isCryptoTransfer = functionality == HederaFunctionality.CRYPTO_TRANSFER ? IsCryptoTransfer.YES : IsCryptoTransfer.NO;
         // get all the token relation changes for fungible and non-fungible tokens
         final var tokenRelChanges = tokenRelChangesFrom(writableTokenRelStore, isCryptoTransfer);
         // get all the NFT changes. Go through the nft changes and see if there are any token relation changes
@@ -148,16 +131,13 @@ public class FinalizeRecordHandler extends RecordFinalizerBase {
         // transfer is not double counted in the token relation changes and the NFT changes. Also we don't need to
         // represent the changes for Mint or Wipe of NFTs in the token relation changes.
         final var nftChanges = nftChangesFrom(writableNftStore, writableTokenStore, tokenRelChanges);
-
         if (context.hasChildOrPrecedingRecords()) {
             // All the above changes maps are mutable
             deductChangesFromChildOrPrecedingRecords(context, tokenRelChanges, nftChanges, hbarChanges);
         }
         if (!hbarChanges.isEmpty()) {
             // Save the modified hbar amounts so records can be written
-            recordBuilder.transferList(TransferList.newBuilder()
-                    .accountAmounts(asAccountAmounts(hbarChanges))
-                    .build());
+            recordBuilder.transferList(TransferList.newBuilder().accountAmounts(asAccountAmounts(hbarChanges)).build());
         }
         final var hasTokenTransferLists = !tokenRelChanges.isEmpty() || !nftChanges.isEmpty();
         if (hasTokenTransferLists) {
@@ -171,40 +151,21 @@ public class FinalizeRecordHandler extends RecordFinalizerBase {
 
     // invoke logger parameters conditionally
     @SuppressWarnings("java:S2629")
-    private void logHbarFinalizationFailInvalid(
-            @NonNull final StreamBuilder recordBuilder, @NonNull final WritableAccountStore accountStore) {
-        logger.error(
-                """
-                        Non-zero net hbar change when handling body
-                        {}
-                        with fee {}; original/modified accounts claimed to be:
-                        {}
-                        """,
-                recordBuilder.transactionBody(),
-                recordBuilder.transactionFee(),
-                accountStore.modifiedAccountsInState().stream()
-                        .map(accountId -> String.format(
-                                "\tOriginal : %s%n\tModified : %s",
-                                accountStore.getOriginalValue(accountId), accountStore.get(accountId)))
-                        .collect(Collectors.joining("\n")));
+    private void logHbarFinalizationFailInvalid(@NonNull final StreamBuilder recordBuilder, @NonNull final WritableAccountStore accountStore) {
+        logger.error("""
+            Non-zero net hbar change when handling body
+            {}
+            with fee {}; original/modified accounts claimed to be:
+            {}
+            """, recordBuilder.transactionBody(), recordBuilder.transactionFee(), accountStore.modifiedAccountsInState().stream().map(accountId -> String.format("\tOriginal : %s%n\tModified : %s", accountStore.getOriginalValue(accountId), accountStore.get(accountId))).collect(Collectors.joining("\n")));
     }
 
-    private void deductChangesFromChildOrPrecedingRecords(
-            @NonNull final FinalizeContext context,
-            @NonNull final Map<EntityIDPair, Long> fungibleChanges,
-            @NonNull final Map<TokenID, List<NftTransfer>> nftTransfers,
-            @NonNull final Map<AccountID, Long> hbarChanges) {
+    private void deductChangesFromChildOrPrecedingRecords(@NonNull final FinalizeContext context, @NonNull final Map<EntityIDPair, Long> fungibleChanges, @NonNull final Map<TokenID, List<NftTransfer>> nftTransfers, @NonNull final Map<AccountID, Long> hbarChanges) {
         final Map<NftID, AccountID> childFinalNftOwners = new HashMap<>();
         context.forEachChildRecord(ChildStreamBuilder.class, childRecord -> {
-            final List<AccountAmount> childHbarChangesFromRecord = childRecord.transferList() == null
-                    ? emptyList()
-                    : childRecord.transferList().accountAmounts();
+            final List<AccountAmount> childHbarChangesFromRecord = childRecord.transferList() == null ? emptyList() : childRecord.transferList().accountAmounts();
             if (childHbarChangesFromRecord.size() == 1) {
-                var genesisTreasuryCredit = List.of(AccountAmount.newBuilder()
-                        .amount(LEDGER_TOTAL_TINY_BAR_FLOAT)
-                        .accountID(entityIdFactory.newAccountId(accountsConfig.treasury()))
-                        .build());
-
+                var genesisTreasuryCredit = List.of(AccountAmount.newBuilder().amount(LEDGER_TOTAL_TINY_BAR_FLOAT).accountID(entityIdFactory.newAccountId(accountsConfig.treasury())).build());
                 if (!childHbarChangesFromRecord.equals(genesisTreasuryCredit)) {
                     throw new IllegalStateException("Invalid hbar changes from child record");
                 }

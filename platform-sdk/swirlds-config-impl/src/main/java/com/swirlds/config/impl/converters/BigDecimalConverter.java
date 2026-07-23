@@ -11,11 +11,8 @@ import java.math.BigDecimal;
  */
 public final class BigDecimalConverter implements ConfigConverter<BigDecimal> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public BigDecimal convert(@NonNull final String value) throws IllegalArgumentException {
-        return new BigDecimal(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package com.hedera.node.app.history;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.utility.CommonUtils.hex;
-
 import com.hedera.cryptography.wraps.Proof;
 import com.hedera.cryptography.wraps.SchnorrKeys;
 import com.hedera.cryptography.wraps.WRAPSLibraryBridge;
@@ -21,6 +20,7 @@ import java.util.stream.IntStream;
  * The cryptographic operations required by the {@link HistoryService}.
  */
 public interface HistoryLibrary {
+
     /**
      * The sentinel public key to use when a node fails to publish its proof key within the grace period.
      * The corresponding private key is intentionally unavailable, so this key must never be used for signing.
@@ -33,97 +33,35 @@ public interface HistoryLibrary {
      * @param publicKeys the public keys of the nodes in the address book
      * @param nodeIds the node ids
      */
-    record AddressBook(
-            @NonNull long[] weights,
-            @NonNull byte[][] publicKeys,
-            @NonNull long[] nodeIds) {
+    record AddressBook(@NonNull long[] weights, @NonNull byte[][] publicKeys, @NonNull long[] nodeIds) {
+
         public AddressBook {
             requireNonNull(weights);
             requireNonNull(publicKeys);
             requireNonNull(nodeIds);
         }
 
-        /**
-         * Creates an address book from the given weights and public keys (indexed by node id).
-         * @param weights the weights of the nodes in the address book
-         * @param publicKeys the public keys of the nodes in the address book
-         * @return the address book
-         */
-        public static AddressBook from(
-                @NonNull final SortedMap<Long, Long> weights, @NonNull final SortedMap<Long, byte[]> publicKeys) {
-            requireNonNull(weights);
-            requireNonNull(publicKeys);
-            final var missingKey = MISSING_SCHNORR_KEY.toByteArray();
-            return from(weights, nodeId -> publicKeys.getOrDefault(nodeId, missingKey));
+        public static AddressBook from(@NonNull final SortedMap<Long, Long> weights, @NonNull final SortedMap<Long, byte[]> publicKeys) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Creates an address book from the given weights and public keys (indexed by node id).
-         * @param weights the weights of the nodes in the address book
-         * @param publicKeys the public keys of the nodes in the address book
-         * @return the address book
-         */
-        public static AddressBook from(
-                @NonNull final SortedMap<Long, Long> weights, @NonNull final LongFunction<byte[]> publicKeys) {
-            requireNonNull(weights);
-            requireNonNull(publicKeys);
-            final var nodeIds =
-                    weights.keySet().stream().mapToLong(Long::longValue).toArray();
-            return new AddressBook(
-                    Arrays.stream(nodeIds).map(weights::get).toArray(),
-                    Arrays.stream(nodeIds).mapToObj(publicKeys).toArray(byte[][]::new),
-                    nodeIds);
+        public static AddressBook from(@NonNull final SortedMap<Long, Long> weights, @NonNull final LongFunction<byte[]> publicKeys) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns a mask for the given signers.
-         * @param signers the signers
-         * @return the mask
-         */
         public boolean[] signersMask(@NonNull final Set<Long> signers) {
-            final var mask = new boolean[nodeIds.length];
-            for (int i = 0; i < nodeIds.length; i++) {
-                mask[i] = signers.contains(nodeIds[i]);
-            }
-            return mask;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public String toString() {
-            return "AddressBook"
-                    + IntStream.range(0, nodeIds.length)
-                            .mapToObj(i -> "(#" + i + " :: weight="
-                                    + weights[i] + " :: public_key="
-                                    + hex(publicKeys[i]) + ")")
-                            .collect(Collectors.joining(", ", "[", "]"));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Computes the canonical hash of the given situation from a {@link HistoryLibrary}.
-     * @param library the library
-     * @param nodeIds the node ids
-     * @param weightFn the weight function
-     * @param proofKeyFn the proof key function
-     * @return the canonical hash
-     */
-    static Bytes computeHash(
-            @NonNull final HistoryLibrary library,
-            @NonNull final Set<Long> nodeIds,
-            @NonNull final LongUnaryOperator weightFn,
-            @NonNull final LongFunction<Bytes> proofKeyFn) {
-        requireNonNull(nodeIds);
-        requireNonNull(weightFn);
-        requireNonNull(proofKeyFn);
-        final var sortedNodeIds =
-                nodeIds.stream().sorted().mapToLong(Long::longValue).toArray();
-        final var targetWeights = Arrays.stream(sortedNodeIds).map(weightFn).toArray();
-        final var proofKeysArray = Arrays.stream(sortedNodeIds)
-                .mapToObj(proofKeyFn)
-                .map(Bytes::toByteArray)
-                .toArray(byte[][]::new);
-        return Bytes.wrap(library.hashAddressBook(new AddressBook(targetWeights, proofKeysArray, sortedNodeIds)));
+    static Bytes computeHash(@NonNull final HistoryLibrary library, @NonNull final Set<Long> nodeIds, @NonNull final LongUnaryOperator weightFn, @NonNull final LongFunction<Bytes> proofKeyFn) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -172,13 +110,7 @@ public interface HistoryLibrary {
      * @param r1NodeIds the node ids of the participants that contributed to the R1 messages
      * @return the R2 message
      */
-    byte[] runWrapsPhaseR2(
-            @NonNull byte[] entropy,
-            @NonNull byte[] message,
-            @NonNull byte[][] r1Messages,
-            @NonNull byte[] privateKey,
-            @NonNull AddressBook currentBook,
-            @NonNull Set<Long> r1NodeIds);
+    byte[] runWrapsPhaseR2(@NonNull byte[] entropy, @NonNull byte[] message, @NonNull byte[][] r1Messages, @NonNull byte[] privateKey, @NonNull AddressBook currentBook, @NonNull Set<Long> r1NodeIds);
 
     /**
      * Runs the R3 phase of the signing protocol.
@@ -192,14 +124,7 @@ public interface HistoryLibrary {
      * @param r1NodeIds the node ids of the participants that contributed to the R1 messages
      * @return the R3 message
      */
-    byte[] runWrapsPhaseR3(
-            @NonNull byte[] entropy,
-            @NonNull byte[] message,
-            @NonNull byte[][] r1Messages,
-            @NonNull byte[][] r2Messages,
-            @NonNull byte[] privateKey,
-            @NonNull AddressBook currentBook,
-            @NonNull Set<Long> r1NodeIds);
+    byte[] runWrapsPhaseR3(@NonNull byte[] entropy, @NonNull byte[] message, @NonNull byte[][] r1Messages, @NonNull byte[][] r2Messages, @NonNull byte[] privateKey, @NonNull AddressBook currentBook, @NonNull Set<Long> r1NodeIds);
 
     /**
      * Runs the aggregation phase of the signing protocol.
@@ -212,13 +137,7 @@ public interface HistoryLibrary {
      * @param r1NodeIds the node ids of the participants that contributed to the R1 messages
      * @return the aggregated signature
      */
-    byte[] runAggregationPhase(
-            @NonNull byte[] message,
-            @NonNull byte[][] r1Messages,
-            @NonNull byte[][] r2Messages,
-            @NonNull byte[][] r3Messages,
-            @NonNull AddressBook currentBook,
-            @NonNull Set<Long> r1NodeIds);
+    byte[] runAggregationPhase(@NonNull byte[] message, @NonNull byte[][] r1Messages, @NonNull byte[][] r2Messages, @NonNull byte[][] r3Messages, @NonNull AddressBook currentBook, @NonNull Set<Long> r1NodeIds);
 
     /**
      * Verifies an aggregated signature.
@@ -230,12 +149,7 @@ public interface HistoryLibrary {
      * @param signature the aggregated signature
      * @return true if the signature is valid; false otherwise
      */
-    boolean verifyAggregateSignature(
-            @NonNull byte[] message,
-            @NonNull long[] nodeIds,
-            @NonNull byte[][] publicKeys,
-            @NonNull long[] weights,
-            @NonNull byte[] signature);
+    boolean verifyAggregateSignature(@NonNull byte[] message, @NonNull long[] nodeIds, @NonNull byte[][] publicKeys, @NonNull long[] weights, @NonNull byte[] signature);
 
     /**
      * Constructs a genesis WRAPS proof.
@@ -247,12 +161,7 @@ public interface HistoryLibrary {
      * @param addressBook the genesis address book
      * @return the genesis WRAPS proof
      */
-    Proof constructGenesisWrapsProof(
-            @NonNull byte[] genesisAddressBookHash,
-            @NonNull byte[] genesisHintsVerificationKey,
-            @NonNull byte[] aggregatedSignature,
-            @NonNull Set<Long> signers,
-            @NonNull AddressBook addressBook);
+    Proof constructGenesisWrapsProof(@NonNull byte[] genesisAddressBookHash, @NonNull byte[] genesisHintsVerificationKey, @NonNull byte[] aggregatedSignature, @NonNull Set<Long> signers, @NonNull AddressBook addressBook);
 
     /**
      * Constructs an incremental WRAPS proof.
@@ -266,14 +175,7 @@ public interface HistoryLibrary {
      * @param signers the set of signers contributing to the aggregated signature
      * @return the incremental WRAPS proof
      */
-    Proof constructIncrementalWrapsProof(
-            @NonNull byte[] genesisAddressBookHash,
-            @NonNull byte[] sourceProof,
-            @NonNull AddressBook sourceAddressBook,
-            @NonNull AddressBook targetAddressBook,
-            @NonNull byte[] targetHintsVerificationKey,
-            @NonNull byte[] aggregatedSignature,
-            @NonNull Set<Long> signers);
+    Proof constructIncrementalWrapsProof(@NonNull byte[] genesisAddressBookHash, @NonNull byte[] sourceProof, @NonNull AddressBook sourceAddressBook, @NonNull AddressBook targetAddressBook, @NonNull byte[] targetHintsVerificationKey, @NonNull byte[] aggregatedSignature, @NonNull Set<Long> signers);
 
     /**
      * Returns whether the library is ready to be used.

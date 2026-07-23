@@ -3,7 +3,6 @@ package com.hedera.node.app.service.addressbook.impl;
 
 import static com.hedera.node.app.service.addressbook.impl.schemas.V068AddressBookSchema.ACCOUNT_NODE_REL_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.platform.state.NodeId;
 import com.hedera.node.app.service.addressbook.ReadableAccountNodeRelStore;
@@ -32,20 +31,12 @@ public class ReadableAccountNodeRelStoreImpl implements ReadableAccountNodeRelSt
     }
 
     protected <T extends ReadableKVState<AccountID, NodeId>> T accountNodeRelState() {
-        return (T) accountNodeRelState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the node identifier linked to the provided account.
-     * Returns null if relations are not found.
-     *
-     * @param accountId being looked up
-     * @return node identifier
-     */
     @Override
     @Nullable
     public Long get(final AccountID accountId) {
-        final var nodeId = accountNodeRelState.get(accountId);
-        return nodeId != null ? nodeId.id() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

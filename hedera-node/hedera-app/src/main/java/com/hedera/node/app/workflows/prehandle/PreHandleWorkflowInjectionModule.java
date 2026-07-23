@@ -13,6 +13,7 @@ import java.util.concurrent.ForkJoinPool;
 
 @Module
 public interface PreHandleWorkflowInjectionModule {
+
     @Binds
     PreHandleWorkflow bindPreHandleWorkflow(PreHandleWorkflowImpl preHandleWorkflow);
 
@@ -24,6 +25,6 @@ public interface PreHandleWorkflowInjectionModule {
 
     @Provides
     static ExecutorService provideExecutorService() {
-        return ForkJoinPool.commonPool();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

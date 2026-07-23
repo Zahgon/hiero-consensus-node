@@ -20,18 +20,7 @@ public final class OpenMetricsHttpServerFactory implements MetricsExporterFactor
 
     @Nullable
     @Override
-    public MetricsExporter createExporter(
-            @NonNull List<Label> registryGlobalLabels, @NonNull Configuration configuration) {
-        OpenMetricsHttpServerConfig exportConfig = configuration.getConfigData(OpenMetricsHttpServerConfig.class);
-
-        if (!exportConfig.enabled()) {
-            return null;
-        }
-
-        try {
-            return new OpenMetricsHttpServer(exportConfig);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+    public MetricsExporter createExporter(@NonNull List<Label> registryGlobalLabels, @NonNull Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

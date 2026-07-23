@@ -7,7 +7,6 @@ import static com.swirlds.merkledb.utilities.HashTools.hashToByteBuffer;
 import static java.nio.ByteBuffer.allocate;
 import static java.nio.ByteBuffer.allocateDirect;
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.merkledb.config.MerkleDbConfig;
@@ -62,18 +61,20 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
     /**
      * Number of bytes in header v1. The header doesn't include the version number.
      */
-    static final int FILE_HEADER_SIZE_V1 = Integer.BYTES // hashes per buffer
-            + Long.BYTES // max hashes
-            + 1 // off/on heap
-            + Long.BYTES // max index
-            + Long.BYTES // num hashes
-            + Integer.BYTES; // num buffers
+    static final int FILE_HEADER_SIZE_V1 = // hashes per buffer
+    Integer.BYTES + // max hashes
+    Long.BYTES + // off/on heap
+    1 + // max index
+    Long.BYTES + // num hashes
+    Long.BYTES + // num buffers
+    Integer.BYTES;
 
     /**
      * Number of bytes in header v2. The header doesn't include the version number.
      */
-    static final int FILE_HEADER_SIZE_V2 = Long.BYTES // size (num hashes)
-            + Long.BYTES; // capacity
+    static final int FILE_HEADER_SIZE_V2 = // size (num hashes)
+    Long.BYTES + // capacity
+    Long.BYTES;
 
     /**
      * A copy-on-write list of buffers of data. Expands as needed to store buffers of hashes.
@@ -119,8 +120,7 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
      * @param configuration Platform configuration
      * @throws IOException If the file doesn't exist or there was a problem reading the file
      */
-    public HashListByteBuffer(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration)
-            throws IOException {
+    public HashListByteBuffer(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration) throws IOException {
         requireNonNull(file);
         requireNonNull(configuration);
         final MerkleDbConfig merkleDbConfig = configuration.getConfigData(MerkleDbConfig.class);
@@ -154,8 +154,7 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
                 headerBuffer.getLong();
                 size.set(headerBuffer.getLong());
                 if (size.get() > capacity) {
-                    throw new IllegalArgumentException(
-                            "Hash list in the file is too large, size=" + size.get() + ", capacity=" + capacity);
+                    throw new IllegalArgumentException("Hash list in the file is too large, size=" + size.get() + ", capacity=" + capacity);
                 }
                 // numOfBuffers from file is ignored, initialized from capacity + hashesPerBuffer
                 headerBuffer.getInt();
@@ -168,12 +167,10 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
                 size.set(headerBuffer.getLong());
                 final long capacityFromFile = headerBuffer.getLong();
                 if (capacityFromFile != capacity) {
-                    throw new IllegalArgumentException(
-                            "Hash list capacity mismatch, expected=" + capacity + ", loaded=" + capacityFromFile);
+                    throw new IllegalArgumentException("Hash list capacity mismatch, expected=" + capacity + ", loaded=" + capacityFromFile);
                 }
             } else {
-                throw new UnsupportedOperationException(
-                        "Hash list file version " + formatVersion + " is not supported");
+                throw new UnsupportedOperationException("Hash list file version " + formatVersion + " is not supported");
             }
             int numOfBuffers = Math.toIntExact(size.get() / hashesPerBuffer);
             if (size.get() % hashesPerBuffer != 0) {
@@ -220,141 +217,39 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
         this.offHeap = merkleDbConfig.hashStoreRamOffHeapBuffers();
     }
 
-    /**
-     * Closes this HashList and wrapped HashList freeing any resources used
-     */
     @Override
     public void close() {
-        size.set(0);
-        if (offHeap) {
-            for (final ByteBuffer directBuffer : data) {
-                MemoryUtils.closeDirectByteBuffer(directBuffer);
-            }
-        }
-        data.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash get(final long index) throws IOException {
-        // Range-check on the index
-        if (index < 0 || index >= capacity) {
-            throw new IndexOutOfBoundsException();
-        }
-
-        // Note: if there is a race between the reader and a writer, such that the writer is
-        // writing to a higher index than `size`, this is OK
-        if (index < size.get()) {
-            return byteBufferToHash(getBuffer(index), HashTools.getSerializationVersion());
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void put(final long index, final Hash hash) {
-        // Range-check on the index
-        if (index < 0 || index >= capacity) {
-            throw new IndexOutOfBoundsException(
-                    "Cannot put a hash at index " + index + " given " + capacity + " capacity");
-        }
-
-        // Expand data if needed
-        long currentMaxIndex = (long) data.size() * hashesPerBuffer - 1;
-        if (currentMaxIndex < index) {
-            synchronized (this) {
-                currentMaxIndex = (long) data.size() * hashesPerBuffer - 1;
-                while (currentMaxIndex < index) { // need to expand
-                    data.add(offHeap ? allocateDirect(memoryBufferSize) : allocate(memoryBufferSize));
-                    currentMaxIndex += hashesPerBuffer;
-                }
-            }
-        }
-        // update number of hashes stored
-        size.updateAndGet(currentValue -> Math.max(currentValue, index + 1));
-        // Get the right buffer
-        hashToByteBuffer(hash, getBuffer(index));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long capacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of hashes in this hash list.
-     *
-     * @return The size of the list. Will be non-negative.
-     */
     @Override
     public long size() {
-        return size.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write all hashes in this HashList into a file
-     *
-     * @param file
-     * 		The file to write into, it should not exist but its parent directory should exist and be writable.
-     * @throws IOException
-     * 		If there was a problem creating or writing to the file.
-     */
     @Override
     public void writeToFile(Path file) throws IOException {
-        final int numOfBuffers = data.size();
-        try (final FileChannel fc = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-            // write header
-            final ByteBuffer headerBuffer = ByteBuffer.allocate(Integer.BYTES + FILE_HEADER_SIZE_V2);
-            headerBuffer.putInt(FILE_FORMAT_VERSION_V2);
-            headerBuffer.putLong(size.get());
-            headerBuffer.putLong(capacity);
-            headerBuffer.flip();
-            assert headerBuffer.remaining() == Integer.BYTES + FILE_HEADER_SIZE_V2;
-            if (MerkleDbFileUtils.completelyWrite(fc, headerBuffer) != headerBuffer.limit()) {
-                throw new IOException("Failed to write hash list header to file");
-            }
-            // write data
-            for (int i = 0; i < numOfBuffers; i++) {
-                final ByteBuffer dataBuffer = data.get(i).slice(); // slice so we don't mess with state of stored buffer
-                dataBuffer.position(0);
-                if (i == (numOfBuffers - 1)) {
-                    // last array, so set limit to only the data needed
-                    final long bytesWrittenSoFar = (long) memoryBufferSize * i;
-                    final int remainingBytes = Math.toIntExact(size() * HASH_SIZE_BYTES - bytesWrittenSoFar);
-                    dataBuffer.limit(remainingBytes);
-                } else {
-                    dataBuffer.limit(memoryBufferSize);
-                }
-                final int toWrite = dataBuffer.limit();
-                final int written = MerkleDbFileUtils.completelyWrite(fc, dataBuffer);
-                if (written != toWrite) {
-                    throw new IOException("Failed to write hash list data buffer to file");
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get off-heap usage of this hash list, in bytes. It's calculated as the number of
-     * currently allocated buffers * number of hashes in each buffer * hash size. Even if
-     * some buffers are not fully utilized, they still consume memory, this is why the
-     * usage is based on the number of buffers rather than the number of stored hashes.
-     *
-     * <p>If this hash list is on-heap, this method returns zero.
-     *
-     * @return Off-heap usage in bytes, if this hash list is off-heap, or zero otherwise
-     */
     @Override
     public long getOffHeapConsumption() {
-        return offHeap ? (long) data.size() * hashesPerBuffer * HASH_SIZE_BYTES : 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -369,14 +264,14 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
     private ByteBuffer getBuffer(final long index) {
         // This should never happen, because it is checked and validated by the callers to this method
         assert index >= 0 && index < hashesPerBuffer * (long) data.size() : "The index " + index + " was out of range";
-
         // Figure out which buffer in `data` will contain the index
         final int bufferIndex = Math.toIntExact(index / hashesPerBuffer);
         // Create a new sub-buffer (slice). This is necessary for threading. In Java versions < 13, you must
         // have a unique buffer for each thread, because each buffer has its own position and limit state.
         // Once we have the buffer, compute the index within the buffer and the offset and then set the
         // position and limit appropriately.
-        final ByteBuffer buffer = data.get(bufferIndex).slice(); // for threading
+        // for threading
+        final ByteBuffer buffer = data.get(bufferIndex).slice();
         final int subIndex = Math.toIntExact(index % hashesPerBuffer);
         final int offset = HASH_SIZE_BYTES * subIndex;
         buffer.position(offset);
@@ -386,19 +281,11 @@ public final class HashListByteBuffer implements HashList, OffHeapUser {
 
     // For testing purposes. Not thread safe, don't use it in parallel with put()
     int getCurrentBufferCount() {
-        return data.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * toString for debugging
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .append("size", size.get())
-                .append("capacity", capacity)
-                .append("hashesPerBuffer", hashesPerBuffer)
-                .append("num of buffers", data.size())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

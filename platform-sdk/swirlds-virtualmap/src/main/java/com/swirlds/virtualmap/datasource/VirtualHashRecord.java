@@ -33,80 +33,23 @@ import org.hiero.base.crypto.Hash;
 @Deprecated
 public record VirtualHashRecord(long path, Hash hash) {
 
-    public static final FieldDefinition FIELD_HASHRECORD_PATH =
-            new FieldDefinition("path", FieldType.FIXED64, false, true, false, 1);
-    public static final FieldDefinition FIELD_HASHRECORD_HASH =
-            new FieldDefinition("hash", FieldType.BYTES, false, true, false, 2);
+    public static final FieldDefinition FIELD_HASHRECORD_PATH = new FieldDefinition("path", FieldType.FIXED64, false, true, false, 1);
+
+    public static final FieldDefinition FIELD_HASHRECORD_HASH = new FieldDefinition("hash", FieldType.BYTES, false, true, false, 2);
 
     public VirtualHashRecord(long path) {
         this(path, null);
     }
 
-    /**
-     * Reads a virtual hash record from the given sequential data.
-     *
-     * @param in sequential data to read from
-     * @return the virtual hash record
-     */
     public static VirtualHashRecord parseFrom(final ReadableSequentialData in) {
-        if (in == null) {
-            return null;
-        }
-
-        long path = 0;
-        byte[] hashBytes = null;
-
-        while (in.hasRemaining()) {
-            final int field = in.readVarInt(false);
-            final int tag = field >> ProtoParserTools.TAG_FIELD_OFFSET;
-            if (tag == FIELD_HASHRECORD_PATH.number()) {
-                if ((field & ProtoConstants.TAG_WIRE_TYPE_MASK) != ProtoConstants.WIRE_TYPE_FIXED_64_BIT.ordinal()) {
-                    throw new IllegalArgumentException("Wrong field type: " + field);
-                }
-                path = in.readLong();
-            } else if (tag == FIELD_HASHRECORD_HASH.number()) {
-                if ((field & ProtoConstants.TAG_WIRE_TYPE_MASK) != ProtoConstants.WIRE_TYPE_DELIMITED.ordinal()) {
-                    throw new IllegalArgumentException("Wrong field type: " + field);
-                }
-                final int len = in.readVarInt(false);
-                hashBytes = new byte[len];
-                if (in.readBytes(hashBytes) != len) {
-                    throw new IllegalArgumentException("Failed to read hash bytes");
-                }
-            } else {
-                throw new IllegalArgumentException("Unknown field: " + field);
-            }
-        }
-
-        if (hashBytes == null) {
-            throw new IllegalArgumentException("Null hash bytes");
-        }
-        return new VirtualHashRecord(path, new Hash(hashBytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getSizeInBytes() {
-        int size = 0;
-        size += ProtoWriterTools.sizeOfTag(FIELD_HASHRECORD_PATH);
-        size += Long.BYTES;
-        if (hash != null) {
-            final Bytes hashBytes = hash.getBytes();
-            size += ProtoWriterTools.sizeOfDelimited(FIELD_HASHRECORD_HASH, Math.toIntExact(hashBytes.length()));
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes this virtual hash bytes object to the given sequential data.
-     *
-     * @param out the sequential data to write to
-     */
     public void writeTo(final WritableSequentialData out) {
-        ProtoWriterTools.writeTag(out, FIELD_HASHRECORD_PATH);
-        out.writeLong(path);
-        if (hash != null) {
-            final Bytes hashBytes = hash.getBytes();
-            ProtoWriterTools.writeDelimited(
-                    out, FIELD_HASHRECORD_HASH, Math.toIntExact(hashBytes.length()), hashBytes::writeTo);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

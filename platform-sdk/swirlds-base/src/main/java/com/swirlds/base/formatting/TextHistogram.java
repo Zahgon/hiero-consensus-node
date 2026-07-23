@@ -5,7 +5,6 @@ import static com.swirlds.base.formatting.StringFormattingUtils.commaSeparatedNu
 import static com.swirlds.base.formatting.TextEffect.BRIGHT_RED;
 import static com.swirlds.base.formatting.TextEffect.BRIGHT_YELLOW;
 import static com.swirlds.base.formatting.TextEffect.GRAY;
-
 import com.swirlds.base.units.DataUnit;
 import com.swirlds.base.units.Unit;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,13 +22,19 @@ import java.util.function.Function;
 public class TextHistogram<T> {
 
     private static final int DEFAULT_HISTOGRAM_WIDTH = 32;
+
     private static final String HISTOGRAM_CHARACTER = "*";
 
     private boolean colorEnabled = true;
+
     private boolean showValues = true;
+
     private int width = DEFAULT_HISTOGRAM_WIDTH;
+
     private Function<T, Object> timestampExtractor;
+
     private final Function<T, Long> valueExtractor;
+
     private Unit<?> valueUnit;
 
     private final List<T> data;
@@ -47,143 +52,31 @@ public class TextHistogram<T> {
         this.valueExtractor = valueExtractor;
     }
 
-    /**
-     * Set if color should be enabled. Has no effect if color is disabled globally.
-     *
-     * @param colorEnabled
-     * 		if color should be enabled
-     * @return this object
-     */
     public TextHistogram<T> setColorEnabled(final boolean colorEnabled) {
-        this.colorEnabled = colorEnabled;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set if the values should be shown.
-     *
-     * @param showValues
-     * 		if the values should be shown
-     * @return this object
-     */
     public TextHistogram<T> setShowValues(final boolean showValues) {
-        this.showValues = showValues;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the unit for the value. Ignored if values are not shown.
-     *
-     * @param valueUnit
-     * 		the unit for the value
-     * @return this object
-     */
     public TextHistogram<T> setValueUnit(final Unit<?> valueUnit) {
-        this.valueUnit = valueUnit;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the maximum width of the histogram bars, in characters.
-     *
-     * @param width
-     * 		the width of the histogram
-     * @return this object
-     */
     public TextHistogram<T> setWidth(final int width) {
-        this.width = width;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the function to use to extract the timestamp from the data. If unset then no timestamp
-     * is displayed.
-     *
-     * @param timestampExtractor
-     * 		the function to use to extract the timestamp
-     * @return this object
-     */
     public TextHistogram<T> setTimestampExtractor(final Function<T, Object> timestampExtractor) {
-        this.timestampExtractor = timestampExtractor;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Render the histogram to a string.
-     *
-     * @return the histogram in string form
-     */
     public String render() {
-        final StringBuilder sb = new StringBuilder();
-        render(sb);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Render the histogram to a string builder.
-     *
-     * @param sb
-     * 		the string builder to write to
-     */
     public void render(final StringBuilder sb) {
-        long max = 0;
-        for (final T datum : data) {
-            max = Math.max(max, valueExtractor.apply(datum));
-        }
-
-        final TextTable table = new TextTable()
-                .setBordersEnabled(false)
-                .setColumnHorizontalAlignment(1, HorizontalAlignment.ALIGNED_RIGHT);
-
-        final UnitFormatter valueFormatter;
-        if (valueUnit != null) {
-            valueFormatter =
-                    new UnitFormatter(DataUnit.UNIT_BYTES).setAbbreviate(true).setDecimalPlaces(1);
-        } else {
-            valueFormatter = null;
-        }
-
-        for (final T datum : data) {
-            final List<String> row = new ArrayList<>();
-
-            if (timestampExtractor != null) {
-                final String timestamp = timestampExtractor.apply(datum).toString();
-                if (colorEnabled) {
-                    row.add(GRAY.apply(timestamp));
-                } else {
-                    row.add(timestamp);
-                }
-            }
-
-            if (showValues) {
-                final String value;
-                if (valueFormatter != null) {
-                    valueFormatter.setQuantity(valueExtractor.apply(datum));
-                    value = valueFormatter.render();
-                } else {
-                    value = commaSeparatedNumber(valueExtractor.apply(datum));
-                }
-
-                if (colorEnabled) {
-                    row.add(BRIGHT_RED.apply(value));
-                } else {
-                    row.add(value);
-                }
-            }
-
-            final long value = valueExtractor.apply(datum);
-            final int barLength = max == 0 ? 0 : (int) (((double) value) / max * width);
-            final String bar = HISTOGRAM_CHARACTER.repeat(barLength);
-
-            if (colorEnabled) {
-                row.add(BRIGHT_YELLOW.apply(bar));
-            } else {
-                row.add(bar);
-            }
-
-            table.addRow(row.toArray());
-        }
-
-        table.render(sb);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

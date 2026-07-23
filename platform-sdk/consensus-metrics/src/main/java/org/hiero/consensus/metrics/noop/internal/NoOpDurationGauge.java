@@ -11,29 +11,22 @@ import org.hiero.consensus.metrics.DurationGauge;
  */
 public class NoOpDurationGauge extends AbstractNoOpMetric implements DurationGauge {
 
-    public NoOpDurationGauge(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpDurationGauge(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getNanos() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void set(final Duration duration) {}
+    public void set(final Duration duration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

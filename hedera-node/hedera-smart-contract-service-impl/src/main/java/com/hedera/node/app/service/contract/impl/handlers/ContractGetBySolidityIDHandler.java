@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.handlers;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
 import com.hedera.hapi.node.base.ResponseHeader;
@@ -22,35 +21,31 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ContractGetBySolidityIDHandler extends FreeQueryHandler {
+
     /**
      * Default constructor for injection.
      */
     @Inject
-    public ContractGetBySolidityIDHandler() {}
+    public ContractGetBySolidityIDHandler() {
+    }
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.getBySolidityIDOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = GetBySolidityIDResponse.newBuilder().header(header);
-        return Response.newBuilder().getBySolidityID(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        throw new PreCheckException(NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        throw new UnsupportedOperationException(NOT_SUPPORTED.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

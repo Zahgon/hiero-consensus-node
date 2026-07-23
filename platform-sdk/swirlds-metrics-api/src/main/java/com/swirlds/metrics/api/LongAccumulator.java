@@ -2,7 +2,6 @@
 package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -21,44 +20,28 @@ import java.util.function.LongSupplier;
  */
 public interface LongAccumulator extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.ACCUMULATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default Long get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,8 +75,11 @@ public interface LongAccumulator extends Metric {
      */
     final class Config extends MetricConfig<LongAccumulator, LongAccumulator.Config> {
 
-        private final @NonNull LongBinaryOperator accumulator;
-        private final @Nullable LongSupplier initializer;
+        @NonNull
+        private final LongBinaryOperator accumulator;
+
+        @Nullable
+        private final LongSupplier initializer;
 
         private final long initialValue;
 
@@ -136,199 +122,74 @@ public interface LongAccumulator extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final LongBinaryOperator accumulator,
-                @Nullable final LongSupplier initializer,
-                final long initialValue) {
-
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final LongBinaryOperator accumulator, @Nullable final LongSupplier initializer, final long initialValue) {
             super(category, name, description, unit, format);
             this.accumulator = Objects.requireNonNull(accumulator, "accumulator must not be null");
             this.initializer = initializer;
             this.initialValue = initialValue;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public LongAccumulator.Config withDescription(@NonNull final String description) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public LongAccumulator.Config withUnit(@NonNull final String unit) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws NullPointerException     if {@code format} is {@code null}
-         * @throws IllegalArgumentException if {@code format} consists only of whitespaces
-         */
         @NonNull
         public LongAccumulator.Config withFormat(@NonNull final String format) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code accumulator}
-         *
-         * @return the accumulator
-         */
         @NonNull
         public LongBinaryOperator getAccumulator() {
-            return accumulator;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code initializer}
-         *
-         * @return the initializer
-         */
         @Nullable
         public LongSupplier getInitializer() {
-            return initializer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the accumulator.
-         * <p>
-         * The accumulator should be side-effect-free, since it may be re-applied when attempted updates fail
-         * due to contention among threads.
-         *
-         * @param accumulator
-         * 		The {@link LongBinaryOperator} that is used to accumulate the value.
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public LongAccumulator.Config withAccumulator(@NonNull final LongBinaryOperator accumulator) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    accumulator,
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         * <p>
-         * If both {@code initializer} and {@code initialValue} are set, the {@code initialValue} is ignored
-         *
-         * @param initializer
-         * 		the initializer
-         * @return a new configuration-object with updated {@code initializer}
-         */
         @NonNull
         public LongAccumulator.Config withInitializer(@NonNull final LongSupplier initializer) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    Objects.requireNonNull(initializer, "initializer"),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@link LongAccumulator#getInitialValue() initialValue}
-         *
-         * @return the initial value
-         */
         public long getInitialValue() {
-            return initialValue;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         *
-         * @param initialValue
-         * 		the initial value
-         * @return a reference to {@code this}
-         */
         @NonNull
         public LongAccumulator.Config withInitialValue(final long initialValue) {
-            return new LongAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    initialValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<LongAccumulator> getResultClass() {
-            return LongAccumulator.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public LongAccumulator create(@NonNull final MetricsFactory factory) {
-            return factory.createLongAccumulator(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("initialValue", initialValue)
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

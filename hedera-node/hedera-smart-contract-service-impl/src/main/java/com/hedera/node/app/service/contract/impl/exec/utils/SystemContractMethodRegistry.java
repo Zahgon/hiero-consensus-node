@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.utils;
 
 import static java.util.Comparator.comparing;
 import static java.util.Objects.requireNonNull;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.node.app.service.contract.impl.exec.utils.SystemContractMethod.CallVia;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -28,8 +27,8 @@ import javax.inject.Singleton;
 public class SystemContractMethodRegistry {
 
     private static final int EXPECTED_SYSTEM_CONTRACT_METHODS_UPPER_BOUND = 250;
-    private final ConcurrentHashMap<String, SystemContractMethod> byName =
-            new ConcurrentHashMap<>(EXPECTED_SYSTEM_CONTRACT_METHODS_UPPER_BOUND);
+
+    private final ConcurrentHashMap<String, SystemContractMethod> byName = new ConcurrentHashMap<>(EXPECTED_SYSTEM_CONTRACT_METHODS_UPPER_BOUND);
 
     // The static constant `SystemContractMethod`s in each of the translator classes do _not_ have
     // the `SystemContract` field set.  That's set later after all the static fields are created.
@@ -41,82 +40,56 @@ public class SystemContractMethodRegistry {
     // overhead.  Alternative would have been to bite the bullet and explicitly set the system contract
     // field in the constructor of each of the static constants in each of the translator classes.
     // Perhaps that's a refactor that would be worth it sometime.
-    private final ConcurrentHashMap<SystemContractMethod, SystemContractMethod> withoutToWithSystemContract =
-            new ConcurrentHashMap<>(EXPECTED_SYSTEM_CONTRACT_METHODS_UPPER_BOUND);
+    private final ConcurrentHashMap<SystemContractMethod, SystemContractMethod> withoutToWithSystemContract = new ConcurrentHashMap<>(EXPECTED_SYSTEM_CONTRACT_METHODS_UPPER_BOUND);
 
     @Inject
     public SystemContractMethodRegistry() {
-        requireNonNull(SystemContractMethod.SystemContract.HTS); // DEBUGGING
+        // DEBUGGING
+        requireNonNull(SystemContractMethod.SystemContract.HTS);
     }
 
-    /**
-     * Add a system contract method into the registry of system contract methods
-     */
-    public void register(
-            @NonNull final SystemContractMethod systemContractMethodWithoutContract,
-            @NonNull final SystemContractMethod systemContractMethodWithContract) {
-        requireNonNull(systemContractMethodWithoutContract);
-        requireNonNull(systemContractMethodWithContract);
-
-        var keyName = systemContractMethodWithContract.variatedMethodName();
-        if (systemContractMethodWithContract.via() == CallVia.PROXY)
-            keyName += systemContractMethodWithContract.via().asSuffix();
-
-        byName.putIfAbsent(keyName, systemContractMethodWithContract);
-        withoutToWithSystemContract.putIfAbsent(systemContractMethodWithoutContract, systemContractMethodWithContract);
+    public void register(@NonNull final SystemContractMethod systemContractMethodWithoutContract, @NonNull final SystemContractMethod systemContractMethodWithContract) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Queries:
-
     public long size() {
-        return byName.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SystemContractMethod fromMissingContractGetWithContract(
-            @NonNull final SystemContractMethod systemContractMethodWithoutContract) {
-        if (systemContractMethodWithoutContract.systemContract().isPresent())
-            return systemContractMethodWithoutContract;
-        else return withoutToWithSystemContract.get(systemContractMethodWithoutContract);
+    @NonNull
+    public SystemContractMethod fromMissingContractGetWithContract(@NonNull final SystemContractMethod systemContractMethodWithoutContract) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SequencedCollection<String> allQualifiedMethods() {
-        return allMethodsGivenMapper(SystemContractMethod::qualifiedMethodName);
+    @NonNull
+    public SequencedCollection<String> allQualifiedMethods() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SequencedCollection<String> allSignatures() {
-        return allMethodsGivenMapper(SystemContractMethod::signature);
+    @NonNull
+    public SequencedCollection<String> allSignatures() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SequencedCollection<String> allSignaturesWithReturns() {
-        return allMethodsGivenMapper(SystemContractMethod::signatureWithReturn);
+    @NonNull
+    public SequencedCollection<String> allSignaturesWithReturns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull SequencedCollection<String> allMethodsGivenMapper(
-            @NonNull final java.util.function.Function<SystemContractMethod, String> methodMapper) {
-        return byName.values().stream().map(methodMapper).sorted().toList();
+    @NonNull
+    public SequencedCollection<String> allMethodsGivenMapper(@NonNull final java.util.function.Function<SystemContractMethod, String> methodMapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Collection<SystemContractMethod> allMethods() {
-        return byName.values();
+    @NonNull
+    public Collection<SystemContractMethod> allMethods() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @VisibleForTesting
-    public @NonNull String allMethodsAsTable() {
-        final var allMethods = allMethods().stream()
-                .sorted(comparing(SystemContractMethod::qualifiedMethodName))
-                .toList();
-        final var sb = new StringBuilder();
-        for (final var method : allMethods) {
-            var categoriesSuffix = method.categoriesSuffix();
-            if (categoriesSuffix.isEmpty()) categoriesSuffix = "No Category";
-            else categoriesSuffix = categoriesSuffix.substring(1);
-            sb.append("%s: 0x%s - %s - %s\n"
-                    .formatted(
-                            method.qualifiedMethodName(),
-                            method.selectorHex(),
-                            method.signatureWithReturn(),
-                            categoriesSuffix));
-        }
-        return sb.toString();
+    @NonNull
+    public String allMethodsAsTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

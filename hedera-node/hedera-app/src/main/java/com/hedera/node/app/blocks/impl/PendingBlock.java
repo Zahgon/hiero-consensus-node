@@ -24,28 +24,9 @@ import java.util.List;
  * @param blockTimestamp the block timestamp
  * @param siblingHashes the sibling hashes needed to compute a block's root hash for an indirect proof
  */
-public record PendingBlock(
-        long number,
-        @Nullable Path contentsPath,
-        @NonNull Bytes blockHash,
-        @NonNull Bytes previousBlockHash,
-        @NonNull BlockProof.Builder proofBuilder,
-        @NonNull BlockItemWriter writer,
-        @NonNull Timestamp blockTimestamp,
-        @NonNull MerkleSiblingHash... siblingHashes) {
-    /**
-     * Flushes this pending block to disk, including the sibling hashes needed
-     * for a sequence of indirect proofs.
-     */
+public record PendingBlock(long number, @Nullable Path contentsPath, @NonNull Bytes blockHash, @NonNull Bytes previousBlockHash, @NonNull BlockProof.Builder proofBuilder, @NonNull BlockItemWriter writer, @NonNull Timestamp blockTimestamp, @NonNull MerkleSiblingHash... siblingHashes) {
+
     public PendingProof asPendingProof() {
-        return PendingProof.newBuilder()
-                .block(number)
-                .blockHash(blockHash)
-                .previousBlockHash(previousBlockHash)
-                .blockTimestamp(blockTimestamp)
-                // Sibling hashes are needed in case an indirect state proof is required. This will only be called
-                // when flushing to disk, so we can safely build the proof builder here to get the sibling hashes.
-                .siblingHashesFromPrevBlockRoot(List.of(siblingHashes))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

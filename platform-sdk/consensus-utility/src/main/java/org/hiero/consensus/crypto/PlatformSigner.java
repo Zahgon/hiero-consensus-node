@@ -15,7 +15,9 @@ import org.hiero.consensus.model.node.KeysAndCerts;
  * An instance capable of signing data with the platforms private signing key. This class is not thread safe.
  */
 public class PlatformSigner implements Signer, BytesSigner {
+
     private final BytesSigner signer;
+
     private final SignatureType signatureType;
 
     /**
@@ -23,21 +25,24 @@ public class PlatformSigner implements Signer, BytesSigner {
      */
     public PlatformSigner(@NonNull final KeysAndCerts keysAndCerts) {
         this.signer = SigningFactory.createSigner(keysAndCerts.sigKeyPair());
-        final SigningSchema schema =
-                SigningSchema.fromKeyType(keysAndCerts.sigKeyPair().getPrivate());
-        this.signatureType = switch (schema) {
-            case RSA -> SignatureType.RSA;
-            case ED25519 -> SignatureType.ED25519;
+        final SigningSchema schema = SigningSchema.fromKeyType(keysAndCerts.sigKeyPair().getPrivate());
+        this.signatureType = switch(schema) {
+            case RSA ->
+                SignatureType.RSA;
+            case ED25519 ->
+                SignatureType.ED25519;
         };
     }
 
     @Override
-    public @NonNull Signature sign(@NonNull final byte[] data) {
-        return new Signature(signatureType, sign(Bytes.wrap(data)));
+    @NonNull
+    public Signature sign(@NonNull final byte[] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes sign(@NonNull final Bytes data) {
-        return signer.sign(data);
+    @NonNull
+    public Bytes sign(@NonNull final Bytes data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

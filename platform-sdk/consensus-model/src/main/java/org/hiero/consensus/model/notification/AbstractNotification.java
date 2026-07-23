@@ -9,21 +9,16 @@ public abstract class AbstractNotification implements Notification {
 
     private long sequence;
 
-    public AbstractNotification() {}
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public long getSequence() {
-        return sequence;
+    public AbstractNotification() {
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public long getSequence() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     public void setSequence(final long id) {
-        this.sequence = id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

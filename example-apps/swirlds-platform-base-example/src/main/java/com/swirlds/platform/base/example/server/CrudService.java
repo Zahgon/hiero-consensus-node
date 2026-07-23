@@ -18,27 +18,32 @@ public abstract class CrudService<T> {
         this.resultType = resultType;
     }
 
-    public void delete(final @NonNull String key) {
-        throw new UnsupportedOperationException("Delete Operation not supported");
+    public void delete(@NonNull final String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull T update(final @NonNull String key, final @NonNull T body) {
-        throw new UnsupportedOperationException("Update Operation not supported");
+    @NonNull
+    public T update(@NonNull final String key, @NonNull final T body) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull T create(final @NonNull T body) {
-        throw new UnsupportedOperationException("Create Operation not supported");
+    @NonNull
+    public T create(@NonNull final T body) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull T retrieve(final @NonNull String key) {
-        throw new UnsupportedOperationException("Retrieve Operation not supported");
+    @NonNull
+    public T retrieve(@NonNull final String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull List<T> retrieveAll(@NonNull Map<String, String> params) {
-        throw new UnsupportedOperationException("Retrieve All Operation not supported");
+    @NonNull
+    public List<T> retrieveAll(@NonNull Map<String, String> params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Class<T> getResultType() {
-        return this.resultType;
+    @NonNull
+    public Class<T> getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

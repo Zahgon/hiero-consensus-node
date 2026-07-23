@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming.config;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.internal.network.BlockNodeConfig;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
@@ -11,35 +10,44 @@ import java.util.Objects;
  * Configuration for a single block node.
  */
 public class BlockNodeConfiguration {
+
     /**
      * Default message soft limit size - in bytes: 2 MB.
      */
-    public static final long DEFAULT_MESSAGE_SOFT_LIMIT_BYTES = 2L * 1024 * 1024; // 2 MB
+    // 2 MB
+    public static final long DEFAULT_MESSAGE_SOFT_LIMIT_BYTES = 2L * 1024 * 1024;
+
     /**
      * The streaming endpoint associated with this block node.
      */
     private final BlockNodeEndpoint streamingEndpoint;
+
     /**
      * The service endpoint associated with this block node.
      */
     private final BlockNodeEndpoint serviceEndpoint;
+
     /**
      * Priority of the block node.
      */
     private final int priority;
+
     /**
      * Message size soft limit (in bytes). This size represents the max size of a typical request.
      */
     private final long messageSizeSoftLimitBytes;
+
     /**
      * Message size hard limit (in bytes). This size represents the max size a single request may "burst" up to when
      * very large block items need to be sent that exceed the soft limit size.
      */
     private final long messageSizeHardLimitBytes;
+
     /**
      * Custom Helidon client HTTP/2 configuration.
      */
     private final BlockNodeHelidonHttpConfiguration clientHttpConfig;
+
     /**
      * Custom Helidon client gRPC configuration.
      */
@@ -54,7 +62,6 @@ public class BlockNodeConfiguration {
         priority = builder.priority;
         messageSizeSoftLimitBytes = builder.messageSizeSoftLimitBytes;
         messageSizeHardLimitBytes = builder.messageSizeHardLimitBytes;
-
         if (builder.address.isBlank()) {
             throw new IllegalArgumentException("Address must not be empty");
         }
@@ -71,171 +78,145 @@ public class BlockNodeConfiguration {
             throw new IllegalArgumentException("Message size soft limit must be greater than 0");
         }
         if (messageSizeHardLimitBytes < messageSizeSoftLimitBytes) {
-            throw new IllegalArgumentException("Message size hard limit (" + messageSizeHardLimitBytes
-                    + ") must be greater than or equal to soft limit size (" + messageSizeSoftLimitBytes + ")");
+            throw new IllegalArgumentException("Message size hard limit (" + messageSizeHardLimitBytes + ") must be greater than or equal to soft limit size (" + messageSizeSoftLimitBytes + ")");
         }
-
         streamingEndpoint = new BlockNodeEndpoint(builder.address, builder.streamingPort);
         serviceEndpoint = new BlockNodeEndpoint(builder.address, servicePort);
     }
 
-    public @NonNull BlockNodeEndpoint streamingEndpoint() {
-        return streamingEndpoint;
+    @NonNull
+    public BlockNodeEndpoint streamingEndpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull BlockNodeEndpoint serviceEndpoint() {
-        return serviceEndpoint;
+    @NonNull
+    public BlockNodeEndpoint serviceEndpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull String address() {
-        return streamingEndpoint.host();
+    @NonNull
+    public String address() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int streamingPort() {
-        return streamingEndpoint.port();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int servicePort() {
-        return serviceEndpoint.port();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int priority() {
-        return priority;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long messageSizeSoftLimitBytes() {
-        return messageSizeSoftLimitBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long messageSizeHardLimitBytes() {
-        return messageSizeHardLimitBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull BlockNodeHelidonHttpConfiguration clientHttpConfig() {
-        return clientHttpConfig;
+    @NonNull
+    public BlockNodeHelidonHttpConfiguration clientHttpConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull BlockNodeHelidonGrpcConfiguration clientGrpcConfig() {
-        return clientGrpcConfig;
+    @NonNull
+    public BlockNodeHelidonGrpcConfiguration clientGrpcConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final BlockNodeConfiguration that = (BlockNodeConfiguration) o;
-        return priority == that.priority
-                && messageSizeSoftLimitBytes == that.messageSizeSoftLimitBytes
-                && messageSizeHardLimitBytes == that.messageSizeHardLimitBytes
-                && Objects.equals(streamingEndpoint, that.streamingEndpoint)
-                && Objects.equals(serviceEndpoint, that.serviceEndpoint)
-                && Objects.equals(clientHttpConfig, that.clientHttpConfig)
-                && Objects.equals(clientGrpcConfig, that.clientGrpcConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                streamingEndpoint,
-                serviceEndpoint,
-                priority,
-                messageSizeSoftLimitBytes,
-                messageSizeHardLimitBytes,
-                clientHttpConfig,
-                clientGrpcConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "BlockNodeConfiguration{" + "streamingEndpoint="
-                + streamingEndpoint + ", serviceEndpoint="
-                + serviceEndpoint + ", priority="
-                + priority + ", messageSizeSoftLimitBytes="
-                + messageSizeSoftLimitBytes + ", messageSizeHardLimitBytes="
-                + messageSizeHardLimitBytes + ", clientHttpConfig="
-                + clientHttpConfig + ", clientGrpcConfig="
-                + clientGrpcConfig + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static @NonNull BlockNodeConfiguration from(
-            @NonNull final BlockNodeConfig config, final long defaultHardLimitBytes) {
-        requireNonNull(config, "config must be specified");
-
-        final Builder b = newBuilder();
-
-        b.address(config.address());
-        b.streamingPort(config.streamingPort());
-        b.servicePort(config.servicePortOrElse(-1));
-        b.priority(config.priority());
-        b.messageSizeSoftLimitBytes(config.messageSizeSoftLimitBytesOrElse(DEFAULT_MESSAGE_SOFT_LIMIT_BYTES));
-        b.messageSizeHardLimitBytes(config.messageSizeHardLimitBytesOrElse(defaultHardLimitBytes));
-        b.clientGrpcConfig(BlockNodeHelidonGrpcConfiguration.from(config.clientGrpcConfig()));
-        b.clientHttpConfig(BlockNodeHelidonHttpConfiguration.from(config.clientHttpConfig()));
-
-        return b.build();
+    @NonNull
+    public static BlockNodeConfiguration from(@NonNull final BlockNodeConfig config, final long defaultHardLimitBytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder newBuilder() {
-        return new Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private String address;
+
         private int streamingPort;
+
         private int servicePort = -1;
+
         private int priority;
+
         private long messageSizeSoftLimitBytes;
+
         private long messageSizeHardLimitBytes;
+
         private BlockNodeHelidonGrpcConfiguration clientGrpcConfig;
+
         private BlockNodeHelidonHttpConfiguration clientHttpConfig;
 
         private Builder() {
             // no-op
         }
 
-        public @NonNull Builder address(final String address) {
-            this.address = address;
-            return this;
+        @NonNull
+        public Builder address(final String address) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder streamingPort(final int streamingPort) {
-            this.streamingPort = streamingPort;
-            return this;
+        @NonNull
+        public Builder streamingPort(final int streamingPort) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder servicePort(final int servicePort) {
-            this.servicePort = servicePort;
-            return this;
+        @NonNull
+        public Builder servicePort(final int servicePort) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder priority(final int priority) {
-            this.priority = priority;
-            return this;
+        @NonNull
+        public Builder priority(final int priority) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder messageSizeSoftLimitBytes(final long messageSizeSoftLimitBytes) {
-            this.messageSizeSoftLimitBytes = messageSizeSoftLimitBytes;
-            return this;
+        @NonNull
+        public Builder messageSizeSoftLimitBytes(final long messageSizeSoftLimitBytes) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder messageSizeHardLimitBytes(final long messageSizeHardLimitBytes) {
-            this.messageSizeHardLimitBytes = messageSizeHardLimitBytes;
-            return this;
+        @NonNull
+        public Builder messageSizeHardLimitBytes(final long messageSizeHardLimitBytes) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder clientHttpConfig(@NonNull final BlockNodeHelidonHttpConfiguration clientHttpConfig) {
-            this.clientHttpConfig = clientHttpConfig;
-            return this;
+        @NonNull
+        public Builder clientHttpConfig(@NonNull final BlockNodeHelidonHttpConfiguration clientHttpConfig) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder clientGrpcConfig(@NonNull final BlockNodeHelidonGrpcConfiguration clientGrpcConfig) {
-            this.clientGrpcConfig = clientGrpcConfig;
-            return this;
+        @NonNull
+        public Builder clientGrpcConfig(@NonNull final BlockNodeHelidonGrpcConfiguration clientGrpcConfig) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BlockNodeConfiguration build() {
-            return new BlockNodeConfiguration(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

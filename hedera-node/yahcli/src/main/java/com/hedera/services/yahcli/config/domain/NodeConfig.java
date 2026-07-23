@@ -2,46 +2,51 @@
 package com.hedera.services.yahcli.config.domain;
 
 public class NodeConfig {
+
     private int id;
+
     private long account;
+
     private String ipv4Addr;
+
     private long shard;
+
     private long realm;
 
     public long getAccount() {
-        return account;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAccount(long account) {
-        this.account = account;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getIpv4Addr() {
-        return ipv4Addr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setIpv4Addr(String ipv4Addr) {
-        this.ipv4Addr = ipv4Addr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getId() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setId(int id) {
-        this.id = id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setShard(long shard) {
-        this.shard = shard;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRealm(long realm) {
-        this.realm = realm;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format("%s:%d.%d.%d#%d", ipv4Addr, shard, realm, account, id);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

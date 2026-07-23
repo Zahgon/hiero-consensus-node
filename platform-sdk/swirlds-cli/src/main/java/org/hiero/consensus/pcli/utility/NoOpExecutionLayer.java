@@ -14,23 +14,30 @@ import org.hiero.consensus.model.transaction.TimestampedTransaction;
  * This class is used when no execution layer is needed, such as in CLI applications.
  */
 public class NoOpExecutionLayer implements ExecutionLayer {
-    @Override
-    public void submitStateSignature(@NonNull final StateSignatureTransaction transaction) {}
 
     @Override
-    public void newPlatformStatus(@NonNull final PlatformStatus platformStatus) {}
+    public void submitStateSignature(@NonNull final StateSignatureTransaction transaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void newPlatformStatus(@NonNull final PlatformStatus platformStatus) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @NonNull
     @Override
     public List<TimestampedTransaction> getTransactionsForEvent() {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasBufferedSignatureTransactions() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void reportUnhealthyDuration(@NonNull final Duration duration) {}
+    public void reportUnhealthyDuration(@NonNull final Duration duration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

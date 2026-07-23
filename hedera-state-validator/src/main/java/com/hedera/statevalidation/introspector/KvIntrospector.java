@@ -28,13 +28,16 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 public class KvIntrospector {
 
     private final State state;
+
     private final String serviceName;
+
     private final int stateId;
+
     private final String keyType;
+
     private final String keyJson;
 
-    public KvIntrospector(
-            @NonNull final State state, @NonNull final String serviceName, int stateId, @NonNull final String keyInfo) {
+    public KvIntrospector(@NonNull final State state, @NonNull final String serviceName, int stateId, @NonNull final String keyInfo) {
         this.state = state;
         this.serviceName = serviceName;
         this.stateId = stateId;
@@ -43,41 +46,8 @@ public class KvIntrospector {
         this.keyJson = typeAndJson[1];
     }
 
-    @SuppressWarnings({"deprecation", "rawtypes"})
+    @SuppressWarnings({ "deprecation", "rawtypes" })
     public void introspect() {
-        final ReadableKVState<Object, Object> kvState =
-                state.getReadableStates(serviceName).get(stateId);
-        final JsonCodec jsonCodec;
-        switch (keyType) {
-            case "EntityNumber" -> jsonCodec = EntityNumber.JSON;
-            case "TopicID" -> jsonCodec = TopicID.JSON;
-            case "SlotKey" -> jsonCodec = SlotKey.JSON;
-            case "ContractID" -> jsonCodec = ContractID.JSON;
-            case "FileID" -> jsonCodec = FileID.JSON;
-            case "ScheduleID" -> jsonCodec = ScheduleID.JSON;
-            case "TokenID" -> jsonCodec = TokenID.JSON;
-            case "AccountID" -> jsonCodec = AccountID.JSON;
-            case "NftID" -> jsonCodec = NftID.JSON;
-            case "EntityIDPair" -> jsonCodec = EntityIDPair.JSON;
-            case "PendingAirdropId" -> jsonCodec = PendingAirdropId.JSON;
-            case "TssVoteMapKey" -> jsonCodec = TssVoteMapKey.JSON;
-            case "TssMessageMapKey" -> jsonCodec = TssMessageMapKey.JSON;
-            case "NodeId" -> jsonCodec = NodeId.JSON;
-            case "ConstructionNodeId" -> jsonCodec = ConstructionNodeId.JSON;
-            case "HintsPartyId" -> jsonCodec = HintsPartyId.JSON;
-            default -> throw new UnsupportedOperationException("Key type not supported: " + keyType);
-        }
-        try {
-            final Object key = jsonCodec.parse(Bytes.wrap(keyJson));
-            final Object value = kvState.get(key);
-            if (value == null) {
-                System.out.println("Value not found");
-            } else {
-                //noinspection unchecked
-                System.out.println(StateUtils.getCodecFor(value).toJSON(value));
-            }
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

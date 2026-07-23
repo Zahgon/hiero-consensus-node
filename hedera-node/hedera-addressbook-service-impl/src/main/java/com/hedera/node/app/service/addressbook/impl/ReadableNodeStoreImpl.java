@@ -3,7 +3,6 @@ package com.hedera.node.app.service.addressbook.impl;
 
 import static com.hedera.node.app.service.addressbook.impl.schemas.V053AddressBookSchema.NODES_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.addressbook.Node;
 import com.hedera.hapi.node.state.common.EntityNumber;
 import com.hedera.hapi.node.state.roster.Roster;
@@ -27,6 +26,7 @@ import java.util.function.LongUnaryOperator;
  * <p>This class is not exported from the module. It is an internal implementation detail.
  */
 public class ReadableNodeStoreImpl implements ReadableNodeStore {
+
     /**
      * The underlying data storage class that holds the node data.
      */
@@ -39,8 +39,7 @@ public class ReadableNodeStoreImpl implements ReadableNodeStore {
      *
      * @param states The state to use.
      */
-    public ReadableNodeStoreImpl(
-            @NonNull final ReadableStates states, @NonNull final ReadableEntityIdStore entityIdStore) {
+    public ReadableNodeStoreImpl(@NonNull final ReadableStates states, @NonNull final ReadableEntityIdStore entityIdStore) {
         requireNonNull(states);
         this.entityIdStore = requireNonNull(entityIdStore);
         this.nodesState = states.get(NODES_STATE_ID);
@@ -48,61 +47,34 @@ public class ReadableNodeStoreImpl implements ReadableNodeStore {
 
     @Override
     public Roster snapshotOfFutureRoster(@NonNull final LongUnaryOperator weightFunction) {
-        requireNonNull(weightFunction);
-        return constructFromNodesStateWithStakingInfoWeight(this, weightFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the next node ID that would be generated, without incrementing the highest node ID.
-     *
-     * @return the next available node ID
-     */
     @Override
     public long peekAtNextNodeId() {
-        return entityIdStore.peekAtNextNodeId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the node needed.
-     *
-     * @param nodeId node id being looked up
-     * @return node
-     */
     @Override
     @Nullable
     public Node get(final long nodeId) {
-        return nodesState.get(EntityNumber.newBuilder().number(nodeId).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of nodes in the state.
-     *
-     * @return the number of nodes in the state
-     */
     public long sizeOfState() {
-        return entityIdStore.getCounterFor(EntityType.NODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected <T extends ReadableKVState<EntityNumber, Node>> T nodesState() {
-        return (T) nodesState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public List<EntityNumber> keys() {
-        final var keys = new ArrayList<EntityNumber>();
-        final long highestExclusive = entityIdStore.peekAtNextNodeId();
-        for (long i = 0; i < highestExclusive; i++) {
-            final var key = new EntityNumber(i);
-            final var node = nodesState.get(key);
-            if (node != null) {
-                keys.add(key);
-            }
-        }
-        return keys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Roster constructFromNodesStateWithStakingInfoWeight(
-            @NonNull final ReadableNodeStoreImpl nodeStore, @NonNull final LongUnaryOperator weightFunction) {
+    private Roster constructFromNodesStateWithStakingInfoWeight(@NonNull final ReadableNodeStoreImpl nodeStore, @NonNull final LongUnaryOperator weightFunction) {
         final var rosterEntries = new ArrayList<RosterEntry>();
         for (final var nodeNumber : nodeStore.keys()) {
             final var node = requireNonNull(nodeStore.get(nodeNumber.number()));
@@ -113,12 +85,7 @@ public class ReadableNodeStoreImpl implements ReadableNodeStore {
                 nodeEndpoints = List.of(nodeEndpoints.getLast(), nodeEndpoints.getFirst());
             }
             if (!node.deleted()) {
-                final var entry = RosterEntry.newBuilder()
-                        .nodeId(node.nodeId())
-                        .weight(weightFunction.applyAsLong(node.nodeId()))
-                        .gossipCaCertificate(node.gossipCaCertificate())
-                        .gossipEndpoint(nodeEndpoints)
-                        .build();
+                final var entry = RosterEntry.newBuilder().nodeId(node.nodeId()).weight(weightFunction.applyAsLong(node.nodeId())).gossipCaCertificate(node.gossipCaCertificate()).gossipEndpoint(nodeEndpoints).build();
                 rosterEntries.add(entry);
             }
         }

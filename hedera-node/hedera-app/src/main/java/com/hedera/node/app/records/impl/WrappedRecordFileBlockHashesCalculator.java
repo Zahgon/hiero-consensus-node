@@ -3,7 +3,6 @@ package com.hedera.node.app.records.impl;
 
 import static com.hedera.node.app.hapi.utils.CommonUtils.sha384DigestOrThrow;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.internal.WrappedRecordFileBlockHashes;
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.block.stream.RecordFileItem;
@@ -24,69 +23,15 @@ import java.util.List;
  * Computes {@link WrappedRecordFileBlockHashes} deterministically from a snapshot of record-block inputs.
  */
 public final class WrappedRecordFileBlockHashesCalculator {
-    private WrappedRecordFileBlockHashesCalculator() {}
 
-    /**
-     * Computes the wrapped record file block hashes only. Equivalent to calling
-     * {@link #computeWithItems(WrappedRecordFileBlockHashesComputationInput)} and discarding the items.
-     */
-    public static WrappedRecordFileBlockHashes compute(@NonNull final WrappedRecordFileBlockHashesComputationInput in) {
-        return computeWithItems(in).hashes();
+    private WrappedRecordFileBlockHashesCalculator() {
     }
 
-    /**
-     * Computes the wrapped record file block hashes together with the {@link BlockItem}s
-     * (the {@link BlockHeader} and the {@link RecordFileItem}) that were used to derive them.
-     * Callers that need to forward those items to a {@code BlockItemWriter} should use this overload
-     * to avoid rebuilding them.
-     */
-    public static WrappedRecordFileBlockResult computeWithItems(
-            @NonNull final WrappedRecordFileBlockHashesComputationInput in) {
-        requireNonNull(in);
-        if (in.recordStreamItems().isEmpty()) {
-            throw new IllegalArgumentException("recordStreamItems must not be empty");
-        }
+    public static WrappedRecordFileBlockHashes compute(@NonNull final WrappedRecordFileBlockHashesComputationInput in) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        final var firstItem = in.recordStreamItems().getFirst();
-        final var firstConsensusTimestamp = requireNonNull(firstItem.record()).consensusTimestampOrThrow();
-        final Bytes consensusTimestampHash =
-                BlockImplUtils.hashLeaf(Timestamp.PROTOBUF.toBytes(firstConsensusTimestamp));
-
-        final var sidecarBundles =
-                WrappedRecordSidecarUtils.buildSidecarBundles(in.sidecarRecords(), in.maxSidecarSizeInBytes());
-
-        final var recordFileContents = new RecordStreamFile(
-                in.hapiProtoVersion(),
-                new HashObject(
-                        HashAlgorithm.SHA_384, (int) in.startRunningHash().length(), in.startRunningHash()),
-                new ArrayList<>(in.recordStreamItems()),
-                new HashObject(HashAlgorithm.SHA_384, (int) in.endRunningHash().length(), in.endRunningHash()),
-                in.blockNumber(),
-                sidecarBundles.sidecarMetadata());
-
-        final var recordFileItem = RecordFileItem.newBuilder()
-                .creationTime(in.blockCreationTime())
-                .recordFileContents(recordFileContents)
-                .sidecarFileContents(sidecarBundles.sidecarFiles())
-                .build();
-
-        final var header = BlockHeader.newBuilder()
-                .hapiProtoVersion(in.hapiProtoVersion())
-                .number(in.blockNumber())
-                .blockTimestamp(firstConsensusTimestamp)
-                .hashAlgorithm(BlockHashAlgorithm.SHA2_384);
-
-        final var headerItem = BlockItem.newBuilder().blockHeader(header).build();
-        final var recordFileBlockItem =
-                BlockItem.newBuilder().recordFile(recordFileItem).build();
-
-        final var hasher = new IncrementalStreamingHasher(sha384DigestOrThrow(), List.of(), 0);
-        hasher.addLeaf(BlockItem.PROTOBUF.toBytes(headerItem).toByteArray());
-        hasher.addLeaf(BlockItem.PROTOBUF.toBytes(recordFileBlockItem).toByteArray());
-        final Bytes outputItemsTreeRootHash = Bytes.wrap(hasher.computeRootHash());
-
-        final var hashes =
-                new WrappedRecordFileBlockHashes(in.blockNumber(), consensusTimestampHash, outputItemsTreeRootHash);
-        return new WrappedRecordFileBlockResult(hashes, headerItem, recordFileBlockItem);
+    public static WrappedRecordFileBlockResult computeWithItems(@NonNull final WrappedRecordFileBlockHashesComputationInput in) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

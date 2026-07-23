@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.stack;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.WritableKVState;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -26,6 +25,7 @@ import java.util.Set;
 public class WritableKVStateStack<K, V> implements WritableKVState<K, V> {
 
     private final WritableStatesStack writableStatesStack;
+
     private final int stateId;
 
     /**
@@ -48,65 +48,44 @@ public class WritableKVStateStack<K, V> implements WritableKVState<K, V> {
         return writableStatesStack.getCurrent().get(stateId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public V get(@NonNull final K key) {
-        return getCurrent().get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Nullable
     @Override
     public V getOriginalValue(@NonNull K key) {
-        return (V) writableStatesStack.getRoot().get(stateId).get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void put(@NonNull final K key, @NonNull final V value) {
-        getCurrent().put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void remove(@NonNull final K key) {
-        getCurrent().remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<K> modifiedKeys() {
-        return getCurrent().modifiedKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<K> readKeys() {
-        return getCurrent().readKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

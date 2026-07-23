@@ -14,13 +14,8 @@ public interface BaseTask {
      */
     String DEFAULT_TYPE = "unknown";
 
-    /**
-     * Get the type of the task.
-     *
-     * @return the type of the task
-     */
     @NonNull
     default String getType() {
-        return DEFAULT_TYPE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

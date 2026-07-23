@@ -14,6 +14,6 @@ public record SimpleLogMessage(@NonNull String message) implements LogMessage {
 
     @Override
     public String getMessage() {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -33,14 +33,8 @@ public abstract class AbstractSequenceSet<T> implements SequenceSet<T> {
      *                                    element.
      * @param getSequenceNumberFromEntry  given an entry, extract the sequence number
      */
-    protected AbstractSequenceSet(
-            final long lowestAllowedSequenceNumber,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
-
+    protected AbstractSequenceSet(final long lowestAllowedSequenceNumber, final int sequenceNumberCapacity, final boolean allowExpansion, @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
         Objects.requireNonNull(getSequenceNumberFromEntry);
-
         map = buildMap(lowestAllowedSequenceNumber, sequenceNumberCapacity, allowExpansion, getSequenceNumberFromEntry);
     }
 
@@ -59,102 +53,60 @@ public abstract class AbstractSequenceSet<T> implements SequenceSet<T> {
      * @return a sequence map
      */
     @NonNull
-    protected abstract SequenceMap<T, Boolean> buildMap(
-            final long lowestAllowedSequenceNumber,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            @NonNull final ToLongFunction<T> getSequenceNumberFromEntry);
+    protected abstract SequenceMap<T, Boolean> buildMap(final long lowestAllowedSequenceNumber, final int sequenceNumberCapacity, final boolean allowExpansion, @NonNull final ToLongFunction<T> getSequenceNumberFromEntry);
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean add(@NonNull final T element) {
-        Objects.requireNonNull(element, "element must not be null");
-        return map.putIfAbsent(element, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean remove(@NonNull final T element) {
-        Objects.requireNonNull(element, "element must not be null");
-        return map.remove(element) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean contains(final T element) {
-        return map.containsKey(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void removeSequenceNumber(final long sequenceNumber, final Consumer<T> removedElementHandler) {
-        map.removeValuesWithSequenceNumber(
-                sequenceNumber, removedElementHandler == null ? null : ((k, v) -> removedElementHandler.accept(k)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<T> getEntriesWithSequenceNumber(final long sequenceNumber) {
-        return map.getKeysWithSequenceNumber(sequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void shiftWindow(final long lowestAllowedSequenceNumber, final Consumer<T> removedElementHandler) {
-        map.shiftWindow(
-                lowestAllowedSequenceNumber,
-                removedElementHandler == null ? null : ((k, v) -> removedElementHandler.accept(k)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getSequenceNumberCapacity() {
-        return map.getSequenceNumberCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getSize() {
-        return map.getSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getFirstSequenceNumberInWindow() {
-        return map.getFirstSequenceNumberInWindow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getLastSequenceNumberInWindow() {
-        return map.getLastSequenceNumberInWindow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        map.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

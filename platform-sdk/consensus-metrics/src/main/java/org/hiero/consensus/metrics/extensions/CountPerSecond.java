@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.extensions;
 
 import static com.swirlds.base.ArgumentUtils.throwArgBlank;
-
 import com.swirlds.base.time.IntegerEpochTime;
 import com.swirlds.base.time.Time;
 import com.swirlds.base.units.UnitConstants;
@@ -18,10 +17,15 @@ import org.hiero.consensus.metrics.IntegerPairAccumulator;
  * of this, it is highly unlikely to get inaccurate data.
  */
 public class CountPerSecond {
-    /** An instance that provides the current time */
+
+    /**
+     * An instance that provides the current time
+     */
     private final IntegerEpochTime time;
 
-    /** Used to atomically update and reset the time and count */
+    /**
+     * Used to atomically update and reset the time and count
+     */
     private final IntegerPairAccumulator<Double> accumulator;
 
     /**
@@ -41,38 +45,19 @@ public class CountPerSecond {
      */
     public CountPerSecond(final Metrics metrics, final CountPerSecond.Config config, final IntegerEpochTime time) {
         this.time = time;
-        this.accumulator = metrics.getOrCreate(new IntegerPairAccumulator.Config<>(
-                        config.getCategory(), config.getName(), Double.class, this::perSecond)
-                .withDescription(config.getDescription())
-                .withUnit(config.getUnit())
-                .withFormat(config.getFormat())
-                .withLeftAccumulator(CountPerSecond::noChangeAccumulator)
-                .withRightAccumulator(Integer::sum)
-                .withLeftInitializer(this.time::getMilliTime)
-                .withRightInitialValue(0));
+        this.accumulator = metrics.getOrCreate(new IntegerPairAccumulator.Config<>(config.getCategory(), config.getName(), Double.class, this::perSecond).withDescription(config.getDescription()).withUnit(config.getUnit()).withFormat(config.getFormat()).withLeftAccumulator(CountPerSecond::noChangeAccumulator).withRightAccumulator(Integer::sum).withLeftInitializer(this.time::getMilliTime).withRightInitialValue(0));
     }
 
-    /**
-     * An implementation of a {@link com.swirlds.metrics.api.IntegerAccumulator} that does not change the value
-     */
     public static int noChangeAccumulator(final int currentValue, final int ignored) {
-        return currentValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Increase the count by 1
-     */
     public void count() {
-        count(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Increase the count by the value provided
-     *
-     * @param count the amount to increase the count by
-     */
     public void count(final int count) {
-        accumulator.update(0, count);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,19 +77,12 @@ public class CountPerSecond {
         return count / (millisElapsed * UnitConstants.MILLISECONDS_TO_SECONDS);
     }
 
-    /**
-     * This method resets a {@code Metric}. It is for example called after startup to ensure that the startup time is
-     * not taken into consideration.
-     */
     public void reset() {
-        accumulator.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the current count per second
-     */
     public double get() {
-        return accumulator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,10 +91,13 @@ public class CountPerSecond {
     public static final class Config {
 
         private final String category;
+
         private final String name;
 
         private final String description;
+
         private final String unit;
+
         private final String format;
 
         /**
@@ -129,12 +110,7 @@ public class CountPerSecond {
             this(category, name, name, "Hz", FloatFormats.FORMAT_10_2);
         }
 
-        private Config(
-                final String category,
-                final String name,
-                final String description,
-                final String unit,
-                final String format) {
+        private Config(final String category, final String name, final String description, final String unit, final String format) {
             this.category = throwArgBlank(category, "category");
             this.name = throwArgBlank(name, "name");
             this.description = throwArgBlank(description, "description");
@@ -142,83 +118,36 @@ public class CountPerSecond {
             this.format = throwArgBlank(format, "format");
         }
 
-        /**
-         * Getter of the {@link com.swirlds.metrics.api.Metric#getCategory() Metric.category}
-         *
-         * @return the {@code category}
-         */
         public String getCategory() {
-            return category;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@link com.swirlds.metrics.api.Metric#getName() Metric.name}
-         *
-         * @return the {@code name}
-         */
         public String getName() {
-            return name;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@link com.swirlds.metrics.api.Metric#getDescription() Metric.description}
-         *
-         * @return the {@code description}
-         */
         public String getDescription() {
-            return description;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link com.swirlds.metrics.api.Metric#getDescription() Metric.description} in fluent style.
-         *
-         * @param description the description
-         * @return a new configuration-object with updated {@code description}
-         * @throws IllegalArgumentException if {@code description} is {@code null}, too long or consists only of
-         *                                  whitespaces
-         */
         public CountPerSecond.Config withDescription(final String description) {
-            return new CountPerSecond.Config(getCategory(), getName(), description, getUnit(), getFormat());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@link com.swirlds.metrics.api.Metric#getUnit() Metric.unit}
-         *
-         * @return the {@code unit}
-         */
         public String getUnit() {
-            return unit;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link com.swirlds.metrics.api.Metric#getUnit() Metric.unit} in fluent style.
-         *
-         * @param unit the unit
-         * @return a new configuration-object with updated {@code unit}
-         * @throws IllegalArgumentException if {@code unit} is {@code null}
-         */
         public CountPerSecond.Config withUnit(final String unit) {
-            return new CountPerSecond.Config(getCategory(), getName(), getDescription(), unit, getFormat());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@link com.swirlds.metrics.api.Metric#getFormat() Metric.format}
-         *
-         * @return the format-{@code String}
-         */
         public String getFormat() {
-            return format;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link com.swirlds.metrics.api.Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws IllegalArgumentException if {@code format} is {@code null} or consists only of whitespaces
-         */
         public CountPerSecond.Config withFormat(final String format) {
-            return new CountPerSecond.Config(getCategory(), getName(), getDescription(), getUnit(), format);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

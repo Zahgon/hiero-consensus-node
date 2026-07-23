@@ -22,12 +22,7 @@ public class ShadowgraphInsertionException extends RuntimeException {
         this.status = status;
     }
 
-    /**
-     * The status of the event which prevented its insertion into the shadow graph.
-     *
-     * @return the status
-     */
     public InsertableStatus getStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

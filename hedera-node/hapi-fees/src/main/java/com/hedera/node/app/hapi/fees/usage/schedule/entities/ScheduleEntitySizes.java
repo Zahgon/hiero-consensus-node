@@ -20,19 +20,18 @@ package com.hedera.node.app.hapi.fees.usage.schedule.entities;
  * limitations under the License.
  * ‍
  */
-
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.KEY_SIZE;
-
 import com.hedera.node.app.hapi.fees.usage.SigUsage;
 
 public enum ScheduleEntitySizes {
+
     SCHEDULE_ENTITY_SIZES;
 
     public int bytesUsedForSigningKeys(int n) {
-        return n * KEY_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int estimatedScheduleSigs(SigUsage sigUsage) {
-        return Math.max(sigUsage.numSigs() - sigUsage.numPayerKeys(), 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

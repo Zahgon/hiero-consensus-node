@@ -10,7 +10,6 @@ import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.HighVolumePricingCalculator.DEFAULT_HIGH_VOLUME_MULTIPLIER;
-
 import com.hedera.hapi.block.stream.output.StateChange;
 import com.hedera.hapi.block.stream.trace.ContractSlotUsage;
 import com.hedera.hapi.block.stream.trace.EvmTransactionLog;
@@ -112,77 +111,63 @@ import org.hiero.base.crypto.DigestType;
  * <p>This class is an ugly superset of all fields for all transaction types. It is masked down to a sensible subset by
  * the interfaces for specific transaction types.
  */
-@SuppressWarnings({"unused", "UnusedReturnValue"})
-public class RecordStreamBuilder
-        implements StreamBuilder,
-                ConsensusCreateTopicStreamBuilder,
-                ConsensusSubmitMessageStreamBuilder,
-                CreateFileStreamBuilder,
-                CryptoCreateStreamBuilder,
-                CryptoTransferStreamBuilder,
-                ChildStreamBuilder,
-                PrngStreamBuilder,
-                ScheduleStreamBuilder,
-                TokenMintStreamBuilder,
-                TokenBurnStreamBuilder,
-                TokenCreateStreamBuilder,
-                ContractCreateStreamBuilder,
-                ContractCallStreamBuilder,
-                ContractUpdateStreamBuilder,
-                EthereumTransactionStreamBuilder,
-                CryptoDeleteStreamBuilder,
-                TokenUpdateStreamBuilder,
-                NodeStakeUpdateStreamBuilder,
-                FeeStreamBuilder,
-                ContractDeleteStreamBuilder,
-                GenesisAccountStreamBuilder,
-                ContractOperationStreamBuilder,
-                TokenAccountWipeStreamBuilder,
-                CryptoUpdateStreamBuilder,
-                NodeCreateStreamBuilder,
-                RegisteredNodeCreateStreamBuilder,
-                TokenAirdropStreamBuilder,
-                ReplayableFeeStreamBuilder,
-                HookDispatchStreamBuilder {
-    private static final Comparator<TokenAssociation> TOKEN_ASSOCIATION_COMPARATOR =
-            Comparator.<TokenAssociation>comparingLong(a -> a.tokenId().tokenNum())
-                    .thenComparingLong(a -> a.accountIdOrThrow().accountNum());
-    private static final Comparator<PendingAirdropRecord> PENDING_AIRDROP_RECORD_COMPARATOR =
-            Comparator.comparing(PendingAirdropRecord::pendingAirdropIdOrThrow, PENDING_AIRDROP_ID_COMPARATOR);
+@SuppressWarnings({ "unused", "UnusedReturnValue" })
+public class RecordStreamBuilder implements StreamBuilder, ConsensusCreateTopicStreamBuilder, ConsensusSubmitMessageStreamBuilder, CreateFileStreamBuilder, CryptoCreateStreamBuilder, CryptoTransferStreamBuilder, ChildStreamBuilder, PrngStreamBuilder, ScheduleStreamBuilder, TokenMintStreamBuilder, TokenBurnStreamBuilder, TokenCreateStreamBuilder, ContractCreateStreamBuilder, ContractCallStreamBuilder, ContractUpdateStreamBuilder, EthereumTransactionStreamBuilder, CryptoDeleteStreamBuilder, TokenUpdateStreamBuilder, NodeStakeUpdateStreamBuilder, FeeStreamBuilder, ContractDeleteStreamBuilder, GenesisAccountStreamBuilder, ContractOperationStreamBuilder, TokenAccountWipeStreamBuilder, CryptoUpdateStreamBuilder, NodeCreateStreamBuilder, RegisteredNodeCreateStreamBuilder, TokenAirdropStreamBuilder, ReplayableFeeStreamBuilder, HookDispatchStreamBuilder {
+
+    private static final Comparator<TokenAssociation> TOKEN_ASSOCIATION_COMPARATOR = Comparator.<TokenAssociation>comparingLong(a -> a.tokenId().tokenNum()).thenComparingLong(a -> a.accountIdOrThrow().accountNum());
+
+    private static final Comparator<PendingAirdropRecord> PENDING_AIRDROP_RECORD_COMPARATOR = Comparator.comparing(PendingAirdropRecord::pendingAirdropIdOrThrow, PENDING_AIRDROP_ID_COMPARATOR);
+
     // base transaction data
     private SignedTransaction signedTx;
 
     @Nullable
     private Bytes serializedSignedTx = null;
+
     // fields needed for TransactionRecord
     // Mutable because the provisional consensus timestamp assigned on dispatch could
     // change when removable records appear "between" this record and the parent record
     private Instant consensusNow;
+
     private Instant parentConsensus;
+
     private TransactionID transactionID;
+
     private List<TokenTransferList> tokenTransferLists = new LinkedList<>();
+
     private List<AssessedCustomFee> assessedCustomFees = new LinkedList<>();
 
     private List<PendingAirdropRecord> pendingAirdropRecords = new LinkedList<>();
+
     private List<TokenAssociation> automaticTokenAssociations = new LinkedList<>();
 
     private List<AccountAmount> paidStakingRewards = new LinkedList<>();
+
     private final TransactionRecord.Builder transactionRecordBuilder = TransactionRecord.newBuilder();
+
     private TransferList transferList = TransferList.DEFAULT;
 
     // fields needed for TransactionReceipt
     private ResponseCodeEnum status = ResponseCodeEnum.OK;
+
     private ExchangeRateSet exchangeRate = ExchangeRateSet.DEFAULT;
+
     private List<Long> serialNumbers = new LinkedList<>();
+
     private long newTotalSupply = 0L;
+
     private final TransactionReceipt.Builder transactionReceiptBuilder = TransactionReceipt.newBuilder();
+
     // Sidecar data, booleans are the migration flag
     @Nullable
     private List<AbstractMap.SimpleEntry<ContractStateChanges, Boolean>> contractStateChanges;
 
     private List<AbstractMap.SimpleEntry<ContractActions, Boolean>> contractActions = new LinkedList<>();
+
     private List<AbstractMap.SimpleEntry<ContractBytecode, Boolean>> contractBytecodes = new LinkedList<>();
+
     private final TraceDataSizeLimiter traceDataSizeLimiter;
+
     private long estimatedContractBytecodeSize;
 
     // Fields that are not in TransactionRecord, but are needed for computing staking rewards
@@ -198,6 +183,7 @@ public class RecordStreamBuilder
     // While the fee is sent to the underlying builder all the time, it is also cached here because, as of today,
     // there is no way to get the transaction fee from the PBJ object.
     private long transactionFee;
+
     private ContractFunctionResult contractFunctionResult;
 
     // Used for some child records builders.
@@ -212,11 +198,15 @@ public class RecordStreamBuilder
     private final SignedTxCustomizer customizer;
 
     private TokenID tokenID;
+
     private ScheduleID scheduleID;
+
     private TokenType tokenType;
+
     private HederaFunctionality function;
 
     private boolean isContractCreate;
+
     /**
      * The number of storage slots updated during hook creation or update. Slots updated during hook execution are
      * tracked and updated through RootProxyWorldUpdater.
@@ -227,6 +217,7 @@ public class RecordStreamBuilder
      * ops duration used by the contract transaction
      */
     private long opsDuration;
+
     /**
      * The next hook ID after the hook dispatch.
      * This is useful to set the first hookId on the account if the head is deleted
@@ -235,26 +226,15 @@ public class RecordStreamBuilder
 
     private long highVolumePricingMultiplier;
 
-    public RecordStreamBuilder(
-            @NonNull final ReversingBehavior reversingBehavior,
-            @NonNull final SignedTxCustomizer customizer,
-            @NonNull final TransactionCategory category) {
+    public RecordStreamBuilder(@NonNull final ReversingBehavior reversingBehavior, @NonNull final SignedTxCustomizer customizer, @NonNull final TransactionCategory category) {
         this(reversingBehavior, customizer, category, TraceDataSizeLimiter.NO_LIMIT);
     }
 
-    public RecordStreamBuilder(
-            @NonNull final ReversingBehavior reversingBehavior,
-            @NonNull final SignedTxCustomizer customizer,
-            @NonNull final TransactionCategory category,
-            final int maxSerializedTraceDataBytes) {
+    public RecordStreamBuilder(@NonNull final ReversingBehavior reversingBehavior, @NonNull final SignedTxCustomizer customizer, @NonNull final TransactionCategory category, final int maxSerializedTraceDataBytes) {
         this(reversingBehavior, customizer, category, new TraceDataSizeLimiter(maxSerializedTraceDataBytes));
     }
 
-    public RecordStreamBuilder(
-            @NonNull final ReversingBehavior reversingBehavior,
-            @NonNull final SignedTxCustomizer customizer,
-            @NonNull final TransactionCategory category,
-            @NonNull final TraceDataSizeLimiter traceDataSizeLimiter) {
+    public RecordStreamBuilder(@NonNull final ReversingBehavior reversingBehavior, @NonNull final SignedTxCustomizer customizer, @NonNull final TransactionCategory category, @NonNull final TraceDataSizeLimiter traceDataSizeLimiter) {
         this.consensusNow = Instant.EPOCH;
         this.reversingBehavior = requireNonNull(reversingBehavior, "reversingBehavior must not be null");
         this.customizer = requireNonNull(customizer, "customizer must not be null");
@@ -262,1069 +242,487 @@ public class RecordStreamBuilder
         this.traceDataSizeLimiter = requireNonNull(traceDataSizeLimiter);
     }
 
-    /**
-     * Builds single transaction record.
-     *
-     * @return the transaction record
-     */
     public SingleTransactionRecord build() {
-        if (customizer != NOOP_SIGNED_TX_CUSTOMIZER) {
-            signedTx = customizer.apply(signedTx);
-            serializedSignedTx = SignedTransaction.PROTOBUF.toBytes(signedTx);
-        }
-        final var builder = transactionReceiptBuilder.serialNumbers(serialNumbers);
-        // FUTURE : In mono-service exchange rate is not set in preceding child records.
-        // This should be changed after differential testing
-        if (exchangeRate != null && exchangeRate.hasCurrentRate() && exchangeRate.hasNextRate()) {
-            builder.exchangeRate(exchangeRate);
-        }
-        final var transactionReceipt = builder.build();
-
-        // The "re-wrapped" transaction for legacy record stream compliance
-        final Transaction transaction;
-        final Bytes transactionHash;
-        try {
-            final MessageDigest digest = MessageDigest.getInstance(DigestType.SHA_384.algorithmName());
-            if (signedTx.useSerializedTxMessageHashAlgorithm()) {
-                transaction = Transaction.newBuilder()
-                        .bodyBytes(signedTx.bodyBytes())
-                        .sigMap(signedTx.sigMap())
-                        .build();
-                final var legacyBytes = Transaction.PROTOBUF.toBytes(transaction);
-                transactionHash = Bytes.wrap(digest.digest(legacyBytes.toByteArray()));
-            } else {
-                if (serializedSignedTx == null) {
-                    serializedSignedTx = SignedTransaction.PROTOBUF.toBytes(signedTx);
-                }
-                transaction = Transaction.newBuilder()
-                        .signedTransactionBytes(serializedSignedTx)
-                        .build();
-                transactionHash = Bytes.wrap(digest.digest(serializedSignedTx.toByteArray()));
-            }
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-
-        final Timestamp consensusTimestamp = HapiUtils.asTimestamp(consensusNow);
-        final Timestamp parentConsensusTimestamp =
-                parentConsensus != null ? HapiUtils.asTimestamp(parentConsensus) : null;
-
-        // Sort non-empty automatic associations and pending airdrops to simplify record translation
-        var newAutomaticTokenAssociations = automaticTokenAssociations;
-        if (!automaticTokenAssociations.isEmpty()) {
-            newAutomaticTokenAssociations = new ArrayList<>(automaticTokenAssociations);
-            newAutomaticTokenAssociations.sort(TOKEN_ASSOCIATION_COMPARATOR);
-        }
-        var newPendingAirdropRecords = pendingAirdropRecords;
-        if (!pendingAirdropRecords.isEmpty()) {
-            newPendingAirdropRecords = new ArrayList<>(pendingAirdropRecords);
-            newPendingAirdropRecords.sort(PENDING_AIRDROP_RECORD_COMPARATOR);
-        }
-        if (highVolumePricingMultiplier > DEFAULT_HIGH_VOLUME_MULTIPLIER) {
-            transactionRecordBuilder.highVolumePricingMultiplier(highVolumePricingMultiplier);
-        }
-
-        final var transactionRecord = transactionRecordBuilder
-                .transactionID(transactionID)
-                .receipt(transactionReceipt)
-                .transactionHash(transactionHash)
-                .consensusTimestamp(consensusTimestamp)
-                .parentConsensusTimestamp(parentConsensusTimestamp)
-                .transferList(transferList)
-                .tokenTransferLists(tokenTransferLists)
-                .newPendingAirdrops(newPendingAirdropRecords)
-                .assessedCustomFees(assessedCustomFees)
-                .automaticTokenAssociations(newAutomaticTokenAssociations)
-                .paidStakingRewards(paidStakingRewards)
-                .build();
-
-        final List<TransactionSidecarRecord> transactionSidecarRecords = new ArrayList<>();
-        if (!traceDataSizeLimiter.hasExceededTraceDataSizeLimit()) {
-            if (contractStateChanges != null) {
-                if (status == REVERTED_SUCCESS) {
-                    contractStateChanges = contractStateChanges.stream()
-                            .map(entry -> {
-                                final var changes =
-                                        new ContractStateChanges(entry.getKey().contractStateChanges().stream()
-                                                .map(change -> change.copyBuilder()
-                                                        .storageChanges(change.storageChanges().stream()
-                                                                .map(sc -> sc.copyBuilder()
-                                                                        .valueWritten(null)
-                                                                        .build())
-                                                                .toList())
-                                                        .build())
-                                                .toList());
-                                return new AbstractMap.SimpleEntry<>(changes, entry.getValue());
-                            })
-                            .toList();
-                }
-                contractStateChanges.stream()
-                        .map(pair -> new TransactionSidecarRecord(
-                                transactionRecord.consensusTimestamp(),
-                                pair.getValue(),
-                                new OneOf<>(
-                                        TransactionSidecarRecord.SidecarRecordsOneOfType.STATE_CHANGES, pair.getKey())))
-                        .forEach(transactionSidecarRecords::add);
-            }
-            contractActions.stream()
-                    .map(pair -> new TransactionSidecarRecord(
-                            transactionRecord.consensusTimestamp(),
-                            pair.getValue(),
-                            new OneOf<>(TransactionSidecarRecord.SidecarRecordsOneOfType.ACTIONS, pair.getKey())))
-                    .forEach(transactionSidecarRecords::add);
-            // Any bytecodes created inside a batch and then reverted should not be streamed
-            if (status != REVERTED_SUCCESS) {
-                contractBytecodes.stream()
-                        .map(pair -> new TransactionSidecarRecord(
-                                transactionRecord.consensusTimestamp(),
-                                pair.getValue(),
-                                new OneOf<>(TransactionSidecarRecord.SidecarRecordsOneOfType.BYTECODE, pair.getKey())))
-                        .forEach(transactionSidecarRecords::add);
-            }
-        }
-
-        // Log end of user transaction to transaction state log
-        logEndTransactionRecord(transactionID, transactionRecord);
-
-        return new SingleTransactionRecord(
-                transaction, transactionRecord, transactionSidecarRecords, new TransactionOutputs(tokenType));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void nullOutSideEffectFields() {
-        serialNumbers.clear();
-        tokenTransferLists.clear();
-        pendingAirdropRecords.clear();
-        automaticTokenAssociations.clear();
-        transferList = TransferList.DEFAULT;
-        paidStakingRewards.clear();
-        assessedCustomFees.clear();
-
-        newTotalSupply = 0L;
-        transactionFee = 0L;
-
-        if (contractFunctionResult != null) {
-            final var clearLogs =
-                    contractFunctionResult.copyBuilder().logInfo(emptyList()).bloom(Bytes.EMPTY);
-            if (isContractCreate) {
-                transactionRecordBuilder.contractCreateResult(clearLogs);
-            } else {
-                transactionRecordBuilder.contractCallResult(clearLogs);
-            }
-        }
-
-        contractFunctionResult = null;
-
-        transactionReceiptBuilder.accountID((AccountID) null);
-
-        if (isContractCreate) {
-            transactionReceiptBuilder.contractID((ContractID) null);
-        }
-
-        transactionReceiptBuilder.fileID((FileID) null);
-        transactionReceiptBuilder.tokenID((TokenID) null);
-        if (status != IDENTICAL_SCHEDULE_ALREADY_CREATED) {
-            transactionReceiptBuilder.scheduleID((ScheduleID) null);
-            transactionReceiptBuilder.scheduledTransactionID((TransactionID) null);
-        }
-        // Note that internal contract creations are removed instead of reversed
-        transactionReceiptBuilder.topicRunningHash(Bytes.EMPTY);
-        transactionReceiptBuilder.newTotalSupply(0L);
-        transactionReceiptBuilder.topicRunningHashVersion(0L);
-        transactionReceiptBuilder.topicSequenceNumber(0L);
-        transactionRecordBuilder.alias(Bytes.EMPTY);
-        transactionRecordBuilder.evmAddress(Bytes.EMPTY);
-        if (traceDataSizeLimiter.hasExceededTraceDataSizeLimit()) {
-            clearContractTraceData();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ReversingBehavior reversingBehavior() {
-        return reversingBehavior;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------------------------------------------------------
     // base transaction data
-
     @Override
     public RecordStreamBuilder parentConsensus(@NonNull final Instant parentConsensus) {
-        this.parentConsensus = requireNonNull(parentConsensus, "parentConsensus must not be null");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StreamBuilder triggeringParentConsensus(@NonNull final Instant parentConsensus) {
-        // No-op for backward compatibility with V6 record stream
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RecordStreamBuilder consensusTimestamp(@NonNull final Instant now) {
-        this.consensusNow = requireNonNull(now, "consensus time must not be null");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the transaction.
-     *
-     * @param signedTx the transaction
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder signedTx(@NonNull final SignedTransaction signedTx) {
-        this.signedTx = requireNonNull(signedTx, "transaction must not be null");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public RecordStreamBuilder serializedSignedTx(@Nullable final Bytes serializedSignedTx) {
-        this.serializedSignedTx = serializedSignedTx;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the {@link TransactionID} that is currently set.
-     *
-     * @return the {@link TransactionID}
-     */
     public TransactionID transactionID() {
-        return transactionID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the transaction ID.
-     *
-     * @param transactionID the transaction ID
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder transactionID(@NonNull final TransactionID transactionID) {
-        this.transactionID = requireNonNull(transactionID, "transactionID must not be null");
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * When we update nonce on the record, we need to update the body as well with the same transactionID.
-     *
-     * @return the builder
-     */
     @NonNull
     @Override
     public RecordStreamBuilder syncBodyIdFromRecordId() {
-        final var newTransactionID = transactionID;
-        final var body =
-                inProgressBody().copyBuilder().transactionID(newTransactionID).build();
-        this.signedTx = StreamBuilder.signedTxWith(body);
-        this.serializedSignedTx = SignedTransaction.PROTOBUF.toBytes(this.signedTx);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the memo.
-     *
-     * @param memo the memo
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder memo(@NonNull final String memo) {
-        requireNonNull(memo, "memo must not be null");
-        transactionRecordBuilder.memo(memo);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------------------------------------------------------
     // fields needed for TransactionRecord
-
-    /**
-     * Gets the parent consensus instant.
-     *
-     * @return the parent consensus instant
-     */
     @Nullable
     public Instant parentConsensusTimestamp() {
-        return parentConsensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long transactionFee() {
-        return transactionFee;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the consensus transaction fee.
-     *
-     * @param transactionFee the transaction fee
-     * @return the builder
-     */
     @NonNull
     @Override
     public RecordStreamBuilder transactionFee(final long transactionFee) {
-        this.transactionFee = transactionFee;
-        this.transactionRecordBuilder.transactionFee(transactionFee);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trackExplicitRewardSituation(@NonNull final AccountID accountId) {
-        if (explicitRewardReceiverIds == null) {
-            explicitRewardReceiverIds = new LinkedHashSet<>();
-        }
-        explicitRewardReceiverIds.add(accountId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<AccountID> explicitRewardSituationIds() {
-        return explicitRewardReceiverIds != null ? explicitRewardReceiverIds : emptySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the body to contractCall result.
-     *
-     * @param contractCallResult the contractCall result
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder contractCallResult(@Nullable final ContractFunctionResult contractCallResult) {
-        transactionRecordBuilder.contractCallResult(contractCallResult);
-        this.contractFunctionResult = contractCallResult;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public EthereumTransactionStreamBuilder newSenderNonce(long senderNonce) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractCallStreamBuilder evmCallTransactionResult(@Nullable EvmTransactionResult result) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractCreateStreamBuilder evmCreateTransactionResult(@Nullable EvmTransactionResult result) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public RecordStreamBuilder changedNonceInfo(@NonNull final List<ContractNonceInfo> nonceInfos) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractOperationStreamBuilder createdContractIds(@NonNull final List<ContractID> contractIds) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the body to contractCreateResult result.
-     *
-     * @param contractCreateResult the contractCreate result
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder contractCreateResult(@Nullable ContractFunctionResult contractCreateResult) {
-        transactionRecordBuilder.contractCreateResult(contractCreateResult);
-        this.contractFunctionResult = contractCreateResult;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractCallStreamBuilder addLogs(@NonNull final List<EvmTransactionLog> logs) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the transferList.
-     *
-     * @return transferList
-     */
     @Override
     @NonNull
     public TransferList transferList() {
-        return transferList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setReplayedFees(@NonNull final TransferList transferList) {
-        requireNonNull(transferList);
-        if (this.transferList == null || this.transferList == TransferList.DEFAULT) {
-            this.transferList = transferList;
-        } else {
-            throw new IllegalStateException("Transfer list already set");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the transferList.
-     *
-     * @param transferList the transferList
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder transferList(@Nullable final TransferList transferList) {
-        this.transferList = transferList;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the tokenTransferLists.
-     *
-     * @param tokenTransferLists the tokenTransferLists
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder tokenTransferLists(@NonNull final List<TokenTransferList> tokenTransferLists) {
-        requireNonNull(tokenTransferLists, "tokenTransferLists must not be null");
-        this.tokenTransferLists = tokenTransferLists;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TokenTransferList> tokenTransferLists() {
-        return tokenTransferLists;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a tokenTransferList.
-     *
-     * @param tokenTransferList the tokenTransferList
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder addTokenTransferList(@NonNull final TokenTransferList tokenTransferList) {
-        requireNonNull(tokenTransferList, "tokenTransferList must not be null");
-        tokenTransferLists.add(tokenTransferList);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds to the pending airdrop record list
-     *
-     * @param pendingAirdropRecord pending airdrop record
-     * @return the builder
-     */
     @Override
     public RecordStreamBuilder addPendingAirdrop(@NonNull final PendingAirdropRecord pendingAirdropRecord) {
-        requireNonNull(pendingAirdropRecord);
-        this.pendingAirdropRecords.add(pendingAirdropRecord);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
-    public RecordStreamBuilder tokenType(final @NonNull TokenType tokenType) {
-        this.tokenType = requireNonNull(tokenType);
-        return this;
+    public RecordStreamBuilder tokenType(@NonNull final TokenType tokenType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the scheduleRef.
-     *
-     * @param scheduleRef the scheduleRef
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder scheduleRef(@NonNull final ScheduleID scheduleRef) {
-        requireNonNull(scheduleRef, "scheduleRef must not be null");
-        transactionRecordBuilder.scheduleRef(scheduleRef);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the assessedCustomFees.
-     *
-     * @param assessedCustomFees the assessedCustomFees
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder assessedCustomFees(@NonNull final List<AssessedCustomFee> assessedCustomFees) {
-        requireNonNull(assessedCustomFees, "assessedCustomFees must not be null");
-        this.assessedCustomFees = assessedCustomFees;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an assessedCustomFee.
-     *
-     * @param assessedCustomFee the assessedCustomFee
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder addAssessedCustomFee(@NonNull final AssessedCustomFee assessedCustomFee) {
-        requireNonNull(assessedCustomFee, "assessedCustomFee must not be null");
-        assessedCustomFees.add(assessedCustomFee);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the automaticTokenAssociations.
-     *
-     * @param automaticTokenAssociations the automaticTokenAssociations
-     * @return the builder
-     */
     @NonNull
-    public RecordStreamBuilder automaticTokenAssociations(
-            @NonNull final List<TokenAssociation> automaticTokenAssociations) {
-        requireNonNull(automaticTokenAssociations, "automaticTokenAssociations must not be null");
-        this.automaticTokenAssociations = automaticTokenAssociations;
-        return this;
+    public RecordStreamBuilder automaticTokenAssociations(@NonNull final List<TokenAssociation> automaticTokenAssociations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an automaticTokenAssociation.
-     *
-     * @param automaticTokenAssociation the automaticTokenAssociation
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder addAutomaticTokenAssociation(@NonNull final TokenAssociation automaticTokenAssociation) {
-        requireNonNull(automaticTokenAssociation, "automaticTokenAssociation must not be null");
-        automaticTokenAssociations.add(automaticTokenAssociation);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getNumAutoAssociations() {
-        return automaticTokenAssociations.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the ethereum hash.
-     *
-     * @param ethereumHash the ethereum hash
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder ethereumHash(@NonNull final Bytes ethereumHash) {
-        requireNonNull(ethereumHash, "ethereumHash must not be null");
-        transactionRecordBuilder.ethereumHash(ethereumHash);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the paidStakingRewards.
-     *
-     * @param paidStakingRewards the paidStakingRewards
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder paidStakingRewards(@NonNull final List<AccountAmount> paidStakingRewards) {
-        requireNonNull(paidStakingRewards, "paidStakingRewards must not be null");
-        this.paidStakingRewards = paidStakingRewards;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a paidStakingReward.
-     *
-     * @param paidStakingReward the paidStakingReward
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder addPaidStakingReward(@NonNull final AccountAmount paidStakingReward) {
-        requireNonNull(paidStakingReward, "paidStakingReward must not be null");
-        paidStakingRewards.add(paidStakingReward);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the entropy to a given number.
-     *
-     * @param num number to use for entropy
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder entropyNumber(final int num) {
-        transactionRecordBuilder.prngNumber(num);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the entropy to given bytes.
-     *
-     * @param prngBytes bytes to use for entropy
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder entropyBytes(@NonNull final Bytes prngBytes) {
-        requireNonNull(prngBytes, "The argument 'prngBytes' must not be null");
-        transactionRecordBuilder.prngBytes(prngBytes);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the EVM address.
-     *
-     * @param evmAddress the EVM address
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder evmAddress(@NonNull final Bytes evmAddress) {
-        requireNonNull(evmAddress, "evmAddress must not be null");
-        transactionRecordBuilder.evmAddress(evmAddress);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull List<AssessedCustomFee> getAssessedCustomFees() {
-        return assessedCustomFees;
+    @NonNull
+    public List<AssessedCustomFee> getAssessedCustomFees() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------------------------------------------------------
     // fields needed for TransactionReceipt
-
-    /**
-     * Sets the receipt status.
-     *
-     * @param status the receipt status
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder status(@NonNull final ResponseCodeEnum status) {
-        this.status = requireNonNull(status, "status must not be null");
-        transactionReceiptBuilder.status(status);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the receipt status.
-     *
-     * @return the receipt status
-     */
     @Override
     @NonNull
     public ResponseCodeEnum status() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns if the builder has a ContractFunctionResult set.
-     *
-     * @return the receipt status
-     */
     public boolean hasContractResult() {
-        return this.contractFunctionResult != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getGasUsedForContractTxn() {
-        return this.contractFunctionResult.gasUsed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt accountID.
-     *
-     * @param accountID the {@link AccountID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder accountID(@NonNull final AccountID accountID) {
-        requireNonNull(accountID, "accountID must not be null");
-        transactionReceiptBuilder.accountID(accountID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt fileID.
-     *
-     * @param fileID the {@link FileID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder fileID(@NonNull final FileID fileID) {
-        requireNonNull(fileID, "fileID must not be null");
-        transactionReceiptBuilder.fileID(fileID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt contractID; if the contractID is null, this is a no-op. (We allow a null id here
-     * for convenience when chaining builder calls.)
-     *
-     * @param contractID the {@link ContractID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder contractID(@Nullable final ContractID contractID) {
-        // Ensure we don't externalize as an account creation too
-        transactionReceiptBuilder.accountID((AccountID) null);
-        transactionReceiptBuilder.contractID(contractID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt contractID;
-     * This is used for HAPI and Ethereum contract creation transactions.
-     *
-     * @param contractID the {@link ContractID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder createdContractID(@Nullable final ContractID contractID) {
-        isContractCreate = true;
-        contractID(contractID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public RecordStreamBuilder createdEvmAddress(@Nullable final Bytes evmAddress) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the {@link ExchangeRateSet} that is currently set for the receipt.
-     *
-     * @return the {@link ExchangeRateSet}
-     */
     @NonNull
     public ExchangeRateSet exchangeRate() {
-        return exchangeRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public RecordStreamBuilder exchangeRate(@Nullable final ExchangeRateSet exchangeRate) {
-        this.exchangeRate = exchangeRate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public StreamBuilder congestionMultiplier(long congestionMultiplier) {
-        // No-op
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public StreamBuilder highVolumePricingMultiplier(long highVolumePricingMultiplier) {
-        this.highVolumePricingMultiplier = highVolumePricingMultiplier;
-        transactionRecordBuilder.highVolumePricingMultiplier(highVolumePricingMultiplier);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public StreamBuilder blockNumber(@Nullable final Long blockNumber) {
-        // No op for stream mode records
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt topicID.
-     *
-     * @param topicID the {@link TopicID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder topicID(@NonNull final TopicID topicID) {
-        requireNonNull(topicID, "topicID must not be null");
-        transactionReceiptBuilder.topicID(topicID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt topicSequenceNumber.
-     *
-     * @param topicSequenceNumber the topicSequenceNumber for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder topicSequenceNumber(final long topicSequenceNumber) {
-        transactionReceiptBuilder.topicSequenceNumber(topicSequenceNumber);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt topicRunningHash.
-     *
-     * @param topicRunningHash the topicRunningHash for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder topicRunningHash(@NonNull final Bytes topicRunningHash) {
-        requireNonNull(topicRunningHash, "topicRunningHash must not be null");
-        transactionReceiptBuilder.topicRunningHash(topicRunningHash);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt topicRunningHashVersion.
-     *
-     * @param topicRunningHashVersion the topicRunningHashVersion for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder topicRunningHashVersion(final long topicRunningHashVersion) {
-        transactionReceiptBuilder.topicRunningHashVersion(topicRunningHashVersion);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt tokenID.
-     *
-     * @param tokenID the {@link TokenID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder tokenID(@NonNull final TokenID tokenID) {
-        requireNonNull(tokenID, "tokenID must not be null");
-        this.tokenID = tokenID;
-        transactionReceiptBuilder.tokenID(tokenID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenID tokenID() {
-        return tokenID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt nodeID.
-     *
-     * @param nodeId the nodeId for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder nodeID(long nodeId) {
-        transactionReceiptBuilder.nodeId(nodeId);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public RecordStreamBuilder registeredNodeID(final long registeredNodeID) {
-        transactionReceiptBuilder.registeredNodeId(registeredNodeID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt newTotalSupply.
-     *
-     * @param newTotalSupply the newTotalSupply for the receipt
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder newTotalSupply(final long newTotalSupply) {
-        this.newTotalSupply = newTotalSupply;
-        transactionReceiptBuilder.newTotalSupply(newTotalSupply);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNewTotalSupply() {
-        return newTotalSupply;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt scheduleID.
-     *
-     * @param scheduleID the {@link ScheduleID} for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder scheduleID(@NonNull final ScheduleID scheduleID) {
-        requireNonNull(scheduleID, "scheduleID must not be null");
-        transactionReceiptBuilder.scheduleID(scheduleID);
-        this.scheduleID = requireNonNull(scheduleID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the transaction ID of the scheduled child transaction that was executed
-     *
-     * @param scheduledTransactionID the {@link TransactionID} of the scheduled transaction for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder scheduledTransactionID(@NonNull final TransactionID scheduledTransactionID) {
-        transactionReceiptBuilder.scheduledTransactionID(scheduledTransactionID);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the receipt serialNumbers.
-     *
-     * @param serialNumbers the serialNumbers for the receipt
-     * @return the builder
-     */
     @Override
     @NonNull
     public RecordStreamBuilder serialNumbers(@NonNull final List<Long> serialNumbers) {
-        requireNonNull(serialNumbers, "serialNumbers must not be null");
-        this.serialNumbers = serialNumbers;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Long> serialNumbers() {
-        return serialNumbers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a serialNumber to the receipt.
-     *
-     * @param serialNumber the serialNumber to add
-     * @return the builder
-     */
     @NonNull
     public RecordStreamBuilder addSerialNumber(final long serialNumber) {
-        serialNumbers.add(serialNumber);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------------------------------------------------------
     // Sidecar data, booleans are the migration flag
-
     @Override
     public ContractOperationStreamBuilder testForIdenticalKeys(@NonNull final Predicate<Object> test) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Bytes getEvmCallResult() {
-        return requireNonNull(contractFunctionResult).contractCallResult();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getDeltaStorageSlotsUpdated() {
-        return deltaStorageSlotsUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setDeltaStorageSlotsUpdated(int deltaStorageSlotsUpdated) {
-        this.deltaStorageSlotsUpdated = deltaStorageSlotsUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the contractStateChanges which are part of sidecar records.
-     *
-     * @param contractStateChanges the contractStateChanges
-     * @return the builder
-     */
     @NonNull
-    public RecordStreamBuilder contractStateChanges(
-            @NonNull final List<AbstractMap.SimpleEntry<ContractStateChanges, Boolean>> contractStateChanges) {
-        requireNonNull(contractStateChanges, "contractStateChanges must not be null");
-        this.contractStateChanges = contractStateChanges;
-        return this;
+    public RecordStreamBuilder contractStateChanges(@NonNull final List<AbstractMap.SimpleEntry<ContractStateChanges, Boolean>> contractStateChanges) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<StateChange> getStateChanges() {
-        throw new UnsupportedOperationException("Record stream does not accumulate state changes");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds contractStateChanges to sidecar records.
-     *
-     * @param contractStateChanges the contractStateChanges to add
-     * @param isMigration flag indicating whether sidecar is from migration
-     * @return the builder
-     */
     @NonNull
-    public RecordStreamBuilder addContractStateChanges(
-            @NonNull final ContractStateChanges contractStateChanges, final boolean isMigration) {
-        requireNonNull(contractStateChanges, "contractStateChanges must not be null");
-        if (!tryAddTraceData(ContractStateChanges.PROTOBUF.measureRecord(contractStateChanges))) {
-            return this;
-        }
-        if (this.contractStateChanges == null) {
-            this.contractStateChanges = new LinkedList<>();
-        }
-        this.contractStateChanges.add(new AbstractMap.SimpleEntry<>(contractStateChanges, isMigration));
-        return this;
+    public RecordStreamBuilder addContractStateChanges(@NonNull final ContractStateChanges contractStateChanges, final boolean isMigration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractOperationStreamBuilder addContractSlotUsages(@NonNull final List<ContractSlotUsage> slotUsages) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractOperationStreamBuilder addActions(@NonNull final List<ContractAction> actions) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ContractOperationStreamBuilder addInitcode(@NonNull final ExecutedInitcode initcode) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds contractActions to sidecar records.
-     *
-     * @param contractActions the contractActions to add
-     * @param isMigration flag indicating whether sidecar is from migration
-     * @return the builder
-     */
     @NonNull
-    public RecordStreamBuilder addContractActions(
-            @NonNull final ContractActions contractActions, final boolean isMigration) {
-        requireNonNull(contractActions, "contractActions must not be null");
-        if (!tryAddTraceData(ContractActions.PROTOBUF.measureRecord(contractActions))) {
-            return this;
-        }
-        this.contractActions.add(new AbstractMap.SimpleEntry<>(contractActions, isMigration));
-        return this;
+    public RecordStreamBuilder addContractActions(@NonNull final ContractActions contractActions, final boolean isMigration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds contractBytecodes to sidecar records.
-     *
-     * @param contractBytecode the contractBytecode to add
-     * @param isMigration flag indicating whether sidecar is from migration
-     * @return the builder
-     */
     @Override
     @NonNull
-    public RecordStreamBuilder addContractBytecode(
-            @NonNull final ContractBytecode contractBytecode, final boolean isMigration) {
-        requireNonNull(contractBytecode, "contractBytecode must not be null");
-        if (traceDataSizeLimiter.hasExceededTraceDataSizeLimit()) {
-            return this;
-        }
-        final var entry = new AbstractMap.SimpleEntry<>(contractBytecode, isMigration);
-        if (!contractBytecodes.contains(entry)) {
-            contractBytecodes.add(entry);
-            estimatedContractBytecodeSize = saturatedAdd(
-                    estimatedContractBytecodeSize, ContractBytecode.PROTOBUF.measureRecord(contractBytecode));
-        }
-        return this;
+    public RecordStreamBuilder addContractBytecode(@NonNull final ContractBytecode contractBytecode, final boolean isMigration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean tryAddTraceData(final int serializedBytes) {
@@ -1337,7 +735,7 @@ public class RecordStreamBuilder
 
     @Override
     public boolean hasTraceDataSizeLimitExceeded() {
-        return traceDataSizeLimiter.hasExceededTraceDataSizeLimit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void clearContractTraceData() {
@@ -1349,12 +747,12 @@ public class RecordStreamBuilder
 
     @Override
     public long estimatedContractBytecodeSize() {
-        return estimatedContractBytecodeSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean ensureTraceDataSizeLimitWithAdditionalBytes(final long additionalBytes) {
-        return traceDataSizeLimiter.ensureWithinLimitWith(additionalBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static long saturatedAdd(final long current, final int additional) {
@@ -1366,55 +764,30 @@ public class RecordStreamBuilder
     }
 
     // ------------- Information needed by token service for redirecting staking rewards to appropriate accounts
-
-    /**
-     * Adds a beneficiary for a deleted account into the map. This is needed while computing staking rewards.
-     * If the deleted account receives staking reward, it is transferred to the beneficiary.
-     *
-     * @param deletedAccountID the deleted account ID
-     * @param beneficiaryForDeletedAccount the beneficiary account ID
-     */
     @Override
-    public void addBeneficiaryForDeletedAccount(
-            @NonNull final AccountID deletedAccountID, @NonNull final AccountID beneficiaryForDeletedAccount) {
-        requireNonNull(deletedAccountID, "deletedAccountID must not be null");
-        requireNonNull(beneficiaryForDeletedAccount, "beneficiaryForDeletedAccount must not be null");
-        deletedAccountBeneficiaries.put(deletedAccountID, beneficiaryForDeletedAccount);
+    public void addBeneficiaryForDeletedAccount(@NonNull final AccountID deletedAccountID, @NonNull final AccountID beneficiaryForDeletedAccount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets number of deleted accounts in this transaction.
-     *
-     * @return number of deleted accounts in this transaction
-     */
     @Override
     public int getNumberOfDeletedAccounts() {
-        return deletedAccountBeneficiaries.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the beneficiary account ID for deleted account ID.
-     *
-     * @return the beneficiary account ID of deleted account ID
-     */
     @Override
     @Nullable
     public AccountID getDeletedAccountBeneficiaryFor(@NonNull final AccountID deletedAccountID) {
-        return deletedAccountBeneficiaries.get(deletedAccountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the in-progress {@link ContractFunctionResult}.
-     *
-     * @return the in-progress {@link ContractFunctionResult}
-     */
     public ContractFunctionResult contractFunctionResult() {
-        return contractFunctionResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull TransactionBody transactionBody() {
-        return inProgressBody();
+    @NonNull
+    public TransactionBody transactionBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1430,51 +803,40 @@ public class RecordStreamBuilder
         }
     }
 
-    /**
-     * Returns the staking rewards paid in this transaction.
-     *
-     * @return the staking rewards paid in this transaction
-     */
     @Override
     @NonNull
     public List<AccountAmount> getPaidStakingRewards() {
-        return paidStakingRewards;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link TransactionRecord.Builder} of the record. It can be PRECEDING, CHILD, USER or SCHEDULED.
-     *
-     * @return the {@link TransactionRecord.Builder} of the record
-     */
     @Override
     @NonNull
     public TransactionCategory category() {
-        return category;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public StreamBuilder functionality(@NonNull final HederaFunctionality functionality) {
-        this.function = functionality;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ScheduleID scheduleID() {
-        return scheduleID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HederaFunctionality functionality() {
-        return function;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void nextHookId(final Long nextHookId) {
-        this.nextHookId = nextHookId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Long getNextHookId() {
-        return nextHookId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

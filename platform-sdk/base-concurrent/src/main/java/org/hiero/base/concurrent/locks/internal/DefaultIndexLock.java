@@ -14,6 +14,7 @@ import org.hiero.base.concurrent.locks.locked.Locked;
 public final class DefaultIndexLock implements IndexLock {
 
     private final int parallelism;
+
     private final Lock[] locks;
 
     /**
@@ -24,96 +25,58 @@ public final class DefaultIndexLock implements IndexLock {
      * 		indexes at the cost of additional memory overhead.
      */
     public DefaultIndexLock(final int parallelism) {
-
         this.parallelism = parallelism;
-
         this.locks = new Lock[parallelism];
         for (int lockIndex = 0; lockIndex < parallelism; lockIndex++) {
             locks[lockIndex] = new ReentrantLock();
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void lock(final long index) {
-        locks[(int) (Math.abs(index) % parallelism)].lock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void lock(@Nullable final Object object) {
-        final int hash = object == null ? 0 : object.hashCode();
-        lock(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unlock(final long index) {
-        locks[(int) (Math.abs(index) % parallelism)].unlock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unlock(@Nullable final Object object) {
-        final int hash = object == null ? 0 : object.hashCode();
-        unlock(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked autoLock(final long index) {
-        lock(index);
-        return () -> unlock(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked autoLock(@Nullable final Object object) {
-        final int hash = object == null ? 0 : object.hashCode();
-        return autoLock(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void fullyLock() {
-        for (int index = 0; index < parallelism; index++) {
-            locks[index].lock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void fullyUnlock() {
-        for (int index = 0; index < parallelism; index++) {
-            locks[index].unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked autoFullLock() {
-        fullyLock();
-        return this::fullyUnlock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

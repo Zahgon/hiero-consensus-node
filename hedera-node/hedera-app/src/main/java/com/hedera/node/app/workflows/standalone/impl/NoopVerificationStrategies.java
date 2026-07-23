@@ -13,15 +13,13 @@ import org.hyperledger.besu.datatypes.Address;
  * The strategy considers all keys to have valid signatures under all conditions.
  */
 public enum NoopVerificationStrategies implements VerificationStrategies {
+
     NOOP_VERIFICATION_STRATEGIES;
 
     private static final VerificationStrategy NOOP_VERIFICATION_STRATEGY = key -> Decision.VALID;
 
     @Override
-    public VerificationStrategy activatingOnlyContractKeysFor(
-            @NonNull final Address sender,
-            final boolean requiresDelegatePermission,
-            @NonNull final HederaNativeOperations nativeOperations) {
-        return NOOP_VERIFICATION_STRATEGY;
+    public VerificationStrategy activatingOnlyContractKeysFor(@NonNull final Address sender, final boolean requiresDelegatePermission, @NonNull final HederaNativeOperations nativeOperations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

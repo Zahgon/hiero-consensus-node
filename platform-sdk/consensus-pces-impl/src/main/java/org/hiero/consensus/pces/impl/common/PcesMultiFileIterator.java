@@ -15,9 +15,13 @@ import org.hiero.consensus.model.event.PlatformEvent;
 public class PcesMultiFileIterator implements IOIterator<PlatformEvent> {
 
     private final Iterator<PcesFile> fileIterator;
+
     private PcesFileIterator currentIterator;
+
     private final long lowerBound;
+
     private PlatformEvent next;
+
     private int truncatedFileCount = 0;
 
     /**
@@ -28,7 +32,6 @@ public class PcesMultiFileIterator implements IOIterator<PlatformEvent> {
      * @param fileIterator an iterator that walks over event files
      */
     public PcesMultiFileIterator(final long lowerBound, @NonNull final Iterator<PcesFile> fileIterator) {
-
         this.fileIterator = Objects.requireNonNull(fileIterator);
         this.lowerBound = lowerBound;
     }
@@ -37,72 +40,47 @@ public class PcesMultiFileIterator implements IOIterator<PlatformEvent> {
      * Find the next event that should be returned.
      */
     private void findNext() throws IOException {
-        if (currentIterator == null) { // on first call
+        if (currentIterator == null) {
+            // on first call
             if (fileIterator.hasNext()) {
                 currentIterator = new PcesFileIterator(fileIterator.next(), lowerBound);
             } else {
                 return;
             }
         }
-
         while (next == null) {
-
             boolean hasNextEvent = false;
             try {
                 hasNextEvent = currentIterator.hasNext();
             } catch (final IOException ignored) {
                 // ignore the exception and move on to the next file if there is one
             }
-
             if (hasNextEvent) {
                 next = currentIterator.next();
                 return;
             }
-
             if (currentIterator.hasPartialEvent()) {
                 truncatedFileCount++;
             }
-
             if (!fileIterator.hasNext()) {
                 return;
             }
-
             currentIterator = new PcesFileIterator(fileIterator.next(), lowerBound);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() throws IOException {
-        findNext();
-        return next != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public PlatformEvent next() throws IOException {
-        if (!hasNext()) {
-            throw new NoSuchElementException("iterator is empty, can not get next element");
-        }
-        try {
-            return next;
-        } finally {
-            next = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of files that had partial event data at the end. This can happen if JVM is shut down abruptly
-     * while and event is being written to disk.
-     *
-     * @return the number of files that had partial event data at the end that have been encountered so far
-     */
     public int getTruncatedFileCount() {
-        return truncatedFileCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -8,6 +8,7 @@ import java.util.Objects;
  * Describes various mathematically important thresholds.
  */
 public enum Threshold {
+
     /**
      * In order to meet this threshold, the part must be &ge;1/3 of the whole.
      */
@@ -26,6 +27,7 @@ public enum Threshold {
      */
     @FunctionalInterface
     private interface ThresholdEvaluator {
+
         /**
          * Check if a threshold is satisfied by a given ratio.
          *
@@ -50,15 +52,8 @@ public enum Threshold {
         this.evaluator = Objects.requireNonNull(evaluator);
     }
 
-    /**
-     * Check if a threshold is satisfied by a given ratio.
-     *
-     * @param part  the numerator
-     * @param whole the denominator
-     * @return true if the threshold is satisfied by the provided ratio
-     */
     public boolean isSatisfiedBy(final long part, final long whole) {
-        return evaluator.isSatisfiedBy(part, whole);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,7 +64,6 @@ public enum Threshold {
      * @return true if part is more than two thirds of the whole
      */
     private static boolean isSuperMajority(final long part, final long whole) {
-
         // For non-negative integers p and w,
         // the following three inequalities are
         // mathematically equivalent (for
@@ -89,7 +83,6 @@ public enum Threshold {
         //
         // That avoids overflow for p and w
         // if they are positive long variable.
-
         return part > whole / 3 * 2 + (whole % 3) * 2 / 3;
     }
 
@@ -101,11 +94,9 @@ public enum Threshold {
      * @return true if part is greater than or equal to one third of the whole
      */
     private static boolean isStrongMinority(final long part, final long whole) {
-
         // Java long division rounds down, but in this case we instead want to round up.
         // If whole is divisible by three then floor(whole/3) == ceil(whole/3)
         // If whole is not divisible by three then floor(whole/3) + 1 == ceil(whole/3)
-
         return part >= (whole / 3) + ((whole % 3 == 0) ? 0 : 1);
     }
 

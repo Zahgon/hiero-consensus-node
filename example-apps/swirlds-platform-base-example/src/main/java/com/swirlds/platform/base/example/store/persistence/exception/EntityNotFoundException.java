@@ -7,7 +7,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Exception that indicates that the searched entity was not found in the system
  */
 public class EntityNotFoundException extends RuntimeException {
+
     private final Class<?> entityType;
+
     private final String id;
 
     public EntityNotFoundException(@NonNull final Class<?> entityClass, @NonNull final String id) {
@@ -17,11 +19,11 @@ public class EntityNotFoundException extends RuntimeException {
 
     @NonNull
     public String getEntityType() {
-        return entityType.getSimpleName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public String getId() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

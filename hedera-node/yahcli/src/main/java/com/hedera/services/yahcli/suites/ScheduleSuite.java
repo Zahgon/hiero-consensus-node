@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
 import com.hedera.services.bdd.spec.props.MapPropertySource;
@@ -17,9 +16,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class ScheduleSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(ScheduleSuite.class);
 
     private final ConfigManager configManager;
+
     private final String scheduleId;
 
     public ScheduleSuite(final ConfigManager configManager, final String scheduleId) {
@@ -29,21 +30,15 @@ public class ScheduleSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doSchedule());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> doSchedule() {
-        final var fqScheduleId = asEntityString(
-                configManager.shard().getShardNum(), configManager.realm().getRealmNum(), scheduleId);
-        final var spec =
-                new HapiSpec("DoSchedule", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    new HapiScheduleSign(fqScheduleId)
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

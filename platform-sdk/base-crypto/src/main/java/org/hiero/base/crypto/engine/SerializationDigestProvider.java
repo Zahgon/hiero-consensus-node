@@ -15,34 +15,15 @@ import org.hiero.base.io.streams.SerializableDataOutputStream;
  * A {@link CachingOperationProvider} capable of computing hashes for {@link SelfSerializable} objects by hashing the
  * serialized bytes of the object.
  */
-public class SerializationDigestProvider
-        extends CachingOperationProvider<SelfSerializable, Void, byte[], HashingOutputStream, DigestType> {
-    /**
-     * {@inheritDoc}
-     */
+public class SerializationDigestProvider extends CachingOperationProvider<SelfSerializable, Void, byte[], HashingOutputStream, DigestType> {
+
     @Override
-    protected HashingOutputStream handleAlgorithmRequired(final DigestType algorithmType)
-            throws NoSuchAlgorithmException {
-        return new HashingOutputStream(MessageDigest.getInstance(algorithmType.algorithmName()));
+    protected HashingOutputStream handleAlgorithmRequired(final DigestType algorithmType) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected byte[] handleItem(
-            final HashingOutputStream algorithm,
-            final DigestType algorithmType,
-            final SelfSerializable item,
-            final Void optionalData) {
-        algorithm.resetDigest(); // probably not needed, just to be safe
-        try (SerializableDataOutputStream out = new SerializableDataOutputStream(algorithm)) {
-            out.writeSerializable(item, true);
-            out.flush();
-
-            return algorithm.getDigest();
-        } catch (IOException ex) {
-            throw new CryptographyException(ex, LogMarker.EXCEPTION);
-        }
+    protected byte[] handleItem(final HashingOutputStream algorithm, final DigestType algorithmType, final SelfSerializable item, final Void optionalData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

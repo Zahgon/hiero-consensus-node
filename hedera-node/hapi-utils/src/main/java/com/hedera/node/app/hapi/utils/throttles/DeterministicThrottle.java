@@ -3,7 +3,6 @@ package com.hedera.node.app.hapi.utils.throttles;
 
 import static com.hedera.node.app.hapi.utils.CommonUtils.productWouldOverflow;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.throttles.ThrottleUsageSnapshot;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -16,6 +15,7 @@ import java.util.Objects;
  * This wraps BucketThrottle with consensus-time progression + snapshots
  */
 public class DeterministicThrottle implements CongestibleThrottle {
+
     private static final long NANOS_PER_SECOND = 1_000_000_000L;
 
     @Nullable
@@ -27,55 +27,51 @@ public class DeterministicThrottle implements CongestibleThrottle {
     private final BucketThrottle delegate;
 
     public static DeterministicThrottle withTps(final int tps) {
-        return new DeterministicThrottle(BucketThrottle.withTps(tps), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withTpsNamed(final int tps, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withTps(tps), name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withMtps(final long mtps) {
-        return new DeterministicThrottle(BucketThrottle.withMtps(mtps), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withMtpsNamed(final long mtps, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withMtps(mtps), name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withTpsAndBurstPeriod(final int tps, final int burstPeriod) {
-        return new DeterministicThrottle(BucketThrottle.withTpsAndBurstPeriod(tps, burstPeriod), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static DeterministicThrottle withTpsAndBurstPeriodNamed(
-            final int tps, final int burstPeriod, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withTpsAndBurstPeriod(tps, burstPeriod), name);
+    public static DeterministicThrottle withTpsAndBurstPeriodNamed(final int tps, final int burstPeriod, final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withMtpsAndBurstPeriod(final long mtps, final int burstPeriod) {
-        return new DeterministicThrottle(BucketThrottle.withMtpsAndBurstPeriod(mtps, burstPeriod), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static DeterministicThrottle withMtpsAndBurstPeriodNamed(
-            final long mtps, final int burstPeriod, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withMtpsAndBurstPeriod(mtps, burstPeriod), name);
+    public static DeterministicThrottle withMtpsAndBurstPeriodNamed(final long mtps, final int burstPeriod, final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withTpsAndBurstPeriodMs(final int tps, final long burstPeriodMs) {
-        return new DeterministicThrottle(BucketThrottle.withTpsAndBurstPeriodMs(tps, burstPeriodMs), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static DeterministicThrottle withTpsAndBurstPeriodMsNamed(
-            final int tps, final long burstPeriodMs, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withTpsAndBurstPeriodMs(tps, burstPeriodMs), name);
+    public static DeterministicThrottle withTpsAndBurstPeriodMsNamed(final int tps, final long burstPeriodMs, final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static DeterministicThrottle withMtpsAndBurstPeriodMs(final long mtps, final long burstPeriodMs) {
-        return new DeterministicThrottle(BucketThrottle.withMtpsAndBurstPeriodMs(mtps, burstPeriodMs), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static DeterministicThrottle withMtpsAndBurstPeriodMsNamed(
-            final long mtps, final long burstPeriodMs, final String name) {
-        return new DeterministicThrottle(BucketThrottle.withMtpsAndBurstPeriodMs(mtps, burstPeriodMs), name);
+    public static DeterministicThrottle withMtpsAndBurstPeriodMsNamed(final long mtps, final long burstPeriodMs, final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private DeterministicThrottle(final BucketThrottle delegate, @Nullable final String name) {
@@ -85,254 +81,116 @@ public class DeterministicThrottle implements CongestibleThrottle {
     }
 
     public static long capacityRequiredFor(final int nTransactions) {
-        if (productWouldOverflow(nTransactions, BucketThrottle.capacityUnitsPerTxn())) {
-            return -1;
-        }
-        return nTransactions * BucketThrottle.capacityUnitsPerTxn();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long clampedCapacityRequiredFor(final int nTransactions) {
-        final var nominal = capacityRequiredFor(nTransactions);
-        final var limit = delegate.bucket().brimfulCapacity();
-        return (nominal >= 0) ? Math.min(nominal, limit) : limit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Determines whether a given number of requests can be allowed through the throttle, given the current time.
-     * (I.e., without leaking any capacity from the bucket before testing for available space.)
-     *
-     * @param numReqs the number of requests to allow
-     * @return whether the requests can be allowed
-     */
     public boolean allowInstantaneous(final int numReqs) {
-        return delegate.allowInstantaneous(numReqs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Leaks a given number of requests from the bucket.
-     * @param numReqs the number of requests to leak
-     */
     public void leakInstantaneous(final int numReqs) {
-        delegate.leakInstantaneous(numReqs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Determines whether a given number of requests can be allowed through the throttle, given the current time.
-     *
-     * @param numReqs the number of requests to allow
-     * @param now the time at which the requests are being made
-     * @return whether the requests can be allowed
-     */
     public boolean allow(final int numReqs, @NonNull final Instant now) {
-        requireNonNull(now);
-        final var elapsedNanos = nanosBetween(lastDecisionTime, now);
-        if (elapsedNanos < 0L) {
-            throw new IllegalArgumentException(
-                    "Throttle timeline must advance, but " + now + " is not after " + lastDecisionTime);
-        }
-        lastDecisionTime = now;
-        return delegate.allow(numReqs, elapsedNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Leaks a given amount of capacity from the bucket. Useful for refunding capacity from an operation
-     * that was allowed through a throttle; but then failed later.
-     *
-     * @param amount the amount of capacity to leak
-     */
     public void leakCapacity(final long amount) {
-        delegate.leakCapacity(amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Leaks capacity from the bucket equal to the last allowed use.
-     */
     public void reclaimLastAllowedUse() {
-        delegate.reclaimLastAllowedUse();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the last allowed use to zero.
-     */
     public void resetLastAllowedUse() {
-        delegate.resetLastAllowedUse();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String name() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long mtps() {
-        return delegate.mtps();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long used() {
-        return delegate.bucket().capacityUsed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long capacity() {
-        return delegate.bucket().brimfulCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long capacityFree() {
-        return delegate.bucket().brimfulCapacityFree();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ThrottleUsageSnapshot usageSnapshot() {
-        return new ThrottleUsageSnapshot(
-                delegate.bucket().capacityUsed(),
-                lastDecisionTime == null
-                        ? null
-                        : new Timestamp(lastDecisionTime.getEpochSecond(), lastDecisionTime.getNano()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the percent usage of this throttle, at a time which may be later than the last
-     * throttling decision (which would imply some capacity has been freed).
-     *
-     * @param now a time which will be ignored if before the last throttling decision
-     * @return the capacity available at this time
-     */
     public double percentUsed(final Instant now) {
-        if (lastDecisionTime == null) {
-            return 0.0;
-        }
-        final var elapsedNanos = Math.max(0, nanosBetween(lastDecisionTime, now));
-        return delegate.percentUsed(elapsedNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the percent usage of this throttle, at the time of the last throttling decision, or
-     * zero if no throttling decision has been made.
-     *
-     * @return the percent usage at the time of the last throttling decision
-     */
     @Override
     public double instantaneousPercentUsed() {
-        if (lastDecisionTime == null) {
-            return 0.0;
-        }
-        return delegate.instantaneousPercentUsed();
-    }
-    /**
-     * Returns the percent usage of this throttle in hundredths of a percent, at the time of the last throttling decision, or
-     * zero if no throttling decision has been made.
-     *
-     * @return the percent usage in hundredths of a percent at the time of the last throttling decision
-     */
-    public int instantaneousBps() {
-        if (lastDecisionTime == null) {
-            return 0;
-        }
-        return delegate.instantaneousBps();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the usage of this throttle to the state of a prior snapshot.
-     *
-     * @param usageSnapshot the snapshot to reset to
-     */
+    public int instantaneousBps() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public void resetUsageTo(@NonNull final ThrottleUsageSnapshot usageSnapshot) {
-        requireNonNull(usageSnapshot);
-        lastDecisionTime = usageSnapshot.lastDecisionTime() == null
-                ? null
-                : Instant.ofEpochSecond(
-                        usageSnapshot.lastDecisionTime().seconds(),
-                        usageSnapshot.lastDecisionTime().nanos());
-        delegate.bucket().resetUsed(usageSnapshot.used());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetUsage() {
-        resetLastAllowedUse();
-        delegate.bucket().resetUsed(0L);
-        lastDecisionTime = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* NOTE: The Object methods below are only overridden to improve readability of unit tests; instances
     of this class are not used in hash-based collections */
     @Override
     public boolean equals(final Object obj) {
-        if (obj == null || this.getClass() != obj.getClass()) {
-            return false;
-        }
-
-        final var that = (DeterministicThrottle) obj;
-
-        return this.delegate.bucket().brimfulCapacity()
-                        == that.delegate.bucket().brimfulCapacity()
-                && this.delegate.mtps() == that.delegate.mtps();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(delegate.bucket().brimfulCapacity(), delegate.mtps(), name, lastDecisionTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        final var sb = new StringBuilder("DeterministicThrottle{");
-        if (name != null) {
-            sb.append("name='").append(name).append("', ");
-        }
-        return sb.append("mtps=")
-                .append(delegate.mtps())
-                .append(", ")
-                .append("capacity=")
-                .append(capacity())
-                .append(" (used=")
-                .append(used())
-                .append(")")
-                .append(lastDecisionTime == null ? "" : (", last decision @ " + lastDecisionTime))
-                .append("}")
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BucketThrottle delegate() {
-        return delegate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Instant lastDecisionTime() {
-        return lastDecisionTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of nanoseconds between two points in time. If the first point is missing (null),
-     * then the result is zero.
-     *
-     * <p>Takes a {@link Timestamp} for the starting point and an {@link Instant} for the ending point
-     * since we are always comparing time elapsed between a {@link #lastDecisionTime} (represented in
-     * state by the {@link Timestamp} in a {@link ThrottleUsageSnapshot}) to a current time obtained
-     * from the system clock or the platform as an {@link Instant}.
-     *
-     * @param start the start time
-     * @param end the end time
-     * @return the number of nanoseconds between the two times, or zero if the start time is missing
-     */
     static long nanosBetween(@Nullable final Instant start, @NonNull final Instant end) {
-        requireNonNull(end);
-        if (start == null) {
-            return 0L;
-        }
-        final var elapsedSeconds = Math.subtractExact(end.getEpochSecond(), start.getEpochSecond());
-        final var elapsedNanos = Math.multiplyExact(elapsedSeconds, NANOS_PER_SECOND);
-        return Math.addExact(elapsedNanos, end.getNano() - start.getNano());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Leaks the capacity from the bucket up to the provided instant.
-     * @param now - the instant up to which the capacity should be leaked.
-     */
+
     public void leakUntil(final Instant now) {
-        requireNonNull(now);
-        final var elapsedNanos = nanosBetween(lastDecisionTime, now);
-        if (elapsedNanos < 0L) {
-            throw new IllegalArgumentException(
-                    "Throttle timeline must advance, but " + now + " is not after " + lastDecisionTime);
-        }
-        lastDecisionTime = now;
-        delegate.leakFor(elapsedNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

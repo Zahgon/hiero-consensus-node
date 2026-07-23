@@ -13,37 +13,27 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class FreezeServiceDefinition implements RpcServiceDefinition {
+
     /**
      * The global singleton FreezeServiceDefinition INSTANCE.
      */
     public static final FreezeServiceDefinition INSTANCE = new FreezeServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods =
-            Set.of(new RpcMethodDefinition<>("freeze", Transaction.class, TransactionResponse.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("freeze", Transaction.class, TransactionResponse.class));
 
     private FreezeServiceDefinition() {
         // Forbid instantiation
     }
 
-    /**
-     * Returns the the base path for the freeze service.
-     *
-     * @return the base path
-     */
     @Override
     @NonNull
     public String basePath() {
-        return "proto.FreezeService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the set of rpc methods supported by the freeze service.
-     *
-     * @return the methods
-     */
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

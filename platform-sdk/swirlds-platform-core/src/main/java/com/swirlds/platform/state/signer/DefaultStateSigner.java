@@ -29,32 +29,9 @@ public class DefaultStateSigner implements StateSigner {
         this.signer = Objects.requireNonNull(signer);
     }
 
-    /**
-     * Sign the given state and produce a {@link StateSignatureTransaction} containing the signature. This method assumes
-     * that the given {@link ReservedSignedState} is reserved by the caller and will release the state when done.
-     *
-     * @param reservedSignedState the state to sign
-     * @return a {@link StateSignatureTransaction} containing the signature, or null if the state should not be signed
-     */
     @Override
     @Nullable
     public StateSignatureTransaction signState(@NonNull final ReservedSignedState reservedSignedState) {
-        try (reservedSignedState) {
-            if (reservedSignedState.get().isPcesRound()) {
-                // don't sign states produced during PCES replay
-                return null;
-            }
-
-            final Hash stateHash =
-                    Objects.requireNonNull(reservedSignedState.get().getState().getHash());
-            final Bytes signature = signer.sign(stateHash.getBytes());
-            Objects.requireNonNull(signature);
-
-            return StateSignatureTransaction.newBuilder()
-                    .round(reservedSignedState.get().getRound())
-                    .signature(signature)
-                    .hash(stateHash.getBytes())
-                    .build();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

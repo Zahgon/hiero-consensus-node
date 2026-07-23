@@ -2,7 +2,6 @@
 package com.swirlds.merkledb;
 
 import static com.swirlds.virtualmap.datasource.VirtualDataSource.INVALID_PATH;
-
 import java.util.Objects;
 
 /**
@@ -10,15 +9,25 @@ import java.util.Objects;
  * must be read atomically in other parts of the code, which this class facilitates.
  */
 public final class KeyRange {
+
     /**
      * Keys are usually paths in our use cases, so we use INVALID_PATH = -1 here as nominal to indicate an invalid key.
      */
     public static final long INVALID_KEY = INVALID_PATH;
-    /** A constant for the invalid key range */
+
+    /**
+     * A constant for the invalid key range
+     */
     public static final KeyRange INVALID_KEY_RANGE = new KeyRange(INVALID_KEY, INVALID_KEY);
-    /** The minimum valid key in the range. Must be less than or equal to the {@code maxValidKey}. */
+
+    /**
+     * The minimum valid key in the range. Must be less than or equal to the {@code maxValidKey}.
+     */
     private final long minValidKey;
-    /** The maximum valid key in the range. Must be greater than or equal to the {@code minValidKey}. */
+
+    /**
+     * The maximum valid key in the range. Must be greater than or equal to the {@code minValidKey}.
+     */
     private final long maxValidKey;
 
     /**
@@ -31,69 +40,36 @@ public final class KeyRange {
      */
     public KeyRange(final long minValidKey, final long maxValidKey) {
         if (maxValidKey < minValidKey) {
-            throw new IllegalArgumentException(
-                    "maxValidKey of " + maxValidKey + " must be less than minValidKey of " + minValidKey);
+            throw new IllegalArgumentException("maxValidKey of " + maxValidKey + " must be less than minValidKey of " + minValidKey);
         }
-
         this.minValidKey = minValidKey;
         this.maxValidKey = maxValidKey;
     }
 
-    /**
-     * Get the min valid key.
-     *
-     * @return
-     * 		The minimum key in the range.
-     */
     public long getMinValidKey() {
-        return minValidKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the max valid key.
-     *
-     * @return
-     * 		The maximum key in the range.
-     */
     public long getMaxValidKey() {
-        return maxValidKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether the given {@code key} is within the range defined by this {@link KeyRange}.
-     *
-     * @return
-     * 		True if the {@code key} is greater than or equal to the {@link #getMinValidKey()}} and
-     * 	    less than or equal to the {@link #getMaxValidKey()}.
-     */
     public boolean withinRange(long key) {
-        return key >= minValidKey && key <= maxValidKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        final KeyRange keyRange = (KeyRange) o;
-        return minValidKey == keyRange.minValidKey && maxValidKey == keyRange.maxValidKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(minValidKey, maxValidKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return "(" + minValidKey + "," + maxValidKey + ")";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

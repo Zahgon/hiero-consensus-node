@@ -2,7 +2,6 @@
 package com.hedera.node.app.metrics;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.token.NodeRewardAmounts;
 import com.hedera.node.app.service.token.NodeRewardAmounts.NodeRewardAmount;
 import com.swirlds.metrics.api.DoubleGauge;
@@ -22,7 +21,9 @@ import org.hiero.consensus.metrics.RunningAverageMetric;
 
 @Singleton
 public class NodeMetrics {
+
     private static final String APP_CATEGORY = "app_";
+
     private static final String[] NODE_REWARD_METRIC_LABELS = buildRewardMetricLabels();
 
     // Maximum number of distinct nodes whose reward gauges are tracked. Each node can contribute
@@ -31,75 +32,39 @@ public class NodeMetrics {
     static final int MAX_TRACKED_NODES = 100;
 
     private final Map<Long, RunningAverageMetric> activeRoundsAverages = new ConcurrentHashMap<>();
+
     private final Map<Long, DoubleGauge> activeRoundsSnapshots = new ConcurrentHashMap<>();
+
     /**
      * Per-node, per-reward-type gauges. The key is a combination of node ID and reward type.
      */
     private final Map<String, LongGauge> nodeRewardTinybarsGauges = new ConcurrentHashMap<>();
+
     /**
      * The set of node IDs currently tracked by reward gauges.
      */
     private final Set<Long> trackedNodeIds = new HashSet<>();
 
     private final Metrics metrics;
+
     private final LongGauge blockNodeRewardsEligibleCount;
 
     @Inject
     public NodeMetrics(@NonNull final Metrics metrics) {
         this.metrics = requireNonNull(metrics);
-        this.blockNodeRewardsEligibleCount =
-                metrics.getOrCreate(new LongGauge.Config(APP_CATEGORY, "blockNodeRewardsEligibleCount")
-                        .withDescription("Number of consensus nodes eligible for block node rewards this period"));
+        this.blockNodeRewardsEligibleCount = metrics.getOrCreate(new LongGauge.Config(APP_CATEGORY, "blockNodeRewardsEligibleCount").withDescription("Number of consensus nodes eligible for block node rewards this period"));
     }
 
-    /**
-     * Registers the metrics for the active round % for each node in the given roster.
-     *
-     * @param nodeIds the list of node ids
-     */
     public void registerNodeMetrics(@NonNull Collection<Long> nodeIds) {
-        for (final var nodeId : nodeIds) {
-            final String name = "nodeActivePercent_node" + nodeId;
-            final String snapshotName = "nodeActivePercentSnapshot_node" + nodeId;
-
-            if (!activeRoundsAverages.containsKey(nodeId)) {
-                final var averageMetric = metrics.getOrCreate(new RunningAverageMetric.Config(APP_CATEGORY, name)
-                        .withDescription("Active round % average for node " + nodeId));
-                activeRoundsAverages.put(nodeId, averageMetric);
-            }
-
-            if (!activeRoundsSnapshots.containsKey(nodeId)) {
-                final var snapshot = metrics.getOrCreate(new DoubleGauge.Config(APP_CATEGORY, snapshotName)
-                        .withDescription("Active round % snapshot for node " + nodeId));
-                activeRoundsSnapshots.put(nodeId, snapshot);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates the active round percentage for a node.
-     *
-     * @param nodeId        the node ID
-     * @param activePercent the active round percentage
-     */
     public void updateNodeActiveMetrics(final long nodeId, final double activePercent) {
-        if (activeRoundsAverages.containsKey(nodeId)) {
-            activeRoundsAverages.get(nodeId).update(activePercent);
-        }
-        if (activeRoundsSnapshots.containsKey(nodeId)) {
-            activeRoundsSnapshots.get(nodeId).set(activePercent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates all reward-related metrics after reward calculation.
-     *
-     * @param rewardAmounts          the calculated (possibly budget-constrained) reward amounts
-     * @param blockNodeEligibleCount the number of consensus nodes eligible for block node rewards
-     */
     public void updateRewardMetrics(@NonNull final NodeRewardAmounts rewardAmounts, final int blockNodeEligibleCount) {
-        blockNodeRewardsEligibleCount.set(blockNodeEligibleCount);
-        updatePerNodeRewardMetrics(rewardAmounts);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,28 +78,19 @@ public class NodeMetrics {
      */
     private void updatePerNodeRewardMetrics(@NonNull final NodeRewardAmounts rewardAmounts) {
         // Determine which node IDs to sample (bounded by MAX_TRACKED_NODES)
-        final var sampledNodeIds =
-                rewardAmounts.nodeIds().stream().limit(MAX_TRACKED_NODES).collect(Collectors.toSet());
-
+        final var sampledNodeIds = rewardAmounts.nodeIds().stream().limit(MAX_TRACKED_NODES).collect(Collectors.toSet());
         // Evict all trackedNodeIds that are not part of the new set of sampledNodeIds
         // It copies the original tracked ids and removes the ones still present in the sample.
         final var nodeIdsToRemove = new HashSet<>(trackedNodeIds);
         nodeIdsToRemove.removeAll(sampledNodeIds);
-
         nodeIdsToRemove.forEach(this::evictGaugesForNode);
         trackedNodeIds.removeAll(nodeIdsToRemove);
-
         // Reset all currently tracked gauges before applying new values
         nodeRewardTinybarsGauges.values().forEach(g -> g.set(0L));
-
         // Apply rewards for sampled nodes
         for (final var reward : rewardAmounts.rewardsForNodes(sampledNodeIds)) {
             final String metricName = rewardMetricName(reward);
-            final LongGauge gauge = nodeRewardTinybarsGauges.computeIfAbsent(
-                    metricName,
-                    ignored -> metrics.getOrCreate(new LongGauge.Config(APP_CATEGORY, metricName)
-                            .withDescription(
-                                    "Reward tinybars for node " + reward.nodeId() + " (" + metricLabel(reward) + ")")));
+            final LongGauge gauge = nodeRewardTinybarsGauges.computeIfAbsent(metricName, ignored -> metrics.getOrCreate(new LongGauge.Config(APP_CATEGORY, metricName).withDescription("Reward tinybars for node " + reward.nodeId() + " (" + metricLabel(reward) + ")")));
             gauge.set(reward.amount());
             trackedNodeIds.add(reward.nodeId());
         }

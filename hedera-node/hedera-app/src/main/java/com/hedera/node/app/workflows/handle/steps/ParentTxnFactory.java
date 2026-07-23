@@ -17,7 +17,6 @@ import static com.hedera.node.config.types.StreamMode.RECORDS;
 import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.HighVolumePricingCalculator.HIGH_VOLUME_PRICING_FUNCTIONS;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.transaction.ExchangeRateSet;
@@ -92,50 +91,51 @@ import org.hiero.consensus.model.transaction.ConsensusTransaction;
 
 @Singleton
 public class ParentTxnFactory {
+
     private static final Logger log = LogManager.getLogger(ParentTxnFactory.class);
 
     private final ConfigProvider configProvider;
+
     private final ImmediateStateChangeListener immediateStateChangeListener;
+
     private final BoundaryStateChangeListener boundaryStateChangeListener;
+
     private final PreHandleWorkflow preHandleWorkflow;
+
     private final Authorizer authorizer;
+
     private final NetworkInfo networkInfo;
+
     private final FeeManager feeManager;
+
     private final AppFeeCharging appFeeCharging;
+
     private final DispatchProcessor dispatchProcessor;
+
     private final ServiceScopeLookup serviceScopeLookup;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final TransactionDispatcher dispatcher;
+
     private final NetworkUtilizationManager networkUtilizationManager;
+
     private final StreamMode streamMode;
+
     private final BlockRecordManager blockRecordManager;
+
     private final BlockStreamManager blockStreamManager;
+
     private final ChildDispatchFactory childDispatchFactory;
+
     private final TransactionChecker transactionChecker;
+
     private final Map<Class<?>, ServiceApiProvider<?>> apiProviders;
+
     private final NodeFeeAccumulator nodeFeeAccumulator;
 
     @Inject
-    public ParentTxnFactory(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final ImmediateStateChangeListener immediateStateChangeListener,
-            @NonNull final BoundaryStateChangeListener boundaryStateChangeListener,
-            @NonNull final PreHandleWorkflow preHandleWorkflow,
-            @NonNull final Authorizer authorizer,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final FeeManager feeManager,
-            @NonNull final AppFeeCharging appFeeCharging,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final ServiceScopeLookup serviceScopeLookup,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final NetworkUtilizationManager networkUtilizationManager,
-            @NonNull final BlockRecordManager blockRecordManager,
-            @NonNull final BlockStreamManager blockStreamManager,
-            @NonNull final ChildDispatchFactory childDispatchFactory,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders,
-            @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
+    public ParentTxnFactory(@NonNull final ConfigProvider configProvider, @NonNull final ImmediateStateChangeListener immediateStateChangeListener, @NonNull final BoundaryStateChangeListener boundaryStateChangeListener, @NonNull final PreHandleWorkflow preHandleWorkflow, @NonNull final Authorizer authorizer, @NonNull final NetworkInfo networkInfo, @NonNull final FeeManager feeManager, @NonNull final AppFeeCharging appFeeCharging, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final ServiceScopeLookup serviceScopeLookup, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final TransactionDispatcher dispatcher, @NonNull final NetworkUtilizationManager networkUtilizationManager, @NonNull final BlockRecordManager blockRecordManager, @NonNull final BlockStreamManager blockStreamManager, @NonNull final ChildDispatchFactory childDispatchFactory, @NonNull final TransactionChecker transactionChecker, @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders, @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
         this.configProvider = requireNonNull(configProvider);
         this.immediateStateChangeListener = requireNonNull(immediateStateChangeListener);
         this.boundaryStateChangeListener = requireNonNull(boundaryStateChangeListener);
@@ -152,188 +152,35 @@ public class ParentTxnFactory {
         this.blockStreamManager = requireNonNull(blockStreamManager);
         this.blockRecordManager = requireNonNull(blockRecordManager);
         this.childDispatchFactory = requireNonNull(childDispatchFactory);
-        this.streamMode = configProvider
-                .getConfiguration()
-                .getConfigData(BlockStreamConfig.class)
-                .streamMode();
+        this.streamMode = configProvider.getConfiguration().getConfigData(BlockStreamConfig.class).streamMode();
         this.transactionChecker = requireNonNull(transactionChecker);
         this.apiProviders = requireNonNull(apiProviders);
         this.nodeFeeAccumulator = requireNonNull(nodeFeeAccumulator);
     }
 
-    /**
-     * Returns whether a {@link PreHandleResult} should be categorized as a node or user transaction.
-     *
-     * @param preHandleResult the pre-handle result
-     * @return the transaction category
-     */
     public static HandleContext.TransactionCategory getTxnCategory(@NonNull final PreHandleResult preHandleResult) {
-        requireNonNull(preHandleResult);
-        return preHandleResult.txnInfoOrThrow().signatureMap().sigPair().isEmpty() ? NODE : USER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link ParentTxn} instance from the given parameters.
-     *
-     * @param state the state the transaction will be applied to
-     * @param creatorInfo the node information of the creator
-     * @param platformTxn the transaction itself
-     * @param consensusNow the current consensus time
-     * @param shortCircuitCallback A callback to be called when encountering any short-circuiting
-     * transaction type
-     * @return the new top-level transaction, or {@code null} if the transaction is not parseable
-     */
-    public @Nullable ParentTxn createTopLevelTxn(
-            @NonNull final State state,
-            @Nullable final NodeInfo creatorInfo,
-            @NonNull final ConsensusTransaction platformTxn,
-            @NonNull final Instant consensusNow,
-            @NonNull final ShortCircuitCallback shortCircuitCallback) {
-        requireNonNull(state);
-        requireNonNull(platformTxn);
-        requireNonNull(consensusNow);
-        requireNonNull(shortCircuitCallback);
-        final var config = configProvider.getConfiguration();
-        final var stack = createRootSavepointStack(state);
-        final var readableStoreFactory = new ReadableStoreFactoryImpl(stack);
-        final var preHandleResult = preHandleWorkflow.getCurrentPreHandleResult(
-                creatorInfo, platformTxn, readableStoreFactory, shortCircuitCallback);
-        // In case we got this without a prehandle call, ensure there's metadata for quiescence controller
-        if (platformTxn.getMetadata() == null) {
-            log.error(
-                    "Transaction {} has no metadata (preHandleResult={}), creating one", platformTxn, preHandleResult);
-            platformTxn.setMetadata(preHandleResult);
-        }
-        final var txnInfo = preHandleResult.txInfo();
-        if (txnInfo == null) {
-            log.error(
-                    "Node {} submitted an unparseable transaction {}",
-                    creatorInfo != null ? creatorInfo.nodeId() : null,
-                    platformTxn);
-            return null;
-        }
-        if (creatorInfo == null || txnInfo.functionality() == STATE_SIGNATURE_TRANSACTION) {
-            return null;
-        }
-        final var tokenContext = new TokenContextImpl(
-                config,
-                stack,
-                consensusNow,
-                new WritableEntityIdStoreImpl(stack.getWritableStates(EntityIdService.NAME)));
-        return new ParentTxn(
-                txnInfo.functionality(),
-                consensusNow,
-                state,
-                txnInfo,
-                tokenContext,
-                stack,
-                preHandleResult,
-                readableStoreFactory,
-                config,
-                creatorInfo);
+    @Nullable
+    public ParentTxn createTopLevelTxn(@NonNull final State state, @Nullable final NodeInfo creatorInfo, @NonNull final ConsensusTransaction platformTxn, @NonNull final Instant consensusNow, @NonNull final ShortCircuitCallback shortCircuitCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link ParentTxn} for a transaction triggered by a system state transition
-     * like the passage of consensus time or a software upgrade.
-     *
-     * @param state the state the transaction will be applied to
-     * @param creatorInfo the node information of the creator
-     * @param consensusNow the current consensus time
-     * @param type the type of the transaction
-     * @param body system transaction body
-     * @return the new user transaction
-     */
-    public ParentTxn createSystemTxn(
-            @NonNull final State state,
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final Instant consensusNow,
-            @NonNull final TransactionType type,
-            @NonNull final AccountID payerId,
-            @NonNull final TransactionBody body) {
-        requireNonNull(state);
-        requireNonNull(creatorInfo);
-        requireNonNull(consensusNow);
-        requireNonNull(type);
-        requireNonNull(payerId);
-        requireNonNull(body);
-        final var config = configProvider.getConfiguration();
-        final var stack = createRootSavepointStack(state);
-        final var readableStoreFactory = new ReadableStoreFactoryImpl(stack);
-        final var functionality = functionOfTxn(body);
-        final var preHandleResult =
-                preHandleSystemTransaction(body, payerId, config, readableStoreFactory, creatorInfo, type);
-        final var entityIdStore = new WritableEntityIdStoreImpl(stack.getWritableStates(EntityIdService.NAME));
-        final var tokenContext = new TokenContextImpl(config, stack, consensusNow, entityIdStore);
-        return new ParentTxn(
-                functionality,
-                consensusNow,
-                state,
-                preHandleResult.txnInfoOrThrow(),
-                tokenContext,
-                stack,
-                preHandleResult,
-                readableStoreFactory,
-                config,
-                creatorInfo);
+    public ParentTxn createSystemTxn(@NonNull final State state, @NonNull final NodeInfo creatorInfo, @NonNull final Instant consensusNow, @NonNull final TransactionType type, @NonNull final AccountID payerId, @NonNull final TransactionBody body) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link Dispatch} instance for this user transaction in the given context.
-     *
-     * @param parentTxn user transaction
-     * @param exchangeRates the exchange rates to use
-     * @return the new dispatch instance
-     */
     public Dispatch createDispatch(@NonNull final ParentTxn parentTxn, @NonNull final ExchangeRateSet exchangeRates) {
-        requireNonNull(parentTxn);
-        requireNonNull(exchangeRates);
-        final var preHandleResult = parentTxn.preHandleResult();
-        final var keyVerifier = new DefaultKeyVerifier(
-                parentTxn.config().getConfigData(HederaConfig.class), preHandleResult.getVerificationResults());
-        final var category = getTxnCategory(preHandleResult);
-        final var baseBuilder = parentTxn.initBaseBuilder(exchangeRates);
-        return createDispatch(parentTxn, baseBuilder, keyVerifier, category, DispatchMetadata.EMPTY_METADATA);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link Dispatch} instance for this user transaction in the given context.
-     *
-     * @param parentTxn user transaction
-     * @param baseBuilder the base record builder
-     * @param keyVerifierCallback key verifier callback
-     * @param category transaction category
-     * @return the new dispatch instance
-     */
-    public Dispatch createDispatch(
-            @NonNull final ParentTxn parentTxn,
-            @NonNull final StreamBuilder baseBuilder,
-            @NonNull final Predicate<Key> keyVerifierCallback,
-            @NonNull final HandleContext.TransactionCategory category) {
-        final var config = parentTxn.config();
-        final var keyVerifier = getKeyVerifier(keyVerifierCallback, config, emptySet());
-        return createDispatch(parentTxn, baseBuilder, keyVerifier, category, DispatchMetadata.EMPTY_METADATA);
+    public Dispatch createDispatch(@NonNull final ParentTxn parentTxn, @NonNull final StreamBuilder baseBuilder, @NonNull final Predicate<Key> keyVerifierCallback, @NonNull final HandleContext.TransactionCategory category) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link Dispatch} instance for a transaction in the given context with provided dispatch metadata.
-     *
-     * @param parentTxn
-     * @param baseBuilder
-     * @param keyVerifierCallback
-     * @param category
-     * @param dispatchMetadata
-     * @return the new dispatch instance
-     */
-    public Dispatch createDispatch(
-            @NonNull final ParentTxn parentTxn,
-            @NonNull final StreamBuilder baseBuilder,
-            @NonNull final Predicate<Key> keyVerifierCallback,
-            @NonNull final HandleContext.TransactionCategory category,
-            @NonNull final DispatchMetadata dispatchMetadata) {
-        final var config = parentTxn.config();
-        final var keyVerifier = getKeyVerifier(keyVerifierCallback, config, emptySet());
-        return createDispatch(parentTxn, baseBuilder, keyVerifier, category, dispatchMetadata);
+    public Dispatch createDispatch(@NonNull final ParentTxn parentTxn, @NonNull final StreamBuilder baseBuilder, @NonNull final Predicate<Key> keyVerifierCallback, @NonNull final HandleContext.TransactionCategory category, @NonNull final DispatchMetadata dispatchMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -345,12 +192,7 @@ public class ParentTxnFactory {
      * @param transactionCategory the transaction category
      * @return the new dispatch
      */
-    private Dispatch createDispatch(
-            @NonNull final ParentTxn parentTxn,
-            @NonNull final StreamBuilder baseBuilder,
-            @NonNull final AppKeyVerifier keyVerifier,
-            @NonNull final HandleContext.TransactionCategory transactionCategory,
-            @NonNull final DispatchMetadata dispatchMetadata) {
+    private Dispatch createDispatch(@NonNull final ParentTxn parentTxn, @NonNull final StreamBuilder baseBuilder, @NonNull final AppKeyVerifier keyVerifier, @NonNull final HandleContext.TransactionCategory transactionCategory, @NonNull final DispatchMetadata dispatchMetadata) {
         final var config = parentTxn.config();
         final var txnInfo = parentTxn.txnInfo();
         final var preHandleResult = parentTxn.preHandleResult();
@@ -359,55 +201,21 @@ public class ParentTxnFactory {
         final var creatorInfo = parentTxn.creatorInfo();
         final var tokenContextImpl = parentTxn.tokenContextImpl();
         final var entityIdStore = new WritableEntityIdStoreImpl(stack.getWritableStates(EntityIdService.NAME));
-
         final var readableStoreFactory = new ReadableStoreFactoryImpl(stack);
         final var entityNumGenerator = new EntityNumGeneratorImpl(entityIdStore);
-        final var writableStoreFactory =
-                new WritableStoreFactory(stack, serviceScopeLookup.getServiceName(txnInfo.txBody()), entityIdStore);
+        final var writableStoreFactory = new WritableStoreFactory(stack, serviceScopeLookup.getServiceName(txnInfo.txBody()), entityIdStore);
         final var serviceApiFactory = new ServiceApiFactory(stack, config, apiProviders, nodeFeeAccumulator);
-        final var priceCalculator =
-                new ResourcePriceCalculatorImpl(consensusNow, txnInfo, feeManager, readableStoreFactory);
+        final var priceCalculator = new ResourcePriceCalculatorImpl(consensusNow, txnInfo, feeManager, readableStoreFactory);
         final var storeFactory = new StoreFactoryImpl(readableStoreFactory, writableStoreFactory, serviceApiFactory);
         final var throttleAdvisor = new AppThrottleAdviser(networkUtilizationManager, consensusNow);
-        final var feeAccumulator = new FeeAccumulator(
-                serviceApiFactory.getApi(TokenServiceApi.class), (FeeStreamBuilder) baseBuilder, stack);
-        final var dispatchHandleContext = new DispatchHandleContext(
-                consensusNow,
-                creatorInfo,
-                txnInfo,
-                config,
-                authorizer,
-                streamMode == BLOCKS ? blockStreamManager : blockRecordManager,
-                priceCalculator,
-                feeManager,
-                appFeeCharging,
-                storeFactory,
-                requireNonNull(txnInfo.payerID()),
-                keyVerifier,
-                txnInfo.functionality(),
-                preHandleResult.payerKey() == null ? Key.DEFAULT : preHandleResult.payerKey(),
-                exchangeRateManager,
-                stack,
-                entityNumGenerator,
-                dispatcher,
-                networkInfo,
-                childDispatchFactory,
-                dispatchProcessor,
-                throttleAdvisor,
-                feeAccumulator,
-                dispatchMetadata,
-                transactionChecker,
-                preHandleResult.innerResults(),
-                preHandleWorkflow,
-                transactionCategory);
+        final var feeAccumulator = new FeeAccumulator(serviceApiFactory.getApi(TokenServiceApi.class), (FeeStreamBuilder) baseBuilder, stack);
+        final var dispatchHandleContext = new DispatchHandleContext(consensusNow, creatorInfo, txnInfo, config, authorizer, streamMode == BLOCKS ? blockStreamManager : blockRecordManager, priceCalculator, feeManager, appFeeCharging, storeFactory, requireNonNull(txnInfo.payerID()), keyVerifier, txnInfo.functionality(), preHandleResult.payerKey() == null ? Key.DEFAULT : preHandleResult.payerKey(), exchangeRateManager, stack, entityNumGenerator, dispatcher, networkInfo, childDispatchFactory, dispatchProcessor, throttleAdvisor, feeAccumulator, dispatchMetadata, transactionChecker, preHandleResult.innerResults(), preHandleWorkflow, transactionCategory);
         final var fees = dispatcher.dispatchComputeFees(dispatchHandleContext);
-        final boolean isHighVolumePriced =
-                txnInfo.txBody().highVolume() && HIGH_VOLUME_PRICING_FUNCTIONS.contains(txnInfo.functionality());
+        final boolean isHighVolumePriced = txnInfo.txBody().highVolume() && HIGH_VOLUME_PRICING_FUNCTIONS.contains(txnInfo.functionality());
         // High-volume pricing and congestion multipliers are mutually exclusive; only record the
         // one that was actually applied to the fee so the block stream is not misleading.
         if (streamMode != RECORDS && !isHighVolumePriced) {
-            final var congestionMultiplier = feeManager.congestionMultiplierFor(
-                    txnInfo.txBody(), txnInfo.functionality(), storeFactory.asReadOnly());
+            final var congestionMultiplier = feeManager.congestionMultiplierFor(txnInfo.txBody(), txnInfo.functionality(), storeFactory.asReadOnly());
             if (congestionMultiplier > 1) {
                 baseBuilder.congestionMultiplier(congestionMultiplier);
             }
@@ -415,28 +223,7 @@ public class ParentTxnFactory {
         if (isHighVolumePriced) {
             baseBuilder.highVolumePricingMultiplier(fees.highVolumeMultiplier());
         }
-        return new RecordDispatch(
-                baseBuilder,
-                config,
-                fees,
-                txnInfo,
-                requireNonNull(txnInfo.payerID()),
-                readableStoreFactory,
-                feeAccumulator,
-                keyVerifier,
-                creatorInfo,
-                consensusNow,
-                preHandleResult.getRequiredKeys(),
-                preHandleResult.getHollowAccounts(),
-                dispatchHandleContext,
-                stack,
-                transactionCategory,
-                tokenContextImpl,
-                preHandleResult,
-                transactionCategory == SCHEDULED
-                        ? HandleContext.ConsensusThrottling.OFF
-                        : HandleContext.ConsensusThrottling.ON,
-                null);
+        return new RecordDispatch(baseBuilder, config, fees, txnInfo, requireNonNull(txnInfo.payerID()), readableStoreFactory, feeAccumulator, keyVerifier, creatorInfo, consensusNow, preHandleResult.getRequiredKeys(), preHandleResult.getHollowAccounts(), dispatchHandleContext, stack, transactionCategory, tokenContextImpl, preHandleResult, transactionCategory == SCHEDULED ? HandleContext.ConsensusThrottling.OFF : HandleContext.ConsensusThrottling.ON, null);
     }
 
     /**
@@ -452,14 +239,7 @@ public class ParentTxnFactory {
         final var consensusConfig = config.getConfigData(ConsensusConfig.class);
         final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
         final var contractsConfig = config.getConfigData(ContractsConfig.class);
-        return SavepointStackImpl.newRootStack(
-                state,
-                consensusConfig.handleMaxPrecedingRecords(),
-                consensusConfig.handleMaxFollowingRecords(),
-                boundaryStateChangeListener,
-                immediateStateChangeListener,
-                blockStreamConfig.streamMode(),
-                contractsConfig.maxSerializedTraceDataBytes());
+        return SavepointStackImpl.newRootStack(state, consensusConfig.handleMaxPrecedingRecords(), consensusConfig.handleMaxFollowingRecords(), boundaryStateChangeListener, immediateStateChangeListener, blockStreamConfig.streamMode(), contractsConfig.maxSerializedTraceDataBytes());
     }
 
     /**
@@ -473,60 +253,20 @@ public class ParentTxnFactory {
      * @param type the type of the transaction
      * @return the pre-handle result
      */
-    private PreHandleResult preHandleSystemTransaction(
-            @NonNull final TransactionBody body,
-            @NonNull final AccountID payerId,
-            @NonNull final Configuration config,
-            @NonNull final ReadableStoreFactory readableStoreFactory,
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final TransactionType type) {
+    private PreHandleResult preHandleSystemTransaction(@NonNull final TransactionBody body, @NonNull final AccountID payerId, @NonNull final Configuration config, @NonNull final ReadableStoreFactory readableStoreFactory, @NonNull final NodeInfo creatorInfo, @NonNull final TransactionType type) {
         // Internal transactions are synthetic and do not require pre-handle checks.
         if (type == INTERNAL_TRANSACTION) {
-            return new PreHandleResult(
-                    payerId,
-                    null,
-                    SO_FAR_SO_GOOD,
-                    OK,
-                    getTxnInfoFrom(payerId, body),
-                    Set.of(),
-                    Set.of(),
-                    Set.of(),
-                    Map.of(),
-                    null,
-                    0);
+            return new PreHandleResult(payerId, null, SO_FAR_SO_GOOD, OK, getTxnInfoFrom(payerId, body), Set.of(), Set.of(), Set.of(), Map.of(), null, 0);
         }
         try {
             final var pureChecksContext = new PureChecksContextImpl(body, dispatcher);
             dispatcher.dispatchPureChecks(pureChecksContext);
-            final var preHandleContext = new PreHandleContextImpl(
-                    readableStoreFactory, body, payerId, config, dispatcher, transactionChecker, creatorInfo);
+            final var preHandleContext = new PreHandleContextImpl(readableStoreFactory, body, payerId, config, dispatcher, transactionChecker, creatorInfo);
             dispatcher.dispatchPreHandle(preHandleContext);
             final var txInfo = getTxnInfoFrom(payerId, body);
-            return new PreHandleResult(
-                    null,
-                    null,
-                    SO_FAR_SO_GOOD,
-                    OK,
-                    txInfo,
-                    preHandleContext.requiredNonPayerKeys(),
-                    null,
-                    preHandleContext.requiredHollowAccounts(),
-                    null,
-                    null,
-                    0);
+            return new PreHandleResult(null, null, SO_FAR_SO_GOOD, OK, txInfo, preHandleContext.requiredNonPayerKeys(), null, preHandleContext.requiredHollowAccounts(), null, null, 0);
         } catch (final PreCheckException e) {
-            return new PreHandleResult(
-                    null,
-                    null,
-                    PRE_HANDLE_FAILURE,
-                    e.responseCode(),
-                    null,
-                    emptySet(),
-                    null,
-                    emptySet(),
-                    null,
-                    null,
-                    0);
+            return new PreHandleResult(null, null, PRE_HANDLE_FAILURE, e.responseCode(), null, emptySet(), null, emptySet(), null, null, 0);
         }
     }
 }

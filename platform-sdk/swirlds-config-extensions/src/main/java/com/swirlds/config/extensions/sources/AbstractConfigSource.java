@@ -21,41 +21,25 @@ public abstract class AbstractConfigSource implements ConfigSource {
      */
     protected abstract Map<String, String> getInternalProperties();
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public final Set<String> getPropertyNames() {
-        return getInternalProperties().keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final String getValue(@NonNull final String propertyName) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (!getInternalProperties().containsKey(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is not defined");
-        }
-        return getInternalProperties().get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This implementation always returns {@code false}.
-     */
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This implementation always returns an empty list.
-     */
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

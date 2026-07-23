@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.isfro
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.fromHeadlongAddress;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -20,43 +19,30 @@ import javax.inject.Singleton;
 
 @Singleton
 public class IsFrozenTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for isFrozen(address,address) method. */
-    public static final SystemContractMethod IS_FROZEN = SystemContractMethod.declare(
-                    "isFrozen(address,address)", ReturnTypes.RESPONSE_CODE_BOOL)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.TOKEN_QUERY, Category.FREEZE_UNFREEZE);
+
+    /**
+     * Selector for isFrozen(address,address) method.
+     */
+    public static final SystemContractMethod IS_FROZEN = SystemContractMethod.declare("isFrozen(address,address)", ReturnTypes.RESPONSE_CODE_BOOL).withModifier(Modifier.VIEW).withCategories(Category.TOKEN_QUERY, Category.FREEZE_UNFREEZE);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public IsFrozenTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public IsFrozenTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(IS_FROZEN);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(IS_FROZEN);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        final var args = IS_FROZEN.decodeCall(attempt.input().toArrayUnsafe());
-        final var token = attempt.linkedToken(fromHeadlongAddress(args.get(0)));
-        return new IsFrozenCall(
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.isStaticCall(),
-                token,
-                args.get(1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.state.lifecycle;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.state.spi.WritableStates;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -12,21 +11,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * crypto-service, token-service etc.,
  */
 public interface Service {
-    /**
-     * A sort value for the service, used to determine the order in which service
-     * schemas are migrated.
-     *
-     * <p><b>(FUTURE)</b> This order should actually depend on the migration
-     * software version, because nothing prevents service {@code A} from needing
-     * to precede service {@code B} in version {@code N}; while at the same time
-     * {@code B} needing to precede {@code A} in version {@code N+1}. But this
-     * will require a significant restructuring in {@code hedera-app} and does
-     * not provide any current value, so we defer that work.
-     *
-     * @return the migrationOrder value
-     */
+
     default int migrationOrder() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -45,32 +32,11 @@ public interface Service {
      */
     void registerSchemas(@NonNull SchemaRegistry registry);
 
-    /**
-     * Does any state initialization (typically setting default singleton values) that is required at genesis.
-     *
-     * @param writableStates the writable states to initialize
-     * @param configuration the configuration to use
-     * @param networkSize the size of the network
-     * @return whether any initialization was done
-     */
-    default boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates,
-            @NonNull final Configuration configuration,
-            final int networkSize) {
-        return doGenesisSetup(writableStates, configuration);
+    default boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration, final int networkSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Does any state initialization (typically setting default singleton values) that is required at genesis.
-     *
-     * @param writableStates the writable states to initialize
-     * @param configuration the configuration to use
-     * @return whether any initialization was done
-     */
-    default boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        return false;
+    default boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

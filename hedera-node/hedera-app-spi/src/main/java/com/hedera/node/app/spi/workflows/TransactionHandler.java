@@ -34,14 +34,9 @@ public interface TransactionHandler {
      */
     void pureChecks(@NonNull PureChecksContext context) throws PreCheckException;
 
-    /**
-     * This method can be used to perform any warm up, e.g. loading data into memory that is needed
-     * for the transaction to be handled. Providing an implementation is optional.
-     *
-     * @param context the {@link PreHandleContext} which collects all information
-     * @throws NullPointerException if {@code context} is {@code null}
-     */
-    default void warm(@NonNull final WarmupContext context) {}
+    default void warm(@NonNull final WarmupContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Calculates the fees for a transaction
@@ -54,7 +49,7 @@ public interface TransactionHandler {
     // transaction handlers. This is a temporary measure to avoid merge conflicts.
     @NonNull
     default Fees calculateFees(@NonNull final FeeContext feeContext) {
-        return Fees.FREE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

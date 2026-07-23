@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl.calculator;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.token.CryptoTransferTransactionBody;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.fees.SimpleFeeContext;
@@ -15,30 +14,11 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 public class TokenAirdropFeeCalculator extends CryptoTransferFeeCalculator {
 
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull final SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        if (simpleFeeContext.feeContext() != null) {
-            final var tokenConfig =
-                    simpleFeeContext.feeContext().configuration().getConfigData(TokensConfig.class);
-            validateTrue(tokenConfig.airdropsEnabled(), NOT_SUPPORTED);
-        }
-        final var op = txnBody.tokenAirdropOrThrow();
-        final var cryptoTransferBody = CryptoTransferTransactionBody.newBuilder()
-                .tokenTransfers(op.tokenTransfers())
-                .build();
-
-        final var syntheticCryptoTransfer = TransactionBody.newBuilder()
-                .cryptoTransfer(cryptoTransferBody)
-                .transactionID(txnBody.transactionID())
-                .build();
-
-        super.accumulateServiceFee(syntheticCryptoTransfer, simpleFeeContext, feeResult, feeSchedule);
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull final SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.TOKEN_AIRDROP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

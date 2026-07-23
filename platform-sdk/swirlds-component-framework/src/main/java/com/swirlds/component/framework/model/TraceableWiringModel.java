@@ -4,7 +4,6 @@ package com.swirlds.component.framework.model;
 import static com.swirlds.component.framework.model.internal.analysis.ModelVertexMetaType.SCHEDULER;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.DIRECT;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.DIRECT_THREADSAFE;
-
 import com.swirlds.component.framework.model.diagram.ModelEdgeSubstitution;
 import com.swirlds.component.framework.model.diagram.ModelGroup;
 import com.swirlds.component.framework.model.diagram.ModelManualLink;
@@ -85,52 +84,29 @@ public abstract class TraceableWiringModel implements WiringModel {
         this.backpressureEnabled = backpressureEnabled;
     }
 
-    /**
-     * If true then backpressure is enabled. If false then this model will never apply backpressure internally.
-     *
-     * @return true if backpressure is enabled for this model
-     */
     public boolean isBackpressureEnabled() {
-        return backpressureEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean checkForCyclicalBackpressure() {
-        return CycleFinder.checkForCyclicalBackPressure(vertices.values());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean checkForIllegalDirectSchedulerUsage() {
-        return DirectSchedulerChecks.checkForIllegalDirectSchedulerUse(vertices.values());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean checkForUnboundInputWires() {
-        return InputWireChecks.checkForUnboundInputWires(inputWires, boundInputWires);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public String generateWiringDiagram(
-            @NonNull final List<ModelGroup> groups,
-            @NonNull final List<ModelEdgeSubstitution> substitutions,
-            @NonNull final List<ModelManualLink> manualLinks,
-            final boolean moreMystery) {
-        addVertexForUnsolderedInputWires(moreMystery);
-        final WiringFlowchart flowchart = new WiringFlowchart(vertices, substitutions, groups, manualLinks);
-        return flowchart.render();
+    public String generateWiringDiagram(@NonNull final List<ModelGroup> groups, @NonNull final List<ModelEdgeSubstitution> substitutions, @NonNull final List<ModelManualLink> manualLinks, final boolean moreMystery) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -139,167 +115,54 @@ public abstract class TraceableWiringModel implements WiringModel {
     private void addVertexForUnsolderedInputWires(final boolean moreMystery) {
         final Set<InputWireDescriptor> unsolderedInputWires = new HashSet<>(inputWires);
         unsolderedInputWires.removeAll(solderedInputWires);
-
         if (unsolderedInputWires.isEmpty()) {
             return;
         }
-
-        final ModelVertex unsolderedDataSource =
-                new StandardVertex("Mystery Input", DIRECT_THREADSAFE, SCHEDULER, null, true);
+        final ModelVertex unsolderedDataSource = new StandardVertex("Mystery Input", DIRECT_THREADSAFE, SCHEDULER, null, true);
         vertices.put(unsolderedDataSource.getName(), unsolderedDataSource);
-
         for (final InputWireDescriptor unsolderedInputWire : unsolderedInputWires) {
             final ModelVertex destination = getVertex(unsolderedInputWire.taskSchedulerName());
-
             final String edgeDescription = moreMystery ? "mystery data" : unsolderedInputWire.name();
             final ModelEdge edge = new ModelEdge(unsolderedDataSource, destination, edgeDescription, true, true);
             unsolderedDataSource.getOutgoingEdges().add(edge);
         }
     }
 
-    /**
-     * Register a task scheduler with the wiring model.
-     *
-     * @param scheduler the task scheduler to register
-     * @param hyperlink the hyperlink to the documentation for this vertex, or null if there is no documentation
-     */
     public void registerScheduler(@NonNull final TaskScheduler<?> scheduler, @Nullable final String hyperlink) {
-        throwIfStarted();
-        Objects.requireNonNull(scheduler);
-        schedulers.add(scheduler);
-        registerVertex(scheduler.getName(), scheduler.getType(), hyperlink, scheduler.isInsertionBlocking());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register a vertex in the wiring model. These are either task schedulers or wire transformers.
-     *
-     * @param vertexName          the name of the vertex
-     * @param type                the type of task scheduler that corresponds to this vertex.
-     * @param hyperlink           the hyperlink to the documentation for this vertex, or null if there is no
-     *                            documentation
-     * @param insertionIsBlocking if true then insertion may block until capacity is available
-     */
-    public void registerVertex(
-            @NonNull final String vertexName,
-            @NonNull final TaskSchedulerType type,
-            @Nullable final String hyperlink,
-            final boolean insertionIsBlocking) {
-        throwIfStarted();
-        Objects.requireNonNull(vertexName);
-        Objects.requireNonNull(type);
-        final boolean unique = vertices.put(
-                        vertexName, new StandardVertex(vertexName, type, SCHEDULER, hyperlink, insertionIsBlocking))
-                == null;
-        if (!unique) {
-            throw new IllegalArgumentException("Duplicate vertex name: " + vertexName);
-        }
+    public void registerVertex(@NonNull final String vertexName, @NonNull final TaskSchedulerType type, @Nullable final String hyperlink, final boolean insertionIsBlocking) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register an edge between two vertices.
-     *
-     * @param originVertex      the origin vertex
-     * @param destinationVertex the destination vertex
-     * @param label             the label of the edge
-     * @param solderType        the type of solder connection
-     */
-    public void registerEdge(
-            @NonNull final String originVertex,
-            @NonNull final String destinationVertex,
-            @NonNull final String label,
-            @NonNull final SolderType solderType) {
-        throwIfStarted();
-
-        final boolean blockingEdge = solderType == SolderType.PUT;
-
-        final ModelVertex origin = getVertex(originVertex);
-        final ModelVertex destination = getVertex(destinationVertex);
-        final boolean blocking = blockingEdge && destination.isInsertionIsBlocking();
-
-        final ModelEdge edge = new ModelEdge(origin, destination, label, blocking, false);
-        origin.getOutgoingEdges().add(edge);
-
-        final boolean unique = edges.add(edge);
-        if (!unique) {
-            throw new IllegalArgumentException(
-                    "Duplicate edge: " + originVertex + " -> " + destinationVertex + ", label = " + label);
-        }
-
-        solderedInputWires.add(new InputWireDescriptor(destinationVertex, label));
+    public void registerEdge(@NonNull final String originVertex, @NonNull final String destinationVertex, @NonNull final String label, @NonNull final SolderType solderType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register an input wire with the wiring model. For every input wire registered via this method, the model expects
-     * to see exactly one registration via {@link #registerInputWireBinding(String, String)}.
-     *
-     * @param taskSchedulerName the name of the task scheduler that the input wire is associated with
-     * @param inputWireName     the name of the input wire
-     */
-    public void registerInputWireCreation(
-            @NonNull final String taskSchedulerName, @NonNull final String inputWireName) {
-        throwIfStarted();
-
-        final boolean unique = inputWires.add(new InputWireDescriptor(taskSchedulerName, inputWireName));
-        if (!unique) {
-            throw new IllegalStateException(
-                    "Duplicate input wire " + inputWireName + " for scheduler " + taskSchedulerName);
-        }
+    public void registerInputWireCreation(@NonNull final String taskSchedulerName, @NonNull final String inputWireName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register an input wire binding with the wiring model. For every input wire registered via
-     * {@link #registerInputWireCreation(String, String)}, the model expects to see exactly one registration via this
-     * method.
-     *
-     * @param taskSchedulerName the name of the task scheduler that the input wire is associated with
-     * @param inputWireName     the name of the input wire
-     */
     public void registerInputWireBinding(@NonNull final String taskSchedulerName, @NonNull final String inputWireName) {
-        throwIfStarted();
-
-        final InputWireDescriptor descriptor = new InputWireDescriptor(taskSchedulerName, inputWireName);
-
-        final boolean registered = inputWires.contains(descriptor);
-        if (!registered) {
-            throw new IllegalStateException(
-                    "Input wire " + inputWireName + " for scheduler " + taskSchedulerName + " was not registered");
-        }
-
-        final boolean unique = boundInputWires.add(descriptor);
-        if (!unique) {
-            throw new IllegalStateException("Input wire " + inputWireName + " for scheduler " + taskSchedulerName
-                    + " should not be bound more than once");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throw an exception if start() has already been called.
-     */
     protected void throwIfStarted() {
-        if (started) {
-            throw new IllegalStateException("start() has already been called, operation not permitted.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throw an exception if the wiring model has not been started.
-     */
     protected void throwIfNotStarted() {
-        if (!started) {
-            throw new IllegalStateException("start() has not been called, operation not permitted.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Mark the wiring model as started.
-     */
     protected void markAsStarted() {
-        started = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isRunning() {
-        return started;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -314,10 +177,8 @@ public abstract class TraceableWiringModel implements WiringModel {
         if (vertex != null) {
             return vertex;
         }
-
         // Create an ad hoc vertex.
         final StandardVertex adHocVertex = new StandardVertex(vertexName, DIRECT, SCHEDULER, null, true);
-
         vertices.put(vertexName, adHocVertex);
         return adHocVertex;
     }

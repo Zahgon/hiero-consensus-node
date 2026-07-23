@@ -54,71 +54,21 @@ public class ConcurrentBlockingIterator<T> implements Iterator<T> {
         this.buffer = new LinkedBlockingQueue<>(bufferSize);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        if (next != null) {
-            return true;
-        }
-
-        // Busy loop. This will lead to really high performance at the cost of a CPU, but since
-        // we're in the middle of some pretty serious reconnect stuff, we should allow that.
-        // There is no timeout here, the iterator will wait forever (or till closed) for the
-        // next elements to be supplied. During reconnects, if no element (dirty leaf from
-        // the teacher) is provided in certain period, the whole reconnect thread group will
-        // be interrupted, there is no need to have explicit timeouts here
-        try {
-            // if closed and buffer.poll != null || !closed
-            boolean isOpen = !closed.get();
-            while (((next = buffer.poll(10, TimeUnit.MILLISECONDS)) == null) && isOpen) {
-                isOpen = !closed.get();
-            }
-        } catch (final InterruptedException e) {
-            throw new RuntimeException("Concurrent iterator is interrupted", e);
-        }
-
-        return next != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T next() {
-        if (next == null && !hasNext()) {
-            throw new NoSuchElementException();
-        }
-
-        assert next != null : "Unexpected null next";
-        final T ret = next;
-        next = null;
-        return ret;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Supplies a new element to the iterator, blocking if the internal buffer is full.
-     *
-     * @param element
-     * 		The element to add. Cannot be null.
-     * @throws InterruptedException
-     * 		If interrupted while waiting
-     */
     public void supply(final T element) throws InterruptedException {
-        if (closed.get()) {
-            throw new IllegalStateException("Cannot supply elements to a closed ConcurrentBlockingIterator");
-        }
-
-        Objects.requireNonNull(element);
-        buffer.put(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Closes the iterator. After closing, no elements may be added, but existing elements in the iterator
-     * can still be retrieved.
-     */
     public void close() {
-        closed.set(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

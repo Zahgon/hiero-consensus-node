@@ -15,6 +15,6 @@ public final class SemanticVersionConverter implements ConfigConverter<SemanticV
     @NonNull
     @Override
     public SemanticVersion convert(@NonNull String value) throws IllegalArgumentException, NullPointerException {
-        return HapiUtils.fromString(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

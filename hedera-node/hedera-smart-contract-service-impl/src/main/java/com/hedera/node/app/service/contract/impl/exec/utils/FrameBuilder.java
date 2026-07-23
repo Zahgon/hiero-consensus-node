@@ -21,7 +21,6 @@ import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.TI
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.TRACKER_CONTEXT_VARIABLE;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asLongZeroAddress;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
 import com.hedera.node.app.service.contract.impl.hevm.HederaEvmContext;
@@ -56,6 +55,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @Singleton
 public class FrameBuilder {
+
     private static final int MAX_STACK_SIZE = 1024;
 
     /**
@@ -66,73 +66,12 @@ public class FrameBuilder {
         // Dagger2
     }
 
-    /**
-     * Builds the initial {@link MessageFrame} instance for a transaction.
-     *
-     * @param transaction the transaction
-     * @param worldUpdater the world updater for the transaction
-     * @param context the Hedera EVM context (gas price, block values, etc.)
-     * @param config the active Hedera configuration
-     * @param featureFlags the feature flag currently used
-     * @param from the sender of the transaction
-     * @param to the recipient of the transaction
-     * @param intrinsicGas the intrinsic gas cost, needed to calculate remaining gas
-     * @param codeFactory the factory used to construct an instance of {@link org.hyperledger.besu.evm.Code}
-     * *                    from raw bytecode.
-     * @return the initial frame
-     */
     @SuppressWarnings("java:S107")
-    public MessageFrame buildInitialFrameWith(
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final HederaEvmContext context,
-            @NonNull final Configuration config,
-            @NonNull final OpsDurationCounter opsDurationCounter,
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final Address from,
-            @NonNull final Address to,
-            final long intrinsicGas,
-            @NonNull final CodeFactory codeFactory) {
-        final var value = transaction.weiValue();
-        final var ledgerConfig = config.getConfigData(LedgerConfig.class);
-        final var nominalCoinbase = asLongZeroAddress(ledgerConfig.fundingAccount());
-        final var contextVariables =
-                contextVariablesFrom(config, opsDurationCounter, context, transaction.hookOwnerAddress(worldUpdater));
-        final var builder = MessageFrame.builder()
-                .maxStackSize(MAX_STACK_SIZE)
-                .worldUpdater(worldUpdater.updater())
-                .initialGas(transaction.gasAvailable(intrinsicGas))
-                .originator(from)
-                .gasPrice(Wei.of(context.gasPrice()))
-                .blobGasPrice(Wei.ONE) // Per Hedera CANCUN adaptation
-                .sender(from)
-                .value(value)
-                .apparentValue(value)
-                .blockValues(context.blockValuesOf(transaction.gasLimit()))
-                .completer(unused -> {})
-                .isStatic(context.staticCall())
-                .miningBeneficiary(nominalCoinbase)
-                .blockHashLookup(context.blocks()::blockHashOf)
-                .contextVariables(contextVariables);
-        if (transaction.isCreate()) {
-            return finishedAsCreate(to, builder, transaction, codeFactory);
-        } else {
-            return finishedAsCall(
-                    to,
-                    worldUpdater,
-                    builder,
-                    transaction,
-                    featureFlags,
-                    config.getConfigData(ContractsConfig.class),
-                    codeFactory);
-        }
+    public MessageFrame buildInitialFrameWith(@NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final HederaEvmContext context, @NonNull final Configuration config, @NonNull final OpsDurationCounter opsDurationCounter, @NonNull final FeatureFlags featureFlags, @NonNull final Address from, @NonNull final Address to, final long intrinsicGas, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private Map<String, Object> contextVariablesFrom(
-            @NonNull final Configuration config,
-            @NonNull final OpsDurationCounter opsDurationCounter,
-            @NonNull final HederaEvmContext context,
-            @Nullable final Address hookOwnerAddress) {
+    private Map<String, Object> contextVariablesFrom(@NonNull final Configuration config, @NonNull final OpsDurationCounter opsDurationCounter, @NonNull final HederaEvmContext context, @Nullable final Address hookOwnerAddress) {
         final Map<String, Object> contextEntries = new HashMap<>();
         contextEntries.put(CONFIG_CONTEXT_VARIABLE, config);
         contextEntries.put(TINYBAR_VALUES_CONTEXT_VARIABLE, context.tinybarValues());
@@ -154,8 +93,7 @@ public class FrameBuilder {
         }
         if (context.isTransaction()) {
             contextEntries.put(HAPI_RECORD_BUILDER_CONTEXT_VARIABLE, context.streamBuilder());
-            contextEntries.put(
-                    PENDING_CREATION_BUILDER_CONTEXT_VARIABLE, context.pendingCreationRecordBuilderReference());
+            contextEntries.put(PENDING_CREATION_BUILDER_CONTEXT_VARIABLE, context.pendingCreationRecordBuilderReference());
         }
         contextEntries.put(OPS_DURATION_COUNTER, opsDurationCounter);
         if (hookOwnerAddress != null) {
@@ -165,49 +103,25 @@ public class FrameBuilder {
         return contextEntries;
     }
 
-    private MessageFrame finishedAsCreate(
-            @NonNull final Address to,
-            @NonNull final MessageFrame.Builder builder,
-            @NonNull final HederaEvmTransaction transaction,
-            final CodeFactory codeFactory) {
-        return builder.type(MessageFrame.Type.CONTRACT_CREATION)
-                .address(to)
-                .contract(to)
-                .inputData(Bytes.EMPTY)
-                .code(codeFactory.createCode(transaction.evmPayload(), false))
-                .build();
+    private MessageFrame finishedAsCreate(@NonNull final Address to, @NonNull final MessageFrame.Builder builder, @NonNull final HederaEvmTransaction transaction, final CodeFactory codeFactory) {
+        return builder.type(MessageFrame.Type.CONTRACT_CREATION).address(to).contract(to).inputData(Bytes.EMPTY).code(codeFactory.createCode(transaction.evmPayload(), false)).build();
     }
 
-    private MessageFrame finishedAsCall(
-            @NonNull final Address to,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final MessageFrame.Builder builder,
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final ContractsConfig config,
-            @NonNull final CodeFactory codeFactory) {
+    private MessageFrame finishedAsCall(@NonNull final Address to, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final MessageFrame.Builder builder, @NonNull final HederaEvmTransaction transaction, @NonNull final FeatureFlags featureFlags, @NonNull final ContractsConfig config, @NonNull final CodeFactory codeFactory) {
         Code code = CodeV0.EMPTY_CODE;
         final var contractId = transaction.contractIdOrThrow();
         final var contractMustBePresent = contractMustBePresent(config, featureFlags, contractId);
-
         // Handle deleted contracts
         if (contractDeleted(worldUpdater, contractId)) {
             // if the contract has been deleted, throw an exception
             // unless the transaction permits missing contract byte code
             validateTrue(!contractMustBePresent || transaction.permitsMissingContract(), INVALID_ETHEREUM_TRANSACTION);
-            return builder.type(MessageFrame.Type.MESSAGE_CALL)
-                    .address(to)
-                    .contract(to)
-                    .inputData(transaction.evmPayload())
-                    .code(code)
-                    .build();
+            return builder.type(MessageFrame.Type.MESSAGE_CALL).address(to).contract(to).inputData(transaction.evmPayload()).code(code).build();
         }
-
         final var account = worldUpdater.getHederaAccount(contractId);
         if (account != null) {
             // Hedera account for contract is present, get the byte code
             code = account.getEvmCode(Bytes.wrap(transaction.payload().toByteArray()), codeFactory);
-
             // If after getting the code, it is empty, then check if this is allowed
             if (code.equals(CodeV0.EMPTY_CODE)) {
                 validateTrue(emptyCodePossiblyAllowed(contractMustBePresent, transaction), INVALID_CONTRACT_ID);
@@ -218,40 +132,23 @@ public class FrameBuilder {
                 validateTrue(transaction.permitsMissingContract(), INVALID_ETHEREUM_TRANSACTION);
             }
         }
-
-        return builder.type(MessageFrame.Type.MESSAGE_CALL)
-                .address(to)
-                .contract(to)
-                .inputData(transaction.evmPayload())
-                .code(code)
-                .build();
+        return builder.type(MessageFrame.Type.MESSAGE_CALL).address(to).contract(to).inputData(transaction.evmPayload()).code(code).build();
     }
 
-    private boolean contractDeleted(
-            @NonNull final HederaWorldUpdater worldUpdater, @NonNull final ContractID contractId) {
-        final var contract = worldUpdater
-                .enhancement()
-                .nativeOperations()
-                .readableAccountStore()
-                .getContractById(contractId);
-
+    private boolean contractDeleted(@NonNull final HederaWorldUpdater worldUpdater, @NonNull final ContractID contractId) {
+        final var contract = worldUpdater.enhancement().nativeOperations().readableAccountStore().getContractById(contractId);
         if (contract != null) {
             return contract.deleted();
         }
-
         return false;
     }
 
-    private boolean contractMustBePresent(
-            @NonNull final ContractsConfig config,
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final ContractID contractID) {
+    private boolean contractMustBePresent(@NonNull final ContractsConfig config, @NonNull final FeatureFlags featureFlags, @NonNull final ContractID contractID) {
         final var possiblyGrandFatheredEntityNumOf = contractID.hasContractNum() ? contractID.contractNum() : null;
         return !featureFlags.isAllowCallsToNonContractAccountsEnabled(config, possiblyGrandFatheredEntityNumOf);
     }
 
-    private boolean emptyCodePossiblyAllowed(
-            final boolean contractMustBePresent, @NonNull final HederaEvmTransaction transaction) {
+    private boolean emptyCodePossiblyAllowed(final boolean contractMustBePresent, @NonNull final HederaEvmTransaction transaction) {
         // Empty code is allowed if the transaction is an Ethereum transaction or has a value or the contract does not
         // have to be present via config
         return transaction.isEthereumTransaction() || transaction.hasValue() || !contractMustBePresent;

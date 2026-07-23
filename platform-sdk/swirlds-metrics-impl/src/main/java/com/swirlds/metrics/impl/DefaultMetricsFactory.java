@@ -12,59 +12,38 @@ import com.swirlds.metrics.api.MetricsFactory;
 
 public class DefaultMetricsFactory implements MetricsFactory {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Counter createCounter(final Counter.Config config) {
-        return new DefaultCounter(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DoubleAccumulator createDoubleAccumulator(final DoubleAccumulator.Config config) {
-        return new DefaultDoubleAccumulator(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DoubleGauge createDoubleGauge(final DoubleGauge.Config config) {
-        return new DefaultDoubleGauge(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IntegerAccumulator createIntegerAccumulator(final IntegerAccumulator.Config config) {
-        return new DefaultIntegerAccumulator(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IntegerGauge createIntegerGauge(final IntegerGauge.Config config) {
-        return new DefaultIntegerGauge(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LongAccumulator createLongAccumulator(final LongAccumulator.Config config) {
-        return new DefaultLongAccumulator(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LongGauge createLongGauge(final LongGauge.Config config) {
-        return new DefaultLongGauge(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

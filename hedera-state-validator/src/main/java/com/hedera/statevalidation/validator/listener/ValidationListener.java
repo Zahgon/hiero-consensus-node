@@ -32,31 +32,15 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public interface ValidationListener {
 
-    /**
-     * Called when a validator begins its validation process.
-     *
-     * <p>This callback is invoked before the validator's initialization phase.
-     * It provides an opportunity to log or track which validators are being executed.
-     *
-     * @param validatorName the unique name of the validator that is starting
-     */
-    default void onValidationStarted(@NonNull String validatorName) {}
+    default void onValidationStarted(@NonNull String validatorName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Called when a validator successfully completes its validation.
-     *
-     * <p>This callback is invoked after the validator's {@code validate()} method
-     * returns without throwing an exception, indicating that all validation
-     * assertions passed.
-     *
-     * @param validatorName the unique name of the validator that completed successfully
-     */
-    default void onValidationCompleted(@NonNull String validatorName) {}
+    default void onValidationCompleted(@NonNull String validatorName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Called when a validator fails during initialization, processing, or final validation.
-     *
-     * @param error the validation exception containing the validator name and failure details
-     */
-    default void onValidationFailed(@NonNull ValidationException error) {}
+    default void onValidationFailed(@NonNull ValidationException error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

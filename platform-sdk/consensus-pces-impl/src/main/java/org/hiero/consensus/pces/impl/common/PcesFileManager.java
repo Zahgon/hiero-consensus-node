@@ -3,7 +3,6 @@ package org.hiero.consensus.pces.impl.common;
 
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.base.units.UnitConstants;
 import com.swirlds.config.api.Configuration;
@@ -73,29 +72,17 @@ public class PcesFileManager {
      * @param startingRound     the round number of the initial state of the system
      * @throws IOException if there is an error reading the files
      */
-    public PcesFileManager(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final PcesFileTracker files,
-            @NonNull final Path databaseDirectory,
-            final long startingRound)
-            throws IOException {
-
+    public PcesFileManager(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final PcesFileTracker files, @NonNull final Path databaseDirectory, final long startingRound) throws IOException {
         if (startingRound < 0) {
             throw new IllegalArgumentException("starting round must be non-negative");
         }
-
         final PcesConfig preconsensusEventStreamConfig = configuration.getConfigData(PcesConfig.class);
-
         this.time = requireNonNull(time);
         this.files = requireNonNull(files);
         this.metrics = new PcesMetrics(metrics);
         this.minimumRetentionPeriod = preconsensusEventStreamConfig.minimumRetentionPeriod();
         this.databaseDirectory = requireNonNull(databaseDirectory);
-
         this.currentOrigin = PcesUtilities.getInitialOrigin(files, startingRound);
-
         initializeMetrics();
     }
 
@@ -104,12 +91,9 @@ public class PcesFileManager {
      */
     private void initializeMetrics() throws IOException {
         totalFileByteCount = files.getTotalFileByteCount();
-
         if (files.getFileCount() > 0) {
-            metrics.getPreconsensusEventFileOldestIdentifier()
-                    .set(files.getFirstFile().getLowerBound());
-            metrics.getPreconsensusEventFileYoungestIdentifier()
-                    .set(files.getLastFile().getUpperBound());
+            metrics.getPreconsensusEventFileOldestIdentifier().set(files.getFirstFile().getLowerBound());
+            metrics.getPreconsensusEventFileYoungestIdentifier().set(files.getLastFile().getUpperBound());
             final Duration age = Duration.between(files.getFirstFile().getTimestamp(), time.now());
             metrics.getPreconsensusEventFileOldestSeconds().set(age.toSeconds());
         } else {
@@ -132,140 +116,21 @@ public class PcesFileManager {
         return files.getLastFile().getSequenceNumber() + 1;
     }
 
-    /**
-     * Register a discontinuity in the stream.
-     *
-     * @param newOriginRound the new origin for stream files written after this method is called
-     */
     public void registerDiscontinuity(final long newOriginRound) {
-        if (newOriginRound <= currentOrigin) {
-            throw new IllegalArgumentException("New origin round must be greater than the current origin round. "
-                    + "Current origin round: " + currentOrigin + ", new origin round: " + newOriginRound);
-        }
-
-        final PcesFile lastFile = files.getFileCount() > 0 ? files.getLastFile() : null;
-
-        logger.info(
-                STARTUP.getMarker(),
-                "Due to recent operations on this node, the local preconsensus event stream"
-                        + " will have a discontinuity. The last file with the old origin round is {}. "
-                        + "All future files will have an origin round of {}.",
-                lastFile,
-                newOriginRound);
-
-        currentOrigin = newOriginRound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new event file descriptor for the next event file, and start tracking it. (Note, this method doesn't
-     * actually open the file, it just permits the file to be opened by the caller.)
-     *
-     * @param lowerBound the lower bound that can be stored in the file
-     * @param upperBound the upper bound that can be stored in the file
-     * @return a new event file descriptor
-     */
-    public @NonNull PcesFile getNextFileDescriptor(final long lowerBound, final long upperBound) {
-
-        if (lowerBound > upperBound) {
-            throw new IllegalArgumentException("lower bound must be less than or equal to the upper bound");
-        }
-
-        final long lowerBoundForFile;
-        final long upperBoundForFile;
-
-        if (files.getFileCount() == 0) {
-            // This is the first file
-            lowerBoundForFile = lowerBound;
-            upperBoundForFile = upperBound;
-        } else {
-            // This is not the first file, min/max values are constrained to only increase
-            lowerBoundForFile = Math.max(lowerBound, files.getLastFile().getLowerBound());
-            upperBoundForFile = Math.max(upperBound, files.getLastFile().getUpperBound());
-        }
-
-        final PcesFile descriptor = PcesFile.of(
-                time.now(),
-                getNextSequenceNumber(),
-                lowerBoundForFile,
-                upperBoundForFile,
-                currentOrigin,
-                databaseDirectory);
-
-        if (files.getFileCount() > 0) {
-            // There are never enough sanity checks. This is the same sanity check that is run when we parse
-            // the files from disk, so if it doesn't pass now it's not going to pass when we read the files.
-            final PcesFile previousFile = files.getLastFile();
-            PcesUtilities.fileSanityChecks(
-                    false,
-                    previousFile.getSequenceNumber(),
-                    previousFile.getLowerBound(),
-                    previousFile.getUpperBound(),
-                    currentOrigin,
-                    previousFile.getTimestamp(),
-                    descriptor);
-        }
-
-        files.addFile(descriptor);
-        metrics.getPreconsensusEventFileYoungestIdentifier().set(descriptor.getUpperBound());
-
-        return descriptor;
+    @NonNull
+    public PcesFile getNextFileDescriptor(final long lowerBound, final long upperBound) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The event file writer calls this method when it finishes writing an event file.
-     *
-     * @param file the file that has been completely written
-     */
     public void finishedWritingFile(@NonNull final PcesMutableFile file) {
-        final long previousFileUpperBound;
-        if (files.getFileCount() == 1) {
-            previousFileUpperBound = 0;
-        } else {
-            previousFileUpperBound = files.getFile(files.getFileCount() - 2).getUpperBound();
-        }
-
-        // Compress the span of the file. Reduces overlap between files.
-        final PcesFile compressedDescriptor = file.compressSpan(previousFileUpperBound);
-        files.setFile(files.getFileCount() - 1, compressedDescriptor);
-
-        // Update metrics
-        totalFileByteCount += file.fileSize();
-        metrics.getPreconsensusEventFileRate().cycle();
-        metrics.getPreconsensusEventAverageFileSpan().update(file.getSpan());
-        metrics.getPreconsensusEventAverageUnUtilizedFileSpan().update(file.getUnUtilizedSpan());
-        updateFileSizeMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Prune old event files. Files are pruned if they are too old AND if they do not contain events with high enough
-     * ancient indicators.
-     *
-     * @param lowerBoundToKeep the minimum ancient indicator that we need to keep in this store. It's possible that
-     *                         this operation won't delete all files with events older than this value, but this
-     *                         operation is guaranteed not to delete any files that may contain events with a higher
-     *                         ancient indicator.
-     * @throws IOException if there is an error deleting files
-     */
     public void pruneOldFiles(final long lowerBoundToKeep) throws IOException {
-        final Instant minimumTimestamp = time.now().minus(minimumRetentionPeriod);
-
-        while (files.getFileCount() > 0
-                && files.getFirstFile().getUpperBound() < lowerBoundToKeep
-                && files.getFirstFile().getTimestamp().isBefore(minimumTimestamp)) {
-
-            final PcesFile file = files.removeFirstFile();
-            totalFileByteCount -= Files.size(file.getPath());
-            file.deleteFile(databaseDirectory);
-        }
-
-        if (files.getFileCount() > 0) {
-            metrics.getPreconsensusEventFileOldestIdentifier()
-                    .set(files.getFirstFile().getLowerBound());
-            final Duration age = Duration.between(files.getFirstFile().getTimestamp(), time.now());
-            metrics.getPreconsensusEventFileOldestSeconds().set(age.toSeconds());
-        }
-
-        updateFileSizeMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -274,10 +139,8 @@ public class PcesFileManager {
     private void updateFileSizeMetrics() {
         metrics.getPreconsensusEventFileCount().set(files.getFileCount());
         metrics.getPreconsensusEventFileTotalSizeGB().set(totalFileByteCount * UnitConstants.BYTES_TO_GIBIBYTES);
-
         if (files.getFileCount() > 0) {
-            metrics.getPreconsensusEventFileAverageSizeMB()
-                    .set(((double) totalFileByteCount) / files.getFileCount() * UnitConstants.BYTES_TO_MEBIBYTES);
+            metrics.getPreconsensusEventFileAverageSizeMB().set(((double) totalFileByteCount) / files.getFileCount() * UnitConstants.BYTES_TO_MEBIBYTES);
         }
     }
 }

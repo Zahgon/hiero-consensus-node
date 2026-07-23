@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.FullResult.successResult;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
@@ -34,9 +33,13 @@ import javax.inject.Singleton;
 public class GetAllowanceCall extends AbstractCall {
 
     private final Address owner;
+
     private final Address spender;
+
     private final AddressIdConverter addressIdConverter;
+
     private final boolean isERCCall;
+
     private final boolean isStaticCall;
 
     @Nullable
@@ -53,15 +56,7 @@ public class GetAllowanceCall extends AbstractCall {
      * @param isStaticCall whether this is a static call
      */
     @Inject
-    public GetAllowanceCall(
-            @NonNull final AddressIdConverter addressIdConverter,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @Nullable final Token token,
-            @NonNull final Address owner,
-            @NonNull final Address spender,
-            final boolean isERCCall,
-            final boolean isStaticCall) {
+    public GetAllowanceCall(@NonNull final AddressIdConverter addressIdConverter, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @Nullable final Token token, @NonNull final Address owner, @NonNull final Address spender, final boolean isERCCall, final boolean isStaticCall) {
         super(gasCalculator, enhancement, true);
         this.addressIdConverter = requireNonNull(addressIdConverter);
         this.token = token;
@@ -73,40 +68,19 @@ public class GetAllowanceCall extends AbstractCall {
 
     @Override
     public boolean allowsStaticFrame() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull PricedResult execute() {
-        final var gasRequirement = gasCalculator.viewGasRequirement();
-        if (token == null || token.tokenType() != FUNGIBLE_COMMON) {
-            if (isStaticCall) {
-                return gasOnly(revertResult(INVALID_TOKEN_ID, gasRequirement), INVALID_TOKEN_ID, false);
-            } else {
-                return gasOnly(successResult(encodedAllowanceOutput(BigInteger.ZERO), gasRequirement), SUCCESS, false);
-            }
-        }
-
-        final var ownerId = addressIdConverter.convert(owner);
-        final var ownerAccount = nativeOperations().getAccount(ownerId);
-        if (ownerAccount == null) {
-            return gasOnly(revertResult(INVALID_ALLOWANCE_OWNER_ID, gasRequirement), INVALID_ALLOWANCE_OWNER_ID, true);
-        } else {
-            final var spenderId = addressIdConverter.convert(spender);
-            final var allowance = getAllowance(token, ownerAccount, spenderId);
-            return gasOnly(successResult(encodedAllowanceOutput(allowance), gasRequirement), SUCCESS, true);
-        }
+    @NonNull
+    public PricedResult execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private BigInteger getAllowance(
-            @NonNull final Token token, @NonNull final Account ownerAccount, @NonNull final AccountID spenderID) {
-        final var tokenAllowance = requireNonNull(ownerAccount).tokenAllowances().stream()
-                .filter(allowance -> allowance.tokenIdOrThrow().equals(token.tokenIdOrThrow())
-                        && allowance.spenderIdOrThrow().equals(spenderID))
-                .findFirst();
-        return BigInteger.valueOf(
-                tokenAllowance.map(AccountFungibleTokenAllowance::amount).orElse(0L));
+    private BigInteger getAllowance(@NonNull final Token token, @NonNull final Account ownerAccount, @NonNull final AccountID spenderID) {
+        final var tokenAllowance = requireNonNull(ownerAccount).tokenAllowances().stream().filter(allowance -> allowance.tokenIdOrThrow().equals(token.tokenIdOrThrow()) && allowance.spenderIdOrThrow().equals(spenderID)).findFirst();
+        return BigInteger.valueOf(tokenAllowance.map(AccountFungibleTokenAllowance::amount).orElse(0L));
     }
 
     @NonNull
@@ -114,9 +88,7 @@ public class GetAllowanceCall extends AbstractCall {
         if (isERCCall) {
             return GetAllowanceTranslator.ERC_GET_ALLOWANCE.getOutputs().encode(Tuple.singleton(allowance));
         } else {
-            return GetAllowanceTranslator.GET_ALLOWANCE
-                    .getOutputs()
-                    .encode(Tuple.of((long) SUCCESS.protoOrdinal(), allowance));
+            return GetAllowanceTranslator.GET_ALLOWANCE.getOutputs().encode(Tuple.of((long) SUCCESS.protoOrdinal(), allowance));
         }
     }
 }

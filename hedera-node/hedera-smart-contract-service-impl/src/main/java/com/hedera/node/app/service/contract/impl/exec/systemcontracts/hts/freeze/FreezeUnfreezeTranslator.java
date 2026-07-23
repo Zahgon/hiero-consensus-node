@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.freez
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.DispatchForResponseCodeHtsCall.FailureCustomizer.NOOP_CUSTOMIZER;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.DispatchType;
@@ -29,14 +28,16 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class FreezeUnfreezeTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for freezeToken(address,address) method. */
-    public static final SystemContractMethod FREEZE = SystemContractMethod.declare(
-                    "freezeToken(address,address)", ReturnTypes.INT_64)
-            .withCategories(Category.FREEZE_UNFREEZE);
-    /** Selector for unfreezeToken(address,address) method. */
-    public static final SystemContractMethod UNFREEZE = SystemContractMethod.declare(
-                    "unfreezeToken(address,address)", ReturnTypes.INT_64)
-            .withCategories(Category.FREEZE_UNFREEZE);
+
+    /**
+     * Selector for freezeToken(address,address) method.
+     */
+    public static final SystemContractMethod FREEZE = SystemContractMethod.declare("freezeToken(address,address)", ReturnTypes.INT_64).withCategories(Category.FREEZE_UNFREEZE);
+
+    /**
+     * Selector for unfreezeToken(address,address) method.
+     */
+    public static final SystemContractMethod UNFREEZE = SystemContractMethod.declare("unfreezeToken(address,address)", ReturnTypes.INT_64).withCategories(Category.FREEZE_UNFREEZE);
 
     private final FreezeUnfreezeDecoder decoder;
 
@@ -44,50 +45,29 @@ public class FreezeUnfreezeTranslator extends AbstractCallTranslator<HtsCallAtte
      * @param decoder the decoder used for freeze/unfreeze calls
      */
     @Inject
-    public FreezeUnfreezeTranslator(
-            @NonNull final FreezeUnfreezeDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public FreezeUnfreezeTranslator(@NonNull final FreezeUnfreezeDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(FREEZE, UNFREEZE);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(FREEZE, UNFREEZE);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        return new DispatchForResponseCodeHtsCall(
-                attempt,
-                bodyForClassic(attempt),
-                attempt.isSelector(FREEZE)
-                        ? FreezeUnfreezeTranslator::freezeGasRequirement
-                        : FreezeUnfreezeTranslator::unfreezeGasRequirement,
-                NOOP_CUSTOMIZER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long freezeGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.FREEZE, payerId);
+    public static long freezeGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long unfreezeGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.UNFREEZE, payerId);
+    public static long unfreezeGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(@NonNull final HtsCallAttempt attempt) {

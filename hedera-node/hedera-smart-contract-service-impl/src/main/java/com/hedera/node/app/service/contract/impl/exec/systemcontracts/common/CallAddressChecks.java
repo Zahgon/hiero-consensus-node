@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.common;
 
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.isDelegateCall;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -13,6 +12,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @Singleton
 public class CallAddressChecks {
+
     /**
      * Default constructor for injection.
      */
@@ -21,14 +21,8 @@ public class CallAddressChecks {
         // Dagger2
     }
 
-    /**
-     * Checks if the given frame's parent is a delegate call.
-     *
-     * @param frame the frame to check
-     * @return true if the frame's parent is a delegate call
-     */
     public boolean hasParentDelegateCall(@NonNull final MessageFrame frame) {
-        return frame.getMessageFrameStack().size() > 1 && isDelegateCall(parentOf(frame));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private MessageFrame parentOf(@NonNull final MessageFrame frame) {

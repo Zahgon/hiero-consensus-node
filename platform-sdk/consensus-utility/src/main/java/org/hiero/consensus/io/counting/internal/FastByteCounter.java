@@ -10,18 +10,16 @@ public class FastByteCounter implements ModifiableByteCounter {
 
     @Override
     public void addToCount(final long value) {
-        count += value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCount() {
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAndReset() {
-        final long result = count;
-        count = 0;
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

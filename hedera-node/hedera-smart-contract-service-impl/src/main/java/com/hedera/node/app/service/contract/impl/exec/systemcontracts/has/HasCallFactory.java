@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.co
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.proxyUpdaterFor;
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.systemContractGasCalculatorOf;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.node.app.service.contract.impl.exec.scope.VerificationStrategies;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.CallAddressChecks;
@@ -29,21 +28,21 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @Singleton
 public class HasCallFactory implements CallFactory<HasCallAttempt> {
+
     private final SyntheticIds syntheticIds;
+
     private final CallAddressChecks addressChecks;
+
     private final VerificationStrategies verificationStrategies;
+
     private final SignatureVerifier signatureVerifier;
+
     private final List<CallTranslator<HasCallAttempt>> callTranslators;
+
     private final SystemContractMethodRegistry systemContractMethodRegistry;
 
     @Inject
-    public HasCallFactory(
-            @NonNull final SyntheticIds syntheticIds,
-            @NonNull final CallAddressChecks addressChecks,
-            @NonNull final VerificationStrategies verificationStrategies,
-            @NonNull final SignatureVerifier signatureVerifier,
-            @NonNull @Named("HasTranslators") final List<CallTranslator<HasCallAttempt>> callTranslators,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry) {
+    public HasCallFactory(@NonNull final SyntheticIds syntheticIds, @NonNull final CallAddressChecks addressChecks, @NonNull final VerificationStrategies verificationStrategies, @NonNull final SignatureVerifier signatureVerifier, @NonNull @Named("HasTranslators") final List<CallTranslator<HasCallAttempt>> callTranslators, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry) {
         this.syntheticIds = requireNonNull(syntheticIds);
         this.addressChecks = requireNonNull(addressChecks);
         this.verificationStrategies = requireNonNull(verificationStrategies);
@@ -52,38 +51,9 @@ public class HasCallFactory implements CallFactory<HasCallAttempt> {
         this.systemContractMethodRegistry = requireNonNull(systemContractMethodRegistry);
     }
 
-    /**
-     * Creates a new {@link HasCallAttempt} for the given input and message frame.
-     *
-     * @param input the input
-     * @param frame the message frame
-     * @return the new attempt
-     * @throws RuntimeException if the call cannot be created
-     */
     @Override
-    public @NonNull HasCallAttempt createCallAttemptFrom(
-            @NonNull ContractID contractID,
-            @NonNull final Bytes input,
-            @NonNull final FrameUtils.CallType callType,
-            @NonNull final MessageFrame frame) {
-        requireNonNull(input);
-        requireNonNull(frame);
-        final var enhancement = proxyUpdaterFor(frame).enhancement();
-        return new HasCallAttempt(
-                input,
-                new CallAttemptOptions<>(
-                        contractID,
-                        frame.getSenderAddress(),
-                        frame.getSenderAddress(),
-                        addressChecks.hasParentDelegateCall(frame),
-                        enhancement,
-                        configOf(frame),
-                        syntheticIds.converterFor(enhancement.nativeOperations()),
-                        verificationStrategies,
-                        systemContractGasCalculatorOf(frame),
-                        callTranslators,
-                        systemContractMethodRegistry,
-                        frame.isStatic()),
-                signatureVerifier);
+    @NonNull
+    public HasCallAttempt createCallAttemptFrom(@NonNull ContractID contractID, @NonNull final Bytes input, @NonNull final FrameUtils.CallType callType, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

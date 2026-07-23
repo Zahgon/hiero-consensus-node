@@ -6,29 +6,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ThrottleDefinitions {
+
     private List<ThrottleBucket<HederaFunctionality>> buckets = new ArrayList<>();
 
     public List<ThrottleBucket<HederaFunctionality>> getBuckets() {
-        return buckets;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBuckets(List<ThrottleBucket<HederaFunctionality>> buckets) {
-        this.buckets = buckets;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ThrottleDefinitions fromProto(com.hederahashgraph.api.proto.java.ThrottleDefinitions defs) {
-        var pojo = new ThrottleDefinitions();
-        pojo.buckets.addAll(defs.getThrottleBucketsList().stream()
-                .map(HapiThrottleUtils::hapiBucketFromProto)
-                .toList());
-        return pojo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public com.hederahashgraph.api.proto.java.ThrottleDefinitions toProto() {
-        return com.hederahashgraph.api.proto.java.ThrottleDefinitions.newBuilder()
-                .addAllThrottleBuckets(buckets.stream()
-                        .map(HapiThrottleUtils::hapiBucketToProto)
-                        .toList())
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

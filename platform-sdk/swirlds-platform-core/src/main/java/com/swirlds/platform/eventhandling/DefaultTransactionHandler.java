@@ -17,7 +17,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.bulkUpdateOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.isInFreezePeriod;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.setLegacyRunningEventHashTo;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.updateLastFrozenTime;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.platform.event.StateSignatureTransaction;
 import com.swirlds.common.context.PlatformContext;
@@ -139,15 +138,7 @@ public class DefaultTransactionHandler implements TransactionHandler {
      * @param statusActionSubmitter enables submitting of platform status actions
      * @param softwareVersion       the current version of the software
      */
-    public DefaultTransactionHandler(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final StateLifecycleManager stateLifecycleManager,
-            @NonNull final StatusActionSubmitter statusActionSubmitter,
-            @NonNull final SemanticVersion softwareVersion,
-            @NonNull final ConsensusStateEventHandler consensusStateEventHandler,
-            @NonNull final NodeId selfId,
-            final long transactionOffsetNanos) {
-
+    public DefaultTransactionHandler(@NonNull final PlatformContext platformContext, @NonNull final StateLifecycleManager stateLifecycleManager, @NonNull final StatusActionSubmitter statusActionSubmitter, @NonNull final SemanticVersion softwareVersion, @NonNull final ConsensusStateEventHandler consensusStateEventHandler, @NonNull final NodeId selfId, final long transactionOffsetNanos) {
         this.platformContext = requireNonNull(platformContext);
         this.stateLifecycleManager = requireNonNull(stateLifecycleManager);
         this.statusActionSubmitter = requireNonNull(statusActionSubmitter);
@@ -155,103 +146,26 @@ public class DefaultTransactionHandler implements TransactionHandler {
         this.consensusStateEventHandler = requireNonNull(consensusStateEventHandler);
         this.selfId = requireNonNull(selfId);
         this.transactionOffsetNanos = transactionOffsetNanos;
-
-        this.roundsNonAncient = platformContext
-                .getConfiguration()
-                .getConfigData(ConsensusConfig.class)
-                .roundsNonAncient();
+        this.roundsNonAncient = platformContext.getConfiguration().getConfigData(ConsensusConfig.class).roundsNonAncient();
         this.handlerMetrics = new RoundHandlingMetrics(platformContext);
         this.transactionMetrics = new TransactionMetrics(platformContext.getMetrics());
-
         previousRoundLegacyRunningEventHash = Cryptography.NULL_HASH;
-
-        final PlatformSchedulersConfig schedulersConfig =
-                platformContext.getConfiguration().getConfigData(PlatformSchedulersConfig.class);
-
+        final PlatformSchedulersConfig schedulersConfig = platformContext.getConfiguration().getConfigData(PlatformSchedulersConfig.class);
         // If the CES is using a no-op scheduler then the legacy running event hash won't be computed.
         writeLegacyRunningEventHash = schedulersConfig.consensusEventStream().type() != TaskSchedulerType.NO_OP;
-
         // If the application transaction prehandler is a no-op then we don't need to wait for it.
         waitForPrehandle = schedulersConfig.applicationTransactionPrehandler().type() != TaskSchedulerType.NO_OP;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updateLegacyRunningEventHash(@NonNull final RunningEventHashOverride runningHashUpdate) {
-        previousRoundLegacyRunningEventHash = runningHashUpdate.legacyRunningEventHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public TransactionHandlerResult handleConsensusRound(@NonNull final ConsensusRound consensusRound) {
-        // consensus rounds with no events are ignored
-        if (consensusRound.isEmpty()) {
-            // Future work: the long term goal is for empty rounds to not be ignored here. For now, the way that the
-            // running hash of consensus events is calculated by the EventStreamManager prevents that from being
-            // possible.
-            logger.info(STARTUP.getMarker(), "Ignoring empty consensus round {}", consensusRound.getRoundNum());
-            return null;
-        }
-
-        // Once there is a saved state created in a freeze period, we will never apply any more rounds to the state.
-        if (freezeRoundReceived) {
-            logger.info(
-                    STARTUP.getMarker(),
-                    "Round {} reached consensus after freeze. Round will not be processed until after network "
-                            + "restarts.",
-                    consensusRound.getRoundNum());
-            return null;
-        }
-
-        if (isInFreezePeriod(consensusRound.getConsensusTimestamp(), stateLifecycleManager.getMutableState())) {
-            statusActionSubmitter.submitStatusAction(new FreezePeriodEnteredAction(consensusRound.getRoundNum()));
-            freezeRoundReceived = true;
-            logger.info(
-                    STARTUP.getMarker(),
-                    "Submitting freeze period entered action for consensus round: {} consensusTimeStamp: {} ",
-                    consensusRound.getRoundNum(),
-                    consensusRound.getConsensusTimestamp());
-        }
-
-        handlerMetrics.recordEventsPerRound(consensusRound.getNumEvents());
-        handlerMetrics.recordConsensusTime(consensusRound.getConsensusTimestamp());
-
-        try {
-            handlerMetrics.setPhase(SETTING_EVENT_CONSENSUS_DATA);
-            for (final PlatformEvent event : consensusRound.getConsensusEvents()) {
-                event.setConsensusTimestampsOnTransactions(transactionOffsetNanos);
-            }
-
-            handlerMetrics.setPhase(UPDATING_PLATFORM_STATE);
-            // it is important to update the platform state before handling the consensus round, since the platform
-            // state is passed into the application handle method, and should contain the data for the current round
-            updatePlatformState(consensusRound);
-
-            if (waitForPrehandle) {
-                handlerMetrics.setPhase(WAITING_FOR_PREHANDLE);
-                consensusRound.getConsensusEvents().forEach(PlatformEvent::awaitPrehandleCompletion);
-            }
-
-            handlerMetrics.setPhase(HANDLING_CONSENSUS_ROUND);
-            final var systemTransactions = doHandleConsensusRound(consensusRound);
-
-            handlerMetrics.setPhase(UPDATING_PLATFORM_STATE_RUNNING_HASH);
-            updateRunningEventHash(consensusRound);
-
-            return createSignedState(consensusRound, systemTransactions);
-        } catch (final InterruptedException e) {
-            logger.error(EXCEPTION.getMarker(), "onHandleConsensusRound interrupted");
-            Thread.currentThread().interrupt();
-
-            return null;
-        } finally {
-            handlerMetrics.setPhase(IDLE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -260,19 +174,14 @@ public class DefaultTransactionHandler implements TransactionHandler {
      *
      * @param round the round to handle
      */
-    private Queue<ScopedSystemTransaction<StateSignatureTransaction>> doHandleConsensusRound(
-            final ConsensusRound round) {
+    private Queue<ScopedSystemTransaction<StateSignatureTransaction>> doHandleConsensusRound(final ConsensusRound round) {
         final State state = stateLifecycleManager.getMutableState();
-        final Queue<ScopedSystemTransaction<StateSignatureTransaction>> scopedSystemTransactions =
-                new ConcurrentLinkedQueue<>();
+        final Queue<ScopedSystemTransaction<StateSignatureTransaction>> scopedSystemTransactions = new ConcurrentLinkedQueue<>();
         try {
             final Instant timeOfHandle = Instant.now();
             final long startTime = System.nanoTime();
-
             consensusStateEventHandler.onHandleConsensusRound(round, state, scopedSystemTransactions::add);
-
             final double secondsElapsed = (System.nanoTime() - startTime) * NANOSECONDS_TO_SECONDS;
-
             // Avoid dividing by zero
             if (round.getNumAppTransactions() == 0) {
                 transactionMetrics.consensusTransHandleTime(secondsElapsed);
@@ -280,15 +189,9 @@ public class DefaultTransactionHandler implements TransactionHandler {
                 transactionMetrics.consensusTransHandleTime(secondsElapsed / round.getNumAppTransactions());
             }
             transactionMetrics.consensusTransHandled(round.getNumAppTransactions());
-            transactionMetrics.consensusToHandleTime(
-                    round.getReachedConsTimestamp().until(timeOfHandle, ChronoUnit.NANOS) * NANOSECONDS_TO_SECONDS);
+            transactionMetrics.consensusToHandleTime(round.getReachedConsTimestamp().until(timeOfHandle, ChronoUnit.NANOS) * NANOSECONDS_TO_SECONDS);
         } catch (final Throwable t) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "error invoking ConsensusStateEventHandler.onHandleConsensusRound() [ nodeId = {} ] with round {}",
-                    selfId,
-                    round.getRoundNum(),
-                    t);
+            logger.error(EXCEPTION.getMarker(), "error invoking ConsensusStateEventHandler.onHandleConsensusRound() [ nodeId = {} ] with round {}", selfId, round.getRoundNum(), t);
         }
         return scopedSystemTransactions;
     }
@@ -316,24 +219,17 @@ public class DefaultTransactionHandler implements TransactionHandler {
      */
     private void updateRunningEventHash(@NonNull final ConsensusRound round) throws InterruptedException {
         final State consensusState = stateLifecycleManager.getMutableState();
-
         if (writeLegacyRunningEventHash) {
             final CesEvent last = round.getStreamedEvents().getLast();
             if (freezeRoundReceived) {
-                logger.info(
-                        "Last event in the freezeRound {} has consensus time {} {}",
-                        round.getRoundNum(),
-                        last.getPlatformEvent().getConsensusTimestamp(),
-                        last.getPlatformEvent().getDescriptor());
+                logger.info("Last event in the freezeRound {} has consensus time {} {}", round.getRoundNum(), last.getPlatformEvent().getConsensusTimestamp(), last.getPlatformEvent().getDescriptor());
             }
             // Update the running hash object. If there are no events, the running hash does not change.
             // Future work: this is a redundant check, since empty rounds are currently ignored entirely. The check is
             // here anyway, for when that changes in the future.
             if (!round.isEmpty()) {
-                previousRoundLegacyRunningEventHash =
-                        last.getRunningHash().getFutureHash().getAndRethrow();
+                previousRoundLegacyRunningEventHash = last.getRunningHash().getFutureHash().getAndRethrow();
             }
-
             setLegacyRunningEventHashTo(consensusState, previousRoundLegacyRunningEventHash);
         } else {
             setLegacyRunningEventHashTo(consensusState, Cryptography.NULL_HASH);
@@ -348,10 +244,7 @@ public class DefaultTransactionHandler implements TransactionHandler {
      * @throws InterruptedException if this thread is interrupted
      */
     @NonNull
-    private TransactionHandlerResult createSignedState(
-            @NonNull final ConsensusRound consensusRound,
-            @NonNull final Queue<ScopedSystemTransaction<StateSignatureTransaction>> systemTransactions)
-            throws InterruptedException {
+    private TransactionHandlerResult createSignedState(@NonNull final ConsensusRound consensusRound, @NonNull final Queue<ScopedSystemTransaction<StateSignatureTransaction>> systemTransactions) throws InterruptedException {
         if (freezeRoundReceived) {
             updateLastFrozenTime(stateLifecycleManager.getMutableState());
         }
@@ -361,33 +254,21 @@ public class DefaultTransactionHandler implements TransactionHandler {
         if (isBoundary || freezeRoundReceived) {
             if (freezeRoundReceived && !isBoundary) {
                 logger.error(EXCEPTION.getMarker(), """
-                                The freeze round {} is not a boundary round. The freeze state will be saved to disk, \
-                                but the app may not have done some work that it needs to (like finishing a block). The \
-                                app must ensure that the freeze round is always a boundary round.""", consensusRound.getRoundNum());
+                    The freeze round {} is not a boundary round. The freeze state will be saved to disk, \
+                    but the app may not have done some work that it needs to (like finishing a block). The \
+                    app must ensure that the freeze round is always a boundary round.""", consensusRound.getRoundNum());
             }
             handlerMetrics.setPhase(GETTING_STATE_TO_SIGN);
             stateLifecycleManager.copyMutableState();
             final VirtualMapState immutableState = stateLifecycleManager.getLatestImmutableState();
-
             handlerMetrics.setPhase(CREATING_SIGNED_STATE);
-            final SignedState signedState = new SignedState(
-                    platformContext.getConfiguration(),
-                    CryptoUtils::verifySignature,
-                    immutableState,
-                    "TransactionHandler.createSignedState()",
-                    freezeRoundReceived,
-                    true,
-                    consensusRound.isPcesRound());
-
+            final SignedState signedState = new SignedState(platformContext.getConfiguration(), CryptoUtils::verifySignature, immutableState, "TransactionHandler.createSignedState()", freezeRoundReceived, true, consensusRound.isPcesRound());
             reservedSignedState = signedState.reserve("transaction handler output");
-
             // Estimate the amount of work it will be to calculate the hash of this state. The primary modifier
             // of the state is transactions, so that's our best bet.
             final long hashComplexity = Math.max(accumulatedHashComplexity, 1);
-            final TransactionHandlerResult result = new TransactionHandlerResult(
-                    new StateWithHashComplexity(reservedSignedState, hashComplexity), systemTransactions);
+            final TransactionHandlerResult result = new TransactionHandlerResult(new StateWithHashComplexity(reservedSignedState, hashComplexity), systemTransactions);
             accumulatedHashComplexity = 0;
-
             return result;
         } else {
             // Only include non-system transactions, because system transactions do not modify the state

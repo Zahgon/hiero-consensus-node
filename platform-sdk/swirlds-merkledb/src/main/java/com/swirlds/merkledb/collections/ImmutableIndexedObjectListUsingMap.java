@@ -20,6 +20,7 @@ import java.util.stream.Stream;
  */
 @SuppressWarnings("unused")
 public class ImmutableIndexedObjectListUsingMap<T extends IndexedObject> implements ImmutableIndexedObjectList<T> {
+
     /**
      * Maps from self-reported index to list object.
      */
@@ -39,79 +40,42 @@ public class ImmutableIndexedObjectListUsingMap<T extends IndexedObject> impleme
         dataMap = Collections.unmodifiableSortedMap(map);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ImmutableIndexedObjectListUsingMap<T> withAddedObject(final T newT) {
-        if (newT == null) {
-            return this;
-        }
-
-        final SortedMap<Integer, T> map = new TreeMap<>(dataMap);
-        map.put(newT.getIndex(), newT);
-        return new ImmutableIndexedObjectListUsingMap<>(Collections.unmodifiableSortedMap(map));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ImmutableIndexedObjectListUsingMap<T> withDeletedObjects(@NonNull final Collection<T> objectsToDelete) {
-        if (objectsToDelete.isEmpty() || dataMap.isEmpty()) {
-            return this;
-        }
-
-        final SortedMap<Integer, T> map = new TreeMap<>(dataMap);
-        for (final T object : objectsToDelete) {
-            if (object != null) {
-                map.remove(object.getIndex());
-            }
-        }
-        return new ImmutableIndexedObjectListUsingMap<>(Collections.unmodifiableSortedMap(map));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getLast() {
-        return dataMap.isEmpty() ? null : dataMap.get(dataMap.lastKey());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T get(final int objectIndex) {
-        if (objectIndex < 0) {
-            throw new IndexOutOfBoundsException("Cannot use negative index " + objectIndex);
-        }
-        return dataMap.get(objectIndex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Stream<T> stream() {
-        return dataMap.values().stream();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return prettyPrintedIndices();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ImmutableIndexedObjectListUsingMap(final SortedMap<Integer, T> dataMap) {
         this.dataMap = dataMap;
     }
 
-    /**
-     * Get the number of items in this list
-     */
     @Override
     public int size() {
-        return dataMap.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

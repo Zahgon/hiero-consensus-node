@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.model.internal.analysis;
 
 import static org.hiero.base.utility.NonCryptographicHashing.hash32;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.Objects;
@@ -13,9 +12,13 @@ import java.util.Objects;
 public class ModelEdge implements Comparable<ModelEdge> {
 
     private ModelVertex source;
+
     private ModelVertex destination;
+
     private final String label;
+
     private final boolean insertionIsBlocking;
+
     private final boolean manual;
 
     /**
@@ -28,13 +31,7 @@ public class ModelEdge implements Comparable<ModelEdge> {
      * @param manual              true if this edge has been manually added to the diagram, false if this edge
      *                            represents something tracked by the wiring framework
      */
-    public ModelEdge(
-            @NonNull final ModelVertex source,
-            @NonNull final ModelVertex destination,
-            @NonNull final String label,
-            final boolean insertionIsBlocking,
-            final boolean manual) {
-
+    public ModelEdge(@NonNull final ModelVertex source, @NonNull final ModelVertex destination, @NonNull final String label, final boolean insertionIsBlocking, final boolean manual) {
         this.source = Objects.requireNonNull(source);
         this.destination = Objects.requireNonNull(destination);
         this.label = Objects.requireNonNull(label);
@@ -42,98 +39,51 @@ public class ModelEdge implements Comparable<ModelEdge> {
         this.manual = manual;
     }
 
-    /**
-     * Get the source vertex.
-     *
-     * @return the source vertex
-     */
     @NonNull
     public ModelVertex getSource() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the source vertex.
-     *
-     * @param source the source vertex
-     */
     public void setSource(@NonNull final StandardVertex source) {
-        this.source = Objects.requireNonNull(source);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the destination vertex.
-     *
-     * @return the destination vertex
-     */
     @NonNull
     public ModelVertex getDestination() {
-        return destination;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the destination vertex.
-     *
-     * @param destination the destination vertex
-     */
     public void setDestination(@NonNull final StandardVertex destination) {
-        this.destination = Objects.requireNonNull(destination);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the label of the edge.
-     *
-     * @return the label of the edge
-     */
     @NonNull
     public String getLabel() {
-        return label;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether or not the insertion of this edge may block until capacity is available.
-     *
-     * @return true if the insertion of this edge may block until capacity is available
-     */
     public boolean isInsertionIsBlocking() {
-        return insertionIsBlocking;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(@Nullable final Object obj) {
-        if (obj instanceof final ModelEdge that) {
-            return this.source.equals(that.source)
-                    && this.destination.equals(that.destination)
-                    && this.label.equals(that.label);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return hash32(source.hashCode(), destination.hashCode(), label.hashCode());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Useful for looking at a model in a debugger.
-     */
     @Override
     public String toString() {
-        return source + " --" + label + "-->" + (insertionIsBlocking ? "" : ">") + " " + destination;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sorts first by source, then by destination, then by label.
-     */
     @Override
     public int compareTo(@NonNull final ModelEdge that) {
-        if (!this.source.equals(that.source)) {
-            return this.source.compareTo(that.source);
-        }
-        if (!this.destination.equals(that.destination)) {
-            return this.destination.compareTo(that.destination);
-        }
-        return this.label.compareTo(that.label);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,34 +98,7 @@ public class ModelEdge implements Comparable<ModelEdge> {
         }
     }
 
-    /**
-     * Render this edge to a string builder.
-     *
-     * @param sb           the string builder to render to
-     * @param nameProvider provides short names for vertices
-     */
     public void render(@NonNull final StringBuilder sb, @NonNull final MermaidNameShortener nameProvider) {
-
-        final String sourceName = nameProvider.getShortVertexName(source.getName());
-        sb.append(sourceName).append(" ");
-
-        if (insertionIsBlocking) {
-            if (label.isEmpty()) {
-                sb.append("--");
-            } else {
-                sb.append("-- \"").append(label).append("\" --");
-            }
-        } else {
-            if (label.isEmpty()) {
-                sb.append("-.-");
-            } else {
-                sb.append("-. \"").append(label).append("\" .-");
-            }
-        }
-
-        sb.append(getArrowCharacter()).append(" ");
-
-        final String destinationName = nameProvider.getShortVertexName(destination.getName());
-        sb.append(destinationName).append("\n");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

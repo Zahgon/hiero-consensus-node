@@ -27,35 +27,30 @@ import org.hiero.base.crypto.Signer;
 
 @Module
 public interface PlatformModule {
+
     @Provides
     @Singleton
     static Signer signer(@NonNull final Platform platform) {
-        return platform::sign;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @CommonExecutor
     static ExecutorService provideCommonExecutor() {
-        return ForkJoinPool.commonPool();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static Supplier<Charset> provideNativeCharset() {
-        return Charset::defaultCharset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static QuiescenceController provideQuiescenceController(
-            @NonNull final BootstrapConfigProviderImpl configProvider,
-            @NonNull final TxPipelineTracker txPipelineTracker,
-            @NonNull final InstantSource instantSource) {
-        return new QuiescenceController(
-                configProvider.configuration().getConfigData(QuiescenceConfig.class),
-                instantSource,
-                txPipelineTracker::estimateTxPipelineCount);
+    static QuiescenceController provideQuiescenceController(@NonNull final BootstrapConfigProviderImpl configProvider, @NonNull final TxPipelineTracker txPipelineTracker, @NonNull final InstantSource instantSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds

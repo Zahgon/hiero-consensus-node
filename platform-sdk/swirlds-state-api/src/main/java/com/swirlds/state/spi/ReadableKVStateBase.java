@@ -29,7 +29,9 @@ public abstract class ReadableKVStateBase<K, V> implements ReadableKVState<K, V>
 
     private static final Object marker = new Object();
 
-    /** The state ID */
+    /**
+     * The state ID
+     */
     protected final int stateId;
 
     /**
@@ -57,41 +59,28 @@ public abstract class ReadableKVStateBase<K, V> implements ReadableKVState<K, V>
         this.unmodifiableReadKeys = Collections.unmodifiableSet(readCache.keySet());
     }
 
-    /** {@inheritDoc} */
     @Override
     public final int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     @Nullable
     public V get(@NonNull K key) {
-        // We need to cache the item because somebody may perform business logic basic on this
-        // contains call, even if they never need the value itself!
-        Objects.requireNonNull(key);
-        if (!hasBeenRead(key)) {
-            final var value = readFromDataSource(key);
-            markRead(key, value);
-        }
-        final var value = readCache.get(key);
-        return (value == marker) ? null : value;
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @NonNull
+    public final Set<K> readKeys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Gets the set of keys that a client read from the {@link ReadableKVState}.
-     *
-     * @return The possibly empty set of keys.
+     * Clears all cached data, including the set of all read keys.
      */
-    @NonNull
-    public final Set<K> readKeys() {
-        return unmodifiableReadKeys;
-    }
-
-    /** Clears all cached data, including the set of all read keys. */
     /*@OverrideMustCallSuper*/
     public void reset() {
-        readCache.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,27 +92,11 @@ public abstract class ReadableKVStateBase<K, V> implements ReadableKVState<K, V>
      */
     protected abstract V readFromDataSource(@NonNull K key);
 
-    /**
-     * Records the given key and associated value were read.
-     *
-     * @param key The key
-     * @param value The value
-     */
     protected final void markRead(@NonNull K key, @Nullable V value) {
-        if (value == null) {
-            readCache.put(key, (V) marker);
-        } else {
-            readCache.put(key, value);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether this key has been read at some point by this {@link ReadableKVStateBase}.
-     *
-     * @param key The key.
-     * @return Whether it has been read
-     */
     protected final boolean hasBeenRead(@NonNull K key) {
-        return readCache.containsKey(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

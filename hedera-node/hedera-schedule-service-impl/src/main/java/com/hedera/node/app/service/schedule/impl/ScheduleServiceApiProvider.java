@@ -4,7 +4,6 @@ package com.hedera.node.app.service.schedule.impl;
 import static com.hedera.hapi.node.base.HederaFunctionality.CONTRACT_CALL;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.OK;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.contract.ContractCallTransactionBody;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -26,6 +25,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public class ScheduleServiceApiProvider implements ServiceApiProvider<ScheduleServiceApi> {
+
     private final ScheduleCreateHandler scheduleCreateHandler;
 
     @Inject
@@ -35,63 +35,34 @@ public class ScheduleServiceApiProvider implements ServiceApiProvider<ScheduleSe
 
     @Override
     public String serviceName() {
-        return ScheduleService.NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ScheduleServiceApi newInstance(
-            @NonNull final Configuration configuration,
-            @NonNull final WritableStates writableStates,
-            @NonNull final WritableEntityCounters entityCounters,
-            @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
-        requireNonNull(configuration);
-        requireNonNull(writableStates);
-        requireNonNull(entityCounters);
-        // nodeFeeAccumulator is not used by ScheduleServiceApi
-        return new ScheduleServiceApiImpl(
-                new WritableScheduleStoreImpl(writableStates, entityCounters),
-                configuration.getConfigData(LedgerConfig.class),
-                configuration.getConfigData(SchedulingConfig.class));
+    public ScheduleServiceApi newInstance(@NonNull final Configuration configuration, @NonNull final WritableStates writableStates, @NonNull final WritableEntityCounters entityCounters, @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Default implementation of the {@link ScheduleServiceApi} interface.
      */
     public class ScheduleServiceApiImpl implements ScheduleServiceApi {
+
         private final WritableScheduleStore scheduleStore;
+
         private final LedgerConfig ledgerConfig;
+
         private final SchedulingConfig schedulingConfig;
 
-        public ScheduleServiceApiImpl(
-                @NonNull final WritableScheduleStore scheduleStore,
-                @NonNull final LedgerConfig ledgerConfig,
-                @NonNull final SchedulingConfig schedulingConfig) {
+        public ScheduleServiceApiImpl(@NonNull final WritableScheduleStore scheduleStore, @NonNull final LedgerConfig ledgerConfig, @NonNull final SchedulingConfig schedulingConfig) {
             this.scheduleStore = requireNonNull(scheduleStore);
             this.ledgerConfig = requireNonNull(ledgerConfig);
             this.schedulingConfig = requireNonNull(schedulingConfig);
         }
 
         @Override
-        public boolean hasContractCallCapacity(
-                final long expiry,
-                @NonNull final Instant consensusNow,
-                final long gasLimit,
-                @NonNull final AccountID payerId) {
-            requireNonNull(payerId);
-            requireNonNull(consensusNow);
-            final var expiryStatus =
-                    scheduleCreateHandler.checkExpiry(consensusNow, expiry, ledgerConfig, schedulingConfig);
-            if (expiryStatus != OK) {
-                return false;
-            }
-            final var synthBody = TransactionBody.newBuilder()
-                    .contractCall(ContractCallTransactionBody.newBuilder().gas(gasLimit))
-                    .build();
-            // Empty if no throttle could be checked the number of allowed scheduled transactions in state is reached
-            final var maybeThrottle = scheduleCreateHandler.loadThrottle(scheduleStore, schedulingConfig, expiry);
-            return maybeThrottle
-                    .map(throttle -> throttle.allow(payerId, synthBody, CONTRACT_CALL, Instant.ofEpochSecond(expiry)))
-                    .orElse(false);
+        public boolean hasContractCallCapacity(final long expiry, @NonNull final Instant consensusNow, final long gasLimit, @NonNull final AccountID payerId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

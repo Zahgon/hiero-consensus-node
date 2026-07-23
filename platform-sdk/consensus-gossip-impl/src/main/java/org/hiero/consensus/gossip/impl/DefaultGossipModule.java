@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.base.time.Time;
@@ -48,163 +47,79 @@ public final class DefaultGossipModule implements GossipModule {
     @Nullable
     private GossipWiring gossipWiring;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void initialize(
-            @NonNull final WiringModel model,
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final KeysAndCerts keysAndCerts,
-            @NonNull final Roster currentRoster,
-            @NonNull final NodeId selfId,
-            @NonNull final SemanticVersion appVersion,
-            @NonNull final IntakeEventCounter intakeEventCounter,
-            @NonNull final Supplier<ReservedSignedState> latestCompleteState,
-            @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
-        if (gossipWiring != null) {
-            throw new IllegalStateException("Gossip module has already been initialized");
-        }
-
-        // Set up wiring (the gossip module is initialized differently. This should be revisited.
-        this.gossipWiring = new GossipWiring(configuration, model);
-
-        // Create and bind components
-        final ThreadManager threadManager = AdHocThreadManager.getStaticThreadManager();
-        final ReconnectProtocolFactory factory =
-                ServiceLoader.load(ReconnectProtocolFactory.class).findFirst().orElseThrow();
-        final Protocol reconnectProtocol = factory.createProtocol(
-                configuration,
-                metrics,
-                time,
-                threadManager,
-                latestCompleteState,
-                reservedSignedStateResultPromise,
-                fallenBehindMonitor,
-                stateLifecycleManager);
-        final Gossip gossip = new SyncGossipModular(
-                configuration,
-                metrics,
-                time,
-                threadManager,
-                keysAndCerts,
-                currentRoster,
-                selfId,
-                appVersion,
-                intakeEventCounter,
-                fallenBehindMonitor,
-                reconnectProtocol);
-        gossipWiring.bind(gossip);
+    public void initialize(@NonNull final WiringModel model, @NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final KeysAndCerts keysAndCerts, @NonNull final Roster currentRoster, @NonNull final NodeId selfId, @NonNull final SemanticVersion appVersion, @NonNull final IntakeEventCounter intakeEventCounter, @NonNull final Supplier<ReservedSignedState> latestCompleteState, @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise, @NonNull final FallenBehindMonitor fallenBehindMonitor, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public OutputWire<PlatformEvent> receivedEventOutputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getEventOutput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public OutputWire<SyncProgress> syncProgressOutputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getSyncProgressOutput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<PlatformEvent> eventToGossipInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getEventInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<EventWindow> eventWindowInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getEventWindowInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<PlatformStatus> platformStatusInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getPlatformStatusInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<Duration> healthStatusInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getSystemHealthInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<NoInput> startInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getStartInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<NoInput> stopInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getStopInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<NoInput> clearInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").getClearInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<NoInput> pauseInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").pauseInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<NoInput> resumeInputWire() {
-        return requireNonNull(gossipWiring, "Not initialized").resumeInput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        requireNonNull(gossipWiring, "Not initialized").flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

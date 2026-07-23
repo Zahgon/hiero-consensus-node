@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network.connectivity;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -20,17 +19,35 @@ import org.hiero.consensus.concurrent.manager.ThreadManager;
  * Listens on a server socket for incoming connections. All new connections are passed on to the supplied handler.
  */
 public class ConnectionServer implements InterruptableRunnable {
-    /** number of milliseconds to sleep when a server socket binds fails until trying again */
+
+    /**
+     * number of milliseconds to sleep when a server socket binds fails until trying again
+     */
     private static final int SLEEP_AFTER_BIND_FAILED_MS = 100;
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(ConnectionServer.class);
-    /** the port that this server listens on for establishing new connections */
+
+    /**
+     * the port that this server listens on for establishing new connections
+     */
     private final int port;
-    /** responsible for creating and binding the server socket */
+
+    /**
+     * responsible for creating and binding the server socket
+     */
     private final SocketFactory socketFactory;
-    /** handles newly established connections */
+
+    /**
+     * handles newly established connections
+     */
     private final Consumer<Socket> newConnectionHandler;
-    /** a thread pool used to handle incoming connections */
+
+    /**
+     * a thread pool used to handle incoming connections
+     */
     private final ExecutorService incomingConnPool;
 
     /**
@@ -39,28 +56,16 @@ public class ConnectionServer implements InterruptableRunnable {
      * @param socketFactory        responsible for creating new sockets
      * @param newConnectionHandler handles a new connection after it has been created
      */
-    public ConnectionServer(
-            final ThreadManager threadManager,
-            final int port,
-            final SocketFactory socketFactory,
-            final Consumer<Socket> newConnectionHandler) {
+    public ConnectionServer(final ThreadManager threadManager, final int port, final SocketFactory socketFactory, final Consumer<Socket> newConnectionHandler) {
         this.port = port;
         this.newConnectionHandler = newConnectionHandler;
         this.socketFactory = socketFactory;
-        this.incomingConnPool = Executors.newCachedThreadPool(new ThreadConfiguration(threadManager)
-                .setThreadName("sync_server")
-                .buildFactory());
+        this.incomingConnPool = Executors.newCachedThreadPool(new ThreadConfiguration(threadManager).setThreadName("sync_server").buildFactory());
     }
 
     @Override
     public void run() throws InterruptedException {
-        try (final ServerSocket serverSocket = socketFactory.createServerSocket(port)) {
-            listen(serverSocket);
-        } catch (final RuntimeException | IOException e) {
-            logger.error(EXCEPTION.getMarker(), "Cannot bind ServerSocket on port {}", port, e);
-        }
-        // if the above fails, sleep a while before trying again
-        Thread.sleep(SLEEP_AFTER_BIND_FAILED_MS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -70,7 +75,8 @@ public class ConnectionServer implements InterruptableRunnable {
         // Handle incoming connections
         while (!serverSocket.isClosed()) {
             try {
-                final Socket clientSocket = serverSocket.accept(); // listen, waiting until someone connects
+                // listen, waiting until someone connects
+                final Socket clientSocket = serverSocket.accept();
                 incomingConnPool.submit(() -> newConnectionHandler.accept(clientSocket));
             } catch (final SocketTimeoutException expectedWithNonZeroSOTimeout) {
                 // A timeout is expected, so we won't log it

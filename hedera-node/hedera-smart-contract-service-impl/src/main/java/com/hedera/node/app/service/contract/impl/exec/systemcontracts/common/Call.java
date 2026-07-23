@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.common;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INSUFFICIENT_GAS;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.SUCCESS;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.tuweniToPbjBytes;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -24,6 +23,7 @@ import org.hyperledger.besu.evm.precompile.PrecompiledContract.PrecompileContrac
  * Encapsulates a call to the HTS system contract.
  */
 public interface Call {
+
     /**
      * Encapsulates the result of a call to the HAS/HSS/HTS system contract. There are two elements,
      * <ol>
@@ -39,166 +39,49 @@ public interface Call {
      * @param responseCode the response code after the execution
      */
     record PricedResult(FullResult fullResult, long nonGasCost, ResponseCodeEnum responseCode, boolean isViewCall) {
-        /**
-         * @param result the full result of the call
-         * @param responseCode the response code after the execution
-         * @param isViewCall whether it is a view call
-         * @return the result, the gas requirement, and any non-gas cost
-         */
+
         public static PricedResult gasOnly(FullResult result, ResponseCodeEnum responseCode, boolean isViewCall) {
-            return new PricedResult(result, 0L, responseCode, isViewCall);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param result the full result of the call
-         * @param responseCode the response code after the execution
-         * @param isViewCall whether it is a view call
-         * @param nonGasCost any additional cost beyond the gas requirement
-         * @return the result, the gas requirement, and any non-gas cost
-         */
-        public static PricedResult gasPlus(
-                FullResult result, ResponseCodeEnum responseCode, boolean isViewCall, long nonGasCost) {
-            return new PricedResult(result, nonGasCost, responseCode, isViewCall);
+        public static PricedResult gasPlus(FullResult result, ResponseCodeEnum responseCode, boolean isViewCall, long nonGasCost) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param senderId the account that is the sender
-         * @param contractId the smart contract instance whose function was called
-         * @param functionParameters the parameters passed into the contract call
-         * @param remainingGas the gas limit
-         * @return the contract function result
-         */
-        public ContractFunctionResult asResultOfInsufficientGasRemaining(
-                @NonNull final AccountID senderId,
-                @NonNull final ContractID contractId,
-                @NonNull final Bytes functionParameters,
-                final long remainingGas) {
-            return ContractFunctionResult.newBuilder()
-                    .contractID(contractId)
-                    .amount(nonGasCost)
-                    .contractCallResult(Bytes.EMPTY)
-                    .errorMessage(INSUFFICIENT_GAS.protoName())
-                    .gasUsed(fullResult().gasRequirement())
-                    .gas(remainingGas)
-                    .functionParameters(functionParameters)
-                    .senderId(senderId)
-                    .build();
+        public ContractFunctionResult asResultOfInsufficientGasRemaining(@NonNull final AccountID senderId, @NonNull final ContractID contractId, @NonNull final Bytes functionParameters, final long remainingGas) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param senderId the account that is the sender
-         * @param contractId the smart contract instance whose function was called
-         * @param functionParameters the parameters passed into the contract call
-         * @param remainingGas the gas limit
-         * @return the contract function result
-         */
-        public EvmTransactionResult txAsResultOfInsufficientGasRemaining(
-                @NonNull final AccountID senderId,
-                @NonNull final ContractID contractId,
-                @NonNull final Bytes functionParameters,
-                final long remainingGas) {
-            return EvmTransactionResult.newBuilder()
-                    .senderId(senderId)
-                    .contractId(contractId)
-                    .internalCallContext(InternalCallContext.newBuilder()
-                            .callData(functionParameters)
-                            .gas(remainingGas)
-                            .value(nonGasCost))
-                    .resultData(Bytes.EMPTY)
-                    .errorMessage(INSUFFICIENT_GAS.protoName())
-                    .gasUsed(fullResult().gasRequirement())
-                    .build();
+        public EvmTransactionResult txAsResultOfInsufficientGasRemaining(@NonNull final AccountID senderId, @NonNull final ContractID contractId, @NonNull final Bytes functionParameters, final long remainingGas) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param senderId  the account that is the sender
-         * @param contractId the smart contract instance whose function was called
-         * @param functionParameters the parameters passed into the contract call
-         * @param remainingGas the gas limit
-         * @return the contract function result
-         */
-        public ContractFunctionResult asResultOfCall(
-                @NonNull final AccountID senderId,
-                @NonNull final ContractID contractId,
-                @NonNull final Bytes functionParameters,
-                final long remainingGas) {
-            final var errorMessage = responseCode == SUCCESS ? "" : responseCode.protoName();
-            return ContractFunctionResult.newBuilder()
-                    .contractID(contractId)
-                    .amount(nonGasCost)
-                    .contractCallResult(tuweniToPbjBytes(fullResult.output()))
-                    .errorMessage(errorMessage)
-                    .gasUsed(fullResult().gasRequirement())
-                    .gas(remainingGas)
-                    .functionParameters(functionParameters)
-                    .senderId(senderId)
-                    .build();
+        public ContractFunctionResult asResultOfCall(@NonNull final AccountID senderId, @NonNull final ContractID contractId, @NonNull final Bytes functionParameters, final long remainingGas) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @param senderId  the account that is the sender
-         * @param contractId the smart contract instance whose function was called
-         * @param functionParameters the parameters passed into the contract call
-         * @param remainingGas the gas limit
-         * @return the contract function result
-         */
-        public EvmTransactionResult txAsResultOfCall(
-                @NonNull final AccountID senderId,
-                @NonNull final ContractID contractId,
-                @NonNull final Bytes functionParameters,
-                final long remainingGas) {
-            final var errorMessage = responseCode == SUCCESS ? "" : responseCode.protoName();
-            return EvmTransactionResult.newBuilder()
-                    .contractId(contractId)
-                    .senderId(senderId)
-                    .internalCallContext(InternalCallContext.newBuilder()
-                            .callData(functionParameters)
-                            .gas(remainingGas)
-                            .value(nonGasCost))
-                    .resultData(tuweniToPbjBytes(fullResult.output()))
-                    .errorMessage(errorMessage)
-                    .gasUsed(fullResult().gasRequirement())
-                    .build();
+        public EvmTransactionResult txAsResultOfCall(@NonNull final AccountID senderId, @NonNull final ContractID contractId, @NonNull final Bytes functionParameters, final long remainingGas) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Executes the call, returning the {@link PrecompileContractResult}, the gas requirement, and any
-     * non-gas cost that must be sent as value with the call.
-     *
-     * @return the result, the gas requirement, and any non-gas cost
-     */
     @NonNull
     default PricedResult execute() {
-        throw new UnsupportedOperationException("Prefer an explicit execute(MessageFrame) override");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param frame the message frame
-     * @return the result, the gas requirement, and any non-gas cost
-     */
     @NonNull
     default PricedResult execute(MessageFrame frame) {
-        return execute();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this call allows a static frame. Default is false for safety.
-     *
-     * @return whether this call allows a static frame
-     */
     default boolean allowsStaticFrame() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Prepares a {@link SchedulableTransactionBody} for dispatching a scheduled call.
-     *
-     * @return the native TransactionBody implied by this call
-     */
     @NonNull
     default SchedulableTransactionBody asSchedulableDispatchIn() {
-        throw new UnsupportedOperationException("Needs scheduleNative() support");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setSystemContractMethod(@NonNull final SystemContractMethod systemContractMethod);

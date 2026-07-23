@@ -29,8 +29,11 @@ import java.util.Objects;
 public class InventoryService extends CrudService<DetailedInventory> {
 
     private final ItemDao itemDao;
+
     private final InventoryDao inventoryDao;
+
     private final StockDao stockDao;
+
     private final OperationDao operationDao;
 
     public InventoryService() {
@@ -44,35 +47,6 @@ public class InventoryService extends CrudService<DetailedInventory> {
     @NonNull
     @Override
     public DetailedInventory retrieve(@NonNull final String itemId) {
-        final Item item = itemDao.findById(itemId);
-        final Inventory inventory = Objects.requireNonNull(
-                inventoryDao.findByItemId(itemId), "There should be an Inventory entry for the item:" + itemId);
-
-        final List<StockDetail> stocks = stockDao.getAll(itemId).stream()
-                .map(s -> new StockDetail(
-                        s.unitaryPrice(),
-                        DataTransferUtils.fromEpoc(s.timestamp()),
-                        s.remaining().get()))
-                .toList();
-
-        final List<Operation> byCriteria = operationDao.findByCriteria(new Criteria(
-                null,
-                itemId,
-                Date.from(LocalDateTime.now().minusMonths(1).toInstant(ZoneOffset.UTC)),
-                null,
-                null,
-                null));
-
-        List<Movement> movements = new ArrayList<>(byCriteria.size());
-        for (Operation op : byCriteria) {
-            for (OperationDetail detail : op.details()) {
-                assert op.uuid() != null; // never fails
-                if (detail.itemId().equals(itemId)) {
-                    movements.add(
-                            new Movement(new Date(op.timestamp()), op.type().apply(0, detail.amount()), op.uuid()));
-                }
-            }
-        }
-        return new DetailedInventory(item, inventory.amount(), stocks, movements);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

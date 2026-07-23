@@ -2,16 +2,18 @@
 package com.hedera.services.yahcli.commands.ivy.scenarios;
 
 public class ConsensusScenario {
+
     public static final String PERSISTENT_TOPIC_NAME = "persistentTopic";
+
     public static final String NOVEL_TOPIC_NAME = "novelTopic";
 
     Long persistent;
 
     public Long getPersistent() {
-        return persistent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPersistent(Long persistent) {
-        this.persistent = persistent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

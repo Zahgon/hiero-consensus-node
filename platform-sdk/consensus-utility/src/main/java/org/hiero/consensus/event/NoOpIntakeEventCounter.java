@@ -9,35 +9,24 @@ import org.hiero.consensus.model.node.NodeId;
  * A no-op implementation of {@link IntakeEventCounter}.
  */
 public class NoOpIntakeEventCounter implements IntakeEventCounter {
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public boolean hasUnprocessedEvents(@NonNull NodeId peer) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventEnteredIntakePipeline(@NonNull NodeId peer) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventExitedIntakePipeline(@Nullable NodeId peer) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

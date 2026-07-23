@@ -13,7 +13,6 @@ import static com.hedera.node.app.hapi.utils.throttles.BucketThrottle.CAPACITY_U
 import static com.hedera.node.app.hapi.utils.throttles.BucketThrottle.NTPS_PER_MTPS;
 import static java.util.Collections.disjoint;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.transaction.ThrottleDefinitions;
@@ -37,44 +36,24 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ThrottleParser {
-    public static final Set<HederaFunctionality> EXPECTED_OPS = ExpectedCustomThrottles.ACTIVE_OPS.stream()
-            .map(protoOp -> HederaFunctionality.fromProtobufOrdinal(protoOp.getNumber()))
-            .collect(Collectors.toCollection(() -> EnumSet.noneOf(HederaFunctionality.class)));
+
+    public static final Set<HederaFunctionality> EXPECTED_OPS = ExpectedCustomThrottles.ACTIVE_OPS.stream().map(protoOp -> HederaFunctionality.fromProtobufOrdinal(protoOp.getNumber())).collect(Collectors.toCollection(() -> EnumSet.noneOf(HederaFunctionality.class)));
 
     @Inject
     public ThrottleParser() {
         // Dagger2
     }
 
-    public record ValidatedThrottles(
-            @NonNull ThrottleDefinitions throttleDefinitions,
-            @NonNull ResponseCodeEnum successStatus) {
+    public record ValidatedThrottles(@NonNull ThrottleDefinitions throttleDefinitions, @NonNull ResponseCodeEnum successStatus) {
+
         public ValidatedThrottles {
             requireNonNull(successStatus);
             requireNonNull(throttleDefinitions);
         }
     }
 
-    /**
-     * Parses the throttle definitions from the given bytes and validates them.
-     * Returns a {@link ValidatedThrottles} object containing the parsed and
-     * validated throttle definitions and the success status to use if these
-     * definitions came from a HAPI transaction.
-     *
-     * @param bytes the protobuf encoded {@link ThrottleDefinitions}.
-     * @return the {@link ValidatedThrottles}
-     * @throws HandleException if the throttle definitions are invalid
-     */
     public ValidatedThrottles parse(@NonNull final Bytes bytes) {
-        try {
-            final var throttleDefinitions = ThrottleDefinitions.PROTOBUF.parseStrict(bytes.toReadableSequentialData());
-            validate(throttleDefinitions);
-            final var successStatus =
-                    allExpectedOperations(throttleDefinitions) ? SUCCESS : SUCCESS_BUT_MISSING_EXPECTED_OPERATION;
-            return new ValidatedThrottles(throttleDefinitions, successStatus);
-        } catch (ParseException e) {
-            throw new HandleException(UNPARSEABLE_THROTTLE_DEFINITIONS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

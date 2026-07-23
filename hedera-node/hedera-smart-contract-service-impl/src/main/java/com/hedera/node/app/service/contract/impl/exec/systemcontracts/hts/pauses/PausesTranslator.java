@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.pauses;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.DispatchType;
@@ -28,14 +27,16 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class PausesTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for pauseToken(address) method. */
-    public static final SystemContractMethod PAUSE = SystemContractMethod.declare(
-                    "pauseToken(address)", ReturnTypes.INT_64)
-            .withCategories(Category.PAUSE_UNPAUSE);
-    /** Selector for unpauseToken(address) method. */
-    public static final SystemContractMethod UNPAUSE = SystemContractMethod.declare(
-                    "unpauseToken(address)", ReturnTypes.INT_64)
-            .withCategories(Category.PAUSE_UNPAUSE);
+
+    /**
+     * Selector for pauseToken(address) method.
+     */
+    public static final SystemContractMethod PAUSE = SystemContractMethod.declare("pauseToken(address)", ReturnTypes.INT_64).withCategories(Category.PAUSE_UNPAUSE);
+
+    /**
+     * Selector for unpauseToken(address) method.
+     */
+    public static final SystemContractMethod UNPAUSE = SystemContractMethod.declare("unpauseToken(address)", ReturnTypes.INT_64).withCategories(Category.PAUSE_UNPAUSE);
 
     private final PausesDecoder decoder;
 
@@ -43,49 +44,29 @@ public class PausesTranslator extends AbstractCallTranslator<HtsCallAttempt> {
      * @param decoder the decoder to use for pause calls
      */
     @Inject
-    public PausesTranslator(
-            @NonNull final PausesDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public PausesTranslator(@NonNull final PausesDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(PAUSE, UNPAUSE);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(PAUSE, UNPAUSE);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        return new DispatchForResponseCodeHtsCall(
-                attempt,
-                bodyForClassic(attempt),
-                attempt.isSelector(PAUSE)
-                        ? PausesTranslator::pauseGasRequirement
-                        : PausesTranslator::unpauseGasRequirement);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long pauseGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.PAUSE, payerId);
+    public static long pauseGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long unpauseGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.UNPAUSE, payerId);
+    public static long unpauseGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(@NonNull final HtsCallAttempt attempt) {

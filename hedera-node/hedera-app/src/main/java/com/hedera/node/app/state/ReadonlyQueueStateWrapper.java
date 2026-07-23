@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.ReadableQueueState;
 import com.swirlds.state.spi.WritableQueueState;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -30,18 +29,18 @@ public class ReadonlyQueueStateWrapper<E> implements ReadableQueueState<E> {
 
     @Override
     public int getStateId() {
-        return delegate.getStateId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E peek() {
-        return delegate.peek();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Iterator<E> iterator() {
-        return delegate.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

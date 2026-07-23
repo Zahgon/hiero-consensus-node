@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
  * This is not a thread-safe data structure.
  */
 class BooleanBitSetQueue {
+
     /**
      * The number of bits in each {@link BitSet}.
      */
@@ -57,57 +58,21 @@ class BooleanBitSetQueue {
         if (capacity <= 0) {
             throw new IllegalArgumentException("initialCapacity must be positive");
         }
-
         this.bitsPerSet = capacity;
         this.writeBacklog = new LinkedList<>();
         this.writeBitSet = new BitSet(bitsPerSet);
         this.readBitSet = writeBitSet;
     }
 
-    /**
-     * Adds the given boolean value to the queue.
-     *
-     * @param value
-     * 		The value to add
-     */
     void add(final boolean value) {
-        if (writeIndex >= bitsPerSet) {
-            writeBitSet = new BitSet(bitsPerSet);
-            writeBacklog.add(writeBitSet);
-            writeIndex = 0;
-        }
-        writeBitSet.set(writeIndex++, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes the next boolean value from the head of the queue.
-     *
-     * @return
-     * 		the next boolean value
-     * @throws
-     * 		NoSuchElementException if the queue is empty
-     */
     boolean remove() {
-        if (isEmpty()) {
-            throw new NoSuchElementException("Cannot remove from an empty queue");
-        }
-
-        if (readIndex >= bitsPerSet) {
-            // What happens if remove returns null? It really shouldn't be able to reach this code in that condition...
-            readBitSet = writeBacklog.remove();
-            readIndex = 0;
-        }
-
-        return readBitSet.get(readIndex++);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether the queue is empty.
-     *
-     * @return
-     * 		{@code true} if the queue is empty.
-     */
     boolean isEmpty() {
-        return writeBitSet == readBitSet && readIndex == writeIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

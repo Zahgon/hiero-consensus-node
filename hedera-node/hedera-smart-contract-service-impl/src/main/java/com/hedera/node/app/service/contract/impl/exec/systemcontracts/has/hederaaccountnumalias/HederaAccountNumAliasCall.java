@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.ac
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asEvmAddress;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asHeadlongAddress;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
@@ -26,6 +25,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * This call will return the long zero Hedera account number of the given alias if it exists.
  */
 public class HederaAccountNumAliasCall extends AbstractCall {
+
     private final Address address;
 
     public HederaAccountNumAliasCall(@NonNull final HasCallAttempt attempt, @NonNull final Address address) {
@@ -33,35 +33,14 @@ public class HederaAccountNumAliasCall extends AbstractCall {
         this.address = requireNonNull(address);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull PricedResult execute() {
-
-        final long accountNum = accountNumberForEvmReference(address, nativeOperations());
-        if (accountNum < 0) {
-            // Invalid: not an alias for any account
-            return gasOnly(fullResultsFor(INVALID_SOLIDITY_ADDRESS, ZERO_ADDRESS), INVALID_SOLIDITY_ADDRESS, true);
-        }
-        final var account = enhancement
-                .nativeOperations()
-                .getAccount(nativeOperations().entityIdFactory().newAccountId(accountNum));
-        if (account == null) {
-            return gasOnly(fullResultsFor(INVALID_SOLIDITY_ADDRESS, ZERO_ADDRESS), INVALID_SOLIDITY_ADDRESS, true);
-        }
-        requireNonNull(account.accountId());
-        if (!account.accountIdOrElse(AccountID.DEFAULT).hasAccountNum()) {
-            return gasOnly(fullResultsFor(INVALID_SOLIDITY_ADDRESS, ZERO_ADDRESS), INVALID_SOLIDITY_ADDRESS, true);
-        }
-        final var accountAsAddress = asHeadlongAddress(
-                asEvmAddress(account.accountIdOrElse(AccountID.DEFAULT).accountNumOrElse(0L)));
-        return gasOnly(fullResultsFor(SUCCESS, accountAsAddress), SUCCESS, true);
+    @NonNull
+    public PricedResult execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(final ResponseCodeEnum responseCode, final Address address) {
-        return successResult(
-                HEDERA_ACCOUNT_NUM_ALIAS.getOutputs().encode(Tuple.of((long) responseCode.protoOrdinal(), address)),
-                gasCalculator.viewGasRequirement());
+    @NonNull
+    private FullResult fullResultsFor(final ResponseCodeEnum responseCode, final Address address) {
+        return successResult(HEDERA_ACCOUNT_NUM_ALIAS.getOutputs().encode(Tuple.of((long) responseCode.protoOrdinal(), address)), gasCalculator.viewGasRequirement());
     }
 }

@@ -6,7 +6,6 @@ import static com.swirlds.platform.util.BootstrapUtils.setupConstructableRegistr
 import static com.swirlds.platform.util.HederaUtils.SWIRLD_NAME;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.node.internal.network.Network;
 import com.hedera.pbj.runtime.io.stream.ReadableStreamingData;
@@ -46,62 +45,83 @@ import org.hiero.consensus.roster.RosterDiff;
 import org.hiero.consensus.roster.RosterUtils;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "crystal-transplant",
-        mixinStandardHelpOptions = true,
-        description = "Cast a crystallization spell preparing a node to load a transplanted state")
+@CommandLine.Command(name = "crystal-transplant", mixinStandardHelpOptions = true, description = "Cast a crystallization spell preparing a node to load a transplanted state")
 @SubcommandOf(Pcli.class)
 public class CrystalTransplantCommand extends AbstractCommand {
-    /** The return code for a successful operation. */
+
+    /**
+     * The return code for a successful operation.
+     */
     private static final int RETURN_CODE_SUCCESS = 0;
-    /** The return code when the user does not confirm the prompt */
+
+    /**
+     * The return code when the user does not confirm the prompt
+     */
     private static final int RETURN_CODE_PROMPT_NO = 1;
-    /** The return code when for an error */
+
+    /**
+     * The return code when for an error
+     */
     private static final int RETURN_CODE_ERROR = -1;
 
-    /** Config Key for version */
+    /**
+     * Config Key for version
+     */
     private static final String CONFIG_KEY = "hedera.config.version";
-    /** Application properties file name */
+
+    /**
+     * Application properties file name
+     */
     private static final String CONFIG_LOCATION = "data/config";
 
     private static final String APPLICATION_PROPERTIES_FILE_NAME = "application.properties";
-    /** Target location for network-override file */
+
+    /**
+     * Target location for network-override file
+     */
     public static final String OVERRIDE_NETWORK_FILE_NAME = "override-network.json";
 
-    /** The path to the state to prepare for transplant. */
+    /**
+     * The path to the state to prepare for transplant.
+     */
     private Path sourceStatePath;
-    /** Target node id. */
+
+    /**
+     * Target node id.
+     */
     private NodeId selfId;
-    /** The path to the Override network file. */
+
+    /**
+     * The path to the Override network file.
+     */
     private Path networkOverrideFile;
 
-    @CommandLine.Option(
-            names = {"-ac", "--auto-confirm"},
-            description = "Automatically confirm the operation without prompting")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-ac", "--auto-confirm" }, description = "Automatically confirm the operation without prompting")
+    // used by picocli
+    @SuppressWarnings("unused")
     private boolean autoConfirm;
 
-    @CommandLine.Option(
-            names = {"-bv", "--bump-version"},
-            description = "Bump application.properties version up")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-bv", "--bump-version" }, description = "Bump application.properties version up")
+    // used by picocli
+    @SuppressWarnings("unused")
     private boolean bumpVersion = true;
 
     private PlatformContext platformContext;
+
     private Roster overrideRoster;
+
     private Path targetNodePath = Paths.get("");
 
     private SavedStateMetadata stateMetadata;
+
     private Path targetStateDir;
 
     /**
      * Set the path to state to prepare for transplant.
      */
-    @CommandLine.Option(
-            names = {"-s", "--sourceStatePath"},
-            required = true,
-            description = "The path to the state to load")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-s", "--sourceStatePath" }, required = true, description = "The path to the state to load")
+    // used by picocli
+    @SuppressWarnings("unused")
     private void setSourceStatePath(final Path sourceStatePath) {
         this.sourceStatePath = pathMustExist(sourceStatePath.toAbsolutePath());
     }
@@ -109,98 +129,30 @@ public class CrystalTransplantCommand extends AbstractCommand {
     /**
      * Set the path to state to prepare for transplant.
      */
-    @CommandLine.Option(
-            names = {"-t", "--targetNodePath"},
-            description = "The path to target node directory")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-t", "--targetNodePath" }, description = "The path to target node directory")
+    // used by picocli
+    @SuppressWarnings("unused")
     private void setTargetNodePath(final Path targetNodePath) {
         this.targetNodePath = pathMustExist(targetNodePath.toAbsolutePath());
     }
 
-    @CommandLine.Option(
-            names = {"-o", "--networkOverride"},
-            description = "The path to the network override file")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-o", "--networkOverride" }, description = "The path to the network override file")
+    // used by picocli
+    @SuppressWarnings("unused")
     private void setNetworkOverrideFile(final Path networkOverrideFile) {
         this.networkOverrideFile = pathMustExist(networkOverrideFile.toAbsolutePath());
     }
 
-    @CommandLine.Option(
-            names = {"-i", "--selfId"},
-            required = true,
-            description = "The ID of the target node")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-i", "--selfId" }, required = true, description = "The ID of the target node")
+    // used by picocli
+    @SuppressWarnings("unused")
     private void setSelfId(final long selfId) {
         this.selfId = NodeId.of(selfId);
     }
 
-    /**
-     * This method is called after command line input is parsed.
-     *
-     * @return return code of the program
-     */
     @Override
     public Integer call() throws IOException {
-        requestConfirmation(String.format(
-                "Start migration process for selfId:%s "
-                        + "using networkOverride:%s"
-                        + " sourceStatePath:%s "
-                        + "and targetNodePath:%s"
-                        + " bumpVersion:%s",
-                selfId,
-                networkOverrideFile != null ? networkOverrideFile.toAbsolutePath() : "<NONE>",
-                sourceStatePath.toAbsolutePath(),
-                targetNodePath.toAbsolutePath(),
-                bumpVersion));
-        final Path configtxtFile = targetNodePath.resolve("config.txt");
-        if (!Files.exists(configtxtFile)) {
-            System.err.println("Could not find config file: " + configtxtFile);
-        }
-        final Path settingsTxtFile = targetNodePath.resolve(CONFIG_LOCATION).resolve("settings.txt");
-        if (!Files.exists(settingsTxtFile)) {
-            System.err.println("Could not find config file: " + settingsTxtFile);
-            System.exit(RETURN_CODE_ERROR);
-        }
-
-        final Configuration configuration = ConfigurationBuilder.create()
-                .withSource(new LegacyFileConfigSource(configtxtFile))
-                .withSource(new LegacyFileConfigSource(settingsTxtFile))
-                .autoDiscoverExtensions()
-                .build();
-
-        final PathsConfig pathsConfig = configuration.getConfigData(PathsConfig.class);
-        final FileSystemManager fileSystemManager =
-                new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
-
-        this.platformContext = PlatformContext.create(
-                configuration, Time.getCurrent(), new NoOpMetrics(), fileSystemManager, new SimpleRecycleBin());
-
-        final PcesConfig pcesConfig = configuration.getConfigData(PcesConfig.class);
-
-        final StateInformation sourceStateInfo = loadSourceState(configuration);
-
-        if (networkOverrideFile != null) {
-            validateOverrideNetworkJson();
-
-            printRosterDiffAndGetConfirmation(sourceStateInfo);
-
-            copyNetworkOverrideFileToCorrectDirectory();
-        }
-
-        copyStateFilesToCorrectDirectory(sourceStateInfo.fileInfo().stateDirectory());
-
-        truncatePCESFilesIfNotAFreezeState();
-
-        final Path sourcePcesDir = this.targetStateDir.resolve(pcesConfig.databaseDirectory());
-        final Path targetPcesDir = targetNodePath
-                .resolve(configuration.getConfigData(StateCommonConfig.class).savedStateDirectory())
-                .resolve(pcesConfig.databaseDirectory())
-                .resolve(Long.toString(selfId.id()));
-        copyPCESFilesToCorrectDirectory(sourcePcesDir, targetPcesDir);
-
-        performConfigBump();
-
-        return RETURN_CODE_SUCCESS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void validateOverrideNetworkJson() {
@@ -213,43 +165,27 @@ public class CrystalTransplantCommand extends AbstractCommand {
 
     private StateInformation loadSourceState(final Configuration configuration) {
         setupConstructableRegistry();
-
         final SwirldMain appMain = HederaUtils.createHederaAppMain(platformContext);
         final List<SavedStateInfo> savedStateFiles = SignedStateFilePath.getSavedStateFiles(sourceStatePath);
-
         if (savedStateFiles.isEmpty()) {
             System.out.printf("No state files found on %s %n", sourceStatePath);
             System.exit(RETURN_CODE_ERROR);
         }
-
-        final var deserializedState = loadLatestState(
-                new SimpleRecycleBin(),
-                appMain.getSemanticVersion(),
-                savedStateFiles,
-                platformContext,
-                appMain.getStateLifecycleManager());
+        final var deserializedState = loadLatestState(new SimpleRecycleBin(), appMain.getSemanticVersion(), savedStateFiles, platformContext, appMain.getStateLifecycleManager());
         try (final var reservedState = deserializedState.reservedSignedState()) {
             final var signedState = reservedState.get();
             final Hash newHash = signedState.getState().getHash();
-
             final PathsConfig pathsConfig = configuration.getConfigData(PathsConfig.class);
-            final FileSystemManager fileSystemManager =
-                    new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
+            final FileSystemManager fileSystemManager = new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
             final String mainClassName = requireNonNull(configuration.getValue("state.mainClassNameOverride"));
-            this.targetStateDir = new SignedStateFilePath(fileSystemManager, mainClassName, selfId, SWIRLD_NAME)
-                    .getSignedStateDirectory(signedState.getRound());
-
-            return new StateInformation(
-                    signedState.getRound(), signedState.getRoster(), newHash, savedStateFiles.getFirst());
+            this.targetStateDir = new SignedStateFilePath(fileSystemManager, mainClassName, selfId, SWIRLD_NAME).getSignedStateDirectory(signedState.getRound());
+            return new StateInformation(signedState.getRound(), signedState.getRoster(), newHash, savedStateFiles.getFirst());
         }
     }
 
     private void printRosterDiffAndGetConfirmation(final StateInformation sourceStateInfo) {
-        System.out.println(
-                RosterDiff.report(sourceStateInfo.roster, this.overrideRoster).print());
-        requestConfirmation(String.format(
-                "The state trying to migrate is on round: %d and has hash: %s",
-                sourceStateInfo.round, sourceStateInfo.hash));
+        System.out.println(RosterDiff.report(sourceStateInfo.roster, this.overrideRoster).print());
+        requestConfirmation(String.format("The state trying to migrate is on round: %d and has hash: %s", sourceStateInfo.round, sourceStateInfo.hash));
     }
 
     private void copyNetworkOverrideFileToCorrectDirectory() {
@@ -269,15 +205,13 @@ public class CrystalTransplantCommand extends AbstractCommand {
     }
 
     private void copyStateFilesToCorrectDirectory(final Path sourceDir) {
-        requestConfirmation(
-                String.format("Copy state files from source dir: %s to target: %s", sourceDir, targetStateDir));
+        requestConfirmation(String.format("Copy state files from source dir: %s to target: %s", sourceDir, targetStateDir));
         final PcesConfig pcesConfig = platformContext.getConfiguration().getConfigData(PcesConfig.class);
         try {
             FileUtils.deleteDirectory(targetStateDir.getParent());
             FileUtils.copyDirectory(sourceDir, targetStateDir);
             try (final var stream = Files.list(targetStateDir.resolve(pcesConfig.databaseDirectory()))) {
                 final var list = stream.filter(Files::isDirectory).collect(Collectors.toCollection(ArrayList::new));
-
                 // Since we don't know if the source state is going to belong to the actual node
                 // and the folder is organized with the node id in its structure, we need to determine if the id of the
                 // source folder
@@ -285,10 +219,7 @@ public class CrystalTransplantCommand extends AbstractCommand {
                 // From all subfolders (most possibly one but it can be more than one if we run more than 1 node)
                 // take the one that belongs to the target node, or any other if there is none matching the target
                 // node's id.
-                final Path any = list.stream()
-                        .filter(file -> file.getFileName().toFile().getName().equals(selfId.toString()))
-                        .findAny()
-                        .orElse(list.getFirst());
+                final Path any = list.stream().filter(file -> file.getFileName().toFile().getName().equals(selfId.toString())).findAny().orElse(list.getFirst());
                 list.remove(any);
                 // delete all other siblings in the folder that is not the selected one
                 list.forEach(f -> {
@@ -303,7 +234,6 @@ public class CrystalTransplantCommand extends AbstractCommand {
                     FileUtils.rename(any, selfId.toString());
                 }
             }
-
         } catch (final IOException e) {
             System.err.printf("Unable to move state files from:%s to:%s. %s %n", sourceDir, targetStateDir, e);
             System.exit(RETURN_CODE_ERROR);
@@ -319,9 +249,7 @@ public class CrystalTransplantCommand extends AbstractCommand {
         if (stateMetadata.freezeState() == null || !stateMetadata.freezeState()) {
             requestConfirmation("Truncate PCES files");
             final int discardedEventCount = SavedStateUtils.prepareStateForTransplant(targetStateDir, platformContext);
-            System.out.printf(
-                    "PCES file truncation complete. %d events were discarded due to being from a future round.%n",
-                    discardedEventCount);
+            System.out.printf("PCES file truncation complete. %d events were discarded due to being from a future round.%n", discardedEventCount);
         } else {
             System.out.printf("The state is a freeze state, no truncation is needed.%n");
         }
@@ -357,39 +285,34 @@ public class CrystalTransplantCommand extends AbstractCommand {
      * @throws IOException If the application properties file is missing or cannot be read or written.
      */
     private void performConfigBump() throws IOException {
-        if (!bumpVersion) return;
-
+        if (!bumpVersion)
+            return;
         requestConfirmation("Perform config bumping");
         final Path propertiesPath = targetNodePath.resolve(CONFIG_LOCATION).resolve(APPLICATION_PROPERTIES_FILE_NAME);
         if (Files.notExists(propertiesPath)) {
             Files.createFile(propertiesPath);
         }
-
         final List<String> lines = Files.readAllLines(propertiesPath, StandardCharsets.UTF_8);
-
         boolean updated = false;
         for (int i = 0; i < lines.size(); i++) {
             final String line = lines.get(i);
             if (isComment(line)) {
                 continue;
             }
-
             if (line.startsWith(CONFIG_KEY)) {
-                final String originalValue =
-                        line.replace(CONFIG_KEY, "").replace("=", "").trim();
+                final String originalValue = line.replace(CONFIG_KEY, "").replace("=", "").trim();
                 final long parsed = Long.getLong(originalValue);
                 final long bumped = parsed + 1;
                 final String newLine = CONFIG_KEY + "=" + bumped;
                 lines.set(i, newLine);
                 updated = true;
-                break; // Update only the first occurrence
+                // Update only the first occurrence
+                break;
             }
         }
-
         if (!updated) {
             lines.add(String.format("%s=%s", CONFIG_KEY, 1));
         }
-
         Files.write(propertiesPath, lines, StandardCharsets.UTF_8);
     }
 
@@ -427,23 +350,10 @@ public class CrystalTransplantCommand extends AbstractCommand {
         return trimmed.startsWith("#") || trimmed.startsWith("!");
     }
 
-    /**
-     * Attempts to load a {@link Roster} from a given network override valid file.
-     *
-     * @param path the path to the file to load the roster from
-     * @return the loaded roster, if it was found and successfully loaded
-     */
     public static Roster loadRosterFrom(@NonNull final Path path) {
-        if (Files.exists(path)) {
-            try (final var fin = Files.newInputStream(path)) {
-                final var network = Network.JSON.parseStrict(new ReadableStreamingData(fin));
-                return RosterUtils.rosterFrom(network);
-            } catch (final Exception e) {
-                System.err.printf("Failed to load %s network info from %s%n", path.toAbsolutePath(), e);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    record StateInformation(Long round, Roster roster, Hash hash, SavedStateInfo fileInfo) {}
+    record StateInformation(Long round, Roster roster, Hash hash, SavedStateInfo fileInfo) {
+    }
 }

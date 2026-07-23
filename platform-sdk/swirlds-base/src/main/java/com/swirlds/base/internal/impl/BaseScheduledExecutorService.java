@@ -36,6 +36,7 @@ public class BaseScheduledExecutorService implements ScheduledExecutorService {
     public static final int CORE_POOL_SIZE = 1;
 
     private static final class InstanceHolder {
+
         private static final BaseScheduledExecutorService INSTANCE = new BaseScheduledExecutorService();
     }
 
@@ -66,23 +67,12 @@ public class BaseScheduledExecutorService implements ScheduledExecutorService {
         Runtime.getRuntime().addShutdownHook(shutdownHook);
     }
 
-    /**
-     * Adds an observer to this executor.
-     *
-     * @param observer the observer to add
-     */
     public void addObserver(@NonNull final BaseExecutorObserver observer) {
-        Objects.requireNonNull(observer, "observer must not be null");
-        observers.add(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes an observer from this executor.
-     * @param observer the observer to remove
-     */
     public void removeObserver(@NonNull final BaseExecutorObserver observer) {
-        Objects.requireNonNull(observer, "observer must not be null");
-        observers.add(observer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,11 +90,9 @@ public class BaseScheduledExecutorService implements ScheduledExecutorService {
             observers.forEach(observer -> observer.onTaskStarted(taskDefinition));
             try {
                 command.run();
-                observers.forEach(observer ->
-                        observer.onTaskDone(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
+                observers.forEach(observer -> observer.onTaskDone(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
             } catch (Throwable t) {
-                observers.forEach(observer ->
-                        observer.onTaskFailed(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
+                observers.forEach(observer -> observer.onTaskFailed(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
                 throw t;
             }
         };
@@ -126,131 +114,102 @@ public class BaseScheduledExecutorService implements ScheduledExecutorService {
             observers.forEach(observer -> observer.onTaskStarted(taskDefinition));
             try {
                 final V result = callable.call();
-                observers.forEach(observer ->
-                        observer.onTaskDone(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
+                observers.forEach(observer -> observer.onTaskDone(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
                 return result;
             } catch (Throwable t) {
-                observers.forEach(observer ->
-                        observer.onTaskFailed(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
+                observers.forEach(observer -> observer.onTaskFailed(taskDefinition, Duration.ofMillis(System.currentTimeMillis() - start)));
                 throw t;
             }
         };
     }
 
     @Override
-    public ScheduledFuture<?> schedule(
-            @NonNull final Runnable command, final long delay, @NonNull final TimeUnit unit) {
-        final Runnable wrapped = wrapOnSubmit(command);
-        return innerService.schedule(wrapped, delay, unit);
+    public ScheduledFuture<?> schedule(@NonNull final Runnable command, final long delay, @NonNull final TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <V> ScheduledFuture<V> schedule(
-            @NonNull final Callable<V> callable, final long delay, @NonNull final TimeUnit unit) {
-        final Callable<V> wrapped = wrapOnSubmit(callable);
-        return innerService.schedule(wrapped, delay, unit);
+    public <V> ScheduledFuture<V> schedule(@NonNull final Callable<V> callable, final long delay, @NonNull final TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ScheduledFuture<?> scheduleAtFixedRate(
-            @NonNull final Runnable command, final long initialDelay, final long period, @NonNull final TimeUnit unit) {
-        final Runnable wrapped = wrapOnSubmit(command);
-        return innerService.scheduleAtFixedRate(wrapped, initialDelay, period, unit);
+    public ScheduledFuture<?> scheduleAtFixedRate(@NonNull final Runnable command, final long initialDelay, final long period, @NonNull final TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ScheduledFuture<?> scheduleWithFixedDelay(
-            @NonNull final Runnable command, final long initialDelay, final long delay, @NonNull final TimeUnit unit) {
-        final Runnable wrapped = wrapOnSubmit(command);
-        return innerService.scheduleWithFixedDelay(wrapped, initialDelay, delay, unit);
+    public ScheduledFuture<?> scheduleWithFixedDelay(@NonNull final Runnable command, final long initialDelay, final long delay, @NonNull final TimeUnit unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        throw new IllegalStateException("This executor is managed by the base modules and should not be shut down");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Runnable> shutdownNow() {
-        throw new IllegalStateException("This executor is managed by the base modules and should not be shut down");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isShutdown() {
-        return innerService.isShutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isTerminated() {
-        return innerService.isTerminated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
-        return innerService.awaitTermination(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Future<T> submit(Callable<T> task) {
-        final Callable<T> wrapped = wrapOnSubmit(task);
-        return innerService.submit(wrapped);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> Future<T> submit(Runnable task, T result) {
-        final Runnable wrapped = wrapOnSubmit(task);
-        return innerService.submit(wrapped, result);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Future<?> submit(Runnable task) {
-        final Runnable wrapped = wrapOnSubmit(task);
-        return innerService.submit(wrapped);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks) throws InterruptedException {
-        Collection<? extends Callable<T>> wrapped =
-                tasks.stream().map(this::wrapOnSubmit).toList();
-        return innerService.invokeAll(wrapped);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit)
-            throws InterruptedException {
-        Collection<? extends Callable<T>> wrapped =
-                tasks.stream().map(this::wrapOnSubmit).toList();
-        return innerService.invokeAll(wrapped, timeout, unit);
+    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public <T> T invokeAny(Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException {
-        Collection<? extends Callable<T>> wrapped =
-                tasks.stream().map(this::wrapOnSubmit).toList();
-        return innerService.invokeAny(wrapped);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> T invokeAny(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit)
-            throws InterruptedException, ExecutionException, TimeoutException {
-        Collection<? extends Callable<T>> wrapped =
-                tasks.stream().map(this::wrapOnSubmit).toList();
-        return innerService.invokeAny(wrapped, timeout, unit);
+    public <T> T invokeAny(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void execute(Runnable command) {
-        final Runnable wrapped = wrapOnSubmit(command);
-        innerService.execute(wrapped);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the singleton instance of this executor.
-     *
-     * @return the instance
-     */
     @NonNull
     public static BaseScheduledExecutorService getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

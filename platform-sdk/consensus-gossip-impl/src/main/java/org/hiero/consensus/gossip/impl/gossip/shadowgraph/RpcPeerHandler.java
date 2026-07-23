@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.SYNC_INFO;
 import static org.hiero.base.CompareTo.isGreaterThanOrEqualTo;
 import static org.hiero.consensus.gossip.impl.gossip.shadowgraph.SyncUtils.getMyTipsTheyKnow;
 import static org.hiero.consensus.gossip.impl.gossip.shadowgraph.SyncUtils.getTheirTipsIHave;
-
 import com.hedera.hapi.platform.event.GossipEvent;
 import com.swirlds.base.time.Time;
 import com.swirlds.logging.legacy.LogMarker;
@@ -53,6 +52,7 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
      * Metrics for sync related numbers
      */
     private final SyncMetrics syncMetrics;
+
     /**
      * Platform time
      */
@@ -95,6 +95,7 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
     private final RateLimiter fallBehindRateLimiter;
 
     private final SyncConfig syncConfig;
+
     private final BroadcastConfig broadcastConfig;
 
     /**
@@ -147,19 +148,7 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
      * @param syncConfig                    sync configuration
      * @param broadcastConfig               broadcast configuration
      */
-    public RpcPeerHandler(
-            @NonNull final ShadowgraphSynchronizer sharedShadowgraphSynchronizer,
-            @NonNull final GossipRpcSender sender,
-            @NonNull final NodeId selfId,
-            @NonNull final NodeId peerId,
-            @NonNull final SyncMetrics syncMetrics,
-            @NonNull final Time time,
-            @NonNull final IntakeEventCounter intakeEventCounter,
-            @NonNull final Consumer<PlatformEvent> eventHandler,
-            @NonNull final SyncGuard syncGuard,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor,
-            @NonNull final SyncConfig syncConfig,
-            @NonNull final BroadcastConfig broadcastConfig) {
+    public RpcPeerHandler(@NonNull final ShadowgraphSynchronizer sharedShadowgraphSynchronizer, @NonNull final GossipRpcSender sender, @NonNull final NodeId selfId, @NonNull final NodeId peerId, @NonNull final SyncMetrics syncMetrics, @NonNull final Time time, @NonNull final IntakeEventCounter intakeEventCounter, @NonNull final Consumer<PlatformEvent> eventHandler, @NonNull final SyncGuard syncGuard, @NonNull final FallenBehindMonitor fallenBehindMonitor, @NonNull final SyncConfig syncConfig, @NonNull final BroadcastConfig broadcastConfig) {
         this.sharedShadowgraphSynchronizer = Objects.requireNonNull(sharedShadowgraphSynchronizer);
         this.sender = Objects.requireNonNull(sender);
         this.selfId = Objects.requireNonNull(selfId);
@@ -176,238 +165,63 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
         this.broadcastConfig = Objects.requireNonNull(broadcastConfig);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Called on dispatch thread
-     */
     @Override
     public boolean checkForPeriodicActions(final boolean wantToExit, final boolean ignoreIncomingEvents) {
-
-        this.ignoreIncomingEvents = ignoreIncomingEvents;
-
-        if (!isSyncCooldownComplete()) {
-            this.syncMetrics.doNotSyncCooldown();
-            return !wantToExit;
-        }
-
-        if (state.peerIsBehind) {
-            this.syncMetrics.doNotSyncPeerFallenBehind();
-            return !wantToExit;
-        }
-
-        if (state.peerStillSendingEvents) {
-            this.syncMetrics.doNotSyncPeerProcessingEvents();
-            return true;
-        }
-
-        if (this.intakeEventCounter.hasUnprocessedEvents(peerId)) {
-            this.syncMetrics.doNotSyncIntakeCounter();
-            return !wantToExit;
-        }
-
-        if (state.mySyncData == null) {
-            if (!wantToExit) {
-                if (state.remoteSyncData == null) {
-                    if (!syncGuard.isSyncAllowed(peerId)) {
-                        this.syncMetrics.doNotSyncFairSelector();
-                        return true;
-                    }
-                } else {
-                    // if remote side is starting sync with us, we want to do that, but still mark it as recently synced
-                    syncGuard.onForcedSync(peerId);
-                }
-                // we have received remote sync request, so we want to reply, or sync selector told us it is our
-                // time to initiate sync
-                sendSyncData(ignoreIncomingEvents);
-            }
-            return !wantToExit;
-        } else {
-            this.syncMetrics.doNotSyncAlreadyStarted();
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Called on protocol thread (which is equivalent to read-thread)
-     */
     @Override
     public void cleanup() {
-        if (state.mySyncData != null) {
-            // it might be partial sync, but we still need to mark it as finished for metrics to work correctly
-            reportSyncFinished();
-        }
-        clearInternalState();
-        state.peerStillSendingEvents = false;
-        this.syncMetrics.reportSyncPhase(peerId, SyncPhase.OUTSIDE_OF_RPC);
-        // mark sync as never happened to stop broadcast from running
-        state.lastSyncFinishedTime = Instant.MIN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setCommunicationOverloaded(final boolean overloaded) {
-        communicationOverload = overloaded;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Send event to remote node outside of normal sync logic (due to broadcast)
-     * <p>
-     * Called on protocol thread (which is equivalent to read-thread)
-     *
-     * @param gossipEvent event to be sent
-     */
     public void broadcastEvent(@NonNull final GossipEvent gossipEvent) {
-        // don't spam remote side if it is going to reconnect
-        // or if we haven't completed even a first sync, as it might be a recovery phase for either for us
-
-        // be careful - this is unsynchronized access to non-volatile variables; given it is only a hint, we don't
-        // really care if it is immediately visible with updates
-        if (isBroadcastRunning()) {
-            sender.sendBroadcastEvent(gossipEvent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // HANDLE INCOMING MESSAGES - all done on dispatch thread
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void receiveSyncData(@NonNull final SyncData syncMessage) {
-
-        this.syncMetrics.reportSyncPhase(peerId, SyncPhase.EXCHANGING_WINDOWS);
-        this.syncMetrics.acceptedSyncRequest();
-
-        state.syncInitiated(syncMessage);
-
-        maybeBothSentSyncData();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void receiveTips(@NonNull final List<Boolean> remoteTipKnowledge) {
-
-        if (state.mySyncData == null) {
-            throw new IllegalStateException("Received tips confirmation before sending sync data from " + peerId);
-        }
-
-        if (state.myTips == null) {
-            throw new IllegalStateException(
-                    "Internal inconsistency - sent sync data but no info about my tips, when receiving tips from "
-                            + peerId);
-        }
-
-        if (state.remoteSyncData == null) {
-            throw new IllegalStateException("Need sync data before receiving tips from " + peerId);
-        }
-
-        // Add each tip they know to the known set
-        final List<ShadowEvent> knownTips = getMyTipsTheyKnow(peerId, state.myTips, remoteTipKnowledge);
-
-        state.eventsTheyHave.addAll(knownTips);
-        this.syncMetrics.reportSyncPhase(peerId, SyncPhase.EXCHANGING_EVENTS);
-
-        if (!state.remoteSyncData.dontReceiveEvents()) {
-            // create a send list based on the known set
-            final List<PlatformEvent> sendList = sharedShadowgraphSynchronizer.createSendList(
-                    selfId,
-                    state.eventsTheyHave,
-                    state.mySyncData.eventWindow(),
-                    state.remoteSyncData.eventWindow(),
-                    isBroadcastRunning());
-            sender.sendEvents(
-                    sendList.stream().map(PlatformEvent::getGossipEvent).collect(Collectors.toList()));
-            outgoingEventsCounter += sendList.size();
-        }
-        sender.sendEndOfEvents();
-        finishedSendingEvents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void receiveEvents(@NonNull final List<GossipEvent> gossipEvents) {
-        final SyncData mySyncData = state.mySyncData;
-        if (mySyncData != null && mySyncData.dontReceiveEvents()) {
-            // we ignore all incoming events - they should not be sent to us in first place
-            logger.warn(
-                    SYNC_INFO.getMarker(), "We have asked for no events, but still received an event from {}", peerId);
-            return;
-        }
-        // this is one of two important parts of the code to keep outside critical section - receiving events
-
-        incomingEventsCounter += gossipEvents.size();
-        gossipEvents.forEach(this::handleIncomingSyncEvent);
-        this.syncMetrics.eventsReceived(lastReceiveEventFinished, gossipEvents.size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void receiveEventsFinished() {
-        if (state.mySyncData == null) {
-            // have we already finished sending out events? if yes, mark the sync as finished
-            reportSyncFinished();
-        } else {
-            this.syncMetrics.reportSyncPhase(peerId, SyncPhase.SENDING_EVENTS);
-        }
-        state.peerStillSendingEvents = false;
-        this.lastReceiveEventFinished = time.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void receiveBroadcastEvent(@NonNull final GossipEvent gossipEvent) {
-        // we don't use handleIncomingSyncEvent, as we don't want to block sync till this event is resolved
-        // so no marking it in intakeEventCounter
-
-        if (ignoreIncomingEvents) {
-            // we need to ignore broadcast events if system is unhealthy
-            return;
-        }
-
-        // this method won't be called if we have fallen behind, as reconnect protocol will take over, preempting rpc
-        // protocol, so nobody will broadcast events to us anymore; this means we won't be overloading intake pipeline
-        // with random events, no need to make extra checks here
-        this.syncMetrics.broadcastEventReceived();
-        final PlatformEvent platformEvent = new PlatformEvent(gossipEvent, EventOrigin.GOSSIP);
-        eventHandler.accept(platformEvent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // UTILITY METHODS
-
     private void maybeBothSentSyncData() {
-
         if (state.mySyncData == null || state.remoteSyncData == null) {
             return;
         }
         final EventWindow remoteEventWindow = state.remoteSyncData.eventWindow();
-
         this.syncMetrics.eventWindow(state.mySyncData.eventWindow(), remoteEventWindow);
-
         this.sharedShadowgraphSynchronizer.reportSyncStatus(state.mySyncData.eventWindow(), remoteEventWindow, peerId);
-
-        final FallenBehindStatus behindStatus =
-                fallenBehindMonitor.check(state.mySyncData.eventWindow(), state.remoteSyncData.eventWindow(), peerId);
+        final FallenBehindStatus behindStatus = fallenBehindMonitor.check(state.mySyncData.eventWindow(), state.remoteSyncData.eventWindow(), peerId);
         if (behindStatus != FallenBehindStatus.NONE_FALLEN_BEHIND) {
             if (fallBehindRateLimiter.requestAndTrigger()) {
-                logger.info(
-                        LogMarker.RECONNECT.getMarker(),
-                        "{} local ev={} remote ev={}",
-                        behindStatus,
-                        state.mySyncData.eventWindow(),
-                        state.remoteSyncData.eventWindow());
+                logger.info(LogMarker.RECONNECT.getMarker(), "{} local ev={} remote ev={}", behindStatus, state.mySyncData.eventWindow(), state.remoteSyncData.eventWindow());
             }
             clearInternalState();
             if (behindStatus == FallenBehindStatus.OTHER_FALLEN_BEHIND) {
@@ -421,24 +235,19 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
                 this.syncMetrics.reportSyncPhase(peerId, SyncPhase.SELF_FALLEN_BEHIND);
                 sender.breakConversation();
             }
-
             return;
         }
-
         this.syncMetrics.reportSyncPhase(peerId, SyncPhase.EXCHANGING_TIPS);
-
         sendKnownTips();
     }
 
     private boolean tryFixSelfFallBehind(@NonNull final EventWindow remoteEventWindow) {
         try (final ReservedEventWindow latestShadowWindow = sharedShadowgraphSynchronizer.reserveEventWindow()) {
-            final FallenBehindStatus behindStatus =
-                    fallenBehindMonitor.check(latestShadowWindow.getEventWindow(), remoteEventWindow, peerId);
+            final FallenBehindStatus behindStatus = fallenBehindMonitor.check(latestShadowWindow.getEventWindow(), remoteEventWindow, peerId);
             if (behindStatus != FallenBehindStatus.SELF_FALLEN_BEHIND) {
                 // we seem to be ok after all, let's wait for another sync to happen
                 return true;
             }
-
             return false;
         }
     }
@@ -448,29 +257,22 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
         this.syncMetrics.reportSyncPhase(peerId, SyncPhase.EXCHANGING_WINDOWS);
         state.shadowWindow = sharedShadowgraphSynchronizer.reserveEventWindow();
         state.myTips = sharedShadowgraphSynchronizer.getTips();
-        final List<Hash> tipHashes =
-                state.myTips.stream().map(ShadowEvent::getBaseHash).collect(Collectors.toList());
+        final List<Hash> tipHashes = state.myTips.stream().map(ShadowEvent::getBaseHash).collect(Collectors.toList());
         state.mySyncData = new SyncData(state.shadowWindow.getEventWindow(), tipHashes, ignoreIncomingEvents);
         sender.sendSyncData(state.mySyncData);
         this.syncMetrics.outgoingSyncRequestSent();
-
         maybeBothSentSyncData();
     }
 
     private void sendKnownTips() {
-
         // process the hashes received
         final List<ShadowEvent> theirTips = sharedShadowgraphSynchronizer.shadows(state.remoteSyncData.tipHashes());
-
         // For each tip they send us, determine if we have that event.
         // For each tip, send true if we have the event and false if we don't.
         final List<Boolean> theirTipsIHave = getTheirTipsIHave(theirTips);
-
         // Add their tips to the set of events they are known to have
         theirTips.stream().filter(Objects::nonNull).forEach(state.eventsTheyHave::add);
-
         state.peerStillSendingEvents = true;
-
         sender.sendTips(theirTipsIHave);
     }
 
@@ -508,11 +310,7 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
      */
     private boolean isSyncCooldownComplete() {
         final Duration elapsed = Duration.between(state.lastSyncFinishedTime, this.time.now());
-        return isGreaterThanOrEqualTo(
-                elapsed,
-                isBroadcastRunning()
-                        ? broadcastConfig.rpcSleepAfterSyncWhileBroadcasting()
-                        : syncConfig.rpcSleepAfterSync());
+        return isGreaterThanOrEqualTo(elapsed, isBroadcastRunning() ? broadcastConfig.rpcSleepAfterSyncWhileBroadcasting() : syncConfig.rpcSleepAfterSync());
     }
 
     /**
@@ -536,10 +334,6 @@ public class RpcPeerHandler implements GossipRpcReceiverHandler {
      * @return should broadcast be active
      */
     private boolean isBroadcastRunning() {
-
-        return broadcastConfig.enableBroadcast()
-                && !state.peerIsBehind
-                && state.lastSyncFinishedTime != Instant.MIN
-                && !communicationOverload;
+        return broadcastConfig.enableBroadcast() && !state.peerIsBehind && state.lastSyncFinishedTime != Instant.MIN && !communicationOverload;
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.has.hbarallowance;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -24,54 +23,38 @@ import javax.inject.Singleton;
 @Singleton
 public class HbarAllowanceTranslator extends AbstractCallTranslator<HasCallAttempt> {
 
-    /** Selector for hbarAllowance(address) method. */
-    public static final SystemContractMethod HBAR_ALLOWANCE_PROXY = SystemContractMethod.declare(
-                    "hbarAllowance(address)", ReturnTypes.RESPONSE_CODE_INT256)
-            .withVia(CallVia.PROXY)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.ALLOWANCE);
+    /**
+     * Selector for hbarAllowance(address) method.
+     */
+    public static final SystemContractMethod HBAR_ALLOWANCE_PROXY = SystemContractMethod.declare("hbarAllowance(address)", ReturnTypes.RESPONSE_CODE_INT256).withVia(CallVia.PROXY).withModifier(Modifier.VIEW).withCategories(Category.ALLOWANCE);
 
-    /** Selector for hbarAllowance(address,address) method. */
-    public static final SystemContractMethod HBAR_ALLOWANCE = SystemContractMethod.declare(
-                    "hbarAllowance(address,address)", ReturnTypes.RESPONSE_CODE_INT256)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.ALLOWANCE);
+    /**
+     * Selector for hbarAllowance(address,address) method.
+     */
+    public static final SystemContractMethod HBAR_ALLOWANCE = SystemContractMethod.declare("hbarAllowance(address,address)", ReturnTypes.RESPONSE_CODE_INT256).withModifier(Modifier.VIEW).withCategories(Category.ALLOWANCE);
 
     @Inject
-    public HbarAllowanceTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public HbarAllowanceTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HAS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(HBAR_ALLOWANCE, HBAR_ALLOWANCE_PROXY);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(HBAR_ALLOWANCE, HBAR_ALLOWANCE_PROXY);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HasCallAttempt attempt) {
-        requireNonNull(attempt);
-        if (attempt.isSelector(HBAR_ALLOWANCE)) {
-            return decodeAllowance(attempt);
-        } else if (attempt.isSelector(HBAR_ALLOWANCE_PROXY)) {
-            return decodeAllowanceProxy(attempt);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     private Call decodeAllowance(@NonNull final HasCallAttempt attempt) {
         requireNonNull(attempt);
         final var call = HBAR_ALLOWANCE.decodeCall(attempt.inputBytes());
-
         var owner = attempt.addressIdConverter().convert(call.get(0));
         var spender = attempt.addressIdConverter().convert(call.get(1));
         return new HbarAllowanceCall(attempt, owner, spender);

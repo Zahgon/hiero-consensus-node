@@ -8,23 +8,11 @@ import java.time.Instant;
  */
 public final class OSClockSourceSpeedCheck {
 
-    private OSClockSourceSpeedCheck() {}
+    private OSClockSourceSpeedCheck() {
+    }
 
-    /**
-     * Get the speed of the {@link Instant#now()} operation by counting the number of calls achieved in 1 second.
-     *
-     * @return the clock source speed
-     */
     public static Report execute() {
-        int numCalls = 0;
-
-        // count the number of calls achieved in 1 second
-        final Instant deadline = Instant.now().plusSeconds(1);
-        while (Instant.now().compareTo(deadline) < 0) {
-            numCalls++;
-        }
-
-        return new Report(numCalls);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -37,11 +25,8 @@ public final class OSClockSourceSpeedCheck {
 
         private static final String NAME = "Clock Source Speed Check";
 
-        /**
-         * @return the name of the check this report applies to
-         */
         public static String name() {
-            return NAME;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -11,6 +11,7 @@ import java.util.function.Predicate;
  * @param <E> The type of element held in the queue.
  */
 public interface WritableQueueState<E> extends ReadableQueueState<E> {
+
     /**
      * Adds the given element to the end of the queue.
      *
@@ -18,14 +19,9 @@ public interface WritableQueueState<E> extends ReadableQueueState<E> {
      */
     void add(@NonNull E element);
 
-    /**
-     * Retrieves and removes the element at the head of the queue, or returns null if the queue is empty.
-     *
-     * @return The element at the head of the queue, or null if the queue is empty.
-     */
     @Nullable
     default E poll() {
-        return removeIf(e -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

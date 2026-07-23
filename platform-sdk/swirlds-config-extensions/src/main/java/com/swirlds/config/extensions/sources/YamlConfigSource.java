@@ -2,7 +2,6 @@
 package com.swirlds.config.extensions.sources;
 
 import static java.util.Objects.requireNonNull;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
@@ -94,9 +93,7 @@ public class YamlConfigSource implements ConfigSource {
         this.properties = new HashMap<>();
         this.listProperties = new HashMap<>();
         this.ordinal = ordinal;
-
-        try (final InputStream resource =
-                Thread.currentThread().getContextClassLoader().getResourceAsStream(fileName)) {
+        try (final InputStream resource = Thread.currentThread().getContextClassLoader().getResourceAsStream(fileName)) {
             if (resource == null) {
                 throw new UncheckedIOException(new IOException("Resource not found: " + fileName));
             }
@@ -127,12 +124,10 @@ public class YamlConfigSource implements ConfigSource {
         this.properties = new HashMap<>();
         this.listProperties = new HashMap<>();
         this.ordinal = ordinal;
-
         if (!Files.exists(filePath)) {
             logger.warn("File {} does not exist, no properties will be loaded", filePath);
             return;
         }
-
         try (final InputStream resource = Files.newInputStream(filePath)) {
             processYamlFile(resource);
         } catch (final IOException e) {
@@ -143,31 +138,23 @@ public class YamlConfigSource implements ConfigSource {
     private void processYamlFile(@NonNull final InputStream resource) throws IOException {
         Objects.requireNonNull(resource, "resource must not be null");
         final JsonNode rootNode = YAML_MAPPER.readTree(resource);
-
         if (!rootNode.isObject()) {
             throw new IllegalArgumentException("Root YAML node must be an object");
         }
-
         // Process first level (config sections)
         rootNode.fields().forEachRemaining(configEntry -> {
             final String configName = configEntry.getKey();
             final JsonNode configNode = configEntry.getValue();
-
             if (!configNode.isObject()) {
                 throw new IllegalArgumentException("Config section '" + configName + "' must be an object");
             }
-
             // Process second level (properties)
             configNode.fields().forEachRemaining(propertyEntry -> {
                 final String propertyName = configName + "." + propertyEntry.getKey();
                 final JsonNode propertyValue = propertyEntry.getValue();
-
                 if (propertyValue.isArray()) {
                     // Handle array values
-                    List<String> values = StreamSupport.stream(
-                                    Spliterators.spliteratorUnknownSize(propertyValue.elements(), 0), false)
-                            .map(this::toValueString)
-                            .toList();
+                    List<String> values = StreamSupport.stream(Spliterators.spliteratorUnknownSize(propertyValue.elements(), 0), false).map(this::toValueString).toList();
                     listProperties.put(propertyName, values);
                 } else {
                     // Handle single values and objects (stored as raw JSON string)
@@ -186,46 +173,31 @@ public class YamlConfigSource implements ConfigSource {
         return node.toString();
     }
 
-    /** {@inheritDoc} */
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        return Stream.concat(properties.keySet().stream(), listProperties.keySet().stream())
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Nullable
     @Override
     public String getValue(@NonNull final String propertyName) throws NoSuchElementException {
-        requireNonNull(propertyName, "propertyName must not be null");
-        if (isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is a list property");
-        }
-        return properties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        requireNonNull(propertyName, "propertyName must not be null");
-        return listProperties.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        requireNonNull(propertyName, "propertyName must not be null");
-        if (!isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is not a list property");
-        }
-        return listProperties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public int getOrdinal() {
-        return ordinal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

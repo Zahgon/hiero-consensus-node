@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.internal.BufferedBlock;
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.node.base.Timestamp;
@@ -48,8 +47,11 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class BlockBufferService {
+
     private static final Logger logger = LogManager.getLogger(BlockBufferService.class);
+
     private static final Duration DEFAULT_WORKER_INTERVAL = Duration.ofSeconds(1);
+
     private static final int DEFAULT_BUFFER_SIZE = 150;
 
     /**
@@ -73,56 +75,68 @@ public class BlockBufferService {
      * newer than the blocks processed by this consensus node.
      */
     private final AtomicLong highestAckedBlockNumber = new AtomicLong(Long.MIN_VALUE);
+
     /**
      * Guard to skip redundant concurrent persist operations. When a periodic persist and a freeze
      * persist overlap, the second one is skipped since the first is already writing the same data.
      */
     private final AtomicBoolean isPersistInProgress = new AtomicBoolean(false);
+
     /**
      * Executor that is used to schedule buffer pruning and triggering backpressure if needed.
      */
     private ScheduledExecutorService execSvc;
+
     /**
      * Global CompletableFuture reference that is used to apply backpressure via {@link #ensureNewBlocksPermitted()}. If
      * the completed future has a value of {@code true}, then it means that the buffer is no longer saturated and no
      * blocking/backpressure is needed. If the value is {@code false} then it means this future was completed but
      * another one took its place and backpressure is still enabled.
      */
-    private final AtomicReference<CompletableFuture<Boolean>> backpressureCompletableFutureRef =
-            new AtomicReference<>();
-    /** Guards access to {@link #acknowledgementFutures}. */
+    private final AtomicReference<CompletableFuture<Boolean>> backpressureCompletableFutureRef = new AtomicReference<>();
+
+    /**
+     * Guards access to {@link #acknowledgementFutures}.
+     */
     private final Object acknowledgementFuturesLock = new Object();
 
     /**
      * Futures waiting for the acknowledgement watermark to reach a given block number.
      */
     private final NavigableMap<Long, List<CompletableFuture<Void>>> acknowledgementFutures = new TreeMap<>();
+
     /**
      * The most recent produced block number (i.e. the last block to be opened). A value of -1 indicates that no blocks
      * have been open/produced yet.
      */
     private final AtomicLong lastProducedBlockNumber = new AtomicLong(-1);
+
     /**
      * Mechanism to retrieve configuration properties related to block-node communication.
      */
     private final ConfigProvider configProvider;
+
     /**
      * Metrics API for block stream-specific metrics.
      */
     private final BlockStreamMetrics blockStreamMetrics;
+
     /**
      * The most recent buffer pruning result.
      */
     private final AtomicReference<PruneResult> lastPruningResultRef = new AtomicReference<>(PruneResult.NIL);
+
     /**
      * Flag indicating whether the buffer transitioned from fully saturated to not, but we are still waiting to reach
      * the recovery threshold.
      */
     private boolean awaitingRecovery = false;
+
     /**
      * Utility for managing reading and writing block buffer to disk.
      */
     private final BlockBufferIO bufferIO;
+
     /**
      * Flag indicating if the buffer service has been started.
      */
@@ -135,8 +149,7 @@ public class BlockBufferService {
      * @param blockStreamMetrics metrics factory for monitoring block streaming
      */
     @Inject
-    public BlockBufferService(
-            @NonNull final ConfigProvider configProvider, @NonNull final BlockStreamMetrics blockStreamMetrics) {
+    public BlockBufferService(@NonNull final ConfigProvider configProvider, @NonNull final BlockStreamMetrics blockStreamMetrics) {
         this.configProvider = configProvider;
         this.blockStreamMetrics = blockStreamMetrics;
         this.bufferIO = new BlockBufferIO(bufferConfig().bufferDirectory(), maxReadDepth());
@@ -145,14 +158,16 @@ public class BlockBufferService {
     /**
      * @return the current {@link BlockStreamConfig} instance
      */
-    private @NonNull BlockStreamConfig bsConfig() {
+    @NonNull
+    private BlockStreamConfig bsConfig() {
         return configProvider.getConfiguration().getConfigData(BlockStreamConfig.class);
     }
 
     /**
      * @return the current {@link BlockBufferConfig} instance
      */
-    private @NonNull BlockBufferConfig bufferConfig() {
+    @NonNull
+    private BlockBufferConfig bufferConfig() {
         return configProvider.getConfiguration().getConfigData(BlockBufferConfig.class);
     }
 
@@ -164,67 +179,17 @@ public class BlockBufferService {
         return bsConfig().streamMode() == StreamMode.BLOCKS && isGrpcStreamingEnabled();
     }
 
-    /**
-     * @return the most recent block buffer check result, else null if a check hasn't been performed yet
-     */
-    public @Nullable BlockBufferStatus latestBufferStatus() {
-        final PruneResult latestResult = lastPruningResultRef.get();
-
-        if (latestResult == null) {
-            return null;
-        }
-
-        final boolean isActionStage = latestResult.saturationPercent >= actionStageThreshold();
-        return new BlockBufferStatus(latestResult.timestamp, latestResult.saturationPercent, isActionStage);
+    @Nullable
+    public BlockBufferStatus latestBufferStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If block streaming is enabled, then this method will attempt to load the latest buffer from disk and start the
-     * background worker thread. Calling this method multiple times on the same instance will do nothing.
-     */
     public void start() {
-        if (!isGrpcStreamingEnabled() || !isStarted.compareAndSet(false, true)) {
-            return;
-        }
-
-        // Initialize buffer and start worker thread if streaming is enabled
-        loadBufferFromDisk();
-
-        execSvc = Executors.newSingleThreadScheduledExecutor();
-        scheduleNextWorkerTask();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Shuts down the block buffer service and its associated resources.
-     * This terminates the executor service.
-     */
     public void shutdown() {
-        if (!isStarted.compareAndSet(true, false)) {
-            // buffer already shutdown
-            return;
-        }
-
-        logger.info("Shutting down block buffer service...");
-
-        // on shutdown, attempt to persist the buffer
-        persistBufferImpl();
-
-        // stop the background task from running
-        execSvc.shutdownNow();
-        // since the pruning task is no longer running, free up the buffer
-        blockBuffer.clear();
-        // if back pressure was enabled, disable it during shutdown
-        disableBackPressure();
-        // clear metadata
-        highestAckedBlockNumber.set(Long.MIN_VALUE);
-        lastProducedBlockNumber.set(-1);
-        earliestBlockNumber.set(Long.MIN_VALUE);
-        lastPruningResultRef.set(PruneResult.NIL);
-        awaitingRecovery = false;
-        completeAcknowledgementFuturesExceptionally(
-                new IllegalStateException("Block buffer service shut down before acknowledgement completed"));
-
-        logger.info("Block buffer service shutdown complete");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -269,150 +234,37 @@ public class BlockBufferService {
      * @return the max allowed depth of nested protobuf messages
      */
     private int maxReadDepth() {
-        return configProvider
-                .getConfiguration()
-                .getConfigData(BlockStreamConfig.class)
-                .maxReadDepth();
+        return configProvider.getConfiguration().getConfigData(BlockStreamConfig.class).maxReadDepth();
     }
 
-    /**
-     * Opens a new block for streaming with the given block number. Creates a new BlockState, adds it to the buffer,
-     * and notifies block nodes if streaming is enabled. This will also attempt to prune older blocks from the buffer.
-     *
-     * @param blockNumber the block number
-     * @throws IllegalArgumentException if the block number is negative
-     */
     public void openBlock(final long blockNumber) {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-        logger.debug("Opening block: {}", blockNumber);
-
-        if (blockNumber < 0) {
-            throw new IllegalArgumentException("Block number must be non-negative");
-        }
-
-        final BlockState existingBlock = blockBuffer.get(blockNumber);
-        if (existingBlock != null && existingBlock.isClosed()) {
-            logger.debug("Block {} is already open and its closed; ignoring open request", blockNumber);
-            return;
-        }
-
-        // Create a new block state
-        final BlockState blockState = new BlockState(blockNumber);
-        blockBuffer.put(blockNumber, blockState);
-        // update the earliest block number if this is the first block or lower than current earliest
-        earliestBlockNumber.updateAndGet(
-                current -> current == Long.MIN_VALUE ? blockNumber : Math.min(current, blockNumber));
-        lastProducedBlockNumber.updateAndGet(old -> Math.max(old, blockNumber));
-        blockStreamMetrics.recordLatestBlockOpened(blockNumber);
-        blockStreamMetrics.recordBlockOpened();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a new block item to the streaming queue for the specified block.
-     *
-     * @param blockNumber the block number to add the block item to
-     * @param blockItem the block item to add
-     * @throws IllegalStateException if no block is currently open
-     */
     public void addItem(final long blockNumber, @NonNull final BlockItem blockItem) {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-        requireNonNull(blockItem, "blockItem must not be null");
-        final BlockState blockState = getBlockState(blockNumber);
-        if (blockState == null || blockState.isClosed()) {
-            return;
-        }
-        blockStreamMetrics.recordBlockItemBytes(blockItem.protobufSize());
-        blockState.addItem(blockItem);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Closes the current block and marks it as complete.
-     * @param blockNumber the block number
-     * @throws IllegalStateException if no block is currently open
-     */
     public void closeBlock(final long blockNumber) {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-
-        final BlockState blockState = getBlockState(blockNumber);
-        if (blockState == null || blockState.isClosed()) {
-            return;
-        }
-        blockStreamMetrics.recordBlockClosed();
-        blockStreamMetrics.recordBlockItemsPerBlock(blockState.itemCount());
-        blockStreamMetrics.recordBlockBytes(blockState.sizeBytes());
-        blockState.closeBlock();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the block state for the given block number.
-     *
-     * @param blockNumber the block number
-     * @return the block state, or null if no block state exists for the given block number
-     */
-    public @Nullable BlockState getBlockState(final long blockNumber) {
-        final BlockState block = blockBuffer.get(blockNumber);
-
-        if (block == null && blockNumber <= lastProducedBlockNumber.get()) {
-            blockStreamMetrics.recordBlockMissing();
-        }
-
-        return block;
+    @Nullable
+    public BlockState getBlockState(final long blockNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves if the specified block has been marked as acknowledged.
-     *
-     * @param blockNumber the block to check
-     * @return true if the block has been acknowledged, else false
-     * @throws IllegalArgumentException if the specified block is not found
-     */
     public boolean isAcked(final long blockNumber) {
-        return highestAckedBlockNumber.get() >= blockNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a future that completes when all blocks up to and including the given block number have been acknowledged
-     * by a block node.
-     *
-     * @param blockNumber the block number to wait for
-     * @return a future that completes when the acknowledgement watermark reaches the block number
-     */
-    public @NonNull CompletableFuture<Void> acknowledgedThroughFuture(final long blockNumber) {
-        if (getHighestAckedBlockNumber() >= blockNumber) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        final var future = new CompletableFuture<Void>();
-        synchronized (acknowledgementFuturesLock) {
-            if (getHighestAckedBlockNumber() >= blockNumber) {
-                return CompletableFuture.completedFuture(null);
-            }
-            acknowledgementFutures
-                    .computeIfAbsent(blockNumber, ignore -> new ArrayList<>())
-                    .add(future);
-        }
-        return future;
+    @NonNull
+    public CompletableFuture<Void> acknowledgedThroughFuture(final long blockNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Marks all blocks up to and including the specified block as being acknowledged by any Block Node.
-     *
-     * @param blockNumber the block number to mark acknowledged up to and including
-     */
     public void setLatestAcknowledgedBlock(final long blockNumber) {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-
-        final long highestBlock = highestAckedBlockNumber.updateAndGet(current -> Math.max(current, blockNumber));
-        blockStreamMetrics.recordLatestBlockAcked(highestBlock);
-        completeAcknowledgementFutures(highestBlock);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void completeAcknowledgementFutures(final long highestBlock) {
@@ -435,61 +287,20 @@ public class BlockBufferService {
         futuresToComplete.forEach(future -> future.completeExceptionally(cause));
     }
 
-    /**
-     * Gets the current block number.
-     *
-     * @return the current block number or -1 if no blocks have been opened yet
-     */
     public long getLastBlockNumberProduced() {
-        return lastProducedBlockNumber.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the highest acked block number in the buffer.
-     * This is the highest block number that has been acknowledged.
-     * @return the highest acked block number or -1 if the buffer is empty
-     */
     public long getHighestAckedBlockNumber() {
-        return highestAckedBlockNumber.get() == Long.MIN_VALUE ? -1 : highestAckedBlockNumber.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the earliest available block number in the buffer.
-     * This is the lowest block number currently in the buffer.
-     * @return the earliest available block number or -1 if the buffer is empty
-     */
     public long getEarliestAvailableBlockNumber() {
-        return earliestBlockNumber.get() == Long.MIN_VALUE ? -1 : earliestBlockNumber.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Ensures that there is enough capacity in the block buffer to permit a new block being created. If there is not
-     * enough capacity - i.e. the buffer is saturated - then this method will block until there is enough capacity.
-     */
     public void ensureNewBlocksPermitted() {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-
-        final CompletableFuture<Boolean> cf = backpressureCompletableFutureRef.get();
-        if (cf != null && !cf.isDone()) {
-            try {
-                logger.error("!!! Block buffer is saturated; blocking thread until buffer is no longer saturated");
-                final long startMs = System.currentTimeMillis();
-                final boolean bufferAvailable = cf.get(); // this will block until the future is completed
-                final long durationMs = System.currentTimeMillis() - startMs;
-                logger.warn("Thread was blocked for {}ms waiting for block buffer to free space", durationMs);
-
-                if (!bufferAvailable) {
-                    logger.warn("Block buffer still not available to accept new blocks; reentering wait...");
-                    ensureNewBlocksPermitted();
-                }
-            } catch (final InterruptedException e) {
-                Thread.currentThread().interrupt();
-            } catch (final Exception e) {
-                logger.warn("Failed to wait for block buffer to be available", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -499,7 +310,6 @@ public class BlockBufferService {
         if (!bufferConfig().isBufferPersistenceEnabled()) {
             return;
         }
-
         final List<BufferedBlock> blocks;
         try {
             blocks = bufferIO.read();
@@ -507,51 +317,32 @@ public class BlockBufferService {
             logger.error("Failed to read block buffer from disk!", e);
             return;
         }
-
         if (blocks.isEmpty()) {
             logger.info("Block buffer will not be repopulated (reason: no blocks found on disk)");
             return;
         }
-
         logger.info("Block buffer is being restored from disk (blocksRead: {})", blocks.size());
-
         for (final BufferedBlock bufferedBlock : blocks) {
             final BlockState block = new BlockState(bufferedBlock.blockNumber());
             bufferedBlock.block().items().forEach(block::addItem);
-
             final Timestamp closedTimestamp = bufferedBlock.closedTimestamp();
             final Instant closedInstant = Instant.ofEpochSecond(closedTimestamp.seconds(), closedTimestamp.nanos());
             final Timestamp openedTimestamp = bufferedBlock.openedTimestamp();
             final Instant openedInstant = Instant.ofEpochSecond(openedTimestamp.seconds(), openedTimestamp.nanos());
-            logger.debug(
-                    "Reconstructed block {} from disk and closed at {}", bufferedBlock.blockNumber(), closedInstant);
+            logger.debug("Reconstructed block {} from disk and closed at {}", bufferedBlock.blockNumber(), closedInstant);
             block.closeBlock(closedInstant);
             block.setOpenedTimestamp(openedInstant);
-
             if (bufferedBlock.isAcknowledged()) {
                 setLatestAcknowledgedBlock(bufferedBlock.blockNumber());
             }
-
             if (blockBuffer.putIfAbsent(bufferedBlock.blockNumber(), block) != null) {
-                logger.debug(
-                        "Block {} was read from disk but it was already in the buffer; ignoring block from disk",
-                        bufferedBlock.blockNumber());
+                logger.debug("Block {} was read from disk but it was already in the buffer; ignoring block from disk", bufferedBlock.blockNumber());
             }
         }
     }
 
-    /**
-     * If block buffer persistence is enabled, then all blocks that are closed at the time of invocation will be
-     * persisted to disk. These persisted blocks can be loaded upon startup to recover the buffer.
-     *
-     * @see BlockBufferIO
-     */
     public void persistBuffer() {
-        if (!isGrpcStreamingEnabled() || !isStarted.get()) {
-            return;
-        }
-
-        persistBufferImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -564,24 +355,17 @@ public class BlockBufferService {
         if (!bufferConfig().isBufferPersistenceEnabled()) {
             return;
         }
-
         if (!isPersistInProgress.compareAndSet(false, true)) {
             logger.debug("Persistence request skipped; another persist is already in progress");
             return;
         }
-
         try {
             // collect all closed blocks which are not acked yet
-            final List<BlockState> blocksToPersist = blockBuffer.values().stream()
-                    .filter(BlockState::isClosed)
-                    .filter(blockState -> blockState.blockNumber() > highestAckedBlockNumber.get())
-                    .toList();
-
+            final List<BlockState> blocksToPersist = blockBuffer.values().stream().filter(BlockState::isClosed).filter(blockState -> blockState.blockNumber() > highestAckedBlockNumber.get()).toList();
             if (blocksToPersist.isEmpty()) {
                 logger.info("No unacked blocks in the buffer to persist");
                 return;
             }
-
             bufferIO.write(blocksToPersist, highestAckedBlockNumber.get());
             logger.info("Block buffer persisted to disk (blocksWritten: {})", blocksToPersist.size());
         } catch (final RuntimeException | IOException e) {
@@ -596,7 +380,8 @@ public class BlockBufferService {
      * until the buffer size is within the configured limit. Also computes saturation based on the number of
      * unacknowledged blocks.
      */
-    private @NonNull PruneResult pruneBuffer() {
+    @NonNull
+    private PruneResult pruneBuffer() {
         final long highestBlockAcked = highestAckedBlockNumber.get();
         final int maxBufferSize = maxBufferedBlocks();
         int numPruned = 0;
@@ -605,23 +390,21 @@ public class BlockBufferService {
         int numInProgress = 0;
         long newEarliestBlock = Long.MAX_VALUE;
         long newLatestBlock = Long.MIN_VALUE;
-
         // Create a sorted snapshot of keys so the pruning order is oldest-first
         final List<Long> orderedBuffer = new ArrayList<>(blockBuffer.keySet());
-        Collections.sort(orderedBuffer); // ascending (oldest first)
-
+        // ascending (oldest first)
+        Collections.sort(orderedBuffer);
         int size = blockBuffer.size();
         for (final long blockNumber : orderedBuffer) {
             final BlockState block = blockBuffer.get(blockNumber);
             ++numChecked;
-
             if (block.closedTimestamp() == null) {
                 ++numInProgress;
                 newEarliestBlock = Math.min(newEarliestBlock, blockNumber);
                 newLatestBlock = Math.max(newLatestBlock, blockNumber);
-                continue; // the block is not finished yet, so skip checking it
+                // the block is not finished yet, so skip checking it
+                continue;
             }
-
             final boolean shouldPrune;
             if (!isBackpressureEnabled()) {
                 // If backpressure is disabled, remove blocks based solely on the maximum buffer size
@@ -630,7 +413,6 @@ public class BlockBufferService {
                 // If backpressure is enabled, only prune acknowledged blocks when over capacity
                 shouldPrune = (size > maxBufferSize && blockNumber <= highestBlockAcked);
             }
-
             if (shouldPrune) {
                 blockBuffer.remove(blockNumber);
                 ++numPruned;
@@ -645,53 +427,44 @@ public class BlockBufferService {
                 newLatestBlock = Math.max(newLatestBlock, blockNumber);
             }
         }
-
         // update the earliest block number after pruning
         newEarliestBlock = newEarliestBlock == Long.MAX_VALUE ? Long.MIN_VALUE : newEarliestBlock;
         newLatestBlock = newLatestBlock == Long.MIN_VALUE ? -1 : newLatestBlock;
         earliestBlockNumber.set(newEarliestBlock);
-
         blockStreamMetrics.recordNumberOfBlocksPruned(numPruned);
         blockStreamMetrics.recordBufferOldestBlock(newEarliestBlock == Long.MIN_VALUE ? -1 : newEarliestBlock);
         blockStreamMetrics.recordBufferNewestBlock(newLatestBlock);
-
-        return new PruneResult(
-                Instant.now(),
-                maxBufferSize,
-                numChecked,
-                numInProgress,
-                numPendingAck,
-                numPruned,
-                newEarliestBlock,
-                newLatestBlock);
+        return new PruneResult(Instant.now(), maxBufferSize, numChecked, numInProgress, numPendingAck, numPruned, newEarliestBlock, newLatestBlock);
     }
 
     /**
      * Simple class that contains information related to the outcome of the buffer pruning.
      */
     static class PruneResult {
+
         static final PruneResult NIL = new PruneResult(Instant.MIN, 0, 0, 0, 0, 0, 0, 0);
 
         final Instant timestamp;
+
         final long idealMaxBufferSize;
+
         final int numBlocksInProgress;
+
         final int numBlocksChecked;
+
         final int numBlocksPendingAck;
+
         final int numBlocksPruned;
+
         final long oldestBlockNumber;
+
         final long newestBlockNumber;
+
         final double saturationPercent;
+
         final boolean isSaturated;
 
-        PruneResult(
-                final Instant timestamp,
-                final long idealMaxBufferSize,
-                final int numBlocksChecked,
-                final int numBlocksInProgress,
-                final int numBlocksPendingAck,
-                final int numBlocksPruned,
-                final long oldestBlockNumber,
-                final long newestBlockNumber) {
+        PruneResult(final Instant timestamp, final long idealMaxBufferSize, final int numBlocksChecked, final int numBlocksInProgress, final int numBlocksPendingAck, final int numBlocksPruned, final long oldestBlockNumber, final long newestBlockNumber) {
             this.timestamp = timestamp;
             this.idealMaxBufferSize = idealMaxBufferSize;
             this.numBlocksChecked = numBlocksChecked;
@@ -700,30 +473,19 @@ public class BlockBufferService {
             this.numBlocksPruned = numBlocksPruned;
             this.oldestBlockNumber = oldestBlockNumber;
             this.newestBlockNumber = newestBlockNumber;
-
             isSaturated = idealMaxBufferSize != 0 && numBlocksPendingAck >= idealMaxBufferSize;
-
             if (idealMaxBufferSize == 0) {
                 saturationPercent = 0D;
             } else {
                 final BigDecimal size = BigDecimal.valueOf(idealMaxBufferSize);
                 final BigDecimal pending = BigDecimal.valueOf(numBlocksPendingAck);
-                saturationPercent = pending.divide(size, 6, RoundingMode.HALF_EVEN)
-                        .multiply(BigDecimal.valueOf(100))
-                        .doubleValue();
+                saturationPercent = pending.divide(size, 6, RoundingMode.HALF_EVEN).multiply(BigDecimal.valueOf(100)).doubleValue();
             }
         }
 
         @Override
         public String toString() {
-            return "PruneResult{" + "timestamp=" + timestamp + ", idealMaxBufferSize="
-                    + idealMaxBufferSize + ", numBlocksChecked="
-                    + numBlocksChecked + ", numBlocksPendingAck="
-                    + numBlocksPendingAck + ", numBlocksInProgress="
-                    + numBlocksInProgress + ", numBlocksPruned="
-                    + numBlocksPruned + ", saturationPercent="
-                    + saturationPercent + ", isSaturated="
-                    + isSaturated + '}';
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -737,27 +499,14 @@ public class BlockBufferService {
         if (!isGrpcStreamingEnabled()) {
             return;
         }
-
         final PruneResult pruningResult = pruneBuffer();
         final PruneResult previousPruneResult = lastPruningResultRef.getAndSet(pruningResult);
-
         // create a list of ranges of contiguous blocks in the buffer
         if (logger.isDebugEnabled()) {
-            logger.debug(
-                    "Block buffer status: idealMaxBufferSize: {}, blocksChecked: {}, blocksInProgress: {}, blocksPruned: {}, blocksPendingAck: {}, blockRange: {}, saturation: {}%",
-                    pruningResult.idealMaxBufferSize,
-                    pruningResult.numBlocksChecked,
-                    pruningResult.numBlocksInProgress,
-                    pruningResult.numBlocksPruned,
-                    pruningResult.numBlocksPendingAck,
-                    getContiguousRangesAsString(new ArrayList<>(blockBuffer.keySet())),
-                    pruningResult.saturationPercent);
+            logger.debug("Block buffer status: idealMaxBufferSize: {}, blocksChecked: {}, blocksInProgress: {}, blocksPruned: {}, blocksPendingAck: {}, blockRange: {}, saturation: {}%", pruningResult.idealMaxBufferSize, pruningResult.numBlocksChecked, pruningResult.numBlocksInProgress, pruningResult.numBlocksPruned, pruningResult.numBlocksPendingAck, getContiguousRangesAsString(new ArrayList<>(blockBuffer.keySet())), pruningResult.saturationPercent);
         }
-
         blockStreamMetrics.recordBufferSaturation(pruningResult.saturationPercent);
-
         final double actionStageThreshold = actionStageThreshold();
-
         if (previousPruneResult.saturationPercent < actionStageThreshold) {
             if (pruningResult.isSaturated) {
                 /*
@@ -843,7 +592,6 @@ public class BlockBufferService {
                 }
             }
         }
-
         if (awaitingRecovery && !pruningResult.isSaturated) {
             disableBackPressureIfRecovered(pruningResult);
         }
@@ -862,21 +610,14 @@ public class BlockBufferService {
             return;
         }
         final double recoveryThreshold = recoveryThreshold();
-
         if (latestPruneResult.saturationPercent > recoveryThreshold) {
             // there is not enough of the buffer reclaimed/available yet... do not disable back pressure
             awaitingRecovery = true;
-            logger.debug(
-                    "Attempted to disable back pressure, but buffer saturation is not less than or equal to recovery threshold (saturation: {}%, recoveryThreshold: {}%)",
-                    latestPruneResult.saturationPercent, recoveryThreshold);
+            logger.debug("Attempted to disable back pressure, but buffer saturation is not less than or equal to recovery threshold (saturation: {}%, recoveryThreshold: {}%)", latestPruneResult.saturationPercent, recoveryThreshold);
             return;
         }
-
         awaitingRecovery = false;
-        logger.debug(
-                "Buffer saturation is below or equal to the recovery threshold; back pressure will be disabled. (saturation: {}%, recoveryThreshold: {}%)",
-                latestPruneResult.saturationPercent, recoveryThreshold);
-
+        logger.debug("Buffer saturation is below or equal to the recovery threshold; back pressure will be disabled. (saturation: {}%, recoveryThreshold: {}%)", latestPruneResult.saturationPercent, recoveryThreshold);
         disableBackPressure();
     }
 
@@ -901,26 +642,15 @@ public class BlockBufferService {
         if (!isBackpressureEnabled()) {
             return;
         }
-
         CompletableFuture<Boolean> oldCf;
         CompletableFuture<Boolean> newCf;
-
         do {
             oldCf = backpressureCompletableFutureRef.get();
-
             if (oldCf == null || oldCf.isDone()) {
                 // If the existing future is null or is completed, we need to create a new one
                 newCf = new CompletableFuture<>();
                 blockStreamMetrics.recordBackPressureActive();
-
-                logger.warn(
-                        "Block buffer is saturated; backpressure is being enabled "
-                                + "(idealMaxBufferSize: {}, blocksChecked: {}, blocksPruned: {}, blocksPendingAck: {}, saturation: {}%)",
-                        latestPruneResult.idealMaxBufferSize,
-                        latestPruneResult.numBlocksChecked,
-                        latestPruneResult.numBlocksPruned,
-                        latestPruneResult.numBlocksPendingAck,
-                        latestPruneResult.saturationPercent);
+                logger.warn("Block buffer is saturated; backpressure is being enabled " + "(idealMaxBufferSize: {}, blocksChecked: {}, blocksPruned: {}, blocksPendingAck: {}, saturation: {}%)", latestPruneResult.idealMaxBufferSize, latestPruneResult.numBlocksChecked, latestPruneResult.numBlocksPruned, latestPruneResult.numBlocksPendingAck, latestPruneResult.saturationPercent);
             } else {
                 // If the existing future is not null and not completed, re-use it
                 newCf = oldCf;
@@ -937,7 +667,6 @@ public class BlockBufferService {
         if (!isGrpcStreamingEnabled()) {
             return;
         }
-
         final Duration interval = workerTaskInterval();
         execSvc.schedule(new BufferWorkerTask(), interval.toMillis(), TimeUnit.MILLISECONDS);
     }
@@ -949,18 +678,7 @@ public class BlockBufferService {
 
         @Override
         public void run() {
-            if (!isStarted.get()) {
-                logger.debug("Buffer service shutdown; aborting worker task");
-                return;
-            }
-
-            try {
-                checkBuffer();
-            } catch (final RuntimeException e) {
-                logger.warn("Periodic buffer worker task failed", e);
-            } finally {
-                scheduleNextWorkerTask();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -976,15 +694,12 @@ public class BlockBufferService {
     private static String getContiguousRangesAsString(final List<Long> blockNumbers) {
         // Sort the block numbers
         Collections.sort(blockNumbers);
-
         if (blockNumbers.isEmpty()) {
             return "[]";
         }
-
         final List<String> ranges = new ArrayList<>();
         long start = blockNumbers.getFirst();
         long prev = start;
-
         for (int i = 1; i < blockNumbers.size(); i++) {
             final long current = blockNumbers.get(i);
             if (current != prev + 1) {
@@ -996,7 +711,6 @@ public class BlockBufferService {
         }
         // Add last range
         ranges.add(formatRange(start, prev));
-
         return "[" + String.join(",", ranges) + "]";
     }
 

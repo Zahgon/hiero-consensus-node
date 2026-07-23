@@ -27,12 +27,6 @@ public record Marker(@NonNull String name, @Nullable Marker previous) {
 
     @NonNull
     public List<String> getAllMarkerNames() {
-        if (previous != null) {
-            final List<String> result = new ArrayList<>(previous.getAllMarkerNames());
-            result.add(name);
-            return Collections.unmodifiableList(result);
-        } else {
-            return List.of(name);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

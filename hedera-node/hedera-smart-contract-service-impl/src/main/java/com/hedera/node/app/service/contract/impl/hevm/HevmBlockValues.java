@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.hevm;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.node.app.spi.records.BlockRecordInfo;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -17,16 +16,11 @@ import org.hyperledger.besu.evm.frame.BlockValues;
  * @param blockTime the block time
  */
 public record HevmBlockValues(long gasLimit, long blockNo, @NonNull Timestamp blockTime) implements BlockValues {
+
     private static final Optional<Wei> ZERO_BASE_FEE = Optional.of(Wei.ZERO);
 
-    /**
-     * @param blockRecordInfo the block record info
-     * @param gasLimit the effective gas limit
-     * @return the hedera evm block values
-     */
     public static HevmBlockValues from(@NonNull final BlockRecordInfo blockRecordInfo, final long gasLimit) {
-        requireNonNull(blockRecordInfo);
-        return new HevmBlockValues(gasLimit, blockRecordInfo.blockNo(), blockRecordInfo.blockTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -40,26 +34,26 @@ public record HevmBlockValues(long gasLimit, long blockNo, @NonNull Timestamp bl
 
     @Override
     public long getGasLimit() {
-        return gasLimit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getTimestamp() {
-        return blockTime.seconds();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Wei> getBaseFee() {
-        return ZERO_BASE_FEE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Bytes getDifficultyBytes() {
-        return Bytes.EMPTY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumber() {
-        return blockNo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

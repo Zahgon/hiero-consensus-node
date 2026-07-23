@@ -21,6 +21,7 @@ import java.util.stream.Stream;
  * @param <T> the type of the IndexedObject in the list
  */
 public class ImmutableIndexedObjectListUsingArray<T extends IndexedObject> implements ImmutableIndexedObjectList<T> {
+
     /**
      * Offset to subtract from self-reported index to get an object's position in the data array (if
      * present).
@@ -38,26 +39,25 @@ public class ImmutableIndexedObjectListUsingArray<T extends IndexedObject> imple
      */
     private final T[] dataArray;
 
-    /** Size of this list. Equal to the number of non-null elements in the data array. */
+    /**
+     * Size of this list. Equal to the number of non-null elements in the data array.
+     */
     private final int size;
 
-    /** Creates a new ImmutableIndexedObjectList from an existing list of objects. */
-    public ImmutableIndexedObjectListUsingArray(
-            @NonNull final Function<Integer, T[]> arrProvider, @NonNull final List<T> objects) {
+    /**
+     * Creates a new ImmutableIndexedObjectList from an existing list of objects.
+     */
+    public ImmutableIndexedObjectListUsingArray(@NonNull final Function<Integer, T[]> arrProvider, @NonNull final List<T> objects) {
         Objects.requireNonNull(arrProvider);
         Objects.requireNonNull(objects);
-
         this.arrayProvider = arrProvider;
-
         final List<T> nonNullObjects = new ArrayList<>();
         for (final T object : objects) {
             if (object != null) {
                 nonNullObjects.add(object);
             }
         }
-
         size = nonNullObjects.size();
-
         if (size == 0) {
             firstIndexOffset = 0;
             dataArray = null;
@@ -69,7 +69,6 @@ public class ImmutableIndexedObjectListUsingArray<T extends IndexedObject> imple
             firstIndexOffset = firstObject.getIndex();
             final int lastIndex = nonNullObjects.get(nonNullObjects.size() - 1).getIndex();
             final int range = lastIndex - firstIndexOffset + 1;
-
             // Create a sufficiently large data array and place the nonNullObjects in the correct
             // positions
             dataArray = arrayProvider.apply(range);
@@ -79,79 +78,34 @@ public class ImmutableIndexedObjectListUsingArray<T extends IndexedObject> imple
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     public ImmutableIndexedObjectListUsingArray<T> withAddedObject(final T newObject) {
-        // Ignore null objects
-        if (newObject == null) {
-            return this;
-        }
-
-        if (isEmpty()) {
-            return new ImmutableIndexedObjectListUsingArray<>(arrayProvider, List.of(newObject));
-        }
-
-        // Create a temp array list with just non-null objects that belong to the new list
-        final List<T> newDataArray = new ArrayList<>(Arrays.asList(dataArray));
-        newDataArray.removeIf(next -> next == null || next.getIndex() == newObject.getIndex());
-        newDataArray.add(newObject);
-
-        return new ImmutableIndexedObjectListUsingArray<>(arrayProvider, newDataArray);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public ImmutableIndexedObjectListUsingArray<T> withDeletedObjects(@NonNull final Collection<T> objectsToDelete) {
-        // Share an immutable empty list
-        if (objectsToDelete.isEmpty() || isEmpty()) {
-            return this;
-        }
-
-        // Create a temp array list with just non-null objects that belong to the new list
-        final List<T> newDataArray = new ArrayList<>();
-        for (final T datum : dataArray) {
-            if (datum == null) {
-                continue;
-            }
-
-            if (objectsToDelete.contains(datum)) {
-                continue;
-            }
-
-            newDataArray.add(datum);
-        }
-
-        return new ImmutableIndexedObjectListUsingArray<>(arrayProvider, newDataArray);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public T getLast() {
-        return isEmpty() ? null : dataArray[dataArray.length - 1];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public T get(final int objectIndex) {
-        if (objectIndex < 0) {
-            throw new IndexOutOfBoundsException("Cannot use negative index " + objectIndex);
-        }
-        if (isEmpty()) {
-            return null;
-        }
-        final int offsetIndex = objectIndex - firstIndexOffset;
-        return (offsetIndex < 0 || offsetIndex >= dataArray.length) ? null : dataArray[offsetIndex];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public Stream<T> stream() {
-        return isEmpty() ? Stream.empty() : Arrays.stream(dataArray).filter(Objects::nonNull);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return prettyPrintedIndices();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isEmpty() {
@@ -159,9 +113,8 @@ public class ImmutableIndexedObjectListUsingArray<T extends IndexedObject> imple
         return dataArray == null;
     }
 
-    /** Get the number of items in this list */
     @Override
     public int size() {
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

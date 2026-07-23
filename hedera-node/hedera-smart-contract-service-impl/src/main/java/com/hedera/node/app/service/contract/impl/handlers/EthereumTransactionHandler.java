@@ -16,7 +16,6 @@ import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalseP
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.nonNull;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.hapi.node.contract.EthereumTransactionBody;
@@ -57,8 +56,11 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
  */
 @Singleton
 public class EthereumTransactionHandler extends AbstractContractTransactionHandler {
+
     private final byte[] EMPTY_ADDRESS = new byte[20];
+
     private final EthTxSigsCache ethereumSignatures;
+
     private final EthereumCallDataHydration callDataHydration;
 
     /**
@@ -68,13 +70,7 @@ public class EthereumTransactionHandler extends AbstractContractTransactionHandl
      * @param gasCalculator the gas calculator to be used
      */
     @Inject
-    public EthereumTransactionHandler(
-            @NonNull final EthTxSigsCache ethereumSignatures,
-            @NonNull final EthereumCallDataHydration callDataHydration,
-            @NonNull final Provider<TransactionComponent.Factory> provider,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final ContractServiceComponent component) {
+    public EthereumTransactionHandler(@NonNull final EthTxSigsCache ethereumSignatures, @NonNull final EthereumCallDataHydration callDataHydration, @NonNull final Provider<TransactionComponent.Factory> provider, @NonNull final GasCalculator gasCalculator, @NonNull final EntityIdFactory entityIdFactory, @NonNull final ContractServiceComponent component) {
         super(provider, gasCalculator, entityIdFactory, component);
         this.ethereumSignatures = requireNonNull(ethereumSignatures);
         this.callDataHydration = requireNonNull(callDataHydration);
@@ -82,135 +78,35 @@ public class EthereumTransactionHandler extends AbstractContractTransactionHandl
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        // Ignore the return value; we just want to cache the signature for use in handle()
-        computeEthTxSigsFor(
-                context.body().ethereumTransactionOrThrow(),
-                context.createStore(ReadableFileStore.class),
-                context.configuration());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        try {
-            final var txn = context.body();
-            final var ethTxData = populateEthTxData(
-                    requireNonNull(txn.ethereumTransactionOrThrow().ethereumData())
-                            .toByteArray());
-            validateTruePreCheck(nonNull(ethTxData), INVALID_ETHEREUM_TRANSACTION);
-            // Do not allow sending HBars to Burn Address
-            if (ethTxData.value().compareTo(BigInteger.ZERO) > 0) {
-                validateFalsePreCheck(Arrays.equals(ethTxData.to(), EMPTY_ADDRESS), INVALID_SOLIDITY_ADDRESS);
-            }
-            // sanity check evm address if there is one
-            if (ethTxData.hasToAddress()) {
-                validateTruePreCheck(ethTxData.to().length == EVM_ADDRESS_LENGTH_AS_INT, INVALID_CONTRACT_ID);
-            }
-            // gas requirements check
-            final byte[] callData = ethTxData.hasCallData() ? ethTxData.callData() : new byte[0];
-            final var isContractCreate = !ethTxData.hasToAddress();
-            // TODO: Revisit baselineGas with Pectra support epic
-            final var intrinsicGas = gasCalculator.transactionIntrinsicGasCost(
-                    org.apache.tuweni.bytes.Bytes.wrap(callData), isContractCreate, 0L);
-            validateTruePreCheck(ethTxData.gasLimit() >= intrinsicGas, INSUFFICIENT_GAS);
-        } catch (@NonNull final Exception e) {
-            bumpExceptionMetrics(ETHEREUM_TRANSACTION, e);
-            if (e instanceof NullPointerException) {
-                component.contractMetrics().incrementRejectedType3EthTx();
-            }
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the given transaction, when hydrated from the given file store with the given config, implies a valid
-     * {@link EthTxSigs}, returns it. Otherwise, returns null.
-     *
-     * @param op the transaction
-     * @param fileStore the file store
-     * @param config the configuration
-     * @return the implied Ethereum signature metadata
-     */
-    public @Nullable EthTxSigs maybeEthTxSigsFor(
-            @NonNull final EthereumTransactionBody op,
-            @NonNull final ReadableFileStore fileStore,
-            @NonNull final Configuration config) {
-        requireNonNull(op);
-        requireNonNull(config);
-        requireNonNull(fileStore);
-        try {
-            return computeEthTxSigsFor(op, fileStore, config);
-        } catch (PreCheckException ignore) {
-            return null;
-        }
+    @Nullable
+    public EthTxSigs maybeEthTxSigsFor(@NonNull final EthereumTransactionBody op, @NonNull final ReadableFileStore fileStore, @NonNull final Configuration config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        // Create the transaction-scoped component
-        final var component = getTransactionComponent(context, ETHEREUM_TRANSACTION);
-
-        // Run its in-scope transaction and get the outcome
-        final var outcome = component.contextTransactionProcessor().call();
-
-        // Assemble the appropriate top-level record for the result
-        final var hydratedEthTxData = requireNonNull(component.hydratedEthTxData());
-        final var ethTxData = requireNonNull(hydratedEthTxData.ethTxData());
-        final var ethStreamBuilder = context.savepointStack()
-                .getBaseBuilder(EthereumTransactionStreamBuilder.class)
-                .ethereumHash(Bytes.wrap(ethTxData.getEthereumHash()));
-        if (outcome.hasNewSenderNonce()) {
-            final var newNonce = outcome.newSenderNonceOrThrow();
-            ethStreamBuilder.newSenderNonce(newNonce);
-        }
-        final ContractOperationStreamBuilder operationStreamBuilder;
-        if (ethTxData.hasToAddress()) {
-            final var streamBuilder = context.savepointStack().getBaseBuilder(ContractCallStreamBuilder.class);
-            outcome.addCallDetailsTo(streamBuilder, context, entityIdFactory);
-            operationStreamBuilder = streamBuilder;
-        } else {
-            final var streamBuilder = context.savepointStack().getBaseBuilder(ContractCreateStreamBuilder.class);
-            outcome.addCreateDetailsTo(streamBuilder, context, entityIdFactory);
-            operationStreamBuilder = streamBuilder;
-        }
-        final var rollbackHandler = new EthereumTransactionRollbackHandler(
-                outcome, component.hederaOperations().gasChargingEvents());
-        context.dispatchMetadata()
-                .getMetadata(BATCH_ROLLBACK_CALLBACK_CONSUMER, Consumer.class)
-                .ifPresent(consumer -> consumer.accept(rollbackHandler));
-        throwIfUnsuccessfulCall(outcome, rollbackHandler, operationStreamBuilder, context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Does work needed to externalize details after an Ethereum transaction is throttled.
-     * @param context the handle context
-     */
     public void handleThrottled(@NonNull final HandleContext context) {
-        final var component = getTransactionComponent(context, ETHEREUM_TRANSACTION);
-        final var hydratedEthTxData = requireNonNull(component.hydratedEthTxData());
-        final var ethTxData = requireNonNull(hydratedEthTxData.ethTxData());
-        context.savepointStack()
-                .getBaseBuilder(EthereumTransactionStreamBuilder.class)
-                .ethereumHash(Bytes.wrap(ethTxData.getEthereumHash()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var body = feeContext.body();
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(
-                        sigValueObj -> usageEstimator.getEthereumTransactionFeeMatrices(fromPbj(body), sigValueObj));
+    @NonNull
+    public Fees calculateFees(@NonNull final FeeContext feeContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private EthTxSigs computeEthTxSigsFor(
-            @NonNull final EthereumTransactionBody op,
-            @NonNull final ReadableFileStore fileStore,
-            @NonNull final Configuration config)
-            throws PreCheckException {
+    private EthTxSigs computeEthTxSigsFor(@NonNull final EthereumTransactionBody op, @NonNull final ReadableFileStore fileStore, @NonNull final Configuration config) throws PreCheckException {
         final var hederaConfig = config.getConfigData(HederaConfig.class);
         final var hydratedTx = callDataHydration.tryToHydrate(op, fileStore, hederaConfig.firstUserEntity());
         validateTruePreCheck(hydratedTx.status() == OK, hydratedTx.status());

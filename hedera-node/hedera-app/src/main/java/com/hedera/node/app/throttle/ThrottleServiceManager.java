@@ -6,7 +6,6 @@ import static com.hedera.node.app.throttle.schemas.V0490CongestionThrottleSchema
 import static com.hedera.node.app.throttle.schemas.V0490CongestionThrottleSchema.THROTTLE_USAGE_SNAPSHOTS_STATE_ID;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.base.Timestamp;
@@ -43,119 +42,59 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class ThrottleServiceManager {
+
     private static final Logger log = LogManager.getLogger(ThrottleServiceManager.class);
 
     private final ThrottleParser throttleParser;
+
     private final ThrottleAccumulator ingestThrottle;
+
     private final ThrottleAccumulator backendThrottle;
+
     private final CongestionMultipliers congestionMultipliers;
 
     @Nullable
     private ThrottleDefinitions activeDefinitions;
 
     @Inject
-    public ThrottleServiceManager(
-            @NonNull final ThrottleParser throttleParser,
-            @NonNull @IngestThrottle final ThrottleAccumulator ingestThrottle,
-            @NonNull @BackendThrottle final ThrottleAccumulator backendThrottle,
-            @NonNull final CongestionMultipliers congestionMultipliers) {
+    public ThrottleServiceManager(@NonNull final ThrottleParser throttleParser, @NonNull @IngestThrottle final ThrottleAccumulator ingestThrottle, @NonNull @BackendThrottle final ThrottleAccumulator backendThrottle, @NonNull final CongestionMultipliers congestionMultipliers) {
         this.throttleParser = throttleParser;
         this.ingestThrottle = requireNonNull(ingestThrottle);
         this.backendThrottle = requireNonNull(backendThrottle);
         this.congestionMultipliers = requireNonNull(congestionMultipliers);
     }
 
-    /**
-     * Completely rebuilds the throttling service from the given state.
-     *
-     * <p><b>IMPORTANT</b> - In the current system, the initialization
-     * order below (first apply configuration, second rebuild throttles,
-     * third reset multiplier expectations, final rehydrate internal state)
-     * is actually necessary to avoid NPEs and other issues.
-     *
-     * @param state the state to use
-     * @param throttleDefinitions the serialized throttle definitions
-     * @param genesis true if this is the genesis state
-     */
     public void init(@NonNull final State state, @NonNull final Bytes throttleDefinitions, final boolean genesis) {
-        requireNonNull(state);
-        // Apply configuration for gas, bytes and ops duration throttles
-        applyGasConfig();
-        applyBytesConfig();
-        applyOpsDurationConfig();
-        // Create backend/frontend throttles from the configured system file
-        rebuildThrottlesFrom(throttleDefinitions);
-        // Reset multiplier expectations
-        congestionMultipliers.resetExpectations();
-        // Rehydrate the internal state of the throttling service if not at genesis
-        if (!genesis) {
-            final var serviceStates = state.getReadableStates(CongestionThrottleService.NAME);
-            resetThrottlesFromUsageSnapshots(serviceStates);
-            syncFromCongestionLevelStarts(serviceStates);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the throttle definitions that are currently active.
-     * @return the active throttle definitions
-     * @throws IllegalStateException if the active throttle definitions are not available
-     */
-    public @NonNull ThrottleDefinitions activeThrottleDefinitionsOrThrow() {
-        return requireNonNull(activeDefinitions);
+    @NonNull
+    public ThrottleDefinitions activeThrottleDefinitionsOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Saves the current state of the throttles and congestion level starts
-     * to the given state.
-     *
-     * @param state the state to save to
-     */
     public void saveThrottleSnapshotsAndCongestionLevelStartsTo(@NonNull final State state) {
-        requireNonNull(state);
-        final var serviceStates = state.getWritableStates(CongestionThrottleService.NAME);
-        saveThrottleSnapshotsTo(serviceStates);
-        saveCongestionLevelStartsTo(serviceStates);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refreshes the parts of the throttle service that depend on the
-     * current network configuration.
-     */
     public void refreshThrottleConfiguration() {
-        applyGasConfig();
-        applyBytesConfig();
-        applyOpsDurationConfig();
-        congestionMultipliers.resetExpectations();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Recreates the throttles based on the given throttle definitions.
-     *
-     * @param encoded the serialized throttle definitions
-     * @return the success status to use if the update was via HAPI
-     */
     public ResponseCodeEnum recreateThrottles(@NonNull final Bytes encoded) {
-        final var validatedThrottles = rebuildThrottlesFrom(encoded);
-        congestionMultipliers.resetExpectations();
-        return validatedThrottles.successStatus();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int numImplicitCreations(
-            @NonNull final TransactionBody body, @NonNull final ReadableAccountStore accountStore) {
-        return backendThrottle.getImplicitCreationsCount(body, accountStore);
+    public int numImplicitCreations(@NonNull final TransactionBody body, @NonNull final ReadableAccountStore accountStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int numAutoAssociations(
-            @NonNull final TransactionBody body, @NonNull final ReadableTokenRelationStore relationStore) {
-        return backendThrottle.getAutoAssociationsCount(body, relationStore);
+    public int numAutoAssociations(@NonNull final TransactionBody body, @NonNull final ReadableTokenRelationStore relationStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates all metrics for the throttles.
-     */
     public void updateAllMetrics() {
-        ingestThrottle.updateAllMetrics();
-        backendThrottle.updateAllMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void saveThrottleSnapshotsTo(@NonNull final WritableStates serviceStates) {
@@ -169,27 +108,21 @@ public class ThrottleServiceManager {
                 hapiThrottleSnapshots.add(throttle.usageSnapshot());
             }
         }
-
         final var gasThrottle = backendThrottle.gasLimitThrottle();
         final var gasThrottleSnapshot = gasThrottle.usageSnapshot();
         final var opsDurationThrottle = backendThrottle.opsDurationThrottle();
         final var opsDurationThrottleSnapshot = opsDurationThrottle.usageSnapshot();
-
-        final WritableSingletonState<ThrottleUsageSnapshots> throttleSnapshots =
-                serviceStates.getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID);
-        throttleSnapshots.put(
-                new ThrottleUsageSnapshots(hapiThrottleSnapshots, gasThrottleSnapshot, opsDurationThrottleSnapshot));
+        final WritableSingletonState<ThrottleUsageSnapshots> throttleSnapshots = serviceStates.getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID);
+        throttleSnapshots.put(new ThrottleUsageSnapshots(hapiThrottleSnapshots, gasThrottleSnapshot, opsDurationThrottleSnapshot));
     }
 
     private void saveCongestionLevelStartsTo(@NonNull final WritableStates serviceStates) {
-        final WritableSingletonState<CongestionLevelStarts> congestionLevelStarts =
-                serviceStates.getSingleton(CONGESTION_LEVEL_STARTS_STATE_ID);
-        congestionLevelStarts.put(new CongestionLevelStarts(
-                translateToList(congestionMultipliers.entityUtilizationCongestionStarts()),
-                translateToList(congestionMultipliers.gasThrottleMultiplierCongestionStarts())));
+        final WritableSingletonState<CongestionLevelStarts> congestionLevelStarts = serviceStates.getSingleton(CONGESTION_LEVEL_STARTS_STATE_ID);
+        congestionLevelStarts.put(new CongestionLevelStarts(translateToList(congestionMultipliers.entityUtilizationCongestionStarts()), translateToList(congestionMultipliers.gasThrottleMultiplierCongestionStarts())));
     }
 
-    private @NonNull ThrottleParser.ValidatedThrottles rebuildThrottlesFrom(@NonNull final Bytes encoded) {
+    @NonNull
+    private ThrottleParser.ValidatedThrottles rebuildThrottlesFrom(@NonNull final Bytes encoded) {
         final var validatedThrottles = throttleParser.parse(encoded);
         ingestThrottle.rebuildFor(validatedThrottles.throttleDefinitions());
         backendThrottle.rebuildFor(validatedThrottles.throttleDefinitions());
@@ -211,14 +144,12 @@ public class ThrottleServiceManager {
     }
 
     private void syncFromCongestionLevelStarts(@NonNull final ReadableStates serviceStates) {
-        final var congestionStarts =
-                CongestionStarts.from(serviceStates.getSingleton(CONGESTION_LEVEL_STARTS_STATE_ID));
+        final var congestionStarts = CongestionStarts.from(serviceStates.getSingleton(CONGESTION_LEVEL_STARTS_STATE_ID));
         // No matter if the congestion level starts are empty in state because
         // we're at genesis; or because that's the actual configuration, there's
         // nothing to do here.
         if (congestionStarts.cryptoTransferLevelStarts().length > 0) {
-            congestionMultipliers.resetUtilizationScaledThrottleMultiplierStarts(
-                    congestionStarts.cryptoTransferLevelStarts());
+            congestionMultipliers.resetUtilizationScaledThrottleMultiplierStarts(congestionStarts.cryptoTransferLevelStarts());
         }
         if (congestionStarts.gasLevelStarts().length > 0) {
             congestionMultipliers.resetGasThrottleMultiplierStarts(congestionStarts.gasLevelStarts());
@@ -226,11 +157,9 @@ public class ThrottleServiceManager {
     }
 
     private void resetThrottlesFromUsageSnapshots(@NonNull final ReadableStates serviceStates) {
-        final ReadableSingletonState<ThrottleUsageSnapshots> usageSnapshotsState =
-                serviceStates.getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID);
+        final ReadableSingletonState<ThrottleUsageSnapshots> usageSnapshotsState = serviceStates.getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID);
         final var usageSnapshots = requireNonNull(usageSnapshotsState.get());
-        safeResetThrottles(
-                selectedThrottlesFor(backendThrottle, usageSnapshots.tpsThrottles()), usageSnapshots.tpsThrottles());
+        safeResetThrottles(selectedThrottlesFor(backendThrottle, usageSnapshots.tpsThrottles()), usageSnapshots.tpsThrottles());
         if (usageSnapshots.hasGasThrottle()) {
             backendThrottle.gasLimitThrottle().resetUsageTo(usageSnapshots.gasThrottleOrThrow());
         }
@@ -240,47 +169,24 @@ public class ThrottleServiceManager {
     }
 
     public void resetThrottlesUnconditionally(@NonNull final ReadableStates serviceStates) {
-        final ReadableSingletonState<ThrottleUsageSnapshots> usageSnapshotsState =
-                serviceStates.getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID);
-        final var usageSnapshots = requireNonNull(usageSnapshotsState.get());
-        resetUnconditionally(
-                selectedThrottlesFor(backendThrottle, usageSnapshots.tpsThrottles()), usageSnapshots.tpsThrottles());
-        if (usageSnapshots.hasGasThrottle()) {
-            backendThrottle.gasLimitThrottle().resetUsageTo(usageSnapshots.gasThrottleOrThrow());
-        }
-        if (usageSnapshots.hasEvmOpsDurationThrottle()) {
-            backendThrottle.opsDurationThrottle().resetUsageTo(usageSnapshots.evmOpsDurationThrottleOrThrow());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reclaims the capacity used for throttling the given number of implicit creations or auto associations
-     * on the frontend.
-     *
-     * @param numCapacity the number of implicit creations or auto associations
-     */
     public void reclaimFrontendThrottleCapacity(final int numCapacity, final HederaFunctionality hederaFunctionality) {
-        try {
-            ingestThrottle.leakCapacityForNOfUnscaled(numCapacity, hederaFunctionality);
-        } catch (Exception ignore) {
-            // Ignore if the frontend bucket has already leaked all the capacity
-            // used for throttling the transaction on the frontend
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // override hashCode()/equals() for array fields
     @SuppressWarnings("java:S6218")
     private record CongestionStarts(Instant[] cryptoTransferLevelStarts, Instant[] gasLevelStarts) {
-        static CongestionStarts from(
-                @NonNull final ReadableSingletonState<CongestionLevelStarts> congestionLevelStarts) {
-            final var sourceStarts = requireNonNull(congestionLevelStarts.get());
-            return new CongestionStarts(
-                    asMultiplierStarts(sourceStarts.genericLevelStarts()),
-                    asMultiplierStarts(sourceStarts.gasLevelStarts()));
+
+        static CongestionStarts from(@NonNull final ReadableSingletonState<CongestionLevelStarts> congestionLevelStarts) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    private static @NonNull List<Timestamp> translateToList(@NonNull final Instant[] levelStartTimes) {
+    @NonNull
+    private static List<Timestamp> translateToList(@NonNull final Instant[] levelStartTimes) {
         final List<Timestamp> list = new ArrayList<>(levelStartTimes.length);
         for (final var startTime : levelStartTimes) {
             list.add(startTime == null ? EPOCH : new Timestamp(startTime.getEpochSecond(), startTime.getNano()));
@@ -288,37 +194,31 @@ public class ThrottleServiceManager {
         return list;
     }
 
-    private static void safeResetThrottles(
-            final List<DeterministicThrottle> throttles, final List<ThrottleUsageSnapshot> snapshots) {
+    private static void safeResetThrottles(final List<DeterministicThrottle> throttles, final List<ThrottleUsageSnapshot> snapshots) {
         // No-op if we don't have a snapshot for every throttle
         if (throttles.size() != snapshots.size()) {
             return;
         }
-        final var currentSnapshots =
-                throttles.stream().map(DeterministicThrottle::usageSnapshot).toList();
+        final var currentSnapshots = throttles.stream().map(DeterministicThrottle::usageSnapshot).toList();
         for (int i = 0, n = throttles.size(); i < n; i++) {
             try {
                 throttles.get(i).resetUsageTo(snapshots.get(i));
             } catch (final Exception e) {
-                log.warn(
-                        "Saved usage snapshot @ index {} was not compatible with the corresponding"
-                                + " active throttle ({}), not performing a reset !",
-                        i,
-                        e.getMessage());
+                log.warn("Saved usage snapshot @ index {} was not compatible with the corresponding" + " active throttle ({}), not performing a reset !", i, e.getMessage());
                 resetUnconditionally(throttles, currentSnapshots);
                 break;
             }
         }
     }
 
-    private static void resetUnconditionally(
-            final List<DeterministicThrottle> throttles, final List<ThrottleUsageSnapshot> knownCompatible) {
+    private static void resetUnconditionally(final List<DeterministicThrottle> throttles, final List<ThrottleUsageSnapshot> knownCompatible) {
         for (int i = 0, n = knownCompatible.size(); i < n; i++) {
             throttles.get(i).resetUsageTo(knownCompatible.get(i));
         }
     }
 
-    private static @NonNull Instant[] asMultiplierStarts(@NonNull final List<Timestamp> times) {
+    @NonNull
+    private static Instant[] asMultiplierStarts(@NonNull final List<Timestamp> times) {
         final var n = times.size();
         final var starts = new Instant[n];
         for (int i = 0; i < n; i++) {
@@ -338,17 +238,12 @@ public class ThrottleServiceManager {
      * Legacy snapshots only contain normal TPS throttles; newer snapshots include
      * both normal and high-volume TPS throttles.
      */
-    private static List<DeterministicThrottle> selectedThrottlesFor(
-            @NonNull final ThrottleAccumulator throttleAccumulator,
-            @NonNull final List<ThrottleUsageSnapshot> snapshots) {
+    private static List<DeterministicThrottle> selectedThrottlesFor(@NonNull final ThrottleAccumulator throttleAccumulator, @NonNull final List<ThrottleUsageSnapshot> snapshots) {
         final var allThrottles = throttleAccumulator.allActiveThrottlesIncludingHighVolume();
         if (allThrottles.size() == snapshots.size()) {
             return allThrottles;
         }
-        log.info(
-                "Snapshot size {} does not match all throttles size {}, using normal throttles",
-                snapshots.size(),
-                allThrottles.size());
+        log.info("Snapshot size {} does not match all throttles size {}, using normal throttles", snapshots.size(), allThrottles.size());
         final var normalThrottles = throttleAccumulator.allActiveThrottles();
         if (normalThrottles.size() == snapshots.size()) {
             return normalThrottles;

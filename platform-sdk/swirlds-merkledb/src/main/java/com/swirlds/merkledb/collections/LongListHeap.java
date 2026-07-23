@@ -3,7 +3,6 @@ package com.swirlds.merkledb.collections;
 
 import static java.lang.Math.toIntExact;
 import static java.nio.ByteBuffer.allocateDirect;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.merkledb.utilities.MerkleDbFileUtils;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -37,7 +36,9 @@ import org.hiero.base.utility.MemoryUtils;
 @SuppressWarnings("unused")
 public final class LongListHeap extends AbstractLongList<AtomicLongArray> {
 
-    /** A buffer for reading chunk data from the file only during the initialization. */
+    /**
+     * A buffer for reading chunk data from the file only during the initialization.
+     */
     private ByteBuffer initReadBuffer;
 
     /**
@@ -77,8 +78,7 @@ public final class LongListHeap extends AbstractLongList<AtomicLongArray> {
      *
      * @throws IOException If the file doesn't exist or there was a problem reading the file
      */
-    public LongListHeap(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration)
-            throws IOException {
+    public LongListHeap(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration) throws IOException {
         super(file, capacity, configuration);
     }
 
@@ -97,128 +97,47 @@ public final class LongListHeap extends AbstractLongList<AtomicLongArray> {
      *
      * @throws IOException If the file doesn't exist or there was a problem reading the file
      */
-    public LongListHeap(
-            @NonNull final Path path,
-            final int longsPerChunk,
-            final long capacity,
-            final long reservedBufferSize,
-            final Configuration configuration)
-            throws IOException {
+    public LongListHeap(@NonNull final Path path, final int longsPerChunk, final long capacity, final long reservedBufferSize, final Configuration configuration) throws IOException {
         super(path, longsPerChunk, capacity, reservedBufferSize, configuration);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected void readBodyFromFileChannelOnInit(
-            final String sourceFileName, final FileChannel fileChannel, Configuration configuration)
-            throws IOException {
-        initReadBuffer = ByteBuffer.allocateDirect(memoryChunkSize).order(ByteOrder.LITTLE_ENDIAN);
-        try {
-            super.readBodyFromFileChannelOnInit(sourceFileName, fileChannel, configuration);
-        } finally {
-            MemoryUtils.closeDirectByteBuffer(initReadBuffer);
-        }
+    protected void readBodyFromFileChannelOnInit(final String sourceFileName, final FileChannel fileChannel, Configuration configuration) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
-    protected AtomicLongArray readChunkData(FileChannel fileChannel, int chunkIndex, int startIndex, int endIndex)
-            throws IOException {
-        AtomicLongArray chunk = createChunk();
-
-        readDataIntoBuffer(fileChannel, chunkIndex, startIndex, endIndex, initReadBuffer);
-
-        final int startOffset = startIndex * Long.BYTES;
-        final int endOffset = endIndex * Long.BYTES;
-        initReadBuffer.position(startOffset);
-        initReadBuffer.limit(endOffset);
-
-        while (initReadBuffer.hasRemaining()) {
-            int index = initReadBuffer.position() / Long.BYTES;
-            chunk.set(index, initReadBuffer.getLong());
-        }
-
-        return chunk;
+    protected AtomicLongArray readChunkData(FileChannel fileChannel, int chunkIndex, int startIndex, int endIndex) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void putToChunk(AtomicLongArray chunk, int subIndex, long value) {
-        chunk.set(subIndex, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean putIfEqual(@NonNull AtomicLongArray chunk, int subIndex, long oldValue, long newValue) {
-        return chunk.compareAndSet(subIndex, oldValue, newValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write the long data to file, This it is expected to be in one simple block of raw longs.
-     *
-     * @param fc The file channel to write to
-     * @throws IOException if there was a problem writing longs
-     */
     @Override
     protected void writeLongsData(final FileChannel fc) throws IOException {
-        // write data
-        final ByteBuffer tempBuffer = allocateDirect(1024 * 1024);
-        try {
-            tempBuffer.order(ByteOrder.LITTLE_ENDIAN);
-            final LongBuffer tempLongBuffer = tempBuffer.asLongBuffer();
-            for (long i = minValidIndex.get(); i < size(); i++) {
-                // if buffer is full then write
-                if (!tempLongBuffer.hasRemaining()) {
-                    tempBuffer.clear();
-                    MerkleDbFileUtils.completelyWrite(fc, tempBuffer);
-                    tempLongBuffer.clear();
-                }
-                // add value to buffer
-                tempLongBuffer.put(get(i, 0));
-            }
-            // write any remaining
-            if (tempLongBuffer.position() > 0) {
-                tempBuffer.position(0);
-                tempBuffer.limit(tempLongBuffer.position() * Long.BYTES);
-                MerkleDbFileUtils.completelyWrite(fc, tempBuffer);
-            }
-        } finally {
-            MemoryUtils.closeDirectByteBuffer(tempBuffer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Lookup a long in data
-     *
-     * @param chunk the chunk the long is contained in
-     * @param subIndex  The sub index of the long in that chunk
-     * @return The stored long value at given index
-     */
     @Override
     protected long lookupInChunk(@NonNull final AtomicLongArray chunk, final long subIndex) {
-        return chunk.get(toIntExact(subIndex));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
-    protected void partialChunkCleanup(
-            @NonNull final AtomicLongArray atomicLongArray, final boolean leftSide, final long entriesToCleanUp) {
-        if (leftSide) {
-            for (int i = 0; i < entriesToCleanUp; i++) {
-                atomicLongArray.set(i, IMPERMISSIBLE_VALUE);
-            }
-        } else {
-            for (int i = toIntExact(atomicLongArray.length() - entriesToCleanUp); i < atomicLongArray.length(); i++) {
-                atomicLongArray.set(i, IMPERMISSIBLE_VALUE);
-            }
-        }
+    protected void partialChunkCleanup(@NonNull final AtomicLongArray atomicLongArray, final boolean leftSide, final long entriesToCleanUp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected AtomicLongArray createChunk() {
-        return new AtomicLongArray(longsPerChunk);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

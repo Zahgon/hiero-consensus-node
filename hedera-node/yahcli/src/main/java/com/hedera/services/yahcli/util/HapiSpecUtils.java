@@ -13,18 +13,7 @@ public class HapiSpecUtils {
         // Utility class
     }
 
-    /**
-     * Runs a HapiSpec with the given spec and config manager. The config manager provides details such as
-     * shard/realm to further configure the spec.
-     *
-     * @param spec the spec to run
-     * @param configManager the config manager to use
-     * @return the spec wrapped in a DynamicTest
-     */
     public static Stream<DynamicTest> targeted(HapiSpec spec, ConfigManager configManager) {
-        final var network = RemoteNetworkFactory.newWithTargetFrom(
-                configManager.shard().getShardNum(), configManager.realm().getRealmNum(), configManager.asNodeInfos());
-        spec.setTargetNetwork(network);
-        return Stream.of(DynamicTest.dynamicTest("Yahcli-" + spec.getName(), spec));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.grpc.impl.usage;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.HashMap;
@@ -12,6 +11,7 @@ import java.util.Map;
  * Enum containing the known types of SDKs, along with values for cases where they SDK type is not known or not specified.
  */
 public enum UserAgentType {
+
     HIERO_SDK_CPP("HieroSdkCpp", true, "hiero-sdk-cpp"),
     HIERO_SDK_GO("HieroSdkGo", true, "hiero-sdk-go"),
     HIERO_SDK_JAVA("HieroSdkJava", true, "hiero-sdk-java"),
@@ -58,47 +58,16 @@ public enum UserAgentType {
         this.variations = requireNonNull(variations);
     }
 
-    /**
-     * @return true if this type is a known SDK, else false
-     */
     public boolean isKnownType() {
-        return isKnownType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the formatted ID/name associated with this type
-     */
     public String id() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parses the specified user-agent string into one of the known user-agent IDs. If the specified user-agent is
-     * missing, then {@link UserAgentType#UNSPECIFIED} is returned. If a user-agent was provided, but it doesn't match
-     * any of the known user-agents (or their variants), then {@link UserAgentType#UNKNOWN} is returned.
-     *
-     * @param userAgentType the user-agent string to parse
-     * @return the user-agent type
-     */
-    static @NonNull UserAgentType fromString(@Nullable final String userAgentType) {
-        if (userAgentType == null || userAgentType.isBlank()) {
-            // No user-agent was specified
-            return UNSPECIFIED;
-        }
-
-        final String trimmedAgentType = userAgentType.trim();
-
-        UserAgentType type = values.get(trimmedAgentType);
-        if (type != null) {
-            return type;
-        }
-
-        type = values.get(trimmedAgentType.toLowerCase());
-        if (type != null) {
-            return type;
-        }
-
-        // There was a user-agent present, but it doesn't match any one that we know
-        return UNKNOWN;
+    @NonNull
+    static UserAgentType fromString(@Nullable final String userAgentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

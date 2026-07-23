@@ -12,11 +12,8 @@ import java.nio.file.Paths;
  */
 public final class PathConverter implements ConfigConverter<Path> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Path convert(@NonNull final String value) throws IllegalArgumentException {
-        return Paths.get(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

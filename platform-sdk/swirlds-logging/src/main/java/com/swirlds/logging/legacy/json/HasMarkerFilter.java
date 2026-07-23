@@ -15,17 +15,15 @@ public class HasMarkerFilter implements Predicate<JsonLogEntry> {
     private final Set<String> markers;
 
     public static HasMarkerFilter hasMarker(final String... markers) {
-        Set<String> set = new HashSet<>();
-        Collections.addAll(set, markers);
-        return new HasMarkerFilter(set);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static HasMarkerFilter hasMarker(List<String> markerNames) {
-        return new HasMarkerFilter(new HashSet<>(markerNames));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static HasMarkerFilter hasMarker(Set<String> markerNames) {
-        return new HasMarkerFilter(markerNames);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -38,14 +36,8 @@ public class HasMarkerFilter implements Predicate<JsonLogEntry> {
         this.markers = markers;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean test(final JsonLogEntry entry) {
-        if (markers == null) {
-            return false;
-        }
-        return markers.contains(entry.getMarker());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

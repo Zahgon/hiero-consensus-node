@@ -41,14 +41,8 @@ public interface FastCopyable extends Copyable, Mutable, Releasable {
     @Override
     <T extends Copyable> T copy();
 
-    /**
-     * Determines if an object/copy is immutable or not.
-     * Only the most recent copy must be mutable.
-     *
-     * @return Whether the object is immutable or not
-     */
     @Override
     default boolean isImmutable() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

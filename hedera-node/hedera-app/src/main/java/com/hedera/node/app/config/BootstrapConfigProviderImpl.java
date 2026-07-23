@@ -44,7 +44,10 @@ import java.util.Map;
  * the bootstrapping phase.
  */
 public class BootstrapConfigProviderImpl extends ConfigProviderBase {
-    /** The bootstrap configuration. */
+
+    /**
+     * The bootstrap configuration.
+     */
     private final Configuration bootstrapConfig;
 
     public BootstrapConfigProviderImpl() {
@@ -60,32 +63,7 @@ public class BootstrapConfigProviderImpl extends ConfigProviderBase {
      * used at bootstrap are those stored in the ledger state.
      */
     public BootstrapConfigProviderImpl(@Nullable final Map<String, String> overrideValues) {
-        final var builder = ConfigurationBuilder.create()
-                .withSource(SystemEnvironmentConfigSource.getInstance())
-                .withSource(SystemPropertiesConfigSource.getInstance())
-                .withSource(new PropertyConfigSource(SEMANTIC_VERSION_PROPERTIES_DEFAULT_PATH, 500))
-                .withConfigDataType(BlockStreamConfig.class)
-                .withConfigDataType(BootstrapConfig.class)
-                .withConfigDataType(HederaConfig.class)
-                .withConfigDataType(FilesConfig.class)
-                .withConfigDataType(VersionConfig.class)
-                .withConfigDataType(LedgerConfig.class)
-                .withConfigDataType(AccountsConfig.class)
-                .withConfigDataType(TssConfig.class)
-                .withConfigDataType(QuiescenceConfig.class)
-                .withConfigDataType(ContractsConfig.class)
-                .withConfigDataType(BlockNodeConnectionConfig.class)
-                .withConfigDataType(OpsDurationConfig.class)
-                .withConfigDataType(JumboTransactionsConfig.class)
-                .withConfigDataType(FeesConfig.class)
-                .withConfigDataType(GovernanceTransactionsConfig.class)
-                .withConverter(Bytes.class, new BytesConverter())
-                .withConverter(SemanticVersion.class, new SemanticVersionConverter())
-                .withConverter(CongestionMultipliers.class, new CongestionMultipliersConverter())
-                .withConverter(EntityScaleFactors.class, new EntityScaleFactorsConverter())
-                .withConverter(PermissionedAccountsRange.class, new PermissionedAccountsRangeConverter())
-                .withConverter(LongPair.class, new LongPairConverter());
-
+        final var builder = ConfigurationBuilder.create().withSource(SystemEnvironmentConfigSource.getInstance()).withSource(SystemPropertiesConfigSource.getInstance()).withSource(new PropertyConfigSource(SEMANTIC_VERSION_PROPERTIES_DEFAULT_PATH, 500)).withConfigDataType(BlockStreamConfig.class).withConfigDataType(BootstrapConfig.class).withConfigDataType(HederaConfig.class).withConfigDataType(FilesConfig.class).withConfigDataType(VersionConfig.class).withConfigDataType(LedgerConfig.class).withConfigDataType(AccountsConfig.class).withConfigDataType(TssConfig.class).withConfigDataType(QuiescenceConfig.class).withConfigDataType(ContractsConfig.class).withConfigDataType(BlockNodeConnectionConfig.class).withConfigDataType(OpsDurationConfig.class).withConfigDataType(JumboTransactionsConfig.class).withConfigDataType(FeesConfig.class).withConfigDataType(GovernanceTransactionsConfig.class).withConverter(Bytes.class, new BytesConverter()).withConverter(SemanticVersion.class, new SemanticVersionConverter()).withConverter(CongestionMultipliers.class, new CongestionMultipliersConverter()).withConverter(EntityScaleFactors.class, new EntityScaleFactorsConverter()).withConverter(PermissionedAccountsRange.class, new PermissionedAccountsRangeConverter()).withConverter(LongPair.class, new LongPairConverter());
         try {
             addFileSource(builder, APPLICATION_PROPERTIES_PATH_ENV, APPLICATION_PROPERTIES_DEFAULT_PATH, 100);
         } catch (final Exception e) {
@@ -97,19 +75,14 @@ public class BootstrapConfigProviderImpl extends ConfigProviderBase {
         this.bootstrapConfig = builder.build();
     }
 
-    /**
-     * Gets the bootstrap configuration.
-     *
-     * @return The configuration to use during bootstrap
-     */
     @NonNull
     public Configuration configuration() {
-        return bootstrapConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public VersionedConfiguration getConfiguration() {
-        return new VersionedConfigImpl(bootstrapConfig, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

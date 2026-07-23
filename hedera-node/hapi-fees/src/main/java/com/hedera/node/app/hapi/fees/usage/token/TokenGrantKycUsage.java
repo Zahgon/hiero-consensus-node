@@ -6,22 +6,21 @@ import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.TransactionBody;
 
 public class TokenGrantKycUsage extends TokenTxnUsage<TokenGrantKycUsage> {
+
     private TokenGrantKycUsage(TransactionBody tokenGrantKycOp, TxnUsageEstimator usageEstimator) {
         super(tokenGrantKycOp, usageEstimator);
     }
 
     public static TokenGrantKycUsage newEstimate(TransactionBody tokenGrantKycOp, TxnUsageEstimator usageEstimator) {
-        return new TokenGrantKycUsage(tokenGrantKycOp, usageEstimator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     TokenGrantKycUsage self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData get() {
-        addEntityBpt();
-        addEntityBpt();
-        return usageEstimator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -81,48 +81,19 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
     @NonNull
     @Override
     public Configuration build() {
-        initializationLock.lock();
-        try {
-            if (initialized.get()) {
-                throw new IllegalStateException("Configuration already initialized");
-            }
-            if (!properties.isEmpty()) {
-                withSource(new SimpleConfigSource(properties).withOrdinal(CUSTOM_PROPERTY_ORDINAL));
-            }
-            configSourceService.init();
-            converterService.init();
-            propertiesService.init();
-            validationService.init();
-            configuration.init();
-            initialized.set(true);
-        } finally {
-            initializationLock.unlock();
-        }
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ConfigurationBuilder autoDiscoverExtensions() {
-        final ServiceLoader<ConfigurationExtension> serviceLoader = ServiceLoader.load(ConfigurationExtension.class);
-        final List<ConfigurationExtension> extensions =
-                serviceLoader.stream().map(Provider::get).toList();
-
-        for (final ConfigurationExtension extension : extensions) {
-            loadExtension(extension);
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ConfigurationBuilder loadExtension(@NonNull final ConfigurationExtension extension) {
-        extension.getConverters().forEach(this::addConverter);
-        extension.getValidators().forEach(this::addValidator);
-        extension.getConfigDataTypes().forEach(this::addConfigDataType);
-        extension.getConfigSources().forEach(this::addConfigSource);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private <T> void addConverter(final ConverterPair<T> converterPair) {
@@ -132,15 +103,13 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
     @NonNull
     @Override
     public ConfigurationBuilder withSource(@NonNull final ConfigSource configSource) {
-        addConfigSource(configSource);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ConfigurationBuilder withSources(@NonNull final ConfigSource... configSources) {
-        Arrays.stream(configSources).forEach(this::addConfigSource);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addConfigSource(@NonNull final ConfigSource configSource) {
@@ -166,10 +135,8 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
 
     @NonNull
     @Override
-    public <T> ConfigurationBuilder withConverter(
-            @NonNull final Class<T> converterType, @NonNull final ConfigConverter<T> converter) {
-        addConverter(converterType, converter);
-        return this;
+    public <T> ConfigurationBuilder withConverter(@NonNull final Class<T> converterType, @NonNull final ConfigConverter<T> converter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -195,15 +162,13 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
     @NonNull
     @Override
     public ConfigurationBuilder withValidator(@NonNull final ConfigValidator validator) {
-        addValidator(validator);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ConfigurationBuilder withValidators(@NonNull final ConfigValidator... validators) {
-        Arrays.stream(validators).forEach(this::addValidator);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addValidator(@NonNull final ConfigValidator validator) {
@@ -217,15 +182,13 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
     @NonNull
     @Override
     public <T extends Record> ConfigurationBuilder withConfigDataType(@NonNull final Class<T> type) {
-        addConfigDataType(type);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ConfigurationBuilder withConfigDataTypes(@NonNull final Class<? extends Record>... types) {
-        Arrays.stream(types).forEach(this::addConfigDataType);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private <T extends Record> void addConfigDataType(@NonNull final Class<T> type) {
@@ -236,37 +199,20 @@ final class ConfigurationBuilderImpl implements ConfigurationBuilder {
         configuration.addConfigDataType(type);
     }
 
-    /**
-     * Sets the value for the config.
-     *
-     * @param propertyName name of the property
-     * @param value        the value
-     * @return the {@link ConfigurationBuilder} instance (for fluent API)
-     */
     @NonNull
     public ConfigurationBuilder withValue(@NonNull final String propertyName, @NonNull final String value) {
-        Objects.requireNonNull(propertyName, "propertyName must not be null");
-        Objects.requireNonNull(value, "value must not be null");
-        properties.put(propertyName, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @SuppressWarnings("unchecked")
     private static <T, C extends ConfigConverter<T>> Class<T> getConverterType(@NonNull final Class<C> converterClass) {
         Objects.requireNonNull(converterClass, "converterClass must not be null");
-        return Arrays.stream(converterClass.getGenericInterfaces())
-                .filter(ParameterizedType.class::isInstance)
-                .map(ParameterizedType.class::cast)
-                .filter(parameterizedType -> Objects.equals(ConfigConverter.class, parameterizedType.getRawType()))
-                .map(ParameterizedType::getActualTypeArguments)
-                .findAny()
-                .map(typeArguments -> {
-                    if (typeArguments.length != 1) {
-                        throw new IllegalStateException("Can not extract generic type for converter " + converterClass);
-                    }
-                    return (Class<T>) typeArguments[0];
-                })
-                .orElseGet(() -> getConverterType((Class<C>) converterClass.getSuperclass()));
+        return Arrays.stream(converterClass.getGenericInterfaces()).filter(ParameterizedType.class::isInstance).map(ParameterizedType.class::cast).filter(parameterizedType -> Objects.equals(ConfigConverter.class, parameterizedType.getRawType())).map(ParameterizedType::getActualTypeArguments).findAny().map(typeArguments -> {
+            if (typeArguments.length != 1) {
+                throw new IllegalStateException("Can not extract generic type for converter " + converterClass);
+            }
+            return (Class<T>) typeArguments[0];
+        }).orElseGet(() -> getConverterType((Class<C>) converterClass.getSuperclass()));
     }
 }

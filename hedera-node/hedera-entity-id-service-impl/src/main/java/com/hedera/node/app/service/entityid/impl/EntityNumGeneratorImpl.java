@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.entityid.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.entityid.EntityNumGenerator;
 import com.hedera.node.app.service.entityid.WritableEntityIdStore;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -22,11 +21,11 @@ public class EntityNumGeneratorImpl implements EntityNumGenerator {
 
     @Override
     public long newEntityNum() {
-        return entityIdStore.incrementEntityNumAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long peekAtNewEntityNum() {
-        return entityIdStore.peekAtNextNumber();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

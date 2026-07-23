@@ -4,48 +4,49 @@ package org.hiero.consensus.hashgraph.impl.metrics;
 import org.hiero.consensus.hashgraph.impl.EventImpl;
 
 public class NoOpConsensusMetrics implements ConsensusMetrics {
+
     @Override
     public void addedEvent(final EventImpl event) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void coinRound() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void lastFamousInRound(final EventImpl event) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void consensusReachedOnRound(final long round) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void consensusReached(final EventImpl event) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dotProductTime(final long nanoTime) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void judgeWeights(long weight) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void witnessesStronglySeen(final int numSeen) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void roundIncrementedByStronglySeen() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

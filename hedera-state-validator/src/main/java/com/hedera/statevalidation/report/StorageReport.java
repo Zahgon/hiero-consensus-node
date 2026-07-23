@@ -7,86 +7,77 @@ package com.hedera.statevalidation.report;
 public class StorageReport {
 
     private long minKey;
+
     private long maxKey;
 
     private long onDiskSizeInMb;
+
     private long numberOfStorageFiles;
 
     private double wastePercentage;
+
     private long duplicateItems;
+
     private long itemCount;
 
     public long minKey() {
-        return minKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMinKey(final long minKey) {
-        this.minKey = minKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long maxKey() {
-        return maxKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMaxKey(final long maxKey) {
-        this.maxKey = maxKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long onDiskSizeInMb() {
-        return onDiskSizeInMb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOnDiskSizeInMb(final long onDiskSizeInMb) {
-        this.onDiskSizeInMb = onDiskSizeInMb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long numberOfStorageFiles() {
-        return numberOfStorageFiles;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNumberOfStorageFiles(final long numberOfStorageFiles) {
-        this.numberOfStorageFiles = numberOfStorageFiles;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double wastePercentage() {
-        return wastePercentage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWastePercentage(final double wastePercentage) {
-        this.wastePercentage = wastePercentage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long duplicateItems() {
-        return duplicateItems;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDuplicateItems(final long duplicateItems) {
-        this.duplicateItems = duplicateItems;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long itemCount() {
-        return itemCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setItemCount(final long itemCount) {
-        this.itemCount = itemCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-
-        sb.append(String.format("  Key Range: %d to %d\n", minKey, maxKey));
-        sb.append(String.format("  Size: %d MB\n", onDiskSizeInMb));
-        sb.append(String.format("  Files: %d\n", numberOfStorageFiles));
-        sb.append(String.format("  Items: %,d\n", itemCount));
-
-        sb.append(String.format("  Waste: %.2f%%\n", wastePercentage));
-
-        if (duplicateItems > 0) {
-            sb.append(String.format("  Duplicates: %,d\n", duplicateItems));
-        }
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

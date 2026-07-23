@@ -26,7 +26,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.as
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.headlongAddressOf;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.pbjToBesuAddress;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -58,6 +57,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * Implements the token redirect {@code createToken()} call of the HTS system contract.
  */
 public class ClassicCreatesCall extends AbstractCall {
+
     /**
      * The mono-service stipulated gas cost for a token creation (remaining fee is collected by sent value)
      */
@@ -67,6 +67,7 @@ public class ClassicCreatesCall extends AbstractCall {
     final TransactionBody syntheticCreate;
 
     private final VerificationStrategy verificationStrategy;
+
     private final AccountID spenderId;
 
     /**
@@ -76,108 +77,26 @@ public class ClassicCreatesCall extends AbstractCall {
      * @param verificationStrategy the verification strategy to use
      * @param spender the spender account id
      */
-    public ClassicCreatesCall(
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @Nullable final TransactionBody syntheticCreate,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final AccountID spender) {
+    public ClassicCreatesCall(@NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @Nullable final TransactionBody syntheticCreate, @NonNull final VerificationStrategy verificationStrategy, @NonNull final AccountID spender) {
         super(systemContractGasCalculator, enhancement, false);
         this.verificationStrategy = requireNonNull(verificationStrategy);
         this.spenderId = spender;
         this.syntheticCreate = syntheticCreate;
     }
 
-    private record LegacyActivation(long contractNum, Bytes pbjAddress, Address besuAddress) {}
+    private record LegacyActivation(long contractNum, Bytes pbjAddress, Address besuAddress) {
+    }
 
     @Override
-    public @NonNull PricedResult execute(@NonNull final MessageFrame frame) {
-        if (syntheticCreate == null) {
-            return gasOnly(
-                    haltResult(
-                            ERROR_DECODING_PRECOMPILE_INPUT,
-                            contractsConfigOf(frame).precompileHtsDefaultGasCost()),
-                    INVALID_TRANSACTION_BODY,
-                    false);
-        }
-        final var timestampSeconds = frame.getBlockValues().getTimestamp();
-        final var timestamp = Timestamp.newBuilder().seconds(timestampSeconds).build();
-        final var syntheticCreateWithId = syntheticCreate
-                .copyBuilder()
-                .transactionID(TransactionID.newBuilder()
-                        .accountID(AccountID.DEFAULT)
-                        .transactionValidStart(timestamp)
-                        .build())
-                .build();
-        final var baseCost = gasCalculator.feeCalculatorPriceInTinyBars(syntheticCreateWithId, spenderId);
-        // The non-gas cost is a 20% surcharge on the HAPI TokenCreate price, minus the fee taken as gas
-        long nonGasCost = baseCost + (baseCost / 5) - gasCalculator.gasCostInTinybars(FIXED_GAS_COST);
-        if (frame.getValue().lessThan(Wei.of(nonGasCost))) {
-            return completionWith(
-                    FIXED_GAS_COST,
-                    systemContractOperations()
-                            .externalizePreemptedDispatch(syntheticCreate, INSUFFICIENT_TX_FEE, TOKEN_CREATE),
-                    RC_AND_ADDRESS_ENCODER.encode(Tuple.of((long) INSUFFICIENT_TX_FEE.protoOrdinal(), ZERO_ADDRESS)));
-        } else {
-            operations().collectHtsFee(spenderId, nonGasCost);
-        }
-
-        final var op = syntheticCreate.tokenCreationOrThrow();
-        final var validity = validityOfSynth(op);
-        if (validity != OK) {
-            return gasOnly(revertResult(validity, FIXED_GAS_COST), validity, true);
-        }
-
-        // Choose a dispatch verification strategy based on whether the legacy activation address is active
-        final var dispatchVerificationStrategy = verificationStrategyFor(frame, op);
-        final var recordBuilder = systemContractOperations()
-                .dispatch(syntheticCreate, dispatchVerificationStrategy, spenderId, ContractCallStreamBuilder.class);
-        recordBuilder.status(standardized(recordBuilder.status()));
-
-        final var status = recordBuilder.status();
-        if (status != SUCCESS) {
-            return gasPlus(revertResult(recordBuilder, FIXED_GAS_COST), status, false, nonGasCost);
-        } else {
-            ByteBuffer encodedOutput;
-            final var customFees = op.customFees();
-            if (op.tokenType() == FUNGIBLE_COMMON) {
-                if (customFees.isEmpty()) {
-                    encodedOutput = CreateTranslator.CREATE_FUNGIBLE_TOKEN_V1
-                            .getOutputs()
-                            .encode(Tuple.of(
-                                    (long) SUCCESS.protoOrdinal(), headlongAddressOf(recordBuilder.tokenID())));
-                } else {
-                    encodedOutput = CreateTranslator.CREATE_FUNGIBLE_WITH_CUSTOM_FEES_V1
-                            .getOutputs()
-                            .encode(Tuple.of(
-                                    (long) SUCCESS.protoOrdinal(), headlongAddressOf(recordBuilder.tokenID())));
-                }
-            } else {
-                if (customFees.isEmpty()) {
-                    encodedOutput = CreateTranslator.CREATE_NON_FUNGIBLE_TOKEN_V1
-                            .getOutputs()
-                            .encode(Tuple.of(
-                                    (long) SUCCESS.protoOrdinal(), headlongAddressOf(recordBuilder.tokenID())));
-                } else {
-                    encodedOutput = CreateTranslator.CREATE_NON_FUNGIBLE_TOKEN_WITH_CUSTOM_FEES_V1
-                            .getOutputs()
-                            .encode(Tuple.of(
-                                    (long) SUCCESS.protoOrdinal(), headlongAddressOf(recordBuilder.tokenID())));
-                }
-            }
-            return gasPlus(successResult(encodedOutput, FIXED_GAS_COST, recordBuilder), status, false, nonGasCost);
-        }
+    @NonNull
+    public PricedResult execute(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public SchedulableTransactionBody asSchedulableDispatchIn() {
-        if (syntheticCreate == null) {
-            return super.asSchedulableDispatchIn();
-        }
-        return SchedulableTransactionBody.newBuilder()
-                .tokenCreation(syntheticCreate.tokenCreation())
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ResponseCodeEnum validityOfSynth(@NonNull final TokenCreateTransactionBody op) {
@@ -191,32 +110,18 @@ public class ClassicCreatesCall extends AbstractCall {
         return OK;
     }
 
-    private VerificationStrategy verificationStrategyFor(
-            @NonNull final MessageFrame frame, @NonNull final TokenCreateTransactionBody op) {
+    private VerificationStrategy verificationStrategyFor(@NonNull final MessageFrame frame, @NonNull final TokenCreateTransactionBody op) {
         final var legacyActivation = legacyActivationIn(frame);
-
         // If there is a crypto admin key, we need an either/or strategy to let it
         // be activated by a top-level signature with that key
-        final var baseVerificationStrategy = hasCryptoAdminKey(op)
-                ? new EitherOrVerificationStrategy(
-                        verificationStrategy, new SpecificCryptoVerificationStrategy(op.adminKeyOrThrow()))
-                : verificationStrategy;
+        final var baseVerificationStrategy = hasCryptoAdminKey(op) ? new EitherOrVerificationStrategy(verificationStrategy, new SpecificCryptoVerificationStrategy(op.adminKeyOrThrow())) : verificationStrategy;
         // And our final dispatch verification strategy must vary depending on if
         // a legacy activation address is active (somewhere on the stack)
-        return stackIncludesActiveAddress(frame, legacyActivation.besuAddress())
-                ? new EitherOrVerificationStrategy(
-                        baseVerificationStrategy,
-                        new ActiveContractVerificationStrategy(
-                                entityIdFactory(frame).newContractId(legacyActivation.contractNum()),
-                                legacyActivation.pbjAddress(),
-                                false,
-                                UseTopLevelSigs.NO))
-                : baseVerificationStrategy;
+        return stackIncludesActiveAddress(frame, legacyActivation.besuAddress()) ? new EitherOrVerificationStrategy(baseVerificationStrategy, new ActiveContractVerificationStrategy(entityIdFactory(frame).newContractId(legacyActivation.contractNum()), legacyActivation.pbjAddress(), false, UseTopLevelSigs.NO)) : baseVerificationStrategy;
     }
 
     private boolean hasCryptoAdminKey(@NonNull final TokenCreateTransactionBody op) {
-        return op.hasAdminKey()
-                && (op.adminKeyOrThrow().hasEd25519() || op.adminKeyOrThrow().hasEcdsaSecp256k1());
+        return op.hasAdminKey() && (op.adminKeyOrThrow().hasEd25519() || op.adminKeyOrThrow().hasEcdsaSecp256k1());
     }
 
     private LegacyActivation legacyActivationIn(@NonNull final MessageFrame frame) {

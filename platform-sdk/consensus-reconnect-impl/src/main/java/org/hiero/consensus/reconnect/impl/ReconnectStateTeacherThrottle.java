@@ -2,7 +2,6 @@
 package org.hiero.consensus.reconnect.impl;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.swirlds.base.time.Time;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.time.Duration;
@@ -40,9 +39,14 @@ public class ReconnectStateTeacherThrottle {
      */
     private NodeId reconnectingNode;
 
-    /** A rate limited logger for rejecting teacher role due to already teaching another node. */
+    /**
+     * A rate limited logger for rejecting teacher role due to already teaching another node.
+     */
     private final RateLimitedLogger alreadyHelpingLogger;
-    /** A rate limited logger for rejecting teacher role due to throttle limit. */
+
+    /**
+     * A rate limited logger for rejecting teacher role due to throttle limit.
+     */
     private final RateLimitedLogger throttledLogger;
 
     /**
@@ -65,7 +69,6 @@ public class ReconnectStateTeacherThrottle {
      */
     private void forgetOldReconnects(final Instant now) {
         final Iterator<Instant> iterator = lastReconnectTime.values().iterator();
-
         while (iterator.hasNext()) {
             final Duration elapsed = Duration.between(iterator.next(), now);
             if (config.minimumTimeBetweenReconnects().minus(elapsed).isNegative()) {
@@ -74,55 +77,19 @@ public class ReconnectStateTeacherThrottle {
         }
     }
 
-    /**
-     * Check if it is ok to reconnect (in the role of the sender) with a given node, and if so begin tracking that
-     * reconnect.
-     *
-     * @param nodeId the ID of the node that is behind and needs to reconnect
-     * @return true if the reconnect can proceed, false if reconnect is disallowed by policy
-     */
     public synchronized boolean initiateReconnect(final NodeId nodeId) {
-        if (reconnectingNode != null) {
-            alreadyHelpingLogger.info(
-                    RECONNECT.getMarker(),
-                    "This node is actively helping node {} to reconnect, rejecting "
-                            + "concurrent reconnect request from node {}",
-                    reconnectingNode,
-                    nodeId);
-            return false;
-        }
-
-        final Instant now = currentTime.get();
-
-        forgetOldReconnects(now);
-        if (lastReconnectTime.containsKey(nodeId)) {
-            throttledLogger.info(
-                    RECONNECT.getMarker(),
-                    "Rejecting reconnect request from node {} " + "due to a previous reconnect attempt at {}",
-                    nodeId,
-                    lastReconnectTime.get(nodeId));
-            return false;
-        }
-        reconnectingNode = nodeId;
-        lastReconnectTime.put(nodeId, now);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that the ongoing reconnect attempt has finished. Should be called even if the reconnect fails.
-     */
     public synchronized void reconnectAttemptFinished() {
-        reconnectingNode = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of nodes that have recently reconnected.
-     */
     public int getNumberOfRecentReconnects() {
-        return lastReconnectTime.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCurrentTime(final Supplier<Instant> currentTime) {
-        this.currentTime = currentTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

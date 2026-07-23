@@ -7,7 +7,6 @@ import static com.swirlds.metrics.api.FloatFormats.FORMAT_15_3;
 import static com.swirlds.metrics.api.FloatFormats.FORMAT_8_1;
 import static com.swirlds.metrics.api.Metrics.INTERNAL_CATEGORY;
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.metrics.api.IntegerGauge;
 import com.swirlds.metrics.api.Metrics;
@@ -40,164 +39,128 @@ import org.hiero.consensus.model.node.NodeId;
  */
 public class SyncMetrics {
 
-    private static final RunningAverageMetric.Config TIPS_PER_SYNC_CONFIG = new RunningAverageMetric.Config(
-                    INTERNAL_CATEGORY, "tips_per_sync")
-            .withDescription("the average number of tips per sync at the start of each sync")
-            .withFormat(FORMAT_15_3);
+    private static final RunningAverageMetric.Config TIPS_PER_SYNC_CONFIG = new RunningAverageMetric.Config(INTERNAL_CATEGORY, "tips_per_sync").withDescription("the average number of tips per sync at the start of each sync").withFormat(FORMAT_15_3);
 
-    private static final CountPerSecond.Config INCOMING_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "incomingSyncRequests_per_sec")
-            .withDescription("Incoming sync requests received per second");
+    private static final CountPerSecond.Config INCOMING_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "incomingSyncRequests_per_sec").withDescription("Incoming sync requests received per second");
+
     private final CountPerSecond incomingSyncRequestsPerSec;
 
-    private static final CountPerSecond.Config ACCEPTED_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "acceptedSyncRequests_per_sec")
-            .withDescription("Incoming sync requests accepted per second");
+    private static final CountPerSecond.Config ACCEPTED_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "acceptedSyncRequests_per_sec").withDescription("Incoming sync requests accepted per second");
+
     private final CountPerSecond acceptedSyncRequestsPerSec;
 
-    private static final CountPerSecond.Config OUTGOING_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "outgoingSyncRequests_per_sec")
-            .withDescription("Outgoing sync requests sent per second");
+    private static final CountPerSecond.Config OUTGOING_SYNC_REQUESTS_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "outgoingSyncRequests_per_sec").withDescription("Outgoing sync requests sent per second");
+
     private final CountPerSecond outgoingSyncRequestsPerSec;
 
-    private static final CountPerSecond.Config SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "syncs_per_sec")
-            .withDescription("Total number of syncs completed per second");
+    private static final CountPerSecond.Config SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "syncs_per_sec").withDescription("Total number of syncs completed per second");
+
     private final CountPerSecond syncsPerSec;
 
-    private static final CountPerSecond.Config CALL_SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "sync_per_secC")
-            .withDescription("(call syncs) syncs completed per second initiated by this member");
+    private static final CountPerSecond.Config CALL_SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "sync_per_secC").withDescription("(call syncs) syncs completed per second initiated by this member");
+
     private final CountPerSecond callSyncsPerSecond;
 
-    private static final CountPerSecond.Config REC_SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "sync_per_secR")
-            .withDescription("(receive syncs) syncs completed per second initiated by other member");
+    private static final CountPerSecond.Config REC_SYNCS_PER_SECOND_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "sync_per_secR").withDescription("(receive syncs) syncs completed per second initiated by other member");
+
     private final CountPerSecond recSyncsPerSecond;
 
-    private static final RunningAverageMetric.Config SYNC_FILTER_TIME_CONFIG = new RunningAverageMetric.Config(
-                    PLATFORM_CATEGORY, "syncFilterTime")
-            .withDescription("the average time spent filtering events during a sync")
-            .withUnit("nanoseconds");
+    private static final RunningAverageMetric.Config SYNC_FILTER_TIME_CONFIG = new RunningAverageMetric.Config(PLATFORM_CATEGORY, "syncFilterTime").withDescription("the average time spent filtering events during a sync").withUnit("nanoseconds");
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_PLATFORM_STATUS = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncPlatformStatus")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because the platform status doesn't permit it");
+    private static final CountPerSecond.Config DO_NOT_SYNC_PLATFORM_STATUS = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncPlatformStatus").withUnit("hz").withDescription("Number of times per second we do not sync because the platform status doesn't permit it");
+
     private final CountPerSecond doNoSyncPlatformStatus;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_COOLDOWN_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncCooldown")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because we are in sync cooldown");
+    private static final CountPerSecond.Config DO_NOT_SYNC_COOLDOWN_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncCooldown").withUnit("hz").withDescription("Number of times per second we do not sync because we are in sync cooldown");
+
     private final CountPerSecond doNotSyncCooldown;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_HALTED_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncHalted")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because gossip is halted");
+    private static final CountPerSecond.Config DO_NOT_SYNC_HALTED_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncHalted").withUnit("hz").withDescription("Number of times per second we do not sync because gossip is halted");
+
     private final CountPerSecond doNotSyncHalted;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_FALLEN_BEHIND_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncFallenBehind")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because we have fallen behind");
+    private static final CountPerSecond.Config DO_NOT_SYNC_FALLEN_BEHIND_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncFallenBehind").withUnit("hz").withDescription("Number of times per second we do not sync because we have fallen behind");
+
     private final CountPerSecond doNotSyncFallenBehind;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_PEER_FALLEN_BEHIND_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncRemoteFallenBehind")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because peer node has fallen behind");
+    private static final CountPerSecond.Config DO_NOT_SYNC_PEER_FALLEN_BEHIND_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncRemoteFallenBehind").withUnit("hz").withDescription("Number of times per second we do not sync because peer node has fallen behind");
+
     private final CountPerSecond doNotSyncPeerFallenBehind;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_PEER_PROCESSING_EVENTS_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncRemoteProcessingEvents")
-            .withUnit("hz")
-            .withDescription(
-                    "Number of times per second we do not initiate sync because peer node is still processing our events");
+    private static final CountPerSecond.Config DO_NOT_SYNC_PEER_PROCESSING_EVENTS_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncRemoteProcessingEvents").withUnit("hz").withDescription("Number of times per second we do not initiate sync because peer node is still processing our events");
+
     private final CountPerSecond doNotSyncPeerProcessingEvents;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_ALREADY_STARTED_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncAlreadyStarted")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because we have already started sync");
+    private static final CountPerSecond.Config DO_NOT_SYNC_ALREADY_STARTED_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncAlreadyStarted").withUnit("hz").withDescription("Number of times per second we do not sync because we have already started sync");
+
     private final CountPerSecond doNotSyncAlreadyStarted;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_NO_PERMITS_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncNoPermits")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because we have no permits");
+    private static final CountPerSecond.Config DO_NOT_SYNC_NO_PERMITS_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncNoPermits").withUnit("hz").withDescription("Number of times per second we do not sync because we have no permits");
+
     private final CountPerSecond doNotSyncNoPermits;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_INTAKE_COUNTER_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncIntakeCounter")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because the intake counter is too high");
+    private static final CountPerSecond.Config DO_NOT_SYNC_INTAKE_COUNTER_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncIntakeCounter").withUnit("hz").withDescription("Number of times per second we do not sync because the intake counter is too high");
+
     private final CountPerSecond doNotSyncIntakeCounter;
 
-    private static final CountPerSecond.Config DO_NOT_SYNC_FAIR_SELECTOR_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "doNotSyncFairSelector")
-            .withUnit("hz")
-            .withDescription("Number of times per second we do not sync because of the fair selector");
+    private static final CountPerSecond.Config DO_NOT_SYNC_FAIR_SELECTOR_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "doNotSyncFairSelector").withUnit("hz").withDescription("Number of times per second we do not sync because of the fair selector");
+
     private final CountPerSecond doNotSyncFairSelector;
 
-    private static final CountPerSecond.Config BROADCAST_EVENTS_SENT_COUNTER_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "broadcastEventsSent")
-            .withUnit("hz")
-            .withDescription(
-                    "Number of times per second an event was considered being eligible for being sent over broadcast (once per event, not per peer)");
+    private static final CountPerSecond.Config BROADCAST_EVENTS_SENT_COUNTER_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "broadcastEventsSent").withUnit("hz").withDescription("Number of times per second an event was considered being eligible for being sent over broadcast (once per event, not per peer)");
+
     private final CountPerSecond broadcastEventsSentCounter;
 
-    private static final CountPerSecond.Config BROADCAST_EVENTS_RECEIVED_COUNTER_CONFIG = new CountPerSecond.Config(
-                    PLATFORM_CATEGORY, "broadcastEventsReceived")
-            .withUnit("hz")
-            .withDescription("Number of times per second an event was received by broadcast from the remote nodes");
+    private static final CountPerSecond.Config BROADCAST_EVENTS_RECEIVED_COUNTER_CONFIG = new CountPerSecond.Config(PLATFORM_CATEGORY, "broadcastEventsReceived").withUnit("hz").withDescription("Number of times per second an event was received by broadcast from the remote nodes");
+
     private final CountPerSecond broadcastEventsReceivedCounter;
 
-    private final IntegerGauge.Config RPC_READ_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "rpcReadThreadRunning")
-            .withDescription("number of rpc thread running in read mode");
+    private final IntegerGauge.Config RPC_READ_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "rpcReadThreadRunning").withDescription("number of rpc thread running in read mode");
 
-    private final IntegerGauge.Config RPC_WRITE_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "rpcWriteThreadRunning")
-            .withDescription("number of rpc thread running in write mode");
+    private final IntegerGauge.Config RPC_WRITE_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "rpcWriteThreadRunning").withDescription("number of rpc thread running in write mode");
 
-    private final IntegerGauge.Config RPC_DISPATCH_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "rpcDispatchThreadRunning")
-            .withDescription("number of rpc thread running in dispatch mode");
+    private final IntegerGauge.Config RPC_DISPATCH_THREAD_RUNNING_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "rpcDispatchThreadRunning").withDescription("number of rpc thread running in dispatch mode");
 
-    private final IntegerGauge.Config SYNCS_IN_PROGRESS_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "syncs_in_progress")
-            .withDescription("number of syncs running concurrently");
+    private final IntegerGauge.Config SYNCS_IN_PROGRESS_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "syncs_in_progress").withDescription("number of syncs running concurrently");
 
     private final RunningAverageMetric tipsPerSync;
 
-    private static final IntegerGauge.Config BROADCAST_DISABLED_DUE_TO_LAG_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "broadcastDisabledDueToLag")
-            .withDescription("For how many peers broadcast is disabled due to the too large ping");
+    private static final IntegerGauge.Config BROADCAST_DISABLED_DUE_TO_LAG_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "broadcastDisabledDueToLag").withDescription("For how many peers broadcast is disabled due to the too large ping");
 
-    private static final IntegerGauge.Config BROADCAST_DISABLED_DUE_TO_OVERLOAD_CONFIG = new IntegerGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "broadcastDisabledDueToOverload")
-            .withDescription("For how many peers broadcast is disabled due to the output queue being too large");
+    private static final IntegerGauge.Config BROADCAST_DISABLED_DUE_TO_OVERLOAD_CONFIG = new IntegerGauge.Config(Metrics.PLATFORM_CATEGORY, "broadcastDisabledDueToOverload").withDescription("For how many peers broadcast is disabled due to the output queue being too large");
 
     private final IntegerGauge broadcastDisabledDueToLag;
 
     private final IntegerGauge broadcastDisabledDueToOverload;
 
     private final AverageStat syncIndicatorDiff;
+
     private final AverageStat eventRecRate;
+
     private final AverageStat knownSetSize;
+
     private final AverageAndMax avgEventsPerSyncSent;
+
     private final AverageAndMax avgEventsPerSyncRec;
+
     private final MaxStat multiTipsPerSync;
+
     private final RunningAverageMetric syncFilterTime;
+
     private final ConcurrentHashMap<NodeId, PhaseTimer<SyncPhase>> syncPhasePerNode = new ConcurrentHashMap<>();
+
     private final Metrics metrics;
+
     private final AverageAndMax outputQueuePollTime;
+
     private final Time time;
+
     private final IntegerGauge rpcReadThreadRunning;
+
     private final IntegerGauge rpcWriteThreadRunning;
+
     private final IntegerGauge rpcDispatchThreadRunning;
+
     private final IntegerGauge syncsInProgress;
 
     /**
@@ -214,13 +177,11 @@ public class SyncMetrics {
         callSyncsPerSecond = new CountPerSecond(metrics, CALL_SYNCS_PER_SECOND_CONFIG);
         recSyncsPerSecond = new CountPerSecond(metrics, REC_SYNCS_PER_SECOND_CONFIG);
         tipsPerSync = metrics.getOrCreate(TIPS_PER_SYNC_CONFIG);
-
         incomingSyncRequestsPerSec = new CountPerSecond(metrics, INCOMING_SYNC_REQUESTS_CONFIG);
         acceptedSyncRequestsPerSec = new CountPerSecond(metrics, ACCEPTED_SYNC_REQUESTS_CONFIG);
         outgoingSyncRequestsPerSec = new CountPerSecond(metrics, OUTGOING_SYNC_REQUESTS_CONFIG);
         syncsPerSec = new CountPerSecond(metrics, SYNCS_PER_SECOND_CONFIG);
         syncFilterTime = metrics.getOrCreate(SYNC_FILTER_TIME_CONFIG);
-
         doNoSyncPlatformStatus = new CountPerSecond(metrics, DO_NOT_SYNC_PLATFORM_STATUS);
         doNotSyncCooldown = new CountPerSecond(metrics, DO_NOT_SYNC_COOLDOWN_CONFIG);
         doNotSyncHalted = new CountPerSecond(metrics, DO_NOT_SYNC_HALTED_CONFIG);
@@ -233,60 +194,19 @@ public class SyncMetrics {
         doNotSyncFairSelector = new CountPerSecond(metrics, DO_NOT_SYNC_FAIR_SELECTOR_CONFIG);
         broadcastEventsSentCounter = new CountPerSecond(metrics, BROADCAST_EVENTS_SENT_COUNTER_CONFIG);
         broadcastEventsReceivedCounter = new CountPerSecond(metrics, BROADCAST_EVENTS_RECEIVED_COUNTER_CONFIG);
-
         rpcReadThreadRunning = metrics.getOrCreate(RPC_READ_THREAD_RUNNING_CONFIG);
         rpcWriteThreadRunning = metrics.getOrCreate(RPC_WRITE_THREAD_RUNNING_CONFIG);
         rpcDispatchThreadRunning = metrics.getOrCreate(RPC_DISPATCH_THREAD_RUNNING_CONFIG);
         syncsInProgress = metrics.getOrCreate(SYNCS_IN_PROGRESS_CONFIG);
         broadcastDisabledDueToLag = metrics.getOrCreate(BROADCAST_DISABLED_DUE_TO_LAG_CONFIG);
         broadcastDisabledDueToOverload = metrics.getOrCreate(BROADCAST_DISABLED_DUE_TO_OVERLOAD_CONFIG);
-
-        avgEventsPerSyncSent = new AverageAndMax(
-                metrics, PLATFORM_CATEGORY, "ev_per_syncS", "number of events sent per successful sync", FORMAT_8_1);
-        avgEventsPerSyncRec = new AverageAndMax(
-                metrics,
-                PLATFORM_CATEGORY,
-                "ev_per_syncR",
-                "number of events received per successful sync",
-                FORMAT_8_1);
-
-        syncIndicatorDiff = new AverageStat(
-                metrics,
-                INTERNAL_CATEGORY,
-                "syncIndicatorDiff",
-                "number of ancient indicators ahead (positive) or behind (negative) when syncing",
-                FORMAT_8_1,
-                AverageStat.WEIGHT_VOLATILE);
-        eventRecRate = new AverageStat(
-                metrics,
-                INTERNAL_CATEGORY,
-                "eventRecRate",
-                "the rate at which we receive and enqueue events in ev/sec",
-                FORMAT_8_1,
-                AverageStat.WEIGHT_VOLATILE);
-
-        knownSetSize = new AverageStat(
-                metrics,
-                PLATFORM_CATEGORY,
-                "knownSetSize",
-                "the average size of the known set during a sync",
-                FORMAT_10_3,
-                AverageStat.WEIGHT_VOLATILE);
-
-        multiTipsPerSync = new MaxStat(
-                metrics,
-                PLATFORM_CATEGORY,
-                "multiTips_per_sync",
-                "the number of creators that have more than one tip at the start of each sync",
-                "%5d");
-
-        outputQueuePollTime = new AverageAndMax(
-                metrics,
-                PLATFORM_CATEGORY,
-                "rpc_output_queue_poll_time",
-                "amount of us spent sleeping waiting for poll to happen or timeout on rpc output queue",
-                FORMAT_10_0);
-
+        avgEventsPerSyncSent = new AverageAndMax(metrics, PLATFORM_CATEGORY, "ev_per_syncS", "number of events sent per successful sync", FORMAT_8_1);
+        avgEventsPerSyncRec = new AverageAndMax(metrics, PLATFORM_CATEGORY, "ev_per_syncR", "number of events received per successful sync", FORMAT_8_1);
+        syncIndicatorDiff = new AverageStat(metrics, INTERNAL_CATEGORY, "syncIndicatorDiff", "number of ancient indicators ahead (positive) or behind (negative) when syncing", FORMAT_8_1, AverageStat.WEIGHT_VOLATILE);
+        eventRecRate = new AverageStat(metrics, INTERNAL_CATEGORY, "eventRecRate", "the rate at which we receive and enqueue events in ev/sec", FORMAT_8_1, AverageStat.WEIGHT_VOLATILE);
+        knownSetSize = new AverageStat(metrics, PLATFORM_CATEGORY, "knownSetSize", "the average size of the known set during a sync", FORMAT_10_3, AverageStat.WEIGHT_VOLATILE);
+        multiTipsPerSync = new MaxStat(metrics, PLATFORM_CATEGORY, "multiTips_per_sync", "the number of creators that have more than one tip at the start of each sync", "%5d");
+        outputQueuePollTime = new AverageAndMax(metrics, PLATFORM_CATEGORY, "rpc_output_queue_poll_time", "amount of us spent sleeping waiting for poll to happen or timeout on rpc output queue", FORMAT_10_0);
         precreateDynamicMetrics(peers);
     }
 
@@ -302,305 +222,131 @@ public class SyncMetrics {
         }
     }
 
-    /**
-     * Supplies the event window numbers of a sync for statistics
-     *
-     * @param self  event window of our graph at the start of the sync
-     * @param other event window of their graph at the start of the sync
-     */
     public void eventWindow(@NonNull final EventWindow self, @NonNull final EventWindow other) {
-        syncIndicatorDiff.update(self.ancientThreshold() - other.ancientThreshold());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Supplies information about the rate of receiving events when all events are read
-     *
-     * @param nanosStart     The {@link System#nanoTime()} when we started receiving events
-     * @param numberReceived the number of events received
-     */
     public void eventsReceived(final long nanosStart, final int numberReceived) {
-        if (numberReceived == 0) {
-            return;
-        }
-        final double nanos = ((double) System.nanoTime()) - nanosStart;
-        final double seconds = nanos / ChronoUnit.SECONDS.getDuration().toNanos();
-        eventRecRate.update(Math.round(numberReceived / seconds));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records the size of the known set during a sync. This is the most compute intensive part of the sync, so this is
-     * useful information to validate sync performance.
-     *
-     * @param knownSetSize the size of the known set
-     */
     public void knownSetSize(final int knownSetSize) {
-        this.knownSetSize.update(knownSetSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the stats that a sync is done
-     *
-     * @param info                   information about the sync that occurred
-     * @param usedOutgoingConnection optional boolean which indicates if we have used outgoing connection (true),
-     *                               incoming connection (false), or we don't know (null)
-     */
-    public void syncDone(final SyncResult info, final @Nullable Boolean usedOutgoingConnection) {
-        syncsPerSec.count();
-
-        if (usedOutgoingConnection != null) {
-            if (usedOutgoingConnection) {
-                callSyncsPerSecond.count();
-            } else {
-                recSyncsPerSecond.count();
-            }
-        }
-
-        avgEventsPerSyncSent.update(info.getEventsWritten());
-        avgEventsPerSyncRec.update(info.getEventsRead());
+    public void syncDone(final SyncResult info, @Nullable final Boolean usedOutgoingConnection) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by {@link ShadowgraphSynchronizer} to update the {@code tips/sync} statistic with the number of creators
-     * that have more than one {@code sendTip} in the current synchronization.
-     *
-     * @param multiTipCount the number of creators in the current synchronization that have more than one sending tip.
-     */
     public void updateMultiTipsPerSync(final int multiTipCount) {
-        multiTipsPerSync.update(multiTipCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by {@link ShadowgraphSynchronizer} to update the {@code tips/sync} statistic with the number of
-     * {@code sendTips} in the current synchronization.
-     *
-     * @param tipCount the number of sending tips in the current synchronization.
-     */
     public void updateTipsPerSync(final int tipCount) {
-        tipsPerSync.update(tipCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicate that a request to sync has been received
-     */
     public void incomingSyncRequestReceived() {
-        incomingSyncRequestsPerSec.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicate that a request to sync has been accepted
-     */
     public void acceptedSyncRequest() {
-        acceptedSyncRequestsPerSec.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicate that a request to sync has been sent
-     */
     public void outgoingSyncRequestSent() {
-        outgoingSyncRequestsPerSec.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Record the amount of time spent filtering events during a sync.
-     *
-     * @param nanoseconds the amount of time spent filtering events during a sync
-     */
     public void recordSyncFilterTime(final long nanoseconds) {
-        syncFilterTime.update(nanoseconds);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because of the current platform status
-     */
     public void doNotSyncPlatformStatus() {
-        doNoSyncPlatformStatus.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because we are in sync cooldown.
-     */
     public void doNotSyncCooldown() {
-        doNotSyncCooldown.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because gossip is halted.
-     */
     public void doNotSyncHalted() {
-        doNotSyncHalted.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because we have fallen behind.
-     */
     public void doNotSyncFallenBehind() {
-        doNotSyncFallenBehind.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because peer has fallen behind.
-     */
     public void doNotSyncPeerFallenBehind() {
-        doNotSyncPeerFallenBehind.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because peer is still processing our events.
-     */
     public void doNotSyncPeerProcessingEvents() {
-        doNotSyncPeerProcessingEvents.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because we have already sent initial message
-     */
     public void doNotSyncAlreadyStarted() {
-        doNotSyncAlreadyStarted.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because we have no permits.
-     */
     public void doNotSyncNoPermits() {
-        doNotSyncNoPermits.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because the intake counter is too high.
-     */
     public void doNotSyncIntakeCounter() {
-        doNotSyncIntakeCounter.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that we chose not to sync because the intake counter is too high.
-     */
     public void doNotSyncFairSelector() {
-        doNotSyncFairSelector.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Event was sent over broadcast to remote nodes (as opposed to sending events over sync)
-     */
     public void broadcastEventSent() {
-        broadcastEventsSentCounter.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Event was received over broadcast from remote nodes (as opposed to receiving events over sync)
-     */
     public void broadcastEventReceived() {
-        broadcastEventsReceivedCounter.count();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Time spent sleeping waiting for poll to happen or timeout. Please note that you are supposed to pass nanos here,
-     * but metric will be reporting microseconds
-     *
-     * @param nanos amount of nanoseconds which have passed
-     */
     public void outputQueuePollTime(final long nanos) {
-        outputQueuePollTime.update(nanos / 1000);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the current rpc sync phase with specific node
-     *
-     * @param node      node id of the peer this sync phase applies to
-     * @param syncPhase the current rpc sync phase we are in with the peer
-     * @return the previously reported phase. This will be {@link SyncPhase#OUTSIDE_OF_RPC} when invoked at the
-     * beginning of a new rypc sync.
-     */
     public SyncPhase reportSyncPhase(@NonNull final NodeId node, @NonNull final SyncPhase syncPhase) {
-        final PhaseTimer<SyncPhase> phaseMetric = syncPhasePerNode.computeIfAbsent(
-                node, nodeId -> new PhaseTimerBuilder<>(metrics, time, PLATFORM_CATEGORY, SyncPhase.class)
-                        .enableFractionalMetrics()
-                        .setInitialPhase(SyncPhase.OUTSIDE_OF_RPC)
-                        .setMetricsNamePrefix(String.format("sync_phase_%02d", nodeId.id()))
-                        .build());
-        synchronized (phaseMetric) {
-            final SyncPhase oldPhase = phaseMetric.getActivePhase();
-            phaseMetric.activatePhase(syncPhase);
-            return oldPhase;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update amount of rpc read threads running concurrently
-     *
-     * @param change The amount of change in the number of threads running (negative numbers mean that many fewer
-     *               threads running, positive numbers mean that many more thread running).
-     */
     public void rpcReadThreadRunning(final int change) {
-        rpcReadThreadRunning.add(change);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update amount of rpc write threads running concurrently
-     *
-     * @param change The amount of change in the number of threads running (negative numbers mean that many fewer
-     *               threads running, positive numbers mean that many more thread running).
-     */
     public void rpcWriteThreadRunning(final int change) {
-        rpcWriteThreadRunning.add(change);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update amount of rpc dispatch threads running concurrently
-     *
-     * @param change The amount of change in the number of threads running (negative numbers mean that many fewer
-     *               threads running, positive numbers mean that many more thread running).
-     */
     public void rpcDispatchThreadRunning(final int change) {
-        rpcDispatchThreadRunning.add(change);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report that synchronization has started
-     */
     public void syncStarted() {
-        syncsInProgress.add(+1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report that synchronization has finished
-     */
     public void syncFinished() {
-        syncsInProgress.add(-1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a measured queue with given base name, with min and max reported in metrics
-     *
-     * @param name            base name of the queue
-     * @param underlyingQueue actual queue backing the content
-     * @param <T>             any type
-     * @return measured queue wrapper
-     */
-    public <T> BlockingQueue<T> createMeasuredQueue(
-            final @NonNull String name, final @NonNull LinkedBlockingQueue<T> underlyingQueue) {
-        return new MeasuredBlockingQueue<>(
-                underlyingQueue,
-                new Config(metrics, PLATFORM_CATEGORY, name)
-                        .withMaxSizeMetricEnabled(true)
-                        .withMinSizeMetricEnabled(true));
+    public <T> BlockingQueue<T> createMeasuredQueue(@NonNull final String name, @NonNull final LinkedBlockingQueue<T> underlyingQueue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Broadcast was disabled or enabled due to ping lag between the nodes
-     *
-     * @param disabled is broadcast disabled
-     */
     public void disabledBroadcastDueToLag(final boolean disabled) {
-        broadcastDisabledDueToLag.add(disabled ? 1 : -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Broadcast was disabled or enabled due to rpc queue size for a peer
-     *
-     * @param disabled is broadcast disabled
-     */
     public void disabledBroadcastDueToOverload(final boolean disabled) {
-        broadcastDisabledDueToOverload.add(disabled ? 1 : -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

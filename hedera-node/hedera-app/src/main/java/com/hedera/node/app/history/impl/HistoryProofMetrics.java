@@ -2,7 +2,6 @@
 package com.hedera.node.app.history.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.metrics.api.Counter;
 import com.swirlds.metrics.api.Metrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -20,17 +19,25 @@ import org.hiero.consensus.metrics.RunningAverageMetric;
  */
 @Singleton
 public class HistoryProofMetrics {
+
     private static final String CATEGORY = "app";
 
     private final Metrics metrics;
+
     private final Counter proofsProduced;
+
     private final Counter wrapsRetriesStarted;
+
     private final Counter wrapsRetriesOnCompletedProofs;
+
     private final RunningAverageMetric wrapsRetriesPerCompletedProof;
+
     private final Map<Long, StageObservation> stageObservations = new ConcurrentHashMap<>();
+
     private final Map<StageTransition, TransitionMetrics> transitionMetrics = new ConcurrentHashMap<>();
 
     public enum Stage {
+
         WAITING_FOR_METADATA("WMeta", "waiting for metadata"),
         WAITING_FOR_ASSEMBLY("WAsm", "waiting for assembly"),
         WRAPS_R1("R1", "WRAPS R1"),
@@ -41,6 +48,7 @@ public class HistoryProofMetrics {
         FAILED("Fail", "failed");
 
         private final String metricToken;
+
         private final String label;
 
         Stage(@NonNull final String metricToken, @NonNull final String label) {
@@ -52,78 +60,27 @@ public class HistoryProofMetrics {
     @Inject
     public HistoryProofMetrics(@NonNull final Metrics metrics) {
         this.metrics = requireNonNull(metrics);
-        proofsProduced = this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofsProduced")
-                .withDescription("Number of completed history proofs produced"));
-        wrapsRetriesStarted = this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofWrapsRetriesStarted")
-                .withDescription("Number of WRAPS retry attempts started for history proofs"));
-        wrapsRetriesOnCompletedProofs =
-                this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofRetriesTotal")
-                        .withDescription("Total WRAPS retries consumed by completed history proofs"));
-        wrapsRetriesPerCompletedProof =
-                this.metrics.getOrCreate(new RunningAverageMetric.Config(CATEGORY, "historyProofRetriesAvg")
-                        .withDescription("Average WRAPS retries consumed per completed history proof")
-                        .withUnit("retries")
-                        .withFormat("%,13.3f"));
+        proofsProduced = this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofsProduced").withDescription("Number of completed history proofs produced"));
+        wrapsRetriesStarted = this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofWrapsRetriesStarted").withDescription("Number of WRAPS retry attempts started for history proofs"));
+        wrapsRetriesOnCompletedProofs = this.metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofRetriesTotal").withDescription("Total WRAPS retries consumed by completed history proofs"));
+        wrapsRetriesPerCompletedProof = this.metrics.getOrCreate(new RunningAverageMetric.Config(CATEGORY, "historyProofRetriesAvg").withDescription("Average WRAPS retries consumed per completed history proof").withUnit("retries").withFormat("%,13.3f"));
         registerEagerTransitionMetrics();
     }
 
-    /**
-     * Observes the current stage for a construction at the given consensus time.
-     *
-     * @param constructionId the construction id
-     * @param stage the current stage
-     * @param consensusNow the current consensus time
-     */
-    public void observeStage(
-            final long constructionId, @NonNull final Stage stage, @NonNull final Instant consensusNow) {
-        requireNonNull(stage);
-        requireNonNull(consensusNow);
-        stageObservations.compute(constructionId, (id, previous) -> {
-            if (previous == null) {
-                return new StageObservation(stage, consensusNow);
-            }
-            if (previous.stage() != stage) {
-                final long elapsedMillis = elapsedMillis(previous.enteredAt(), consensusNow);
-                final var transitionMetrics = transitionMetricsFor(previous.stage(), stage);
-                if (transitionMetrics != null) {
-                    transitionMetrics.update(elapsedMillis);
-                }
-                return new StageObservation(stage, consensusNow);
-            }
-            return previous;
-        });
+    public void observeStage(final long constructionId, @NonNull final Stage stage, @NonNull final Instant consensusNow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records that a construction restarted WRAPS signing.
-     */
     public void recordRetryStarted() {
-        wrapsRetriesStarted.increment();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records completion of a construction.
-     *
-     * @param constructionId the construction id
-     * @param wrapsRetryCount the number of retries consumed by the construction
-     */
     public void recordProofCompleted(final long constructionId, final int wrapsRetryCount) {
-        final int retries = Math.max(0, wrapsRetryCount);
-        proofsProduced.increment();
-        if (retries > 0) {
-            wrapsRetriesOnCompletedProofs.add(retries);
-        }
-        wrapsRetriesPerCompletedProof.update(retries);
-        stageObservations.remove(constructionId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears in-memory transition tracking for a construction.
-     *
-     * @param constructionId the construction id
-     */
     public void forgetConstruction(final long constructionId) {
-        stageObservations.remove(constructionId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransitionMetrics transitionMetricsFor(@NonNull final Stage from, @NonNull final Stage to) {
@@ -138,15 +95,8 @@ public class HistoryProofMetrics {
         registerTransition(Stage.WRAPS_R2, Stage.WRAPS_R3);
         registerTransition(Stage.WRAPS_R3, Stage.WRAPS_AGGREGATE);
         registerTransition(Stage.WRAPS_AGGREGATE, Stage.COMPLETED);
-
         // Failure transitions from each in-progress stage
-        for (final var stage : List.of(
-                Stage.WAITING_FOR_METADATA,
-                Stage.WAITING_FOR_ASSEMBLY,
-                Stage.WRAPS_R1,
-                Stage.WRAPS_R2,
-                Stage.WRAPS_R3,
-                Stage.WRAPS_AGGREGATE)) {
+        for (final var stage : List.of(Stage.WAITING_FOR_METADATA, Stage.WAITING_FOR_ASSEMBLY, Stage.WRAPS_R1, Stage.WRAPS_R2, Stage.WRAPS_R3, Stage.WRAPS_AGGREGATE)) {
             registerTransition(stage, Stage.FAILED);
         }
     }
@@ -158,35 +108,25 @@ public class HistoryProofMetrics {
 
     private TransitionMetrics newTransitionMetrics(@NonNull final StageTransition transition) {
         final var suffix = transition.from().metricToken + "To" + transition.to().metricToken;
-        final var count = metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofTrans" + suffix + "Cnt")
-                .withDescription("Number of history proof controller transitions from "
-                        + transition.from().label
-                        + " to "
-                        + transition.to().label));
-        final var averageConsensusMillis =
-                metrics.getOrCreate(new RunningAverageMetric.Config(CATEGORY, "historyProofTrans" + suffix + "Ms")
-                        .withDescription("Average consensus milliseconds elapsed while transitioning from "
-                                + transition.from().label
-                                + " to "
-                                + transition.to().label)
-                        .withUnit("ms")
-                        .withFormat("%,13.3f"));
+        final var count = metrics.getOrCreate(new Counter.Config(CATEGORY, "historyProofTrans" + suffix + "Cnt").withDescription("Number of history proof controller transitions from " + transition.from().label + " to " + transition.to().label));
+        final var averageConsensusMillis = metrics.getOrCreate(new RunningAverageMetric.Config(CATEGORY, "historyProofTrans" + suffix + "Ms").withDescription("Average consensus milliseconds elapsed while transitioning from " + transition.from().label + " to " + transition.to().label).withUnit("ms").withFormat("%,13.3f"));
         return new TransitionMetrics(count, averageConsensusMillis);
     }
 
     private static long elapsedMillis(@NonNull final Instant start, @NonNull final Instant end) {
-        return Math.max(
-                0L, Duration.between(requireNonNull(start), requireNonNull(end)).toMillis());
+        return Math.max(0L, Duration.between(requireNonNull(start), requireNonNull(end)).toMillis());
     }
 
-    private record StageObservation(Stage stage, Instant enteredAt) {}
+    private record StageObservation(Stage stage, Instant enteredAt) {
+    }
 
-    private record StageTransition(Stage from, Stage to) {}
+    private record StageTransition(Stage from, Stage to) {
+    }
 
     private record TransitionMetrics(Counter count, RunningAverageMetric averageConsensusMillis) {
+
         void update(final long elapsedMillis) {
-            count.increment();
-            averageConsensusMillis.update(elapsedMillis);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

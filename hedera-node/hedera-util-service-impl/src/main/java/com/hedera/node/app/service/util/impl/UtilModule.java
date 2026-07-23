@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.util.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.util.impl.handlers.AtomicBatchHandler;
 import com.hedera.node.app.service.util.impl.handlers.UtilHandlers;
 import com.hedera.node.app.service.util.impl.handlers.UtilPrngHandler;
@@ -20,13 +19,12 @@ public class UtilModule {
     @Provides
     @Singleton
     static Supplier<Configuration> provideConfigSupplier(@NonNull final AppContext appContext) {
-        return requireNonNull(appContext).configSupplier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static UtilHandlers provideUtilHandler(
-            @NonNull final UtilPrngHandler provideUtilPrngHandler, @NonNull AtomicBatchHandler atomicBatchHandler) {
-        return new UtilHandlers(provideUtilPrngHandler, atomicBatchHandler);
+    static UtilHandlers provideUtilHandler(@NonNull final UtilPrngHandler provideUtilPrngHandler, @NonNull AtomicBatchHandler atomicBatchHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

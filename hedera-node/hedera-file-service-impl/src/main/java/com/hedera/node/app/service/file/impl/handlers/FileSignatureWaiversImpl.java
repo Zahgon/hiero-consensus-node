@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.file.impl.handlers;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -19,6 +18,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class FileSignatureWaiversImpl implements FileSignatureWaivers {
+
     private final Authorizer authorizer;
 
     /**
@@ -32,13 +32,11 @@ public class FileSignatureWaiversImpl implements FileSignatureWaivers {
 
     @Override
     public boolean areFileUpdateSignaturesWaived(final TransactionBody fileUpdateTxn, final AccountID payer) {
-        return authorizer.hasPrivilegedAuthorization(payer, HederaFunctionality.FILE_UPDATE, fileUpdateTxn)
-                == SystemPrivilege.AUTHORIZED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean areFileAppendSignaturesWaived(final TransactionBody fileAppendTxn, final AccountID payer) {
-        return authorizer.hasPrivilegedAuthorization(payer, HederaFunctionality.FILE_APPEND, fileAppendTxn)
-                == SystemPrivilege.AUTHORIZED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

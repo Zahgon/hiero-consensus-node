@@ -8,15 +8,16 @@ import java.util.Set;
 
 @ConfigData("autoRenew")
 public record AutoRenewConfig(@ConfigProperty(defaultValue = "") @NetworkProperty Set<String> targetTypes) {
+
     public boolean expireContracts() {
-        return targetTypes.contains("CONTRACT");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean expireAccounts() {
-        return targetTypes.contains("ACCOUNT");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isAutoRenewEnabled() {
-        return !targetTypes.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

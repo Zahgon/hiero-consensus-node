@@ -112,15 +112,8 @@ public interface SequenceMap<K, V> extends Clearable, Shiftable {
      */
     V remove(K key);
 
-    /**
-     * Remove all keys with a given sequence number. Does not adjust the window of allowable sequence numbers,
-     * and so keys with this sequence number will not be rejected in the future.
-     *
-     * @param sequenceNumber
-     * 		all keys with this sequence number will be removed
-     */
     default void removeValuesWithSequenceNumber(final long sequenceNumber) {
-        removeValuesWithSequenceNumber(sequenceNumber, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -156,12 +149,9 @@ public interface SequenceMap<K, V> extends Clearable, Shiftable {
      */
     List<Map.Entry<K, V>> getEntriesWithSequenceNumber(final long sequenceNumber);
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     default void shiftWindow(final long firstSequenceNumberInWindow) {
-        shiftWindow(firstSequenceNumberInWindow, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -203,15 +193,8 @@ public interface SequenceMap<K, V> extends Clearable, Shiftable {
      */
     long getFirstSequenceNumberInWindow();
 
-    /**
-     * Get the maximum sequence number that is permitted to be in this map. All keys with larger
-     * sequence numbers have been rejected, and any key added in the future will be rejected
-     * if it has a larger sequence number than what is returned by this method at that time.
-     *
-     * @return the largest allowed sequence number
-     */
     default long getLastSequenceNumberInWindow() {
-        return getFirstSequenceNumberInWindow() + getSequenceNumberCapacity() - 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

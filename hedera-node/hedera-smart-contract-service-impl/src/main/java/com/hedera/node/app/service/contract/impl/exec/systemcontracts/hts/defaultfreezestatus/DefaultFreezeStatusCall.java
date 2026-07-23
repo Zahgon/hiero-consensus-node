@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.defaultfreezestatus.DefaultFreezeStatusTranslator.DEFAULT_FREEZE_STATUS;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Token;
@@ -22,6 +21,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * Implements the token redirect {@code getTokenDefaultFreezeStatus()} call of the HTS system contract.
  */
 public class DefaultFreezeStatusCall extends AbstractNonRevertibleTokenViewCall {
+
     private final boolean isStaticCall;
 
     /**
@@ -30,41 +30,29 @@ public class DefaultFreezeStatusCall extends AbstractNonRevertibleTokenViewCall 
      * @param isStaticCall whether this is a static call
      * @param token the token against the call is executed
      */
-    public DefaultFreezeStatusCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final boolean isStaticCall,
-            @Nullable final Token token) {
+    public DefaultFreezeStatusCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final boolean isStaticCall, @Nullable final Token token) {
         super(gasCalculator, enhancement, token);
         this.isStaticCall = isStaticCall;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull PricedResult resultOfViewingToken(@NonNull final Token token) {
-        requireNonNull(token);
-        return gasOnly(
-                fullResultsFor(SUCCESS, gasCalculator.viewGasRequirement(), token.accountsFrozenByDefault()),
-                SUCCESS,
-                true);
+    @NonNull
+    protected PricedResult resultOfViewingToken(@NonNull final Token token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @NonNull FullResult viewCallResultWith(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return fullResultsFor(status, gasRequirement, false);
+    @NonNull
+    protected FullResult viewCallResultWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean freezeStatus) {
+    @NonNull
+    private FullResult fullResultsFor(@NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean freezeStatus) {
         // For backwards compatibility, we need to revert here per issue #8746.
         if (isStaticCall && status != SUCCESS) {
             return revertResult(status, 0);
         }
-        return successResult(
-                DEFAULT_FREEZE_STATUS.getOutputs().encode(Tuple.of(status.protoOrdinal(), freezeStatus)),
-                gasRequirement);
+        return successResult(DEFAULT_FREEZE_STATUS.getOutputs().encode(Tuple.of(status.protoOrdinal(), freezeStatus)), gasRequirement);
     }
 }

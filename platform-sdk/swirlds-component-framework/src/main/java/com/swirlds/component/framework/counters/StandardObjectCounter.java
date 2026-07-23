@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class StandardObjectCounter extends ObjectCounter {
 
     private final AtomicLong count = new AtomicLong(0);
+
     private final ManagedBlocker waitUntilEmptyBlocker;
 
     /**
@@ -25,62 +26,33 @@ public class StandardObjectCounter extends ObjectCounter {
         waitUntilEmptyBlocker = new EmptyBlocker(count, sleepNanos);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onRamp(final long delta) {
-        count.addAndGet(delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean attemptOnRamp(final long delta) {
-        count.getAndAdd(delta);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forceOnRamp(final long delta) {
-        count.getAndAdd(delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void offRamp(final long delta) {
-        count.addAndGet(-delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCount() {
-        return count.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void waitUntilEmpty() {
-        if (count.get() == 0) {
-            return;
-        }
-
-        try {
-            ForkJoinPool.managedBlock(waitUntilEmptyBlocker);
-        } catch (final InterruptedException e) {
-            // This should be impossible.
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while blocking on an waitUntilEmpty()");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

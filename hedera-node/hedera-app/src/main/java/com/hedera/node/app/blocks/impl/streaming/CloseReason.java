@@ -7,6 +7,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Enumeration of possible reasons why a block node connection was closed.
  */
 public enum CloseReason {
+
     /**
      * The connection was closed because the block node is behind the consensus node.
      */
@@ -74,22 +75,12 @@ public enum CloseReason {
         this.coolDownType = coolDownType;
     }
 
-    /**
-     * Returns whether this close reason is considered deviant. In general, a deviant close reason signals a fatal
-     * problem and thus will cause the associated block node to enter a cool down period.
-     *
-     * @return true if the associated block node should have a cool down applied, else false
-     */
     public boolean isDeviantCloseReason() {
-        return coolDownType != CoolDownType.NONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the type of cool down that should be applied given the close reason.
-     *
-     * @return the cool down associated with this close reason
-     */
-    public @NonNull CoolDownType coolDownType() {
-        return coolDownType;
+    @NonNull
+    public CoolDownType coolDownType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

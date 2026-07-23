@@ -18,6 +18,7 @@ import org.apache.logging.log4j.Logger;
  * {@link Configuration} itself.
  */
 public final class Utils {
+
     private static final Logger logger = LogManager.getLogger(Utils.class);
 
     private Utils() {
@@ -26,16 +27,14 @@ public final class Utils {
     }
 
     public static SortedMap<String, Object> networkProperties(@NonNull final Configuration configuration) {
-        // Get all fields annotated with @NetworkProperty
-        return filteredProperties(configuration, component -> component.getAnnotation(NetworkProperty.class) != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SortedMap<String, Object> allProperties(@NonNull final Configuration configuration) {
-        return filteredProperties(configuration, component -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static SortedMap<String, Object> filteredProperties(
-            @NonNull final Configuration configuration, @NonNull final Predicate<RecordComponent> filter) {
+    private static SortedMap<String, Object> filteredProperties(@NonNull final Configuration configuration, @NonNull final Predicate<RecordComponent> filter) {
         // Use reflection to get all fields that match the predicate. We do **not** want to actually use reflection for
         // this, it would be much better for there to be an annotation processor used by the config system, and we would
         // have some way to get this list from generated code instead of reflection.
@@ -43,8 +42,7 @@ public final class Utils {
         configuration.getConfigDataTypes().forEach(configDataType -> {
             final var propertyNamePrefix = ConfigReflectionUtils.getNamePrefixForConfigDataRecord(configDataType);
             Arrays.stream(configDataType.getRecordComponents()).filter(filter).forEach(component -> {
-                final var name =
-                        ConfigReflectionUtils.getPropertyNameForConfigDataProperty(propertyNamePrefix, component);
+                final var name = ConfigReflectionUtils.getPropertyNameForConfigDataProperty(propertyNamePrefix, component);
                 final var configData = configuration.getConfigData(configDataType);
                 try {
                     recordProperties.put(name, component.getAccessor().invoke(configData));
@@ -53,7 +51,6 @@ public final class Utils {
                 }
             });
         });
-
         return Collections.unmodifiableSortedMap(recordProperties);
     }
 }

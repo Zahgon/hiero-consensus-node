@@ -13,28 +13,18 @@ public interface Metric {
      * A {@code Metric} can keep track of several values, which are distinguished via the {@code MetricType}
      */
     enum ValueType {
-        VALUE,
-        MAX,
-        MIN,
-        STD_DEV
+
+        VALUE, MAX, MIN, STD_DEV
     }
 
     enum DataType {
-        INT,
-        FLOAT,
-        STRING,
-        BOOLEAN
+
+        INT, FLOAT, STRING, BOOLEAN
     }
 
-    /**
-     * Returns the unique identifier of this {@code Metric}.
-     * <p>
-     * A {@code Metric} is identified by its category and name.
-     *
-     * @return the unique identifier
-     */
-    default @NonNull String getIdentifier() {
-        return getCategory() + "." + getName();
+    @NonNull
+    default String getIdentifier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

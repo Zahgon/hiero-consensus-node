@@ -21,7 +21,6 @@ import static java.time.Instant.EPOCH;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.status.PlatformStatus.ACTIVE;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.isFreezeRound;
-
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.block.stream.input.EventHeader;
 import com.hedera.hapi.block.stream.input.ParentEventReference;
@@ -134,38 +133,69 @@ public class HandleWorkflow {
     private static final Logger logger = LogManager.getLogger(HandleWorkflow.class);
 
     public static final String ALERT_MESSAGE = "Possibly CATASTROPHIC failure";
+
     public static final String SYSTEM_ENTITIES_CREATED_MSG = "System entities created";
 
     private final int txnOffsetNanos;
+
     private final StreamMode streamMode;
+
     private final NetworkInfo networkInfo;
+
     private final StakePeriodChanges stakePeriodChanges;
+
     private final DispatchProcessor dispatchProcessor;
+
     private final BlockRecordManager blockRecordManager;
+
     private final BlockStreamManager blockStreamManager;
+
     private final CacheWarmer cacheWarmer;
+
     private final OpWorkflowMetrics opWorkflowMetrics;
+
     private final ThrottleServiceManager throttleServiceManager;
+
     private final InitTrigger initTrigger;
+
     private final HollowAccountCompletions hollowAccountCompletions;
+
     private final SystemTransactions systemTransactions;
+
     private final StakeInfoHelper stakeInfoHelper;
+
     private final HederaRecordCache recordCache;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final StakePeriodManager stakePeriodManager;
+
     private final List<StateChanges.Builder> migrationStateChanges;
+
     private final ParentTxnFactory parentTxnFactory;
+
     private final HintsService hintsService;
+
     private final HistoryService historyService;
+
     private final ConfigProvider configProvider;
+
     private final BoundaryStateChangeListener boundaryStateChangeListener;
+
     private final ImmediateStateChangeListener immediateStateChangeListener;
+
     private final ScheduleService scheduleService;
+
     private final CongestionMetrics congestionMetrics;
+
     private final CurrentPlatformStatus currentPlatformStatus;
+
     private final BlockHashSigner blockHashSigner;
+
     private final BlockBufferService blockBufferService;
+
     private final Map<Class<?>, ServiceApiProvider<?>> apiProviders;
+
     private final QuiescenceController quiescenceController;
 
     @Nullable
@@ -178,19 +208,21 @@ public class HandleWorkflow {
 
     // The last second since the epoch at which the metrics were updated; this does not affect transaction handling
     private long lastMetricUpdateSecond;
+
     // The last second for which this workflow has confirmed all scheduled transactions are executed
     private long lastExecutedSecond;
+
     private final NodeRewardManager nodeRewardManager;
+
     private final NodeFeeManager nodeFeeManager;
+
     // Flag to indicate whether we have checked for transplant updates after JVM started
     private boolean checkedForTransplant;
 
     private final ThrottledLogging tssReconcileFailureLogging = new ThrottledLogging();
 
-    private record LedgerIdContext(
-            @NonNull Bytes ledgerId,
-            @NonNull List<ProofKey> proofKeys,
-            @NonNull SortedMap<Long, Long> targetNodeWeights) {
+    private record LedgerIdContext(@NonNull Bytes ledgerId, @NonNull List<ProofKey> proofKeys, @NonNull SortedMap<Long, Long> targetNodeWeights) {
+
         private LedgerIdContext {
             requireNonNull(ledgerId);
             requireNonNull(proofKeys);
@@ -199,40 +231,7 @@ public class HandleWorkflow {
     }
 
     @Inject
-    public HandleWorkflow(
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final StakePeriodChanges stakePeriodChanges,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final BlockRecordManager blockRecordManager,
-            @NonNull final BlockStreamManager blockStreamManager,
-            @NonNull final CacheWarmer cacheWarmer,
-            @NonNull final OpWorkflowMetrics opWorkflowMetrics,
-            @NonNull final ThrottleServiceManager throttleServiceManager,
-            @NonNull final InitTrigger initTrigger,
-            @NonNull final HollowAccountCompletions hollowAccountCompletions,
-            @NonNull final SystemTransactions systemTransactions,
-            @NonNull final StakeInfoHelper stakeInfoHelper,
-            @NonNull final HederaRecordCache recordCache,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final StakePeriodManager stakePeriodManager,
-            @NonNull final List<StateChanges.Builder> migrationStateChanges,
-            @NonNull final ParentTxnFactory parentTxnFactory,
-            @NonNull final BoundaryStateChangeListener boundaryStateChangeListener,
-            @NonNull final ImmediateStateChangeListener immediateStateChangeListener,
-            @NonNull final ScheduleService scheduleService,
-            @NonNull final HintsService hintsService,
-            @NonNull final HistoryService historyService,
-            @NonNull final CongestionMetrics congestionMetrics,
-            @NonNull final CurrentPlatformStatus currentPlatformStatus,
-            @NonNull final BlockHashSigner blockHashSigner,
-            @Nullable final AtomicBoolean systemEntitiesCreatedFlag,
-            @NonNull final NodeRewardManager nodeRewardManager,
-            @NonNull final BlockBufferService blockBufferService,
-            @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders,
-            @NonNull final QuiescenceController quiescenceController,
-            @NonNull final NodeFeeManager nodeFeeManager,
-            @Named("transactionOffsetNanos") final int transactionOffsetNanos) {
+    public HandleWorkflow(@NonNull final NetworkInfo networkInfo, @NonNull final StakePeriodChanges stakePeriodChanges, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final ConfigProvider configProvider, @NonNull final BlockRecordManager blockRecordManager, @NonNull final BlockStreamManager blockStreamManager, @NonNull final CacheWarmer cacheWarmer, @NonNull final OpWorkflowMetrics opWorkflowMetrics, @NonNull final ThrottleServiceManager throttleServiceManager, @NonNull final InitTrigger initTrigger, @NonNull final HollowAccountCompletions hollowAccountCompletions, @NonNull final SystemTransactions systemTransactions, @NonNull final StakeInfoHelper stakeInfoHelper, @NonNull final HederaRecordCache recordCache, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final StakePeriodManager stakePeriodManager, @NonNull final List<StateChanges.Builder> migrationStateChanges, @NonNull final ParentTxnFactory parentTxnFactory, @NonNull final BoundaryStateChangeListener boundaryStateChangeListener, @NonNull final ImmediateStateChangeListener immediateStateChangeListener, @NonNull final ScheduleService scheduleService, @NonNull final HintsService hintsService, @NonNull final HistoryService historyService, @NonNull final CongestionMetrics congestionMetrics, @NonNull final CurrentPlatformStatus currentPlatformStatus, @NonNull final BlockHashSigner blockHashSigner, @Nullable final AtomicBoolean systemEntitiesCreatedFlag, @NonNull final NodeRewardManager nodeRewardManager, @NonNull final BlockBufferService blockBufferService, @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders, @NonNull final QuiescenceController quiescenceController, @NonNull final NodeFeeManager nodeFeeManager, @Named("transactionOffsetNanos") final int transactionOffsetNanos) {
         this.txnOffsetNanos = transactionOffsetNanos;
         this.networkInfo = requireNonNull(networkInfo);
         this.stakePeriodChanges = requireNonNull(stakePeriodChanges);
@@ -270,168 +269,8 @@ public class HandleWorkflow {
         this.nodeFeeManager = requireNonNull(nodeFeeManager);
     }
 
-    /**
-     * Handles the next {@link Round}
-     *
-     * @param state the writable {@link State} that this round will work on
-     * @param round the next {@link Round} that needs to be processed
-     * @param stateSignatureTxnCallback A callback to be called when encountering a {@link StateSignatureTransaction}
-     */
-    public void handleRound(
-            @NonNull final State state,
-            @NonNull final Round round,
-            @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
-        logStartRound(round);
-        blockBufferService.ensureNewBlocksPermitted();
-        cacheWarmer.warm(state, round);
-        final var firstEvent = round.iterator().next();
-        if (streamMode != RECORDS) {
-            blockStreamManager.startRound(round, state);
-            blockStreamManager.writeItem(BlockItem.newBuilder()
-                    .roundHeader(new RoundHeader(round.getRoundNum()))
-                    .build());
-            // "Pull forward" the first event header to respect conventions for the position of a SignedTransaction in
-            // the block stream---we have many kinds of setup and scheduled work that happens by synthetic tx dispatch
-            writeEventHeader(firstEvent);
-            eventHeaderAlreadyWritten = true;
-            if (!migrationStateChanges.isEmpty()) {
-                final var startupConsTime = systemTransactions.firstReservedSystemTimeFor(
-                        round.iterator().next().getConsensusTimestamp());
-                migrationStateChanges.forEach(builder -> blockStreamManager.writeItem(BlockItem.newBuilder()
-                        .stateChanges(builder.consensusTimestamp(asTimestamp(startupConsTime))
-                                .build())
-                        .build()));
-                migrationStateChanges.clear();
-            }
-        }
-        systemTransactions.resetNextDispatchNonce();
-        recordCache.resetRoundReceipts();
-        boolean transactionsDispatched = false;
-        final boolean isGenesis =
-                switch (streamMode) {
-                    case RECORDS ->
-                        blockRecordManager.consTimeOfLastHandledTxn().equals(EPOCH);
-                    case BLOCKS, BOTH -> blockStreamManager.pendingWork() == GENESIS_WORK;
-                };
-        if (isGenesis) {
-            final var genesisEventTime = firstEvent.getConsensusTimestamp();
-            logger.info("Doing genesis setup before {}", genesisEventTime);
-            systemTransactions.doGenesisSetup(genesisEventTime, state, this::doStreamingAllChanges);
-            transactionsDispatched = true;
-            if (streamMode != RECORDS) {
-                blockStreamManager.confirmPendingWorkFinished();
-            }
-            logger.info(SYSTEM_ENTITIES_CREATED_MSG);
-            requireNonNull(systemEntitiesCreatedFlag).set(true);
-        } else {
-            try {
-                systemTransactions.maybeSubmitStartupMigrationRootHashVote(state);
-            } catch (Exception e) {
-                logger.error("Failed to submit startup migration root-hash vote", e);
-            }
-        }
-
-        // Dispatch transplant updates for the nodes in override network (non-prod environments);
-        // ensure we don't do this in the same round as externalizing migration state changes to
-        // avoid complicated edge cases in setting consensus times for block items
-        if (migrationStateChanges.isEmpty() && !checkedForTransplant) {
-            boolean dispatchedTransplantUpdates = false;
-            try {
-                final var now = streamMode == RECORDS
-                        ? round.getConsensusTimestamp()
-                        : round.iterator().next().getConsensusTimestamp();
-                dispatchedTransplantUpdates =
-                        systemTransactions.dispatchTransplantUpdates(state, now, round.getRoundNum());
-                transactionsDispatched |= dispatchedTransplantUpdates;
-            } catch (Exception e) {
-                logger.error("Failed to dispatch transplant updates", e);
-            } finally {
-                checkedForTransplant = true;
-                if (dispatchedTransplantUpdates) {
-                    final var writableStates = state.getWritableStates(RosterService.NAME);
-                    final var writableRosterStore = new WritableRosterStore(writableStates);
-                    writableRosterStore.updateTransplantInProgress(false);
-                    ((CommittableWritableStates) writableStates).commit();
-                    logger.info("Transplant in progress is set to false in the roster store");
-                }
-            }
-        }
-
-        final var setLedgerIdContext = new AtomicReference<LedgerIdContext>(null);
-        // If only producing a record stream, no reason to do any TSS work
-        if (streamMode != RECORDS) {
-            configureTssCallbacks(state, setLedgerIdContext);
-            try {
-                reconcileTssState(state, round.getConsensusTimestamp());
-                resetTssReconcileFailureSuppression();
-            } catch (Exception e) {
-                logTssReconcileFailure(e);
-            }
-        }
-        final var lastUsedConsTime = blockHashSigner.isReady()
-                ? (streamMode == RECORDS
-                        ? blockRecordManager.lastUsedConsensusTime()
-                        : blockStreamManager.lastUsedConsensusTime())
-                : round.getConsensusTimestamp();
-        // Using the last used consensus time, we need to add 2ns, in case this triggers stake periods side effects
-        try {
-            transactionsDispatched |=
-                    nodeFeeManager.distributeFees(state, lastUsedConsTime.plusNanos(2), systemTransactions);
-        } catch (Exception e) {
-            logger.error("{} Failed to pay node fees to nodes", ALERT_MESSAGE, e);
-        }
-        try {
-            transactionsDispatched |=
-                    nodeRewardManager.maybeRewardActiveNodes(state, lastUsedConsTime.plusNanos(4), systemTransactions);
-        } catch (Exception e) {
-            logger.error("{} Failed to reward active nodes", ALERT_MESSAGE, e);
-        }
-        try {
-            final int receiptEntriesBatchSize = configProvider
-                    .getConfiguration()
-                    .getConfigData(BlockStreamConfig.class)
-                    .receiptEntriesBatchSize();
-            transactionsDispatched |= handleEvents(state, round, receiptEntriesBatchSize, stateSignatureTxnCallback);
-            if (setLedgerIdContext.get() != null) {
-                try {
-                    final var ctx = setLedgerIdContext.get();
-                    logger.info("Externalizing ledger id {}", ctx.ledgerId().toHex());
-                    // Since we must have handled a TSS tx to trigger setting the ledger id, we
-                    // know the last-used consensus time has advanced since the last system tx
-                    systemTransactions.externalizeLedgerId(
-                            state,
-                            lastUsedConsTime.plusNanos(2),
-                            ctx.ledgerId(),
-                            ctx.proofKeys(),
-                            ctx.targetNodeWeights(),
-                            historyService.historyProofVerificationKey());
-                    transactionsDispatched = true;
-                } catch (Exception e) {
-                    logger.error("{} Failed to externalize ledger id", ALERT_MESSAGE, e);
-                }
-            }
-
-            // Inform the BlockRecordManager that the round is complete, so it can update running hashes in state
-            // from results computed in background threads. The running hash has to be included in state, but we want
-            // to synchronize with background threads as infrequently as possible; per round is the best we can do
-            // from the perspective of the legacy record stream.
-            if (transactionsDispatched && streamMode != BLOCKS) {
-                blockRecordManager.endRound(state);
-            }
-
-            // Update the latest freeze round after everything is handled
-            if (isFreezeRound(state, round)) {
-                // If this is a freeze round, we need to update the freeze info state
-                final var platformStateStore =
-                        new WritablePlatformStateStore(state.getWritableStates(PlatformStateService.NAME));
-                platformStateStore.setLatestFreezeRound(round.getRoundNum());
-            }
-        } finally {
-            // Even if there is an exception somewhere, we need to commit the receipts of any handled transactions
-            // to the state so these transactions cannot be replayed in future rounds
-            recordCache.commitReceipts(
-                    state, round.getConsensusTimestamp(), immediateStateChangeListener, blockStreamManager, streamMode);
-        }
+    public void handleRound(@NonNull final State state, @NonNull final Round round, @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -443,11 +282,7 @@ public class HandleWorkflow {
      * @param receiptEntriesBatchSize The maximum number of receipts to accumulate in a batch before committing
      * @param stateSignatureTxnCallback A callback to be called when encountering a {@link StateSignatureTransaction}
      */
-    private boolean handleEvents(
-            @NonNull final State state,
-            @NonNull final Round round,
-            final int receiptEntriesBatchSize,
-            @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
+    private boolean handleEvents(@NonNull final State state, @NonNull final Round round, final int receiptEntriesBatchSize, @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
         boolean transactionsDispatched = false;
         final var iter = round.iterator();
         while (iter.hasNext()) {
@@ -459,13 +294,11 @@ public class HandleWorkflow {
             final var creator = networkInfo.nodeInfo(event.getCreatorId().id());
             final ShortCircuitCallback shortCircuitCallback = (stateSignatureTx, bytes) -> {
                 if (stateSignatureTx != null) {
-                    final var scopedTxn = new ScopedSystemTransaction<>(
-                            event.getCreatorId(), event.getBirthRound(), stateSignatureTx);
+                    final var scopedTxn = new ScopedSystemTransaction<>(event.getCreatorId(), event.getBirthRound(), stateSignatureTx);
                     stateSignatureTxnCallback.accept(scopedTxn);
                 }
                 if (streamMode != RECORDS) {
-                    final var txnItem =
-                            BlockItem.newBuilder().signedTransaction(bytes).build();
+                    final var txnItem = BlockItem.newBuilder().signedTransaction(bytes).build();
                     blockStreamManager.writeItem(txnItem);
                 }
             };
@@ -473,13 +306,9 @@ public class HandleWorkflow {
             for (final var it = event.consensusTransactionIterator(); it.hasNext(); ) {
                 final var platformTxn = it.next();
                 try {
-                    transactionsDispatched |= handlePlatformTransaction(
-                            state, creator, platformTxn, event.getEventCore().birthRound(), shortCircuitCallback);
+                    transactionsDispatched |= handlePlatformTransaction(state, creator, platformTxn, event.getEventCore().birthRound(), shortCircuitCallback);
                 } catch (final Exception e) {
-                    logger.fatal(
-                            "Possibly CATASTROPHIC failure while running the handle workflow. "
-                                    + "While this node may not die right away, it is in a bad way, most likely fatally.",
-                            e);
+                    logger.fatal("Possibly CATASTROPHIC failure while running the handle workflow. " + "While this node may not die right away, it is in a bad way, most likely fatally.", e);
                 }
                 // No-op if quiescence is disabled
                 quiescenceController.inProgressBlockTransaction(platformTxn);
@@ -490,13 +319,7 @@ public class HandleWorkflow {
                 // If the entire round was empty, use the round consensus time as exec time for scheduled transactions
                 transactionsDispatched = executeScheduledTransactions(state, round.getConsensusTimestamp(), creator);
             }
-            recordCache.maybeCommitReceiptsBatch(
-                    state,
-                    round.getConsensusTimestamp(),
-                    immediateStateChangeListener,
-                    receiptEntriesBatchSize,
-                    blockStreamManager,
-                    streamMode);
+            recordCache.maybeCommitReceiptsBatch(state, round.getConsensusTimestamp(), immediateStateChangeListener, receiptEntriesBatchSize, blockStreamManager, streamMode);
             // If using just a record stream, we check for quiescence after every round instead of after every block;
             // since with streamMode=RECORDS, "blocks" (.rcd files) stop being created exactly when we want to quiesce
             // (when there are no user txs being created)
@@ -530,18 +353,12 @@ public class HandleWorkflow {
             final EventDescriptorWrapper parent = iterator.next();
             Optional<Integer> parentHash = blockStreamManager.getEventIndex(parent.hash());
             if (parentHash.isEmpty()) {
-                parents.add(ParentEventReference.newBuilder()
-                        .eventDescriptor(parent.eventDescriptor())
-                        .build());
+                parents.add(ParentEventReference.newBuilder().eventDescriptor(parent.eventDescriptor()).build());
             } else {
-                parents.add(ParentEventReference.newBuilder()
-                        .index(parentHash.get())
-                        .build());
+                parents.add(ParentEventReference.newBuilder().index(parentHash.get()).build());
             }
         }
-        final var headerItem = BlockItem.newBuilder()
-                .eventHeader(new EventHeader(event.getEventCore(), parents))
-                .build();
+        final var headerItem = BlockItem.newBuilder().eventHeader(new EventHeader(event.getEventCore(), parents)).build();
         blockStreamManager.writeItem(headerItem);
     }
 
@@ -558,14 +375,8 @@ public class HandleWorkflow {
      * transaction type
      * @return {@code true} if the transaction was a user transaction, {@code false} if a system transaction
      */
-    private boolean handlePlatformTransaction(
-            @NonNull final State state,
-            @Nullable final NodeInfo creator,
-            @NonNull final ConsensusTransaction txn,
-            final long eventBirthRound,
-            @NonNull final ShortCircuitCallback shortCircuitCallback) {
+    private boolean handlePlatformTransaction(@NonNull final State state, @Nullable final NodeInfo creator, @NonNull final ConsensusTransaction txn, final long eventBirthRound, @NonNull final ShortCircuitCallback shortCircuitCallback) {
         final var handleStart = System.nanoTime();
-
         // Always use platform-assigned time for user transaction, c.f. https://hips.hedera.com/hip/hip-993
         final var consensusNow = txn.getConsensusTimestamp();
         var type = ORDINARY_TRANSACTION;
@@ -578,9 +389,11 @@ public class HandleWorkflow {
             }
         }
         if (streamMode != RECORDS) {
-            type = switch (blockStreamManager.pendingWork()) {
-                case POST_UPGRADE_WORK -> POST_UPGRADE_TRANSACTION;
-                default -> ORDINARY_TRANSACTION;
+            type = switch(blockStreamManager.pendingWork()) {
+                case POST_UPGRADE_WORK ->
+                    POST_UPGRADE_TRANSACTION;
+                default ->
+                    ORDINARY_TRANSACTION;
             };
         }
         if (type == POST_UPGRADE_TRANSACTION) {
@@ -594,15 +407,7 @@ public class HandleWorkflow {
             // just took effect; it would be nice to unify the FAB and stake metadata in the future.
             final var writableTokenStates = state.getWritableStates(TokenService.NAME);
             final var writableEntityIdStates = state.getWritableStates(EntityIdService.NAME);
-            doStreamingOnlyKvChanges(
-                    writableTokenStates,
-                    writableEntityIdStates,
-                    () -> stakeInfoHelper.adjustPostUpgradeStakes(
-                            networkInfo,
-                            configProvider.getConfiguration(),
-                            new WritableStakingInfoStore(
-                                    writableTokenStates, new WritableEntityIdStoreImpl(writableEntityIdStates)),
-                            new WritableNetworkStakingRewardsStore(writableTokenStates)));
+            doStreamingOnlyKvChanges(writableTokenStates, writableEntityIdStates, () -> stakeInfoHelper.adjustPostUpgradeStakes(networkInfo, configProvider.getConfiguration(), new WritableStakingInfoStore(writableTokenStates, new WritableEntityIdStoreImpl(writableEntityIdStates)), new WritableNetworkStakingRewardsStore(writableTokenStates)));
             final var writableNodeStates = state.getWritableStates(AddressBookService.NAME);
             final var entityIdStore = new WritableEntityIdStoreImpl(writableEntityIdStates);
             final var nodeStore = new WritableNodeStore(writableNodeStates, entityIdStore);
@@ -621,20 +426,16 @@ public class HandleWorkflow {
                 blockRecordManager.markMigrationRecordsStreamed();
             }
         }
-
         // IMPORTANT - this has the side effect of ensuring the tx's metadata is a PreHandleResult
-        final var topLevelTxn =
-                parentTxnFactory.createTopLevelTxn(state, creator, txn, consensusNow, shortCircuitCallback);
+        final var topLevelTxn = parentTxnFactory.createTopLevelTxn(state, creator, txn, consensusNow, shortCircuitCallback);
         if (topLevelTxn == null) {
             return false;
         }
         final var functionality = topLevelTxn.functionality();
-        final boolean isNodeSubmittedTransaction = functionality == HederaFunctionality.HINTS_PARTIAL_SIGNATURE
-                || functionality == HederaFunctionality.MIGRATION_ROOT_HASH_VOTE;
+        final boolean isNodeSubmittedTransaction = functionality == HederaFunctionality.HINTS_PARTIAL_SIGNATURE || functionality == HederaFunctionality.MIGRATION_ROOT_HASH_VOTE;
         if (streamMode != BLOCKS && startsNewRecordFile && !isNodeSubmittedTransaction) {
             blockRecordManager.startUserTransaction(consensusNow, state);
         }
-
         final var handleOutput = executeSubmittedParent(topLevelTxn, eventBirthRound, state);
         if (streamMode != BLOCKS && !isNodeSubmittedTransaction) {
             final var records = ((LegacyListRecordSource) handleOutput.recordSourceOrThrow()).precomputedRecords();
@@ -645,14 +446,11 @@ public class HandleWorkflow {
         } else if (handleOutput.lastAssignedConsensusTime().isAfter(consensusNow)) {
             blockRecordManager.setLastUsedConsensusTime(handleOutput.lastAssignedConsensusTime(), state);
         }
-
         opWorkflowMetrics.updateDuration(topLevelTxn.functionality(), (int) (System.nanoTime() - handleStart));
         congestionMetrics.updateMultiplier(topLevelTxn.txnInfo(), topLevelTxn.readableStoreFactory());
-
         if (!isNodeSubmittedTransaction) {
             executeScheduledTransactions(state, topLevelTxn.consensusNow(), topLevelTxn.creatorInfo());
         }
-
         return true;
     }
 
@@ -665,16 +463,11 @@ public class HandleWorkflow {
      * @param proximalCreatorInfo the node info of the "closest" event creator
      * @return whether any scheduled transactions were executed
      */
-    private boolean executeScheduledTransactions(
-            @NonNull final State state,
-            @NonNull final Instant consensusNow,
-            @Nullable final NodeInfo proximalCreatorInfo) {
+    private boolean executeScheduledTransactions(@NonNull final State state, @NonNull final Instant consensusNow, @Nullable final NodeInfo proximalCreatorInfo) {
         if (proximalCreatorInfo == null) {
             return false;
         }
-        var executionStart = streamMode == RECORDS
-                ? blockRecordManager.lastIntervalProcessTime()
-                : blockStreamManager.lastIntervalProcessTime();
+        var executionStart = streamMode == RECORDS ? blockRecordManager.lastIntervalProcessTime() : blockStreamManager.lastIntervalProcessTime();
         if (executionStart.equals(EPOCH)) {
             executionStart = consensusNow;
         }
@@ -684,12 +477,7 @@ public class HandleWorkflow {
             // be more than enough of both, but we must be prepared for the edge cases)
             return executeAsManyScheduled(state, executionStart, consensusNow, proximalCreatorInfo);
         } catch (Exception e) {
-            logger.error(
-                    "{} - unhandled exception while executing schedules between [{}, {}]",
-                    ALERT_MESSAGE,
-                    executionStart,
-                    consensusNow,
-                    e);
+            logger.error("{} - unhandled exception while executing schedules between [{}, {}]", ALERT_MESSAGE, executionStart, consensusNow, e);
             // This should never happen, but if it does, we skip over everything in the interval to
             // avoid being stuck in a crash loop here
             if (streamMode != RECORDS) {
@@ -715,11 +503,7 @@ public class HandleWorkflow {
      * @param creatorInfo the node info of the user transaction creator
      * @return whether any scheduled transactions were executed
      */
-    private boolean executeAsManyScheduled(
-            @NonNull final State state,
-            @NonNull final Instant executionStart,
-            @NonNull final Instant consensusNow,
-            @NonNull final NodeInfo creatorInfo) {
+    private boolean executeAsManyScheduled(@NonNull final State state, @NonNull final Instant executionStart, @NonNull final Instant consensusNow, @NonNull final NodeInfo creatorInfo) {
         boolean transactionsDispatched = false;
         // Non-final right endpoint of the execution interval, in case we cannot do all the scheduled work
         var executionEnd = consensusNow;
@@ -732,13 +516,10 @@ public class HandleWorkflow {
             // We must ensure that even if the last scheduled execution time is followed by the maximum
             // number of child transactions, the last child's assigned time will be strictly before the
             // first of the next consensus time's possible preceding children
-            final var lastUsableTime = consensusNow.plusNanos(schedulingConfig.consTimeSeparationNanos()
-                    - (consensusConfig.handleMaxFollowingRecords() + txnOffsetNanos));
+            final var lastUsableTime = consensusNow.plusNanos(schedulingConfig.consTimeSeparationNanos() - (consensusConfig.handleMaxFollowingRecords() + txnOffsetNanos));
             // The first possible time for the next execution is strictly after the last execution time
             // consumed for the triggering user transaction; plus the maximum number of preceding children
-            var lastTime = streamMode == RECORDS
-                    ? blockRecordManager.lastUsedConsensusTime()
-                    : blockStreamManager.lastUsedConsensusTime();
+            var lastTime = streamMode == RECORDS ? blockRecordManager.lastUsedConsensusTime() : blockStreamManager.lastUsedConsensusTime();
             // If there were no user transactions preceding this scan for scheduled transactions,
             // then advance to the current consensus time so execution times don't look earlier
             // than scheduled times
@@ -755,15 +536,8 @@ public class HandleWorkflow {
             // looking for expired schedules in [T, N] that the network goes into CHECKING
             final int maxSecsToCheck = schedulingConfig.maxExpirySecsToCheckPerUserTxn();
             final long lastCheckableSecond = executionStart.getEpochSecond() + maxSecsToCheck - 1;
-            final var iteratorEnd = lastCheckableSecond >= consensusNow.getEpochSecond()
-                    ? consensusNow
-                    : executionStart.plusSeconds(maxSecsToCheck);
-            final var iter = scheduleService.executableTxns(
-                    executionStart,
-                    iteratorEnd,
-                    StoreFactoryImpl.from(
-                            state, ScheduleService.NAME, config, writableEntityIdStore, apiProviders, nodeFeeManager));
-
+            final var iteratorEnd = lastCheckableSecond >= consensusNow.getEpochSecond() ? consensusNow : executionStart.plusSeconds(maxSecsToCheck);
+            final var iter = scheduleService.executableTxns(executionStart, iteratorEnd, StoreFactoryImpl.from(state, ScheduleService.NAME, config, writableEntityIdStore, apiProviders, nodeFeeManager));
             final var writableStates = state.getWritableStates(ScheduleService.NAME);
             // Configuration sets a maximum number of execution slots per user transaction
             int n = schedulingConfig.maxExecutionsPerUserTxn();
@@ -782,16 +556,13 @@ public class HandleWorkflow {
                         blockRecordManager.setLastUsedConsensusTime(handleOutput.lastAssignedConsensusTime(), state);
                     }
                     if (streamMode != BLOCKS) {
-                        final var records =
-                                ((LegacyListRecordSource) handleOutput.recordSourceOrThrow()).precomputedRecords();
+                        final var records = ((LegacyListRecordSource) handleOutput.recordSourceOrThrow()).precomputedRecords();
                         blockRecordManager.endUserTransaction(records.stream(), state);
                     }
                 }
                 executionEnd = executableTxn.nbf();
                 doStreamingOnlyKvChanges(writableStates, entityIdWritableStates, iter::remove);
-                lastTime = streamMode == RECORDS
-                        ? blockRecordManager.lastUsedConsensusTime()
-                        : blockStreamManager.lastUsedConsensusTime();
+                lastTime = streamMode == RECORDS ? blockRecordManager.lastUsedConsensusTime() : blockStreamManager.lastUsedConsensusTime();
                 nextTime = lastTime.plusNanos(txnOffsetNanos);
                 n--;
             }
@@ -828,10 +599,8 @@ public class HandleWorkflow {
      * @param parentTxn the user transaction derived from the executable transaction
      * @return the base builder for the user transaction
      */
-    private <T extends StreamBuilder> T baseBuilderFor(
-            @NonNull final ExecutableTxn<T> executableTxn, @NonNull final ParentTxn parentTxn) {
-        return parentTxn.initBaseBuilder(
-                exchangeRateManager.exchangeRates(), executableTxn.builderType(), executableTxn.builderSpec());
+    private <T extends StreamBuilder> T baseBuilderFor(@NonNull final ExecutableTxn<T> executableTxn, @NonNull final ParentTxn parentTxn) {
+        return parentTxn.initBaseBuilder(exchangeRateManager.exchangeRates(), executableTxn.builderType(), executableTxn.builderSpec());
     }
 
     /**
@@ -848,51 +617,38 @@ public class HandleWorkflow {
      * @param eventBirthRound the round in which the event was born
      * @return the stream output from executing the transaction
      */
-    private HandleOutput executeSubmittedParent(
-            @NonNull final ParentTxn parentTxn, final long eventBirthRound, @NonNull final State state) {
+    private HandleOutput executeSubmittedParent(@NonNull final ParentTxn parentTxn, final long eventBirthRound, @NonNull final State state) {
         try {
-            final var platformStateStore =
-                    new ReadablePlatformStateStore(state.getReadableStates(PlatformStateService.NAME));
-            if (this.initTrigger != EVENT_STREAM_RECOVERY
-                    && eventBirthRound <= platformStateStore.getLatestFreezeRound()) {
+            final var platformStateStore = new ReadablePlatformStateStore(state.getReadableStates(PlatformStateService.NAME));
+            if (this.initTrigger != EVENT_STREAM_RECOVERY && eventBirthRound <= platformStateStore.getLatestFreezeRound()) {
                 if (streamMode != RECORDS) {
                     blockStreamManager.setLastTopLevelTime(parentTxn.consensusNow());
                 }
                 if (streamMode != BLOCKS) {
                     blockRecordManager.setLastTopLevelTime(parentTxn.consensusNow(), parentTxn.state());
                 }
-                initializeBuilderInfo(parentTxn.baseBuilder(), parentTxn.txnInfo(), exchangeRateManager.exchangeRates())
-                        .status(BUSY);
+                initializeBuilderInfo(parentTxn.baseBuilder(), parentTxn.txnInfo(), exchangeRateManager.exchangeRates()).status(BUSY);
                 // Flushes the BUSY builder to the stream, no other side effects
                 parentTxn.stack().commitTransaction(parentTxn.baseBuilder());
             } else {
                 final var dispatch = parentTxnFactory.createDispatch(parentTxn, exchangeRateManager.exchangeRates());
-                if (parentTxn.functionality() != HederaFunctionality.HINTS_PARTIAL_SIGNATURE
-                        && parentTxn.functionality() != HederaFunctionality.MIGRATION_ROOT_HASH_VOTE) {
+                if (parentTxn.functionality() != HederaFunctionality.HINTS_PARTIAL_SIGNATURE && parentTxn.functionality() != HederaFunctionality.MIGRATION_ROOT_HASH_VOTE) {
                     stakePeriodChanges.advanceTimeTo(parentTxn, true);
                 }
                 logPreDispatch(parentTxn);
-                final var hollowAccountCompletionsDetails =
-                        hollowAccountCompletions.completeHollowAccounts(parentTxn, dispatch);
+                final var hollowAccountCompletionsDetails = hollowAccountCompletions.completeHollowAccounts(parentTxn, dispatch);
                 // In case a TSS callback needs access to the current dispatch's savepoint stack
                 this.inFlightDispatch = dispatch;
                 dispatchProcessor.processDispatch(dispatch, hollowAccountCompletionsDetails);
                 updateWorkflowMetrics(parentTxn);
             }
             final var blockNumber = currentBlockNumber();
-            final var handleOutput = parentTxn
-                    .stack()
-                    .buildHandleOutput(parentTxn.consensusNow(), exchangeRateManager.exchangeRates(), blockNumber);
-            recordCache.addRecordSource(
-                    parentTxn.creatorInfo().nodeId(),
-                    parentTxn.txnInfo().transactionID(),
-                    parentTxn.preHandleResult().dueDiligenceFailure(),
-                    handleOutput.preferringBlockRecordSource());
+            final var handleOutput = parentTxn.stack().buildHandleOutput(parentTxn.consensusNow(), exchangeRateManager.exchangeRates(), blockNumber);
+            recordCache.addRecordSource(parentTxn.creatorInfo().nodeId(), parentTxn.txnInfo().transactionID(), parentTxn.preHandleResult().dueDiligenceFailure(), handleOutput.preferringBlockRecordSource());
             return handleOutput;
         } catch (Exception e) {
             logger.error("{} - exception thrown while handling user transaction", ALERT_MESSAGE, e);
-            return HandleOutput.failInvalidStreamItems(
-                    parentTxn, exchangeRateManager.exchangeRates(), streamMode, recordCache);
+            return HandleOutput.failInvalidStreamItems(parentTxn, exchangeRateManager.exchangeRates(), streamMode, recordCache);
         } finally {
             this.inFlightDispatch = null;
         }
@@ -912,33 +668,20 @@ public class HandleWorkflow {
      * @param consensusNow the time to execute the transaction at
      * @return the stream output from executing the transaction
      */
-    private HandleOutput executeScheduled(
-            @NonNull final State state,
-            @NonNull final Instant consensusNow,
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final ExecutableTxn<? extends StreamBuilder> executableTxn) {
-        final var scheduledTxn = parentTxnFactory.createSystemTxn(
-                state, creatorInfo, consensusNow, ORDINARY_TRANSACTION, executableTxn.payerId(), executableTxn.body());
+    private HandleOutput executeScheduled(@NonNull final State state, @NonNull final Instant consensusNow, @NonNull final NodeInfo creatorInfo, @NonNull final ExecutableTxn<? extends StreamBuilder> executableTxn) {
+        final var scheduledTxn = parentTxnFactory.createSystemTxn(state, creatorInfo, consensusNow, ORDINARY_TRANSACTION, executableTxn.payerId(), executableTxn.body());
         final var baseBuilder = baseBuilderFor(executableTxn, scheduledTxn);
-        final var dispatch =
-                parentTxnFactory.createDispatch(scheduledTxn, baseBuilder, executableTxn.keyVerifier(), SCHEDULED);
+        final var dispatch = parentTxnFactory.createDispatch(scheduledTxn, baseBuilder, executableTxn.keyVerifier(), SCHEDULED);
         stakePeriodChanges.advanceTimeTo(scheduledTxn, true);
         try {
             dispatchProcessor.processDispatch(dispatch);
             final var blockNumber = currentBlockNumber();
-            final var handleOutput = scheduledTxn
-                    .stack()
-                    .buildHandleOutput(scheduledTxn.consensusNow(), exchangeRateManager.exchangeRates(), blockNumber);
-            recordCache.addRecordSource(
-                    scheduledTxn.creatorInfo().nodeId(),
-                    scheduledTxn.txnInfo().transactionID(),
-                    DueDiligenceFailure.NO,
-                    handleOutput.preferringBlockRecordSource());
+            final var handleOutput = scheduledTxn.stack().buildHandleOutput(scheduledTxn.consensusNow(), exchangeRateManager.exchangeRates(), blockNumber);
+            recordCache.addRecordSource(scheduledTxn.creatorInfo().nodeId(), scheduledTxn.txnInfo().transactionID(), DueDiligenceFailure.NO, handleOutput.preferringBlockRecordSource());
             return handleOutput;
         } catch (final Exception e) {
             logger.error("{} - exception thrown while handling scheduled transaction", ALERT_MESSAGE, e);
-            return HandleOutput.failInvalidStreamItems(
-                    scheduledTxn, exchangeRateManager.exchangeRates(), streamMode, recordCache);
+            return HandleOutput.failInvalidStreamItems(scheduledTxn, exchangeRateManager.exchangeRates(), streamMode, recordCache);
         }
     }
 
@@ -947,7 +690,8 @@ public class HandleWorkflow {
      *
      * @return the current block number, or null outside {@link StreamMode#BLOCKS}
      */
-    private @Nullable Long currentBlockNumber() {
+    @Nullable
+    private Long currentBlockNumber() {
         return streamMode == BLOCKS ? blockStreamManager.blockNo() : null;
     }
 
@@ -958,10 +702,7 @@ public class HandleWorkflow {
      * @param entityIdWritableStates if not null, the writable states for the entity ID service
      * @param action the action to commit
      */
-    private void doStreamingAllChanges(
-            @NonNull final WritableStates writableStates,
-            @Nullable final WritableStates entityIdWritableStates,
-            @NonNull final Runnable action) {
+    private void doStreamingAllChanges(@NonNull final WritableStates writableStates, @Nullable final WritableStates entityIdWritableStates, @NonNull final Runnable action) {
         doStreamingChangesInternal(writableStates, entityIdWritableStates, action, true);
     }
 
@@ -972,10 +713,7 @@ public class HandleWorkflow {
      * @param entityIdWritableStates if not null, the writable states for the entity ID service
      * @param action the action to commit
      */
-    private void doStreamingOnlyKvChanges(
-            @NonNull final WritableStates writableStates,
-            @Nullable final WritableStates entityIdWritableStates,
-            @NonNull final Runnable action) {
+    private void doStreamingOnlyKvChanges(@NonNull final WritableStates writableStates, @Nullable final WritableStates entityIdWritableStates, @NonNull final Runnable action) {
         doStreamingChangesInternal(writableStates, entityIdWritableStates, action, false);
     }
 
@@ -988,11 +726,7 @@ public class HandleWorkflow {
      * @param action the action to commit
      * @param includeSingletons whether to include singleton changes
      */
-    private void doStreamingChangesInternal(
-            @NonNull final WritableStates writableStates,
-            @Nullable final WritableStates entityIdWritableStates,
-            @NonNull final Runnable action,
-            final boolean includeSingletons) {
+    private void doStreamingChangesInternal(@NonNull final WritableStates writableStates, @Nullable final WritableStates entityIdWritableStates, @NonNull final Runnable action, final boolean includeSingletons) {
         if (streamMode != RECORDS) {
             immediateStateChangeListener.resetKvStateChanges(null);
             if (includeSingletons) {
@@ -1009,16 +743,12 @@ public class HandleWorkflow {
         if (streamMode != RECORDS) {
             final var kvStateChanges = immediateStateChangeListener.getKvStateChanges();
             if (!kvStateChanges.isEmpty()) {
-                blockStreamManager.writeItem((now) -> BlockItem.newBuilder()
-                        .stateChanges(new StateChanges(now, new ArrayList<>(kvStateChanges)))
-                        .build());
+                blockStreamManager.writeItem((now) -> BlockItem.newBuilder().stateChanges(new StateChanges(now, new ArrayList<>(kvStateChanges))).build());
             }
             if (includeSingletons) {
                 final var singletonChanges = boundaryStateChangeListener.allStateChanges();
                 if (!singletonChanges.isEmpty()) {
-                    blockStreamManager.writeItem((now) -> BlockItem.newBuilder()
-                            .stateChanges(new StateChanges(now, new ArrayList<>(singletonChanges)))
-                            .build());
+                    blockStreamManager.writeItem((now) -> BlockItem.newBuilder().stateChanges(new StateChanges(now, new ArrayList<>(singletonChanges))).build());
                 }
             }
         }
@@ -1034,26 +764,8 @@ public class HandleWorkflow {
         }
     }
 
-    /**
-     * Initializes the base builder of the given user transaction initialized with its transaction information. The
-     * record builder is initialized with the {@link SignedTransaction}, its original serialization, its transaction
-     * id, and memo; as well as the exchange rate.
-     *
-     * @param builder the base builder
-     * @param txnInfo the transaction information
-     * @param exchangeRateSet the active exchange rate set
-     * @return the initialized base builder
-     */
-    public static StreamBuilder initializeBuilderInfo(
-            @NonNull final StreamBuilder builder,
-            @NonNull final TransactionInfo txnInfo,
-            @NonNull final ExchangeRateSet exchangeRateSet) {
-        return builder.signedTx(txnInfo.signedTx())
-                .functionality(txnInfo.functionality())
-                .serializedSignedTx(txnInfo.serializedSignedTx())
-                .transactionID(txnInfo.txBody().transactionIDOrThrow())
-                .exchangeRate(exchangeRateSet)
-                .memo(txnInfo.txBody().memo());
+    public static StreamBuilder initializeBuilderInfo(@NonNull final StreamBuilder builder, @NonNull final TransactionInfo txnInfo, @NonNull final ExchangeRateSet exchangeRateSet) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1062,8 +774,7 @@ public class HandleWorkflow {
      * @param state the latest state
      * @param setLedgerIdContext the flag to set the ledger id
      */
-    private void configureTssCallbacks(
-            @NonNull final State state, @NonNull final AtomicReference<LedgerIdContext> setLedgerIdContext) {
+    private void configureTssCallbacks(@NonNull final State state, @NonNull final AtomicReference<LedgerIdContext> setLedgerIdContext) {
         final var tssConfig = configProvider.getConfiguration().getConfigData(TssConfig.class);
         if (tssConfig.hintsEnabled()) {
             hintsService.onFinishedConstruction((hintsStore, construction, context) -> {
@@ -1074,12 +785,7 @@ public class HandleWorkflow {
                     // When not using history proofs, completing a weight rotation is also immediately actionable
                     final var rosterStore = new ReadableRosterStoreImpl(state.getReadableStates(RosterService.NAME));
                     if (rosterStore.candidateIsWeightRotation()) {
-                        hintsService.handoff(
-                                hintsStore,
-                                requireNonNull(rosterStore.getActiveRoster()),
-                                requireNonNull(rosterStore.getCandidateRoster()),
-                                requireNonNull(rosterStore.getCandidateRosterHash()),
-                                tssConfig.forceHandoffs());
+                        hintsService.handoff(hintsStore, requireNonNull(rosterStore.getActiveRoster()), requireNonNull(rosterStore.getCandidateRoster()), requireNonNull(rosterStore.getCandidateRosterHash()), tssConfig.forceHandoffs());
                     }
                 }
             });
@@ -1097,20 +803,15 @@ public class HandleWorkflow {
                             historyStore.setLedgerId(ledgerId);
                             logger.info("Set ledger id to '{}'", ledgerId);
                             // Record its context for later externalization
-                            setLedgerIdContext.set(
-                                    new LedgerIdContext(ledgerId, proof.targetProofKeys(), targetNodeWeights));
+                            setLedgerIdContext.set(new LedgerIdContext(ledgerId, proof.targetProofKeys(), targetNodeWeights));
                         }
                         return;
                     }
                     // WRAPS genesis is the first proof that bootstraps the chain of trust; but it takes a long time
                     // to finish, so we make do right after network genesis with a list-of-signatures block proof
-                    final boolean isWrapsGenesis =
-                            tssConfig.wrapsEnabled() && !isWrapsExtensible(activeConstruction.targetProof());
+                    final boolean isWrapsGenesis = tssConfig.wrapsEnabled() && !isWrapsExtensible(activeConstruction.targetProof());
                     if (isWrapsGenesis || rosterStore.candidateIsWeightRotation()) {
-                        historyStore.handoff(
-                                requireNonNull(rosterStore.getActiveRoster()),
-                                rosterStore.getCandidateRoster(),
-                                isWrapsGenesis ? null : requireNonNull(rosterStore.getCandidateRosterHash()));
+                        historyStore.handoff(requireNonNull(rosterStore.getActiveRoster()), rosterStore.getCandidateRoster(), isWrapsGenesis ? null : requireNonNull(rosterStore.getCandidateRosterHash()));
                         // Make sure we include the latest chain-of-trust proof in following block proofs
                         historyService.setLatestHistoryProof(construction.targetProofOrThrow());
                         // Finishing WRAPS genesis has no actual implications for hinTS
@@ -1121,12 +822,7 @@ public class HandleWorkflow {
                             final var writableEntityStates = stack.getWritableStates(EntityIdService.NAME);
                             final var entityCounters = new WritableEntityIdStoreImpl(writableEntityStates);
                             final var hintsStore = new WritableHintsStoreImpl(writableHintsStates, entityCounters);
-                            hintsService.handoff(
-                                    hintsStore,
-                                    requireNonNull(rosterStore.getActiveRoster()),
-                                    requireNonNull(rosterStore.getCandidateRoster()),
-                                    requireNonNull(rosterStore.getCandidateRosterHash()),
-                                    tssConfig.forceHandoffs());
+                            hintsService.handoff(hintsStore, requireNonNull(rosterStore.getActiveRoster()), requireNonNull(rosterStore.getCandidateRoster()), requireNonNull(rosterStore.getCandidateRosterHash()), tssConfig.forceHandoffs());
                         }
                     }
                 });
@@ -1150,42 +846,16 @@ public class HandleWorkflow {
             final var hintsWritableStates = state.getWritableStates(HintsService.NAME);
             final var historyWritableStates = state.getWritableStates(HistoryService.NAME);
             final var readableHistoryStore = new ReadableHistoryStoreImpl(historyWritableStates);
-            final var activeRosters = ActiveRosters.from(
-                    rosterStore,
-                    tssConfig.historyEnabled(),
-                    () -> !new ReadableHintsStoreImpl(hintsWritableStates, entityCounters)
-                            .getActiveConstruction()
-                            .hasHintsScheme(),
-                    !tssConfig.historyEnabled()
-                            ? null
-                            : () -> {
-                                final var activeConstruction = readableHistoryStore.getActiveConstruction();
-                                return !activeConstruction.hasTargetProof()
-                                        || (tssConfig.wrapsEnabled()
-                                                != isWrapsExtensible(activeConstruction.targetProofOrThrow()));
-                            });
+            final var activeRosters = ActiveRosters.from(rosterStore, tssConfig.historyEnabled(), () -> !new ReadableHintsStoreImpl(hintsWritableStates, entityCounters).getActiveConstruction().hasHintsScheme(), !tssConfig.historyEnabled() ? null : () -> {
+                final var activeConstruction = readableHistoryStore.getActiveConstruction();
+                return !activeConstruction.hasTargetProof() || (tssConfig.wrapsEnabled() != isWrapsExtensible(activeConstruction.targetProofOrThrow()));
+            });
             final var isActive = currentPlatformStatus.get() == ACTIVE;
             if (tssConfig.hintsEnabled()) {
                 final var crsWritableStates = state.getWritableStates(HintsService.NAME);
-                final var workTime =
-                        blockHashSigner.isReady() ? blockStreamManager.lastUsedConsensusTime() : roundTimestamp;
-                doStreamingOnlyKvChanges(
-                        crsWritableStates,
-                        null,
-                        () -> hintsService.executeCrsWork(
-                                new WritableHintsStoreImpl(crsWritableStates, entityCounters),
-                                workTime,
-                                isActive,
-                                networkInfo));
-                doStreamingOnlyKvChanges(
-                        hintsWritableStates,
-                        null,
-                        () -> hintsService.reconcile(
-                                activeRosters,
-                                new WritableHintsStoreImpl(hintsWritableStates, entityCounters),
-                                roundTimestamp,
-                                tssConfig,
-                                isActive));
+                final var workTime = blockHashSigner.isReady() ? blockStreamManager.lastUsedConsensusTime() : roundTimestamp;
+                doStreamingOnlyKvChanges(crsWritableStates, null, () -> hintsService.executeCrsWork(new WritableHintsStoreImpl(crsWritableStates, entityCounters), workTime, isActive, networkInfo));
+                doStreamingOnlyKvChanges(hintsWritableStates, null, () -> hintsService.reconcile(activeRosters, new WritableHintsStoreImpl(hintsWritableStates, entityCounters), roundTimestamp, tssConfig, isActive));
                 if (tssConfig.historyEnabled()) {
                     final var hintsStore = new ReadableHintsStoreImpl(hintsWritableStates, entityCounters);
                     final var historyStore = new WritableHistoryStoreImpl(historyWritableStates);
@@ -1193,30 +863,8 @@ public class HandleWorkflow {
                     // at genesis (including WRAPS genesis), the active hinTS construction's key---otherwise,
                     // the next hinTS construction's key...note that even when this is null, the controller
                     // can still make progress on publishing proof keys as needed
-                    final var vk = Optional.ofNullable(
-                                    (historyStore.getLedgerId() == null
-                                                    || (tssConfig.wrapsEnabled()
-                                                            && historyStore
-                                                                    .getActiveConstruction()
-                                                                    .hasTargetProof()
-                                                            && !isWrapsExtensible(historyStore
-                                                                    .getActiveConstruction()
-                                                                    .targetProof())))
-                                            ? hintsStore.getActiveConstruction().hintsScheme()
-                                            : hintsStore.getNextConstruction().hintsScheme())
-                            .map(s -> s.preprocessedKeysOrThrow().verificationKey())
-                            .orElse(null);
-                    doStreamingOnlyKvChanges(
-                            historyWritableStates,
-                            null,
-                            () -> historyService.reconcile(
-                                    activeRosters,
-                                    vk,
-                                    historyStore,
-                                    blockStreamManager.lastUsedConsensusTime(),
-                                    tssConfig,
-                                    isActive,
-                                    hintsService.activeConstruction()));
+                    final var vk = Optional.ofNullable((historyStore.getLedgerId() == null || (tssConfig.wrapsEnabled() && historyStore.getActiveConstruction().hasTargetProof() && !isWrapsExtensible(historyStore.getActiveConstruction().targetProof()))) ? hintsStore.getActiveConstruction().hintsScheme() : hintsStore.getNextConstruction().hintsScheme()).map(s -> s.preprocessedKeysOrThrow().verificationKey()).orElse(null);
+                    doStreamingOnlyKvChanges(historyWritableStates, null, () -> historyService.reconcile(activeRosters, vk, historyStore, blockStreamManager.lastUsedConsensusTime(), tssConfig, isActive, hintsService.activeConstruction()));
                 }
             }
         }
@@ -1224,10 +872,7 @@ public class HandleWorkflow {
 
     private static void logPreDispatch(@NonNull final ParentTxn parentTxn) {
         if (logger.isDebugEnabled()) {
-            logStartUserTransaction(
-                    parentTxn.consensusNow(),
-                    parentTxn.txnInfo().txBody(),
-                    requireNonNull(parentTxn.txnInfo().payerID()));
+            logStartUserTransaction(parentTxn.consensusNow(), parentTxn.txnInfo().txBody(), requireNonNull(parentTxn.txnInfo().payerID()));
             logStartUserTransactionPreHandleResultP2(parentTxn.preHandleResult());
             logStartUserTransactionPreHandleResultP3(parentTxn.preHandleResult());
         }
@@ -1251,9 +896,7 @@ public class HandleWorkflow {
      * @return the type of the boundary transaction
      */
     private TransactionType typeOfBoundary(@NonNull final State state) {
-        final var blockInfo = state.getReadableStates(BlockRecordService.NAME)
-                .<BlockInfo>getSingleton(BLOCKS_STATE_ID)
-                .get();
+        final var blockInfo = state.getReadableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID).get();
         return !requireNonNull(blockInfo).migrationRecordsStreamed() ? POST_UPGRADE_TRANSACTION : ORDINARY_TRANSACTION;
     }
 }

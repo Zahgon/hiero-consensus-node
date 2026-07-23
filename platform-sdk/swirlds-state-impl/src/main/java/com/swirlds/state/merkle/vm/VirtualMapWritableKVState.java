@@ -4,7 +4,6 @@ package com.swirlds.state.merkle.vm;
 import static com.swirlds.state.merkle.StateUtils.getStateKeyForKv;
 import static com.swirlds.state.merkle.StateUtils.getStateValueForKv;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.state.merkle.StateValue;
@@ -23,7 +22,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class VirtualMapWritableKVState<K, V> extends WritableKVStateBase<K, V> {
 
-    /** The backing merkle data structure */
+    /**
+     * The backing merkle data structure
+     */
     @NonNull
     private final VirtualMap virtualMap;
 
@@ -41,50 +42,30 @@ public final class VirtualMapWritableKVState<K, V> extends WritableKVStateBase<K
      * @param keyCodec    the codec for the key
      * @param virtualMap  the backing merkle data structure to use
      */
-    public VirtualMapWritableKVState(
-            final int stateId,
-            @NonNull final String label,
-            @NonNull final Codec<K> keyCodec,
-            @NonNull final Codec<V> valueCodec,
-            @NonNull final VirtualMap virtualMap) {
+    public VirtualMapWritableKVState(final int stateId, @NonNull final String label, @NonNull final Codec<K> keyCodec, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
         super(stateId, requireNonNull(label));
         this.keyCodec = requireNonNull(keyCodec);
         this.stateValueCodec = new StateValueCodec<>(stateId, requireNonNull(valueCodec));
         this.virtualMap = requireNonNull(virtualMap);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected V readFromDataSource(@NonNull K key) {
-        final Bytes stateKey = getStateKeyForKv(stateId, key, keyCodec);
-        final StateValue<V> stateValue = virtualMap.get(stateKey, stateValueCodec);
-        return stateValue != null ? stateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void putIntoDataSource(@NonNull K key, @NonNull V value) {
-        assert keyCodec.toBytes(key) != null;
-
-        final Bytes keyBytes = getStateKeyForKv(stateId, key, keyCodec);
-        final StateValue<V> stateValue = getStateValueForKv(stateId, value);
-
-        virtualMap.put(keyBytes, stateValue, stateValueCodec);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void removeFromDataSource(@NonNull K key) {
-        final Bytes stateKey = getStateKeyForKv(stateId, key, keyCodec);
-        final StateValue<V> stateValue = virtualMap.remove(stateKey, stateValueCodec);
-        final var removedValue = stateValue != null ? stateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long sizeOfDataSource() {
-        return virtualMap.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -16,54 +16,49 @@ import org.hiero.consensus.transaction.TransactionPoolNexus;
  * transaction pool or transaction limits.
  */
 public abstract class DefaultSwirldMain implements SwirldMain {
-    /** The maximum number of transaction to store in the transaction pool */
+
+    /**
+     * The maximum number of transaction to store in the transaction pool
+     */
     private static final int TX_QUEUE_SIZE = 100_000;
 
-    /** the transaction pool, stores transactions that should be sumbitted to the network */
+    /**
+     * the transaction pool, stores transactions that should be sumbitted to the network
+     */
     private final TransactionPoolNexus transactionPool;
 
     public DefaultSwirldMain() {
-        this.transactionPool = new TransactionPoolNexus(
-                getTransactionLimits(),
-                TX_QUEUE_SIZE,
-                TransactionPoolNexus.DEFAULT_MAXIMUM_PERMISSIBLE_UNHEALTHY_DURATION,
-                new NoOpMetrics(),
-                Time.getCurrent());
+        this.transactionPool = new TransactionPoolNexus(getTransactionLimits(), TX_QUEUE_SIZE, TransactionPoolNexus.DEFAULT_MAXIMUM_PERMISSIBLE_UNHEALTHY_DURATION, new NoOpMetrics(), Time.getCurrent());
     }
 
     @Override
     public void submitStateSignature(@NonNull final StateSignatureTransaction transaction) {
-        transactionPool.submitPriorityTransaction(StateSignatureTransaction.PROTOBUF.toBytes(transaction));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<TimestampedTransaction> getTransactionsForEvent() {
-        return transactionPool.getTransactionsForEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasBufferedSignatureTransactions() {
-        return transactionPool.hasBufferedSignatureTransactions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void newPlatformStatus(@NonNull final PlatformStatus platformStatus) {
-        transactionPool.updatePlatformStatus(platformStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the transaction pool used by this application.
-     *
-     * @return the transaction pool nexus
-     */
     @NonNull
     public TransactionPoolNexus getTransactionPool() {
-        return transactionPool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reportUnhealthyDuration(@NonNull final Duration duration) {
-        transactionPool.reportUnhealthyDuration(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

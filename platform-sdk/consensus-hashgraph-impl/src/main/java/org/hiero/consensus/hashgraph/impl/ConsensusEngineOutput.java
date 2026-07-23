@@ -13,21 +13,14 @@ import org.hiero.consensus.model.hashgraph.ConsensusRound;
  * @param preConsensusEvents the list of pre-consensus events that are waiting to reach consensus
  * @param staleEvents        a list of events that became stale as a result of consensus advancing
  */
-public record ConsensusEngineOutput(
-        @NonNull List<ConsensusRound> consensusRounds,
-        @NonNull List<PlatformEvent> preConsensusEvents,
-        @NonNull List<PlatformEvent> staleEvents) {
-    /** Empty singleton instance */
-    private static final ConsensusEngineOutput EMPTY_INSTANCE =
-            new ConsensusEngineOutput(List.of(), List.of(), List.of());
+public record ConsensusEngineOutput(@NonNull List<ConsensusRound> consensusRounds, @NonNull List<PlatformEvent> preConsensusEvents, @NonNull List<PlatformEvent> staleEvents) {
 
     /**
-     * Returns an instance of {@link ConsensusEngineOutput} which contains no rounds, no pre-consensus events and no
-     * stale events.
-     *
-     * @return an empty instance
+     * Empty singleton instance
      */
+    private static final ConsensusEngineOutput EMPTY_INSTANCE = new ConsensusEngineOutput(List.of(), List.of(), List.of());
+
     public static ConsensusEngineOutput emptyInstance() {
-        return EMPTY_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

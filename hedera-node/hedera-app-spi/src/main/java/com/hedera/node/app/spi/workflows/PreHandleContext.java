@@ -69,15 +69,8 @@ public interface PreHandleContext extends TransactionKeys {
      */
     boolean isUserTransaction();
 
-    /**
-     * Returns the opposite of {@link #isUserTransaction()}. A transaction is either a user transaction, or a
-     * synthetic transaction, but not both.
-     *
-     * @return {@code false} this transaction was created by a user, {@code true} if it was a system or child
-     *         transaction.
-     */
     default boolean isSyntheticTransaction() {
-        return !isUserTransaction();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -156,8 +149,7 @@ public interface PreHandleContext extends TransactionKeys {
      * @throws PreCheckException if the key is null or empty
      */
     @NonNull
-    PreHandleContext requireKeyOrThrow(@Nullable final Key key, @NonNull final ResponseCodeEnum responseCode)
-            throws PreCheckException;
+    PreHandleContext requireKeyOrThrow(@Nullable final Key key, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * Adds the admin key of the account addressed by the given {@code accountID} to the required non-payer keys. If
@@ -173,8 +165,7 @@ public interface PreHandleContext extends TransactionKeys {
      * account does not exist.
      */
     @NonNull
-    PreHandleContext requireAliasedKeyOrThrow(
-            @Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
+    PreHandleContext requireAliasedKeyOrThrow(@Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * Adds the admin key of the account addressed by the given {@code accountID} to the required non-payer keys. If
@@ -189,8 +180,7 @@ public interface PreHandleContext extends TransactionKeys {
      * account does not exist.
      */
     @NonNull
-    PreHandleContext requireKeyOrThrow(
-            @Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
+    PreHandleContext requireKeyOrThrow(@Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * Adds the admin key of the account with the given {@code accountID} to the required non-payer keys. If
@@ -210,8 +200,7 @@ public interface PreHandleContext extends TransactionKeys {
      * @throws PreCheckException on failure as described above
      */
     @NonNull
-    PreHandleContext requireKeyOrThrowOnDeleted(@Nullable AccountID accountID, @NonNull ResponseCodeEnum failureStatus)
-            throws PreCheckException;
+    PreHandleContext requireKeyOrThrowOnDeleted(@Nullable AccountID accountID, @NonNull ResponseCodeEnum failureStatus) throws PreCheckException;
 
     /**
      * Adds the admin key of the account addressed by the given {@code accountID} to the required non-payer keys. If
@@ -227,11 +216,7 @@ public interface PreHandleContext extends TransactionKeys {
      * @throws PreCheckException if the key is null or empty or the account is missing or deleted
      */
     @NonNull
-    PreHandleContext requireKeyOrThrow(
-            @Nullable AccountID accountID,
-            @NonNull UnaryOperator<Key> finisher,
-            @NonNull ResponseCodeEnum failureStatus)
-            throws PreCheckException;
+    PreHandleContext requireKeyOrThrow(@Nullable AccountID accountID, @NonNull UnaryOperator<Key> finisher, @NonNull ResponseCodeEnum failureStatus) throws PreCheckException;
 
     /**
      * The same as {@link #requireKeyOrThrow(AccountID, ResponseCodeEnum)} but for a {@link ContractID}.
@@ -243,9 +228,7 @@ public interface PreHandleContext extends TransactionKeys {
      * contract account does not exist or the account is not a contract account.
      */
     @NonNull
-    PreHandleContext requireKeyOrThrow(
-            @Nullable final ContractID accountID, @NonNull final ResponseCodeEnum responseCode)
-            throws PreCheckException;
+    PreHandleContext requireKeyOrThrow(@Nullable final ContractID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * Adds the admin key of the account addressed by the given {@code accountID} to the required non-payer keys if
@@ -259,8 +242,7 @@ public interface PreHandleContext extends TransactionKeys {
      * empty key.
      */
     @NonNull
-    PreHandleContext requireKeyIfReceiverSigRequired(
-            @Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
+    PreHandleContext requireKeyIfReceiverSigRequired(@Nullable final AccountID accountID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * The same as {@link #requireKeyIfReceiverSigRequired(AccountID, ResponseCodeEnum)} but for a {@link ContractID}.
@@ -271,9 +253,7 @@ public interface PreHandleContext extends TransactionKeys {
      * empty key, or the account exists but is not a contract account.
      */
     @NonNull
-    PreHandleContext requireKeyIfReceiverSigRequired(
-            @Nullable final ContractID contractID, @NonNull final ResponseCodeEnum responseCode)
-            throws PreCheckException;
+    PreHandleContext requireKeyIfReceiverSigRequired(@Nullable final ContractID contractID, @NonNull final ResponseCodeEnum responseCode) throws PreCheckException;
 
     /**
      * Adds the given hollow account to the required signing set. If the account has already been added, then
@@ -309,8 +289,7 @@ public interface PreHandleContext extends TransactionKeys {
      * @throws PreCheckException If there is a problem with the nested transaction
      */
     @NonNull
-    TransactionKeys allKeysForTransaction(@NonNull TransactionBody body, @NonNull AccountID payerId)
-            throws PreCheckException;
+    TransactionKeys allKeysForTransaction(@NonNull TransactionBody body, @NonNull AccountID payerId) throws PreCheckException;
 
     /**
      * Returns the key of the given account.

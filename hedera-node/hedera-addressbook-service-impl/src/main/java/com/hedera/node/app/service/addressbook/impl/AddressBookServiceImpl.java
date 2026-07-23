@@ -24,19 +24,11 @@ public final class AddressBookServiceImpl implements AddressBookService {
 
     @Override
     public void registerSchemas(@NonNull SchemaRegistry registry) {
-        registry.register(new V053AddressBookSchema());
-        registry.register(new V068AddressBookSchema());
-        registry.register(new V073AddressBookSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        return Set.of(
-                new NodeCreateFeeCalculator(),
-                new NodeUpdateFeeCalculator(),
-                new NodeDeleteFeeCalculator(),
-                new RegisteredNodeCreateFeeCalculator(),
-                new RegisteredNodeUpdateFeeCalculator(),
-                new RegisteredNodeDeleteFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

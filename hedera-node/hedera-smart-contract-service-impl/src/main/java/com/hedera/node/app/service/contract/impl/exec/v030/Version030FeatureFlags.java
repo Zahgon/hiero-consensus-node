@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.v030;
 
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.configOf;
-
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
 import com.hedera.node.config.data.ContractsConfig;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -16,6 +15,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @Singleton
 public class Version030FeatureFlags implements FeatureFlags {
+
     @Inject
     public Version030FeatureFlags() {
         // Dagger2
@@ -23,11 +23,11 @@ public class Version030FeatureFlags implements FeatureFlags {
 
     @Override
     public boolean isCreate2Enabled(@NonNull final MessageFrame frame) {
-        return configOf(frame).getConfigData(ContractsConfig.class).allowCreate2();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isImplicitCreationEnabled() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -8,6 +8,7 @@ import java.util.Set;
  * Defines the interface for each step in the crypto transfer process.
  */
 public interface TransferStep {
+
     /**
      * Returns the set of keys that are authorized to perform this step.
      * @param transferContext the context of the transfer
@@ -15,7 +16,7 @@ public interface TransferStep {
      */
     // FUTURE: all the logic in prehandle can be moved into appropriate steps
     default Set<Key> authorizingKeysIn(TransferContext transferContext) {
-        return Set.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

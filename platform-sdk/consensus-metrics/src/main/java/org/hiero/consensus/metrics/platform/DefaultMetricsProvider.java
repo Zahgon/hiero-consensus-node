@@ -4,7 +4,6 @@ package org.hiero.consensus.metrics.platform;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
-
 import com.sun.net.httpserver.HttpServer;
 import com.swirlds.base.state.Lifecycle;
 import com.swirlds.base.state.LifecyclePhase;
@@ -41,36 +40,50 @@ public class DefaultMetricsProvider implements PlatformMetricsProvider, Lifecycl
 
     private static final Logger logger = LogManager.getLogger(DefaultMetricsProvider.class);
 
-    private final @NonNull PlatformMetricsFactory factory;
-    private final @NonNull ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(
-            getStaticThreadManager().createThreadFactory("platform-core", "MetricsThread"));
+    @NonNull
+    private final PlatformMetricsFactory factory;
 
-    private final @NonNull MetricKeyRegistry metricKeyRegistry = new MetricKeyRegistry();
-    private final @NonNull DefaultPlatformMetrics globalMetrics;
-    private final @NonNull ConcurrentMap<NodeId, DefaultPlatformMetrics> platformMetrics = new ConcurrentHashMap<>();
-    private final @NonNull Map<NodeId, List<Runnable>> unsubscribers = new HashMap<>();
-    private final @Nullable PrometheusEndpoint prometheusEndpoint;
-    private final @NonNull SnapshotService snapshotService;
-    private final @NonNull MetricsConfig metricsConfig;
-    private final @NonNull Configuration configuration;
+    @NonNull
+    private final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(getStaticThreadManager().createThreadFactory("platform-core", "MetricsThread"));
 
-    private @NonNull LifecyclePhase lifecyclePhase = LifecyclePhase.NOT_STARTED;
+    @NonNull
+    private final MetricKeyRegistry metricKeyRegistry = new MetricKeyRegistry();
+
+    @NonNull
+    private final DefaultPlatformMetrics globalMetrics;
+
+    @NonNull
+    private final ConcurrentMap<NodeId, DefaultPlatformMetrics> platformMetrics = new ConcurrentHashMap<>();
+
+    @NonNull
+    private final Map<NodeId, List<Runnable>> unsubscribers = new HashMap<>();
+
+    @Nullable
+    private final PrometheusEndpoint prometheusEndpoint;
+
+    @NonNull
+    private final SnapshotService snapshotService;
+
+    @NonNull
+    private final MetricsConfig metricsConfig;
+
+    @NonNull
+    private final Configuration configuration;
+
+    @NonNull
+    private LifecyclePhase lifecyclePhase = LifecyclePhase.NOT_STARTED;
 
     /**
      * Constructor of {@code DefaultMetricsProvider}
      */
     public DefaultMetricsProvider(@NonNull final Configuration configuration) {
         this.configuration = requireNonNull(configuration, "configuration must not be null");
-
         metricsConfig = configuration.getConfigData(MetricsConfig.class);
         final PrometheusConfig prometheusConfig = configuration.getConfigData(PrometheusConfig.class);
         factory = new PlatformMetricsFactoryImpl(metricsConfig);
-
         globalMetrics = new DefaultPlatformMetrics(null, metricKeyRegistry, executor, factory, metricsConfig);
-
         // setup SnapshotService
         snapshotService = new SnapshotService(globalMetrics, executor, metricsConfig.getMetricsSnapshotDuration());
-
         // setup Prometheus endpoint
         PrometheusEndpoint endpoint = null;
         if (!metricsConfig.disableMetricsOutput() && prometheusConfig.endpointEnabled()) {
@@ -78,7 +91,6 @@ public class DefaultMetricsProvider implements PlatformMetricsProvider, Lifecycl
             try {
                 final HttpServer httpServer = HttpServer.create(address, prometheusConfig.endpointMaxBacklogAllowed());
                 endpoint = new PrometheusEndpoint(httpServer);
-
                 globalMetrics.subscribe(endpoint::handleMetricsChange);
                 snapshotService.subscribe(endpoint::handleSnapshots);
             } catch (final IOException e) {
@@ -88,114 +100,41 @@ public class DefaultMetricsProvider implements PlatformMetricsProvider, Lifecycl
         prometheusEndpoint = endpoint;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Metrics createGlobalMetrics() {
-        return this.globalMetrics;
+    @NonNull
+    public Metrics createGlobalMetrics() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Metrics createPlatformMetrics(@NonNull final NodeId nodeId) {
-        requireNonNull(nodeId, "nodeId must not be null");
-
-        final DefaultPlatformMetrics newMetrics =
-                new DefaultPlatformMetrics(nodeId, metricKeyRegistry, executor, factory, metricsConfig);
-
-        final DefaultPlatformMetrics oldMetrics = platformMetrics.putIfAbsent(nodeId, newMetrics);
-        if (oldMetrics != null) {
-            throw new IllegalStateException(String.format("PlatformMetrics for %s already exists", nodeId));
-        }
-
-        final Runnable unsubscribeGlobalMetrics = globalMetrics.subscribe(newMetrics::handleGlobalMetrics);
-        unsubscribers.put(nodeId, List.of(unsubscribeGlobalMetrics));
-
-        if (lifecyclePhase == LifecyclePhase.STARTED) {
-            newMetrics.start();
-        }
-        snapshotService.addPlatformMetric(newMetrics);
-
-        if (!metricsConfig.disableMetricsOutput()) {
-            final String folderName = metricsConfig.csvOutputFolder();
-            final Path folderPath = Path.of(folderName.isBlank() ? FileUtils.getUserDir() : folderName);
-
-            // setup LegacyCsvWriter
-            if (!metricsConfig.csvFileName().isBlank()) {
-                final LegacyCsvWriter legacyCsvWriter = new LegacyCsvWriter(nodeId, folderPath, configuration);
-                final Runnable unsubscribeCsvWriter = snapshotService.subscribe(legacyCsvWriter::handleSnapshots);
-                unsubscribers.put(nodeId, List.of(unsubscribeCsvWriter, unsubscribeGlobalMetrics));
-            }
-
-            // setup Prometheus Endpoint
-            if (prometheusEndpoint != null) {
-                newMetrics.subscribe(prometheusEndpoint::handleMetricsChange);
-            }
-        }
-
-        return newMetrics;
+    @NonNull
+    public Metrics createPlatformMetrics(@NonNull final NodeId nodeId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void removePlatformMetrics(@NonNull final NodeId nodeId) throws InterruptedException {
-        requireNonNull(nodeId, "nodeId must not be null");
-
-        final DefaultPlatformMetrics metrics = platformMetrics.get(nodeId);
-        if (metrics == null) {
-            throw new IllegalArgumentException(String.format("PlatformMetrics for %s does not exist", nodeId));
-        }
-
-        metrics.shutdown();
-        unsubscribers.remove(nodeId).forEach(Runnable::run);
-        snapshotService.removePlatformMetric(metrics);
-        platformMetrics.remove(nodeId);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void subscribeSnapshot(final @NonNull Consumer<? super SnapshotEvent> subscriber) {
-        this.snapshotService.subscribe(requireNonNull(subscriber));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull LifecyclePhase getLifecyclePhase() {
-        return lifecyclePhase;
+    public void subscribeSnapshot(@NonNull final Consumer<? super SnapshotEvent> subscriber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    @NonNull
+    public LifecyclePhase getLifecyclePhase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     public void start() {
-        if (lifecyclePhase == LifecyclePhase.NOT_STARTED) {
-            globalMetrics.start();
-            for (final DefaultPlatformMetrics metrics : platformMetrics.values()) {
-                metrics.start();
-            }
-            snapshotService.start();
-            lifecyclePhase = LifecyclePhase.STARTED;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        if (lifecyclePhase == LifecyclePhase.STARTED) {
-            snapshotService.shutdown();
-            if (prometheusEndpoint != null) {
-                prometheusEndpoint.close();
-            }
-            lifecyclePhase = LifecyclePhase.STOPPED;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

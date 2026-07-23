@@ -4,22 +4,24 @@ package com.hedera.services.yahcli.config.domain;
 import java.util.Map;
 
 public class GlobalConfig {
+
     private String defaultNetwork;
+
     private Map<String, NetConfig> networks;
 
     public Map<String, NetConfig> getNetworks() {
-        return networks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNetworks(Map<String, NetConfig> networks) {
-        this.networks = networks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getDefaultNetwork() {
-        return defaultNetwork;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDefaultNetwork(String defaultNetwork) {
-        this.defaultNetwork = defaultNetwork;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

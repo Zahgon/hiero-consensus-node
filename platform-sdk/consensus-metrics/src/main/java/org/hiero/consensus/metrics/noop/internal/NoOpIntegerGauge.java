@@ -13,23 +13,18 @@ public class NoOpIntegerGauge extends AbstractNoOpMetric implements IntegerGauge
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void set(final int newValue) {}
+    public void set(final int newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void add(final int change) {}
+    public void add(final int change) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

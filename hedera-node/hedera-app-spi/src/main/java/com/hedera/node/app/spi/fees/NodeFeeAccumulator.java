@@ -10,18 +10,20 @@ import com.hedera.hapi.node.base.AccountID;
  * which is then written to state at block boundaries for efficiency.
  */
 public interface NodeFeeAccumulator {
+
     /**
      * A no-op accumulator that does nothing. It is only used in tests and in StandaloneDispatchFactory.
      */
     NodeFeeAccumulator NOOP = new NodeFeeAccumulator() {
+
         @Override
         public void accumulate(AccountID nodeAccountId, long fees) {
-            // No-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void dissipate(AccountID nodeAccountId, long fees) {
-            // No-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 

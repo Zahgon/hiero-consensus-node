@@ -9,7 +9,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * {@link AtomicMin} so it is both thread safe and performant.
  */
 public class AverageAndMin {
+
     private final AverageStat averageStat;
+
     private final MinStat minStat;
 
     /**
@@ -20,12 +22,7 @@ public class AverageAndMin {
      * @param averageFormat a string that can be passed to String.format() to format the statistic for the average
      *                      number
      */
-    public AverageAndMin(
-            @NonNull final Metrics metrics,
-            @NonNull final String category,
-            @NonNull final String name,
-            @NonNull final String desc,
-            @NonNull final String averageFormat) {
+    public AverageAndMin(@NonNull final Metrics metrics, @NonNull final String category, @NonNull final String name, @NonNull final String desc, @NonNull final String averageFormat) {
         this(metrics, category, name, desc, averageFormat, AverageStat.WEIGHT_SMOOTH, Long.MAX_VALUE);
     }
 
@@ -39,20 +36,12 @@ public class AverageAndMin {
      * @param weight        the weight used to calculate the average
      * @param minCeiling    a default 'min' value, to avoid exploding metrics if value is never updated
      */
-    public AverageAndMin(
-            @NonNull final Metrics metrics,
-            @NonNull final String category,
-            @NonNull final String name,
-            @NonNull final String desc,
-            @NonNull final String averageFormat,
-            final double weight,
-            final long minCeiling) {
+    public AverageAndMin(@NonNull final Metrics metrics, @NonNull final String category, @NonNull final String name, @NonNull final String desc, @NonNull final String averageFormat, final double weight, final long minCeiling) {
         averageStat = new AverageStat(metrics, category, name, desc, averageFormat, weight);
         minStat = new MinStat(metrics, category, name + "MIN", "min value of " + name, "%d", minCeiling);
     }
 
     public void update(final long value) {
-        averageStat.update(value);
-        minStat.update(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

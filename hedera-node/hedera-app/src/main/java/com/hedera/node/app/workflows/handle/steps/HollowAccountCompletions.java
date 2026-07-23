@@ -8,7 +8,6 @@ import static com.hedera.node.app.hapi.utils.keys.KeyUtils.IMMUTABILITY_SENTINEL
 import static com.hedera.node.app.spi.fees.NoopFeeCharging.UNIVERSAL_NOOP_FEE_CHARGING;
 import static com.hedera.node.app.spi.workflows.DispatchOptions.setupDispatch;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.state.token.Account;
@@ -43,6 +42,7 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class HollowAccountCompletions {
+
     private static final Logger logger = LogManager.getLogger(HollowAccountCompletions.class);
 
     private final EthereumTransactionHandler ethereumTransactionHandler;
@@ -53,34 +53,9 @@ public class HollowAccountCompletions {
         this.ethereumTransactionHandler = requireNonNull(ethereumTransactionHandler);
     }
 
-    /**
-     * Finalizes the hollow accounts by updating the key on the hollow accounts that need to be finalized.
-     * This is done by dispatching a preceding synthetic update transaction. The key is derived from the signature
-     * expansion, by looking up the ECDSA key for the alias.
-     * The hollow accounts that need to be finalized are determined by the set of hollow accounts that are returned
-     * by the pre-handle result.
-     * @param parentTxn the user transaction component
-     * @param dispatch the dispatch
-     * @return a replay descriptor for any completion dispatches that were attempted
-     */
-    public @Nullable Details completeHollowAccounts(
-            @NonNull final ParentTxn parentTxn, @NonNull final Dispatch dispatch) {
-        requireNonNull(parentTxn);
-        requireNonNull(dispatch);
-        // Any hollow accounts that must sign to have all needed signatures, need to be finalized
-        // as a result of transaction being handled.
-        Set<Account> hollowAccounts = parentTxn.preHandleResult().getHollowAccounts();
-        SignatureVerification maybeEthTxVerification = null;
-        if (parentTxn.functionality() == ETHEREUM_TRANSACTION) {
-            final var ethFinalization = findEthHollowAccount(parentTxn);
-            if (ethFinalization != null) {
-                hollowAccounts = new LinkedHashSet<>(parentTxn.preHandleResult().getHollowAccounts());
-                hollowAccounts.add(ethFinalization.hollowAccount());
-                maybeEthTxVerification = ethFinalization.ethVerification();
-            }
-        }
-        return finalizeHollowAccounts(
-                dispatch.handleContext(), hollowAccounts, dispatch.keyVerifier(), maybeEthTxVerification, parentTxn);
+    @Nullable
+    public Details completeHollowAccounts(@NonNull final ParentTxn parentTxn, @NonNull final Dispatch dispatch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -91,8 +66,7 @@ public class HollowAccountCompletions {
     @Nullable
     private EthFinalization findEthHollowAccount(@NonNull final ParentTxn parentTxn) {
         final var fileStore = parentTxn.readableStoreFactory().readableStore(ReadableFileStore.class);
-        final var maybeEthTxSigs = ethereumTransactionHandler.maybeEthTxSigsFor(
-                parentTxn.txnInfo().txBody().ethereumTransactionOrThrow(), fileStore, parentTxn.config());
+        final var maybeEthTxSigs = ethereumTransactionHandler.maybeEthTxSigsFor(parentTxn.txnInfo().txBody().ethereumTransactionOrThrow(), fileStore, parentTxn.config());
         if (maybeEthTxSigs != null) {
             final var alias = Bytes.wrap(maybeEthTxSigs.address());
             final var accountStore = parentTxn.readableStoreFactory().readableStore(ReadableAccountStore.class);
@@ -101,14 +75,7 @@ public class HollowAccountCompletions {
             if (maybeHollowAccountId != null) {
                 final var maybeHollowAccount = requireNonNull(accountStore.getAccountById(maybeHollowAccountId));
                 if (isHollow(maybeHollowAccount)) {
-                    return new EthFinalization(
-                            maybeHollowAccount,
-                            new SignatureVerificationImpl(
-                                    Key.newBuilder()
-                                            .ecdsaSecp256k1(Bytes.wrap(maybeEthTxSigs.publicKey()))
-                                            .build(),
-                                    alias,
-                                    true));
+                    return new EthFinalization(maybeHollowAccount, new SignatureVerificationImpl(Key.newBuilder().ecdsaSecp256k1(Bytes.wrap(maybeEthTxSigs.publicKey())).build(), alias, true));
                 }
             }
         }
@@ -126,12 +93,8 @@ public class HollowAccountCompletions {
      * @param ethTxVerification the Ethereum transaction verification
      * @return a replay descriptor for any completion dispatches that were attempted
      */
-    private @Nullable Details finalizeHollowAccounts(
-            @NonNull final HandleContext context,
-            @NonNull final Set<Account> accounts,
-            @NonNull final AppKeyVerifier verifier,
-            @Nullable SignatureVerification ethTxVerification,
-            @NonNull final ParentTxn parentTxn) {
+    @Nullable
+    private Details finalizeHollowAccounts(@NonNull final HandleContext context, @NonNull final Set<Account> accounts, @NonNull final AppKeyVerifier verifier, @Nullable SignatureVerification ethTxVerification, @NonNull final ParentTxn parentTxn) {
         final List<Detail> replayableFinalizations = new ArrayList<>();
         for (final var hollowAccount : accounts) {
             if (!parentTxn.stack().rootHasPrecedingCapacity()) {
@@ -146,37 +109,18 @@ public class HollowAccountCompletions {
                 continue;
             }
             // get the verified key for this hollow account
-            final var verification =
-                    ethTxVerification != null && hollowAccount.alias().equals(ethTxVerification.evmAlias())
-                            ? ethTxVerification
-                            : requireNonNull(
-                                    verifier.verificationFor(hollowAccount.alias()),
-                                    "Required hollow account verified signature did not exist");
+            final var verification = ethTxVerification != null && hollowAccount.alias().equals(ethTxVerification.evmAlias()) ? ethTxVerification : requireNonNull(verifier.verificationFor(hollowAccount.alias()), "Required hollow account verified signature did not exist");
             if (verification.key() != null) {
                 if (!IMMUTABILITY_SENTINEL_KEY.equals(hollowAccount.keyOrThrow())) {
                     logger.error("Hollow account {} has a key other than the sentinel key", hollowAccount);
                     break;
                 }
                 // dispatch synthetic update transaction for updating key on this hollow account
-                final var syntheticUpdateTxn = TransactionBody.newBuilder()
-                        .cryptoUpdateAccount(CryptoUpdateTransactionBody.newBuilder()
-                                .accountIDToUpdate(hollowAccount.accountId())
-                                .key(verification.key())
-                                .build())
-                        .build();
-                final var streamBuilder = context.dispatch(setupDispatch(
-                        context.payer(),
-                        syntheticUpdateTxn,
-                        CryptoUpdateStreamBuilder.class,
-                        UNIVERSAL_NOOP_FEE_CHARGING,
-                        ConsensusThrottling.OFF));
+                final var syntheticUpdateTxn = TransactionBody.newBuilder().cryptoUpdateAccount(CryptoUpdateTransactionBody.newBuilder().accountIDToUpdate(hollowAccount.accountId()).key(verification.key()).build()).build();
+                final var streamBuilder = context.dispatch(setupDispatch(context.payer(), syntheticUpdateTxn, CryptoUpdateStreamBuilder.class, UNIVERSAL_NOOP_FEE_CHARGING, ConsensusThrottling.OFF));
                 streamBuilder.accountID(hollowAccount.accountIdOrThrow());
                 if (streamBuilder.status() != SUCCESS) {
-                    logger.warn(
-                            "{} - failed to finalize hollow account {} via {}",
-                            streamBuilder.status(),
-                            hollowAccountId,
-                            syntheticUpdateTxn);
+                    logger.warn("{} - failed to finalize hollow account {} via {}", streamBuilder.status(), hollowAccountId, syntheticUpdateTxn);
                 } else {
                     replayableFinalizations.add(new Detail(hollowAccount.accountIdOrThrow(), syntheticUpdateTxn));
                 }
@@ -190,35 +134,15 @@ public class HollowAccountCompletions {
      * @param payerId the payer id to use for replayed setup dispatches
      * @param details the synthetic update transactions and target account ids
      */
-    public record Details(
-            @NonNull AccountID payerId, @NonNull List<Detail> details) {
+    public record Details(@NonNull AccountID payerId, @NonNull List<Detail> details) {
+
         public Details {
             requireNonNull(payerId);
             requireNonNull(details);
         }
 
-        /**
-         * Replays each hollow-account finalization as a setup dispatch.
-         * @param childDispatch the dispatch callback to use
-         */
         public void replay(@NonNull final HandleException.ChildDispatch childDispatch) {
-            requireNonNull(childDispatch);
-            for (final var finalization : details) {
-                final var streamBuilder = childDispatch.dispatch(setupDispatch(
-                        payerId,
-                        finalization.syntheticUpdateTxn(),
-                        CryptoUpdateStreamBuilder.class,
-                        UNIVERSAL_NOOP_FEE_CHARGING,
-                        ConsensusThrottling.OFF));
-                streamBuilder.accountID(finalization.accountId());
-                if (streamBuilder.status() != SUCCESS) {
-                    logger.warn(
-                            "{} - failed to replay hollow account finalization for {} via {}",
-                            streamBuilder.status(),
-                            finalization.accountId(),
-                            finalization.syntheticUpdateTxn());
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -227,8 +151,8 @@ public class HollowAccountCompletions {
      * @param accountId the account being finalized
      * @param syntheticUpdateTxn the synthetic update transaction
      */
-    public record Detail(
-            @NonNull AccountID accountId, @NonNull TransactionBody syntheticUpdateTxn) {
+    public record Detail(@NonNull AccountID accountId, @NonNull TransactionBody syntheticUpdateTxn) {
+
         public Detail {
             requireNonNull(accountId);
             requireNonNull(syntheticUpdateTxn);
@@ -240,5 +164,6 @@ public class HollowAccountCompletions {
      * @param hollowAccount the hollow account
      * @param ethVerification the Ethereum verification
      */
-    private record EthFinalization(Account hollowAccount, SignatureVerification ethVerification) {}
+    private record EthFinalization(Account hollowAccount, SignatureVerification ethVerification) {
+    }
 }

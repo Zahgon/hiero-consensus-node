@@ -19,6 +19,7 @@ import java.util.function.Consumer;
  * is the base builder, or if a base builder even exists.
  */
 public interface BuilderSink {
+
     /**
      * Adds a builder to the preceding builders of this sink. Throws a {@link HandleException} if the
      * maximum number of preceding builders has been exceeded.
@@ -33,22 +34,12 @@ public interface BuilderSink {
      */
     void addFollowingOrThrow(@NonNull StreamBuilder builder);
 
-    /**
-     * Adds all the given builders to the preceding builders of this sink. Throws a {@link HandleException} if the
-     * maximum number of preceding builders has been exceeded.
-     * @param builders the builders to add
-     */
     default void addAllPreceding(@NonNull List<StreamBuilder> builders) {
-        builders.forEach(this::addPrecedingOrThrow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds all the given builders to the following builders of this sink. Throws a {@link HandleException} if the
-     * maximum number of following builders has been exceeded.
-     * @param builders the builders to add
-     */
     default void addAllFollowing(@NonNull List<StreamBuilder> builders) {
-        builders.forEach(this::addFollowingOrThrow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -93,8 +84,7 @@ public interface BuilderSink {
      * @param baseBuilder the base builder
      * @param <T> the type to cast the builders to
      */
-    <T> void forEachOtherBuilder(
-            @NonNull Consumer<T> consumer, @NonNull Class<T> builderType, @NonNull StreamBuilder baseBuilder);
+    <T> void forEachOtherBuilder(@NonNull Consumer<T> consumer, @NonNull Class<T> builderType, @NonNull StreamBuilder baseBuilder);
 
     /**
      * Flushes any stream item builders accumulated in this sink to the parent sink, preserving their ordering relative

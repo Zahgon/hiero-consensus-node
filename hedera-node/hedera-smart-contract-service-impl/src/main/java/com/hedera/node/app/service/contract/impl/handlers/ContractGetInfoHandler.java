@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.token.api.AccountSummariesApi.tokenRel
 import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.Duration;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -48,7 +47,9 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ContractGetInfoHandler extends PaidQueryHandler {
+
     private static final long BYTES_PER_EVM_KEY_VALUE_PAIR = 64;
+
     private final EntityIdFactory entityIdFactory;
 
     private final InstantSource instantSource;
@@ -57,109 +58,50 @@ public class ContractGetInfoHandler extends PaidQueryHandler {
      * @param instantSource the source of the current instant
      */
     @Inject
-    public ContractGetInfoHandler(
-            @NonNull final InstantSource instantSource, @NonNull final EntityIdFactory entityIdFactory) {
+    public ContractGetInfoHandler(@NonNull final InstantSource instantSource, @NonNull final EntityIdFactory entityIdFactory) {
         this.instantSource = requireNonNull(instantSource);
         this.entityIdFactory = requireNonNull(entityIdFactory);
     }
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.contractGetInfoOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = ContractGetInfoResponse.newBuilder().header(header);
-        return Response.newBuilder().contractGetInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        validateFalsePreCheck(contractFrom(context) == null, INVALID_CONTRACT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var contractGetInfo = ContractGetInfoResponse.newBuilder().header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && header.responseType() == ANSWER_ONLY) {
-            final var contract = requireNonNull(contractFrom(context));
-            final var config = context.configuration();
-            contractGetInfo.contractInfo(infoFor(
-                    contract,
-                    config.getConfigData(TokensConfig.class),
-                    context.ledgerId(),
-                    config.getConfigData(StakingConfig.class),
-                    context.createStore(ReadableTokenStore.class),
-                    context.createStore(ReadableStakingInfoStore.class),
-                    context.createStore(ReadableTokenRelationStore.class),
-                    context.createStore(ReadableNetworkStakingRewardsStore.class)));
-        }
-        return Response.newBuilder().contractGetInfo(contractGetInfo).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext context) {
-        return context.feeCalculator().legacyCalculate(sigValueObj -> {
-            final var contract = contractFrom(context);
-            if (contract == null) {
-                return CONSTANT_FEE_DATA;
-            } else {
-                return ContractGetInfoUsage.newEstimate(fromPbj(context.query()))
-                        .givenCurrentKey(fromPbj(contract.keyOrThrow()))
-                        .givenCurrentMemo(contract.memo())
-                        .givenCurrentTokenAssocs(contract.numberAssociations())
-                        .get();
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private ContractInfo infoFor(
-            @NonNull final Account contract,
-            @NonNull final TokensConfig tokensConfig,
-            @NonNull final Bytes ledgerId,
-            @NonNull final StakingConfig stakingConfig,
-            @NonNull final ReadableTokenStore tokenStore,
-            @NonNull final ReadableStakingInfoStore stakingInfoStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final ReadableNetworkStakingRewardsStore stakingRewardsStore) {
+    private ContractInfo infoFor(@NonNull final Account contract, @NonNull final TokensConfig tokensConfig, @NonNull final Bytes ledgerId, @NonNull final StakingConfig stakingConfig, @NonNull final ReadableTokenStore tokenStore, @NonNull final ReadableStakingInfoStore stakingInfoStore, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final ReadableNetworkStakingRewardsStore stakingRewardsStore) {
         final var accountId = contract.accountIdOrThrow();
-        final var stakingInfo = summarizeStakingInfo(
-                stakingConfig.rewardHistoryNumStoredPeriods(),
-                stakingConfig.periodMins(),
-                stakingRewardsStore.isStakingRewardsActivated(),
-                contract,
-                stakingInfoStore,
-                instantSource.instant());
+        final var stakingInfo = summarizeStakingInfo(stakingConfig.rewardHistoryNumStoredPeriods(), stakingConfig.periodMins(), stakingRewardsStore.isStakingRewardsActivated(), contract, stakingInfoStore, instantSource.instant());
         final var maxReturnedRels = tokensConfig.maxRelsPerInfoQuery();
-        final var builder = ContractInfo.newBuilder()
-                .ledgerId(ledgerId)
-                .accountID(accountId)
-                .contractID(entityIdFactory.newContractId(accountId.accountNumOrThrow()))
-                .deleted(contract.deleted())
-                .memo(contract.memo())
-                .adminKey(contract.keyOrThrow())
-                .storage(contract.contractKvPairsNumber() * BYTES_PER_EVM_KEY_VALUE_PAIR)
-                .autoRenewPeriod(Duration.newBuilder().seconds(contract.autoRenewSeconds()))
-                .autoRenewAccountId(contract.autoRenewAccountId())
-                .balance(contract.tinybarBalance())
-                .expirationTime(Timestamp.newBuilder().seconds(contract.expirationSecond()))
-                .maxAutomaticTokenAssociations(contract.maxAutoAssociations())
-                .contractAccountID(hexedEvmAddressOf(contract))
-                .stakingInfo(stakingInfo);
+        final var builder = ContractInfo.newBuilder().ledgerId(ledgerId).accountID(accountId).contractID(entityIdFactory.newContractId(accountId.accountNumOrThrow())).deleted(contract.deleted()).memo(contract.memo()).adminKey(contract.keyOrThrow()).storage(contract.contractKvPairsNumber() * BYTES_PER_EVM_KEY_VALUE_PAIR).autoRenewPeriod(Duration.newBuilder().seconds(contract.autoRenewSeconds())).autoRenewAccountId(contract.autoRenewAccountId()).balance(contract.tinybarBalance()).expirationTime(Timestamp.newBuilder().seconds(contract.expirationSecond())).maxAutomaticTokenAssociations(contract.maxAutoAssociations()).contractAccountID(hexedEvmAddressOf(contract)).stakingInfo(stakingInfo);
         if (tokensConfig.balancesInQueriesEnabled()) {
             builder.tokenRelationships(tokenRelationshipsOf(contract, tokenStore, tokenRelationStore, maxReturnedRels));
         }
         return builder.build();
     }
 
-    private @Nullable Account contractFrom(@NonNull final QueryContext context) {
+    @Nullable
+    private Account contractFrom(@NonNull final QueryContext context) {
         final var accountsStore = context.createStore(ReadableAccountStore.class);
         final var contractId = context.query().contractGetInfoOrThrow().contractIDOrElse(ContractID.DEFAULT);
         final var contract = accountsStore.getContractById(contractId);

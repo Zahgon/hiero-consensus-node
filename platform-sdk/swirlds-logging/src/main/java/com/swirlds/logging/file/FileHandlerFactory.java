@@ -26,31 +26,15 @@ public class FileHandlerFactory implements LogHandlerFactory {
      */
     public static final String FILE_HANDLER_TYPE = "file";
 
-    /**
-     * Creates a new {@link FileHandler} instance with the specified {@link Configuration}.
-     *
-     * @param handlerName   The name of the handler instance.
-     * @param configuration The configuration for the new handler instance.
-     * @return A new {@link FileHandler} instance.
-     * @throws NullPointerException if the provided {@code configuration} is {@code null}.
-     * @throws RuntimeException     if there was an error trying to create the {@link FileHandler}.
-     */
     @NonNull
     @Override
     public LogHandler create(@NonNull final String handlerName, @NonNull final Configuration configuration) {
-        try {
-            return new FileHandler(handlerName, configuration, true);
-        } catch (IOException e) {
-            throw new RuntimeException("Unable to create FileHandler", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getTypeName() {
-        return FILE_HANDLER_TYPE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

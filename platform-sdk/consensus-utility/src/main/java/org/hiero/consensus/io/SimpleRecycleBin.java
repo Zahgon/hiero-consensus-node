@@ -10,19 +10,19 @@ import org.hiero.base.file.FileUtils;
  * A simple implementation of a recycle bin that deletes files permanently immediately.
  */
 public class SimpleRecycleBin implements RecycleBin {
+
     @Override
     public void recycle(@NonNull final Path path) throws IOException {
-        // deletes files as well, even though the name might be misleading
-        FileUtils.deleteDirectory(path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        // nothing to do here
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        // nothing to do here
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

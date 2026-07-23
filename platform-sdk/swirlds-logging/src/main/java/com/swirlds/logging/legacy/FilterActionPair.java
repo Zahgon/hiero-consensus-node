@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 public class FilterActionPair<T> {
 
     private Predicate<T> filter;
+
     private Consumer<T> action;
 
     /**
@@ -26,15 +27,7 @@ public class FilterActionPair<T> {
         this.action = action;
     }
 
-    /**
-     * Check if the entry passes the filter, and if it does then perform the configured action.
-     *
-     * @param entry
-     * 		the entry that is being handled
-     */
     public void handle(T entry) {
-        if (filter == null || filter.test(entry)) {
-            action.accept(entry);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

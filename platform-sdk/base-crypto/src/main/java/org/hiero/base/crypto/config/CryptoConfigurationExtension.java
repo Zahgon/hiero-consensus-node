@@ -10,11 +10,8 @@ import java.util.Set;
  */
 public class CryptoConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(CryptoConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

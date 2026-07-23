@@ -18,14 +18,6 @@ public class MinConstraintsValidation implements ConfigValidator {
 
     @Override
     public Stream<ConfigViolation> validate(final Configuration configuration) {
-        return ConfigReflectionUtils.getAllMatchingPropertiesForConstraintAnnotation(Min.class, configuration).stream()
-                .filter(property -> ConfigNumberUtils.isNumber(property.propertyType()))
-                .filter(property ->
-                        property.annotation().value() > ConfigNumberUtils.getLongValue(property.propertyValue()))
-                .map(property -> new DefaultConfigViolation(
-                        property.propertyName(),
-                        property.propertyValue() + "",
-                        true,
-                        "Value must be >= " + property.annotation().value()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

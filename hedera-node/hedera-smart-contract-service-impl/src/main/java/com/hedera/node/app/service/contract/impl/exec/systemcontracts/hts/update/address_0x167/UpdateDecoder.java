@@ -26,96 +26,49 @@ public class UpdateDecoder extends UpdateCommonDecoder {
         // Dagger2
     }
 
-    /**
-     * Decodes a call to {@link UpdateTranslator#TOKEN_UPDATE_INFO_FUNCTION_V1} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
-    public @Nullable TransactionBody decodeTokenUpdateV1(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateTranslator.TOKEN_UPDATE_INFO_FUNCTION_V1.decodeCall(
-                attempt.input().toArrayUnsafe());
-        final var decoded = decodeTokenUpdate(call, attempt.addressIdConverter(), attempt.nativeOperations());
-        return TransactionBody.newBuilder().tokenUpdate(decoded).build();
+    @Nullable
+    public TransactionBody decodeTokenUpdateV1(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link UpdateTranslator#TOKEN_UPDATE_INFO_FUNCTION_V2} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
-    public @Nullable TransactionBody decodeTokenUpdateV2(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateTranslator.TOKEN_UPDATE_INFO_FUNCTION_V2.decodeCall(
-                attempt.input().toArrayUnsafe());
-        final var decoded = decodeTokenUpdate(call, attempt.addressIdConverter(), attempt.nativeOperations());
-        return TransactionBody.newBuilder().tokenUpdate(decoded).build();
+    @Nullable
+    public TransactionBody decodeTokenUpdateV2(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link UpdateTranslator#TOKEN_UPDATE_INFO_FUNCTION_V3} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
-    public @Nullable TransactionBody decodeTokenUpdateV3(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateTranslator.TOKEN_UPDATE_INFO_FUNCTION_V3.decodeCall(
-                attempt.input().toArrayUnsafe());
-        final var decoded = decodeTokenUpdate(call, attempt.addressIdConverter(), attempt.nativeOperations());
-        return TransactionBody.newBuilder().tokenUpdate(decoded).build();
+    @Nullable
+    public TransactionBody decodeTokenUpdateV3(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link UpdateExpiryTranslator#UPDATE_TOKEN_EXPIRY_INFO_V1} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTokenUpdateExpiryV1(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateExpiryTranslator.UPDATE_TOKEN_EXPIRY_INFO_V1.decodeCall(
-                attempt.input().toArrayUnsafe());
-        return decodeTokenUpdateExpiry(call, attempt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link UpdateExpiryTranslator#UPDATE_TOKEN_EXPIRY_INFO_V2} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTokenUpdateExpiryV2(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateExpiryTranslator.UPDATE_TOKEN_EXPIRY_INFO_V2.decodeCall(
-                attempt.input().toArrayUnsafe());
-        return decodeTokenUpdateExpiry(call, attempt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Tuple decodeCall(@NonNull final HtsCallAttempt attempt) {
-        return UpdateKeysTranslator.TOKEN_UPDATE_KEYS_FUNCTION.decodeCall(
-                attempt.input().toArrayUnsafe());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody decodeTokenUpdateExpiry(@NonNull final Tuple call, @NonNull final HtsCallAttempt attempt) {
         final var tokenId = (Address) call.get(TOKEN_ADDRESS);
         final var expiryTuple = (Tuple) call.get(EXPIRY);
         final var txnBodyBuilder = TokenUpdateTransactionBody.newBuilder();
-
-        txnBodyBuilder.token(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), tokenId));
+        txnBodyBuilder.token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), tokenId));
         final var tokenExpiry = decodeTokenExpiry(expiryTuple, attempt.addressIdConverter());
-
         if (tokenExpiry.second() != 0) {
-            txnBodyBuilder.expiry(
-                    Timestamp.newBuilder().seconds(tokenExpiry.second()).build());
+            txnBodyBuilder.expiry(Timestamp.newBuilder().seconds(tokenExpiry.second()).build());
         }
         if (tokenExpiry.autoRenewAccount() != null) {
             txnBodyBuilder.autoRenewAccount(tokenExpiry.autoRenewAccount());
         }
-        if (tokenExpiry.autoRenewPeriod() != null
-                && tokenExpiry.autoRenewPeriod().seconds() != 0) {
+        if (tokenExpiry.autoRenewPeriod() != null && tokenExpiry.autoRenewPeriod().seconds() != 0) {
             txnBodyBuilder.autoRenewPeriod(tokenExpiry.autoRenewPeriod());
         }
-
         return TransactionBody.newBuilder().tokenUpdate(txnBodyBuilder).build();
     }
 }

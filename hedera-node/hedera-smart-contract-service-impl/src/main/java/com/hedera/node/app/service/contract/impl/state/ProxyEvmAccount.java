@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.state;
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractNativeSystemContract.FUNCTION_SELECTOR_LENGTH;
-
 import com.hedera.hapi.node.base.AccountID;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -19,7 +18,6 @@ import org.hyperledger.besu.evm.code.CodeFactory;
  * Responsible for retrieving the redirectForAccount proxy contract byte code from {@link EvmFrameState}
  * if the function selector is eligible for proxy redirection.
  * Otherwise, it returns the 0x bytecode.
- *
  */
 public class ProxyEvmAccount extends AbstractProxyEvmAccount {
 
@@ -27,13 +25,10 @@ public class ProxyEvmAccount extends AbstractProxyEvmAccount {
      * Four byte function selectors for the functions that are eligible for proxy redirection
      * in the Hedera Account Service system contract
      */
-    private static final Set<Integer> ACCOUNT_PROXY_FUNCTION_SELECTOR = Set.of(
-            // hbarAllowance(address spender)
-            0xbbee989e,
-            // hbarApprove(address spender, int256 amount)
-            0x86aff07c,
-            // setUnlimitedAutomaticAssociations(bool enableAutoAssociations
-            0xf5677e99);
+    private static final Set<Integer> ACCOUNT_PROXY_FUNCTION_SELECTOR = Set.of(// hbarAllowance(address spender)
+    0xbbee989e, // hbarApprove(address spender, int256 amount)
+    0x86aff07c, // setUnlimitedAutomaticAssociations(bool enableAutoAssociations
+    0xf5677e99);
 
     // Only pass in a non-null account address if the function selector is eligible for proxy redirection.
     // A null address will return the 0x bytecode.
@@ -45,27 +40,25 @@ public class ProxyEvmAccount extends AbstractProxyEvmAccount {
     }
 
     @Override
-    public @NonNull Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
-        // Check to see if the account needs to return the proxy redirect for account bytecode
-        final int selector = functionSelector.size() >= FUNCTION_SELECTOR_LENGTH ? functionSelector.getInt(0) : 0;
-        if (ACCOUNT_PROXY_FUNCTION_SELECTOR.contains(selector)) {
-            address = state.getAddress(accountID);
-        }
-        return codeFactory.createCode(getCode(), false);
+    @NonNull
+    public Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes getCode() {
-        return state.getAccountRedirectCode(address);
+    @NonNull
+    public Bytes getCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ() {
-        return state.getAccountRedirectCodePBJ(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Hash getCodeHash() {
-        return state.getAccountRedirectCodeHash(address);
+    @NonNull
+    public Hash getCodeHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

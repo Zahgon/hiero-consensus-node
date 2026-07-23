@@ -7,7 +7,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_HAS_NO_KYC_KEY;
 import static com.hedera.node.app.hapi.fees.usage.SingletonEstimatorUtils.ESTIMATOR_UTILS;
 import static com.hedera.node.app.hapi.fees.usage.crypto.CryptoOpsUsage.txnEstimateFactory;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -42,6 +41,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenRevokeKycFromAccountHandler implements TransactionHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -50,68 +50,18 @@ public class TokenRevokeKycFromAccountHandler implements TransactionHandler {
         // No-op
     }
 
-    /**
-     * This method is called during the pre-handle workflow.
-     *
-     * @param context the {@link PreHandleContext} which collects all information
-     * @throws PreCheckException    for invalid tokens or if the token has no KYC key
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-
-        final var op = context.body().tokenRevokeKycOrThrow();
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var tokenMeta = tokenStore.getTokenMeta(op.tokenOrElse(TokenID.DEFAULT));
-        if (tokenMeta == null) throw new PreCheckException(INVALID_TOKEN_ID);
-        if (tokenMeta.hasKycKey()) {
-            context.requireKey(tokenMeta.kycKey());
-        } else {
-            throw new PreCheckException(TOKEN_HAS_NO_KYC_KEY);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called during the handle workflow. It executes the actual transaction.
-     *
-     * @param handleContext the {@link HandleContext} of the transaction
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
     public void handle(@NonNull final HandleContext handleContext) {
-        requireNonNull(handleContext);
-
-        final var op = handleContext.body().tokenRevokeKycOrThrow();
-        final var tokenId = op.tokenOrThrow();
-        final var accountId = op.accountOrElse(AccountID.DEFAULT);
-        final var storeFactory = handleContext.storeFactory();
-        final var tokenRelStore = storeFactory.writableStore(WritableTokenRelationStore.class);
-        final var accountStore = storeFactory.readableStore(ReadableAccountStore.class);
-        final var expiryValidator = handleContext.expiryValidator();
-        final var tokenStore = storeFactory.readableStore(ReadableTokenStore.class);
-        final var tokenRel =
-                validateSemantics(accountId, tokenId, tokenRelStore, accountStore, expiryValidator, tokenStore);
-
-        final var tokenRelBuilder = tokenRel.copyBuilder();
-        tokenRelBuilder.kycGranted(false);
-        tokenRelStore.put(tokenRelBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Performs checks independent of state or context.
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.tokenRevokeKycOrThrow();
-        if (!op.hasToken()) {
-            throw new PreCheckException(INVALID_TOKEN_ID);
-        }
-
-        if (!op.hasAccount()) {
-            throw new PreCheckException(ResponseCodeEnum.INVALID_ACCOUNT_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,14 +70,7 @@ public class TokenRevokeKycFromAccountHandler implements TransactionHandler {
      * @return the token relation for the given token and account
      */
     @NonNull
-    private TokenRelation validateSemantics(
-            @NonNull final AccountID accountId,
-            @NonNull final TokenID tokenId,
-            @NonNull final WritableTokenRelationStore tokenRelStore,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final ExpiryValidator expiryValidator,
-            @NonNull final ReadableTokenStore tokenStore)
-            throws HandleException {
+    private TokenRelation validateSemantics(@NonNull final AccountID accountId, @NonNull final TokenID tokenId, @NonNull final WritableTokenRelationStore tokenRelStore, @NonNull final ReadableAccountStore accountStore, @NonNull final ExpiryValidator expiryValidator, @NonNull final ReadableTokenStore tokenStore) throws HandleException {
         // Throws if account is unusable
         TokenHandlerHelper.getIfUsable(accountId, accountStore, expiryValidator, INVALID_ACCOUNT_ID);
         // Throws if token is unusable
@@ -138,19 +81,10 @@ public class TokenRevokeKycFromAccountHandler implements TransactionHandler {
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var op = feeContext.body();
-
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(op), sigValueObj));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData usageGiven(final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj svo) {
-        final var sigUsage = new SigUsage(svo.getTotalSigCount(), svo.getSignatureSize(), svo.getPayerAcctSigCount());
-        final var estimate =
-                TokenRevokeKycUsage.newEstimate(txn, txnEstimateFactory.get(sigUsage, txn, ESTIMATOR_UTILS));
-        return estimate.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

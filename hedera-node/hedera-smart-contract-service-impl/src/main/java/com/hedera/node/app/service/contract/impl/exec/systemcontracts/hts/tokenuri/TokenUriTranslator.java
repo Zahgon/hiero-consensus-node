@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.token
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asExactLongValueOrZero;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -23,40 +22,30 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenUriTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for tokenURI(uint256) method. */
-    public static final SystemContractMethod TOKEN_URI = SystemContractMethod.declare(
-                    "tokenURI(uint256)", ReturnTypes.STRING)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.ERC721, Category.TOKEN_QUERY);
+
+    /**
+     * Selector for tokenURI(uint256) method.
+     */
+    public static final SystemContractMethod TOKEN_URI = SystemContractMethod.declare("tokenURI(uint256)", ReturnTypes.STRING).withModifier(Modifier.VIEW).withCategories(Category.ERC721, Category.TOKEN_QUERY);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public TokenUriTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public TokenUriTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(TOKEN_URI);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(TOKEN_URI);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        final var serialNo = asExactLongValueOrZero(TokenUriTranslator.TOKEN_URI
-                .decodeCall(attempt.input().toArrayUnsafe())
-                .get(0));
-        return new TokenUriCall(
-                attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.redirectToken(), serialNo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -54,22 +54,20 @@ public interface QueryContext {
     @NonNull
     Configuration configuration();
 
-    /**
-     * Returns the ledger id that query responses should surface. By default this is the configured ledger id, but
-     * implementations may override it with an externalized ledger id from state when one is available.
-     *
-     * @return the ledger id to surface in query responses
-     */
     @NonNull
     default Bytes ledgerId() {
-        return configuration().getConfigData(LedgerConfig.class).id();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Gets the {@link RecordCache}. */
+    /**
+     * Gets the {@link RecordCache}.
+     */
     @NonNull
     RecordCache recordCache();
 
-    /** Gets the {@link BlockRecordInfo}. */
+    /**
+     * Gets the {@link BlockRecordInfo}.
+     */
     @NonNull
     BlockRecordInfo blockRecordInfo();
 

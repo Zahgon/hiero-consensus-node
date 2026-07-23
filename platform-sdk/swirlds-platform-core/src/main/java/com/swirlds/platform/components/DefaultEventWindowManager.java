@@ -10,21 +10,15 @@ import org.hiero.consensus.model.hashgraph.EventWindow;
  */
 public class DefaultEventWindowManager implements EventWindowManager {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public EventWindow extractEventWindow(@NonNull final ConsensusRound round) {
-        return round.getEventWindow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public EventWindow updateEventWindow(@NonNull final EventWindow eventWindow) {
-        return eventWindow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

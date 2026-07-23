@@ -9,11 +9,9 @@ import com.hedera.node.app.hapi.utils.throttles.DeterministicThrottle;
  * @param n the number of transactions to use
  */
 public record DeterministicThrottleUsage(DeterministicThrottle throttle, int n) implements ThrottleUsage {
-    /**
-     * Reclaim the used capacity from the throttle.
-     */
+
     @Override
     public void reclaimCapacity() {
-        throttle.leakInstantaneous(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

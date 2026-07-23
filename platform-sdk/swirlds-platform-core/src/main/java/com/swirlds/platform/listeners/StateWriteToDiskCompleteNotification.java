@@ -11,40 +11,26 @@ import org.hiero.consensus.model.notification.Notification;
 public class StateWriteToDiskCompleteNotification extends AbstractNotification {
 
     private final long roundNumber;
+
     private final Instant consensusTimestamp;
+
     private final boolean isFreezeState;
 
-    public StateWriteToDiskCompleteNotification(
-            final long roundNumber, final Instant consensusTimestamp, final boolean isFreezeState) {
+    public StateWriteToDiskCompleteNotification(final long roundNumber, final Instant consensusTimestamp, final boolean isFreezeState) {
         this.roundNumber = roundNumber;
         this.consensusTimestamp = consensusTimestamp;
         this.isFreezeState = isFreezeState;
     }
 
-    /**
-     * Gets round number from the state that is written to disk.
-     *
-     * @return the round number
-     */
     public long getRoundNumber() {
-        return roundNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the consensus timestamp handled before the state is written to disk.
-     *
-     * @return the consensus timestamp
-     */
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether this is a freeze state
-     *
-     * @return whether this is a freeze state
-     */
     public boolean isFreezeState() {
-        return isFreezeState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

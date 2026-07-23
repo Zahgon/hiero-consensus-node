@@ -10,30 +10,16 @@ import java.time.Instant;
  */
 public class PbjConverters {
 
-    private PbjConverters() {}
-
-    /**
-     * Converts an {@link Instant} to a {@link Timestamp}
-     *
-     * @param instant the {@code Instant} to convert
-     * @return the {@code Timestamp} equivalent of the {@code Instant}
-     */
-    @Nullable
-    public static Timestamp toPbjTimestamp(@Nullable final Instant instant) {
-        if (instant == null) {
-            return null;
-        }
-        return new Timestamp(instant.getEpochSecond(), instant.getNano());
+    private PbjConverters() {
     }
 
-    /**
-     * Converts a {@link Timestamp} to an {@link Instant}
-     *
-     * @param timestamp the {@code Timestamp} to convert
-     * @return the {@code Instant} equivalent of the {@code Timestamp}
-     */
+    @Nullable
+    public static Timestamp toPbjTimestamp(@Nullable final Instant instant) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Nullable
     public static Instant fromPbjTimestamp(@Nullable final Timestamp timestamp) {
-        return timestamp == null ? null : Instant.ofEpochSecond(timestamp.seconds(), timestamp.nanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

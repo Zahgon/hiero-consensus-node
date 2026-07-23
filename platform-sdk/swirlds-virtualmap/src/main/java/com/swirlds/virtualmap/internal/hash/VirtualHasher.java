@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.virtualmap.internal.Path.INVALID_PATH;
 import static com.swirlds.virtualmap.internal.Path.ROOT_PATH;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.hashing.WritableMessageDigest;
 import com.swirlds.virtualmap.VirtualMap;
 import com.swirlds.virtualmap.config.VirtualMapConfig;
@@ -50,8 +49,7 @@ public final class VirtualHasher {
     /**
      * This thread-local gets a message digest that can be used for hashing on a per-thread basis.
      */
-    private static final ThreadLocal<WritableMessageDigest> MESSAGE_DIGEST_THREAD_LOCAL =
-            ThreadLocal.withInitial(() -> new WritableMessageDigest(Cryptography.DEFAULT_DIGEST_TYPE.buildDigest()));
+    private static final ThreadLocal<WritableMessageDigest> MESSAGE_DIGEST_THREAD_LOCAL = ThreadLocal.withInitial(() -> new WritableMessageDigest(Cryptography.DEFAULT_DIGEST_TYPE.buildDigest()));
 
     /**
      * Pre-loads virtual hash chunks by chunk paths.
@@ -59,6 +57,7 @@ public final class VirtualHasher {
     private LongFunction<VirtualHashChunk> hashChunkPreloader;
 
     private long firstLeafPath;
+
     private long lastLeafPath;
 
     private int defaultChunkHeight;
@@ -81,37 +80,18 @@ public final class VirtualHasher {
     /**
      * @param virtualMapConfig platform configuration for VirtualMap
      */
-    public VirtualHasher(final @NonNull VirtualMapConfig virtualMapConfig) {
+    public VirtualHasher(@NonNull final VirtualMapConfig virtualMapConfig) {
         requireNonNull(virtualMapConfig);
         this.virtualMapConfig = virtualMapConfig;
-        hashingPool = new ForkJoinPool(
-                virtualMapConfig.getNumHashThreads(),
-                ForkJoinPool.defaultForkJoinWorkerThreadFactory,
-                (t, e) -> logger.error(
-                        EXCEPTION.getMarker(),
-                        "Virtual hasher thread terminated with exception: {}",
-                        StackTrace.getStackTrace(e)),
-                true);
+        hashingPool = new ForkJoinPool(virtualMapConfig.getNumHashThreads(), ForkJoinPool.defaultForkJoinWorkerThreadFactory, (t, e) -> logger.error(EXCEPTION.getMarker(), "Virtual hasher thread terminated with exception: {}", StackTrace.getStackTrace(e)), true);
     }
 
-    /**
-     * Indicate to the virtual hasher that it has been shut down. This method shuts down the
-     * hashing pool.
-     */
     public void shutdown() {
-        shutdown.set(true);
-        hashingPool.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculates a hash for an internal node from its left and right child hashes.
-     *
-     * <p>The left hash must always be provided. The right hash is typically provided, too.
-     * However, this method may also be called with a null right hash to calculate a root
-     * hash for a tree with only one leaf node.
-     */
     public static byte[] hashInternal(@NonNull final byte[] left, @Nullable final byte[] right) {
-        return hashInternal(left, right, MESSAGE_DIGEST_THREAD_LOCAL.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static byte[] hashInternal(final byte[] left, final byte[] right, final WritableMessageDigest wmd) {
@@ -139,18 +119,12 @@ public final class VirtualHasher {
         }
 
         void setOut(final ChunkHashTask out) {
-            this.out = out;
-            if (out != null) {
-                out.dynamicHashInput();
-            }
-            send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onException(final Throwable t) {
-            if (out != null) {
-                out.completeExceptionally(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -188,145 +162,38 @@ public final class VirtualHasher {
         // Notifies this task that one of its input hashes will be provided by
         // another task. This method may be called on the task submission thread only
         public void dynamicHashInput() {
-            inputsInitialized++;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Notifies this task that one of its input hashes is null, which means it
         // will be loaded from disk during execution. This method may be called on
         // the task submission thread only
         public void staticNullInput() {
-            hasNullInputs = true;
-            inputsInitialized++;
-            send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Notifies this task it won't get any more inputs, that is no more calls to
         // dynamicHashInput() or staticNullInput(). If some task inputs aren't
         // initialized by this time, they are assumed to be null
         public void noMoreInputs() {
-            final int numInputs = 1 << height;
-            assert inputsInitialized <= numInputs;
-            for (int i = inputsInitialized; i < numInputs; i++) {
-                hasNullInputs = true;
-                inputsInitialized++;
-                send();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean allInputsInitialized() {
-            return inputsInitialized == (1 << height);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setHash(final long path, @NonNull final byte[] hash) {
-            assert Path.getRank(this.path) + height == Path.getRank(path)
-                    : this.path + " " + Path.getRank(this.path) + " " + height + " " + path + " " + Path.getRank(path);
-            assert hash != null;
-            final long firstPathInPathRank = Path.getLeftGrandChildPath(this.path, height);
-            final int index = Math.toIntExact(path - firstPathInPathRank);
-            assert (index >= 0) && (index < ins.length);
-            ins[index] = hash;
-            send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Hash getResult() {
-            assert isDone();
-            return new Hash(ins[0], Cryptography.DEFAULT_DIGEST_TYPE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected boolean onExecute() {
-            int len = 1 << height;
-            final long chunkPath;
-            final int taskRank = Path.getRank(path);
-            if (taskRank % defaultChunkHeight == 0) {
-                chunkPath = path;
-            } else {
-                final int chunkPathRank = taskRank / defaultChunkHeight * defaultChunkHeight;
-                final int rankDiff = taskRank - chunkPathRank;
-                chunkPath = Path.getGrandParentPath(path, rankDiff);
-            }
-            final int chunkRank = Path.getRank(chunkPath);
-            VirtualHashChunk hashChunk = null;
-            if ((height == defaultChunkHeight) || (Path.getLeftGrandChildPath(path, height) >= firstLeafPath)) {
-                if (chunkPath == path) {
-                    if (!hasNullInputs) {
-                        // All inputs provided, no need to load the chunk from disk using hashChunkPreloader
-                        hashChunk = new VirtualHashChunk(chunkPath, defaultChunkHeight);
-                    }
-                }
-            }
-            if (hashChunk == null) {
-                // Important: chunk preloader MUST return the same VirtualHashChunk object if
-                // called multiple times for a single chunk (any path in the chunk)
-                hashChunk = hashChunkPreloader.apply(chunkPath);
-                if (hashChunk == null) {
-                    throw new RuntimeException("Failed to load hash chunk for path = " + chunkPath);
-                }
-                assert hashChunk.path() == chunkPath;
-            }
-            final int chunkLastRank = chunkRank + hashChunk.height();
-            long rankPath = Path.getLeftGrandChildPath(path, height);
-            int currentRank = taskRank + height;
-            final WritableMessageDigest wmd = MESSAGE_DIGEST_THREAD_LOCAL.get();
-            while (len > 1) {
-                for (int i = 0; i < len / 2; i++) {
-                    byte[] left = ins[i * 2];
-                    final long leftPath = rankPath + i * 2;
-                    assert (leftPath < lastLeafPath) || (lastLeafPath == 1);
-                    final boolean leftIsLeaf = leftPath >= firstLeafPath;
-                    if (left == null) {
-                        assert currentRank == taskRank + height;
-                        // Need to load the hash from hashChunk
-                        if ((height == defaultChunkHeight) || leftIsLeaf) {
-                            left = hashChunk.getHashBytesAtPath(leftPath);
-                        } else {
-                            // Get left's left and right child hashes and hashInternal() them
-                            left = hashChunk.calcHashBytes(leftPath, firstLeafPath, lastLeafPath);
-                        }
-                    } else {
-                        // Hash is provided / computed, need to update it in hashChunk
-                        if ((currentRank == chunkLastRank) || leftIsLeaf) {
-                            hashChunk.setHashBytesAtPath(leftPath, left);
-                        }
-                    }
-
-                    byte[] right = ins[i * 2 + 1];
-                    final long rightPath = rankPath + i * 2 + 1;
-                    assert (rightPath <= lastLeafPath) || (lastLeafPath == 1);
-                    final boolean rightIsLeaf = rightPath >= firstLeafPath;
-                    if (rightPath > lastLeafPath) {
-                        assert rightPath == 2;
-                        assert right == null;
-                    } else if (right == null) {
-                        assert currentRank == taskRank + height;
-                        // Need to load the hash from hashChunk
-                        if ((height == defaultChunkHeight) || rightIsLeaf) {
-                            right = hashChunk.getHashBytesAtPath(rightPath);
-                        } else {
-                            // Get right's left and right child hashes and hashInternal() them
-                            right = hashChunk.calcHashBytes(rightPath, firstLeafPath, lastLeafPath);
-                        }
-                    } else {
-                        // Hash is provided / computed, need to update it in hashChunk
-                        if ((currentRank == chunkLastRank) || rightIsLeaf) {
-                            hashChunk.setHashBytesAtPath(rightPath, right);
-                        }
-                    }
-
-                    ins[i] = hashInternal(left, right, wmd);
-                }
-                rankPath = Path.getParentPath(rankPath);
-                currentRank--;
-                len = len >> 1;
-            }
-            // Avoid multiple notifications for a single chunk
-            if (path == chunkPath) {
-                listener.onHashChunkHashed(hashChunk);
-            }
-            if (out != null) {
-                out.setHash(path, ins[0]);
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -343,7 +210,8 @@ public final class VirtualHasher {
         private final VirtualLeafBytes<?> leaf;
 
         LeafHashTask(final ForkJoinPool pool, final long path, @NonNull final VirtualLeafBytes<?> leaf) {
-            super(pool, 1); // dependency: output task
+            // dependency: output task
+            super(pool, 1);
             this.path = path;
             assert leaf != null;
             assert path == leaf.path();
@@ -352,11 +220,7 @@ public final class VirtualHasher {
 
         @Override
         protected boolean onExecute() {
-            final WritableMessageDigest wmd = MESSAGE_DIGEST_THREAD_LOCAL.get();
-            leaf.writeToForHashing(wmd);
-            final byte[] hash = wmd.digest();
-            out.setHash(path, hash);
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -366,7 +230,6 @@ public final class VirtualHasher {
     // defaultChunkHeight (if the virtual tree is large enough). There may be no chunks with
     // output ranks, which are not multipliers of defaultChunkHeight, except chunks of height 1
     // with inputs at the last leaf rank and outputs at the first leaf rank.
-
     // Chunk heights. Chunks with output ranks 0, defaultChunkHeight, defaultChunkHeight * 2, and so on
     // have height == defaultChunkHeight. There may be no chunks of heights less than defaultChunkHeight,
     // except chunks that are close to the leaf ranks, their heights are aligned with the first leaf rank.
@@ -375,7 +238,6 @@ public final class VirtualHasher {
     // too (ranks 7 to 12, rank 6 is the output). Chunks with output rank 13 are of height 3 (ranks 13 to 15),
     // their input rank is 15, the same as the first leaf rank. Also, there are some chunks of height 1,
     // each with two leaves at the last leaf rank as inputs, and rank 15 as the output rank.
-
     /**
      * Given a rank, returns chunk height, where the rank is the chunk input rank.
      *
@@ -384,12 +246,7 @@ public final class VirtualHasher {
      * @param lastLeafRank the rank of the last leaf path
      * @param defaultChunkHeight default chunk height from configuration
      */
-    private int getChunkHeightForInputRank(
-            final long path,
-            final int rank,
-            final int firstLeafRank,
-            final int lastLeafRank,
-            final int defaultChunkHeight) {
+    private int getChunkHeightForInputRank(final long path, final int rank, final int firstLeafRank, final int lastLeafRank, final int defaultChunkHeight) {
         if ((rank == lastLeafRank) && (firstLeafRank != lastLeafRank)) {
             final int height = ((rank - 1) % defaultChunkHeight) + 1;
             final long chunkPath = Path.getGrandParentPath(path, height);
@@ -405,76 +262,9 @@ public final class VirtualHasher {
         }
     }
 
-    /**
-     * Hash the given dirty leaves and the minimal subset of the tree necessary to produce a
-     * single root hash. The root hash is returned.
-     *
-     * <p>If leaf path range is empty, that is when {@code firstLeafPath} and/or {@code lastLeafPath}
-     * are zero or less, and dirty leaves stream is not empty, throws an {@link
-     * IllegalArgumentException}.
-     *
-     * <p>If the provided list of dirty leaves is empty, this method returns {@code null}.
-     *
-     * @param hashChunkPreloader
-     *      A mechanism to load hash chunks by path. If a chunk is partially clean, the hasher
-     *      will load the chunk first, then update all dirty hashes in it, and finally notify
-     *      the listener using {@link VirtualHashListener#onHashChunkHashed(VirtualHashChunk)}
-     * @param sortedDirtyLeaves
-     * 		A list of dirty leaves sorted in <strong>ASCENDING PATH ORDER</strong>, such that path
-     * 		1234 comes before 1235. If null or empty, a null hash result is returned.
-     * @param firstLeafPath
-     * 		The firstLeafPath of the tree that is being hashed. If &lt; 1, then a null hash result is returned.
-     * 		No leaf in {@code sortedDirtyLeaves} may have a path less than {@code firstLeafPath}.
-     * @param lastLeafPath
-     * 		The lastLeafPath of the tree that is being hashed. If &lt; 1, then a null hash result is returned.
-     * 		No leaf in {@code sortedDirtyLeaves} may have a path greater than {@code lastLeafPath}.
-     * @param listener
-     *      Hash listener. May be {@code null}
-     * @return
-     *      The hash of the root of the tree, or {@code null} if the list of dirty leaves is empty
-     */
     @SuppressWarnings("rawtypes")
-    public Hash hash(
-            final int hashChunkHeight,
-            final @NonNull LongFunction<VirtualHashChunk> hashChunkPreloader,
-            final @NonNull Iterator<VirtualLeafBytes> sortedDirtyLeaves,
-            final long firstLeafPath,
-            final long lastLeafPath,
-            final @Nullable VirtualHashListener listener) {
-        requireNonNull(hashChunkPreloader);
-        requireNonNull(virtualMapConfig);
-
-        this.defaultChunkHeight = hashChunkHeight;
-
-        // We don't want to include null checks everywhere, so let the listener be NoopListener if null
-        this.listener = listener == null
-                ? new VirtualHashListener() {
-                    /* noop */
-                }
-                : listener;
-        // Let the listener know we have started hashing.
-        this.listener.onHashingStarted(firstLeafPath, lastLeafPath);
-
-        final ForkJoinPool pool =
-                Thread.currentThread() instanceof ForkJoinWorkerThread thread ? thread.getPool() : hashingPool;
-
-        final ChunkHashTask rootTask = pool.invoke(ForkJoinTask.adapt(
-                () -> hashImpl(hashChunkPreloader, sortedDirtyLeaves, firstLeafPath, lastLeafPath, pool)));
-        if (rootTask != null) {
-            try {
-                rootTask.join();
-            } catch (final Exception e) {
-                if (!shutdown.get()) {
-                    logger.error(EXCEPTION.getMarker(), "Failed to wait for all hashing tasks", e);
-                    throw e;
-                }
-            }
-        }
-
-        this.listener.onHashingCompleted();
-        this.listener = null;
-
-        return rootTask != null ? rootTask.getResult() : null;
+    public Hash hash(final int hashChunkHeight, @NonNull final LongFunction<VirtualHashChunk> hashChunkPreloader, @NonNull final Iterator<VirtualLeafBytes> sortedDirtyLeaves, final long firstLeafPath, final long lastLeafPath, @Nullable final VirtualHashListener listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -494,12 +284,7 @@ public final class VirtualHasher {
      * @return the root hashing task, or null if there are no dirty leaves to hash.
      */
     @SuppressWarnings("rawtypes")
-    private ChunkHashTask hashImpl(
-            final @NonNull LongFunction<VirtualHashChunk> hashChunkPreloader,
-            final @NonNull Iterator<VirtualLeafBytes> sortedDirtyLeaves,
-            final long firstLeafPath,
-            final long lastLeafPath,
-            final @NonNull ForkJoinPool pool) {
+    private ChunkHashTask hashImpl(@NonNull final LongFunction<VirtualHashChunk> hashChunkPreloader, @NonNull final Iterator<VirtualLeafBytes> sortedDirtyLeaves, final long firstLeafPath, final long lastLeafPath, @NonNull final ForkJoinPool pool) {
         if (!sortedDirtyLeaves.hasNext()) {
             // Nothing to hash.
             return null;
@@ -508,20 +293,16 @@ public final class VirtualHasher {
                 throw new IllegalArgumentException("Dirty leaves stream is not empty, but leaf path range is empty");
             }
         }
-
         this.hashChunkPreloader = Objects.requireNonNull(hashChunkPreloader);
         this.firstLeafPath = firstLeafPath;
         this.lastLeafPath = lastLeafPath;
-
         // Algo v6. This version is task based, where every task is responsible for hashing a small
         // chunk of the tree. Tasks are running in a fork-join pool, which is shared across all
         // virtual maps.
-
         // A chunk is a small sub-tree, which is identified by a path and a height. Chunks of
         // height 1 contain two nodes: the path's two children. Chunks of height 2 contain
         // six nodes: two path's children, and four grand children. Chunk path is the path
         // of the top-level node in the chunk.
-
         // Each chunk is processed in a separate task. Tasks have dependencies. Once all task
         // dependencies are met, the task is scheduled for execution in the pool. Each task
         // has N input dependencies, where N is the number of nodes at the lowest chunk rank,
@@ -531,39 +312,31 @@ public final class VirtualHasher {
         // height 1, both input dependencies are null, but they are given a leaf instead. For
         // these tasks, the hash is calculated based on leaf content rather than based on input
         // hashes.
-
         // All tasks also have an output dependency, also a task. When a hash for the task's chunk
         // is calculated, it is set as an input dependency of that task. Output dependency value
         // may not be null.
-
         int firstLeafRank = Path.getRank(firstLeafPath);
         int lastLeafRank = Path.getRank(lastLeafPath);
-
         // This map contains all tasks created, but not scheduled for execution yet
         final HashMap<Long, ChunkHashTask> chunkTasks = new HashMap<>(128);
-
         final int rootTaskHeight = Math.min(firstLeafRank, defaultChunkHeight);
         final ChunkHashTask rootTask = new ChunkHashTask(pool, ROOT_PATH, rootTaskHeight);
         // The root task doesn't have an output. Still need to call setOut() to set the dependency
         rootTask.setOut(null);
         chunkTasks.put(ROOT_PATH, rootTask);
-
         final long[] stack = new long[lastLeafRank + 1];
         Arrays.fill(stack, INVALID_PATH);
         stack[0] = ROOT_PATH;
-
         // Iterate over all dirty leaves one by one. For every leaf, create a new task, if not
         // created. Then look up for a parent task. If it's created, it must not be executed yet,
         // as one of the inputs is this dirty leaf task. If the parent task is not created,
         // create it here.
-
         while (sortedDirtyLeaves.hasNext()) {
             VirtualLeafBytes<?> leaf = sortedDirtyLeaves.next();
             long curPath = leaf.path();
             // For the created leaf task, set the leaf as an input. Together with the parent task
             // below, it completes all task dependencies, so the task is executed
             final LeafHashTask leafTask = new LeafHashTask(pool, curPath, leaf);
-
             // The next step is to iterate over parent tasks, until an already created task
             // is met (e.g. the root task). For every parent task, check all nodes at the same
             // (parent) rank using "stack". This array contains the left  most path to the right
@@ -575,22 +348,19 @@ public final class VirtualHasher {
             HashProducingTask curTask = leafTask;
             while (true) {
                 final int curRank = Path.getRank(curPath);
-                assert curRank > 0; // there must be a parent task
-
+                // there must be a parent task
+                assert curRank > 0;
                 final long lastPathAtRank = stack[curRank];
                 // Stack path may be null (-1), if this is the very first dirty leaf, or
                 // the current leaf is the first dirty leaf at the last leaf rank
                 if (lastPathAtRank != INVALID_PATH) {
                     // Identify the parent task for the last path at stack
-                    final int lastTaskAtRankParentChunkHeight = getChunkHeightForInputRank(
-                            lastPathAtRank, curRank, firstLeafRank, lastLeafRank, defaultChunkHeight);
-                    final long lastTaskAtRankParentPath =
-                            Path.getGrandParentPath(lastPathAtRank, lastTaskAtRankParentChunkHeight);
+                    final int lastTaskAtRankParentChunkHeight = getChunkHeightForInputRank(lastPathAtRank, curRank, firstLeafRank, lastLeafRank, defaultChunkHeight);
+                    final long lastTaskAtRankParentPath = Path.getGrandParentPath(lastPathAtRank, lastTaskAtRankParentChunkHeight);
                     final ChunkHashTask lastTaskAtRankParentTask = chunkTasks.get(lastTaskAtRankParentPath);
                     // The parent tank must exist, since it was created at the previous iteration
                     assert lastTaskAtRankParentTask != null;
-                    final long lastTaskAtRankParentLastInputPath =
-                            Path.getRightGrandChildPath(lastTaskAtRankParentPath, lastTaskAtRankParentChunkHeight);
+                    final long lastTaskAtRankParentLastInputPath = Path.getRightGrandChildPath(lastTaskAtRankParentPath, lastTaskAtRankParentChunkHeight);
                     if (curPath > lastTaskAtRankParentLastInputPath) {
                         // Mark all paths in range (last path at stack, the last input path
                         // in the parent task] as clean. The corresponding dependencies in the
@@ -609,10 +379,8 @@ public final class VirtualHasher {
                     }
                 }
                 stack[curRank] = curPath;
-
                 // Now find this task's parent task
-                final int parentChunkHeight =
-                        getChunkHeightForInputRank(curPath, curRank, firstLeafRank, lastLeafRank, defaultChunkHeight);
+                final int parentChunkHeight = getChunkHeightForInputRank(curPath, curRank, firstLeafRank, lastLeafRank, defaultChunkHeight);
                 final long parentPath = Path.getGrandParentPath(curPath, parentChunkHeight);
                 ChunkHashTask parentTask = chunkTasks.get(parentPath);
                 final boolean parentTaskExists = parentTask != null;
@@ -621,7 +389,6 @@ public final class VirtualHasher {
                     chunkTasks.put(parentPath, parentTask);
                 }
                 curTask.setOut(parentTask);
-
                 // Mark all paths in range [first path in the parent task, cur path) as clean. Note that
                 // the last path in stack may be in the same parent task, in this case only paths
                 // greater than the last path in stack are marked
@@ -631,7 +398,6 @@ public final class VirtualHasher {
                         parentTask.staticNullInput();
                     }
                 }
-
                 if (parentTaskExists) {
                     break;
                 }
@@ -639,7 +405,6 @@ public final class VirtualHasher {
                 curTask = parentTask;
             }
         }
-
         // After all dirty nodes are processed along with routes to the root, there may still be
         // tasks in the map. These tasks were created, but not scheduled as their input dependencies
         // aren't set yet. Examples are: tasks to the right of the sibling in "stack" created as a
@@ -649,26 +414,14 @@ public final class VirtualHasher {
         // all these tasks may be marked as clean now
         chunkTasks.forEach((path, task) -> task.noMoreInputs());
         chunkTasks.clear();
-
         return rootTask;
     }
 
     public Hash emptyRootHash() {
-        final MessageDigest md = Cryptography.DEFAULT_DIGEST_TYPE.buildDigest();
-        md.update((byte) 0x00);
-        return new Hash(md.digest(), Cryptography.DEFAULT_DIGEST_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the hash of a leaf record. May be called from multiple threads in parallel.
-     *
-     * @param leaf the leaf bytes to hash
-     * @return the computed hash
-     */
     public static Hash hashLeafRecord(final VirtualLeafBytes<?> leaf) {
-        final WritableMessageDigest wmd = MESSAGE_DIGEST_THREAD_LOCAL.get();
-        leaf.writeToForHashing(wmd);
-        // Calling digest() resets the digest
-        return new Hash(wmd.digest(), Cryptography.DEFAULT_DIGEST_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -14,27 +14,23 @@ import java.util.Set;
  * Service</a>.
  */
 public interface NetworkService extends RpcService {
+
     String NAME = "NetworkService";
 
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(NetworkServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static NetworkService getInstance() {
-        return ServiceFactory.loadService(NetworkService.class, ServiceLoader.load(NetworkService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

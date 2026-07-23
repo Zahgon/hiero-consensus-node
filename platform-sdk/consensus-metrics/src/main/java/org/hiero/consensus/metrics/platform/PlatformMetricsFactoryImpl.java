@@ -31,53 +31,32 @@ public class PlatformMetricsFactoryImpl extends DefaultMetricsFactory implements
 
     @Override
     public DurationGauge createDurationGauge(final DurationGauge.Config config) {
-        return new PlatformDurationGauge(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T> FunctionGauge<T> createFunctionGauge(final FunctionGauge.Config<T> config) {
-        return new PlatformFunctionGauge<>(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T> IntegerPairAccumulator<T> createIntegerPairAccumulator(final IntegerPairAccumulator.Config<T> config) {
-        return new PlatformIntegerPairAccumulator<>(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public RunningAverageMetric createRunningAverageMetric(final RunningAverageMetric.Config config) {
-        if (config.isUseDefaultHalfLife()) {
-            return new PlatformRunningAverageMetric(config.withHalfLife(metricsConfig.halfLife()));
-        }
-        return new PlatformRunningAverageMetric(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SpeedometerMetric createSpeedometerMetric(final SpeedometerMetric.Config config) {
-        if (config.isUseDefaultHalfLife()) {
-            return new PlatformSpeedometerMetric(config.withHalfLife(metricsConfig.halfLife()));
-        }
-        return new PlatformSpeedometerMetric(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("removal")
     @Override
     public StatEntry createStatEntry(final StatEntry.Config<?> config) {
-        return new PlatformStatEntry(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

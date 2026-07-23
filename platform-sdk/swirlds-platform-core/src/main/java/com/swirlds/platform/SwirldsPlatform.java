@@ -13,7 +13,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.creationSoftw
 import static org.hiero.consensus.platformstate.PlatformStateUtils.getInfoString;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.legacyRunningEventHashOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.setCreationSoftwareVersionTo;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
@@ -134,6 +133,7 @@ public class SwirldsPlatform implements Platform {
     private final PlatformComponents platformComponents;
 
     private final long pcesReplayLowerBound;
+
     private final PlatformCoordinator platformCoordinator;
 
     /**
@@ -145,42 +145,26 @@ public class SwirldsPlatform implements Platform {
     public SwirldsPlatform(@NonNull final PlatformComponentBuilder builder) {
         final PlatformBuildingBlocks blocks = builder.getBuildingBlocks();
         platformContext = blocks.platformContext();
-
         // The reservation on this state is held by the caller of this constructor.
         final SignedState initialState = blocks.initialState().get();
-
         selfId = blocks.selfId();
-
         notificationEngine = blocks.notificationEngine();
-
         logger.info(STARTUP.getMarker(), "Starting with roster history:\n{}", blocks.rosterHistory());
         currentRoster = blocks.rosterHistory().getCurrentRoster();
-
         final Metrics metrics = platformContext.getMetrics();
         registerRosterMetrics(metrics, currentRoster, selfId);
-
         RuntimeMetrics.setup(metrics);
-
         keysAndCerts = blocks.keysAndCerts();
-
         final LatestCompleteStateNexus latestCompleteStateNexus = new DefaultLatestCompleteStateNexus(platformContext);
-
         savedStateController = new DefaultSavedStateController(platformContext);
-
         final SignedStateMetrics signedStateMetrics = new SignedStateMetrics(metrics);
-        final StateSignatureCollector stateSignatureCollector =
-                new DefaultStateSignatureCollector(platformContext, signedStateMetrics);
-
+        final StateSignatureCollector stateSignatureCollector = new DefaultStateSignatureCollector(platformContext, signedStateMetrics);
         this.platformComponents = blocks.platformComponents();
         this.platformCoordinator = blocks.platformCoordinator();
         this.latestImmutableStateNexus = blocks.latestImmutableStateNexus();
-
         blocks.statusActionSubmitterReference().set(platformCoordinator);
-
         final Configuration configuration = platformContext.getConfiguration();
-
         initializeState(initialState, blocks.consensusStateEventHandler());
-
         // The StateLifecycleManager is already initialized before PlatformBuilder.build() is called:
         // - For genesis: the manager creates a genesis state eagerly in its constructor.
         // - For restart: loadSnapshot() initializes the manager when loading from disk.
@@ -193,61 +177,25 @@ public class SwirldsPlatform implements Platform {
         if (!initialState.isGenesisState()) {
             setCreationSoftwareVersionTo(stateLifecycleManager.getMutableState(), blocks.appVersion());
         }
-
         final EventWindowManager eventWindowManager = new DefaultEventWindowManager();
-
         final AppNotifier appNotifier = new DefaultAppNotifier(blocks.notificationEngine());
-
-        final ReconnectModule reconnectModule =
-                ConsensusModuleBuilder.createModule(ReconnectModule.class, configuration);
-        reconnectModule.initialize(
-                configuration,
-                platformContext.getTime(),
-                currentRoster,
-                platformComponents,
-                this,
-                platformCoordinator,
-                stateLifecycleManager,
-                savedStateController,
-                blocks.consensusStateEventHandler(),
-                blocks.reservedSignedStateResultPromise(),
-                selfId,
-                blocks.fallenBehindMonitor());
-
-        platformComponents.bind(
-                builder,
-                stateSignatureCollector,
-                eventWindowManager,
-                latestImmutableStateNexus,
-                latestCompleteStateNexus,
-                savedStateController,
-                appNotifier);
-
-        final Hash legacyRunningEventHash = legacyRunningEventHashOf(initialState.getState()) == null
-                ? Cryptography.NULL_HASH
-                : legacyRunningEventHashOf((initialState.getState()));
-        final RunningEventHashOverride runningEventHashOverride =
-                new RunningEventHashOverride(legacyRunningEventHash, false);
+        final ReconnectModule reconnectModule = ConsensusModuleBuilder.createModule(ReconnectModule.class, configuration);
+        reconnectModule.initialize(configuration, platformContext.getTime(), currentRoster, platformComponents, this, platformCoordinator, stateLifecycleManager, savedStateController, blocks.consensusStateEventHandler(), blocks.reservedSignedStateResultPromise(), selfId, blocks.fallenBehindMonitor());
+        platformComponents.bind(builder, stateSignatureCollector, eventWindowManager, latestImmutableStateNexus, latestCompleteStateNexus, savedStateController, appNotifier);
+        final Hash legacyRunningEventHash = legacyRunningEventHashOf(initialState.getState()) == null ? Cryptography.NULL_HASH : legacyRunningEventHashOf((initialState.getState()));
+        final RunningEventHashOverride runningEventHashOverride = new RunningEventHashOverride(legacyRunningEventHash, false);
         platformCoordinator.updateRunningHash(runningEventHashOverride);
-
         // Load the minimum generation into the pre-consensus event writer
-        final String actualMainClassName =
-                configuration.getConfigData(StateConfig.class).getMainClassName(blocks.mainClassName());
-
-        final SignedStateFilePath statePath = new SignedStateFilePath(
-                platformContext.getFileSystemManager(), actualMainClassName, selfId, blocks.swirldName());
+        final String actualMainClassName = configuration.getConfigData(StateConfig.class).getMainClassName(blocks.mainClassName());
+        final SignedStateFilePath statePath = new SignedStateFilePath(platformContext.getFileSystemManager(), actualMainClassName, selfId, blocks.swirldName());
         final List<SavedStateInfo> savedStates = statePath.getSavedStateFiles();
         if (!savedStates.isEmpty()) {
             // The minimum generation of non-ancient events for the oldest state snapshot on disk.
-            final long minimumGenerationNonAncientForOldestState =
-                    savedStates.get(savedStates.size() - 1).metadata().minimumBirthRoundNonAncient();
+            final long minimumGenerationNonAncientForOldestState = savedStates.get(savedStates.size() - 1).metadata().minimumBirthRoundNonAncient();
             platformCoordinator.injectPcesMinimumBirthRoundToStore(minimumGenerationNonAncientForOldestState);
         }
-
         final boolean startedFromGenesis = initialState.isGenesisState();
-
         latestImmutableStateNexus.setState(initialState.reserve("set latest immutable to initial state"));
-
         if (startedFromGenesis) {
             initialAncientThreshold = 0;
             startingRound = 0;
@@ -255,32 +203,20 @@ public class SwirldsPlatform implements Platform {
         } else {
             initialAncientThreshold = ancientThresholdOf(initialState.getState());
             startingRound = initialState.getRound();
-
             platformCoordinator.sendStateToHashLogger(initialState);
-            platformCoordinator.injectSignatureCollectorState(
-                    initialState.reserve("loading initial state into sig collector"));
-
+            platformCoordinator.injectSignatureCollectorState(initialState.reserve("loading initial state into sig collector"));
             savedStateController.registerSignedStateFromDisk(initialState);
-
-            final ConsensusSnapshot consensusSnapshot =
-                    Objects.requireNonNull(consensusSnapshotOf(initialState.getState()));
+            final ConsensusSnapshot consensusSnapshot = Objects.requireNonNull(consensusSnapshotOf(initialState.getState()));
             platformCoordinator.consensusSnapshotOverride(consensusSnapshot);
-
             // We only load non-ancient events during start up, so the initial expired threshold will be
             // equal to the ancient threshold when the system first starts. Over time as we get more events,
             // the expired threshold will continue to expand until it reaches its full size.
-            final int roundsNonAncient =
-                    configuration.getConfigData(ConsensusConfig.class).roundsNonAncient();
-            platformCoordinator.updateEventWindow(
-                    EventWindowUtils.createEventWindow(consensusSnapshot, roundsNonAncient));
+            final int roundsNonAncient = configuration.getConfigData(ConsensusConfig.class).roundsNonAncient();
+            platformCoordinator.updateEventWindow(EventWindowUtils.createEventWindow(consensusSnapshot, roundsNonAncient));
             platformCoordinator.overrideIssDetectorState(initialState.reserve("initialize issDetector"));
         }
-
-        blocks.getLatestCompleteStateReference()
-                .set(() -> latestCompleteStateNexus.getState("get latest complete state for reconnect"));
-
+        blocks.getLatestCompleteStateReference().set(() -> latestCompleteStateNexus.getState("get latest complete state for reconnect"));
         blocks.latestImmutableStateProviderReference().set(latestImmutableStateNexus::getState);
-
         if (!initialState.isGenesisState()) {
             pcesReplayLowerBound = initialAncientThreshold;
         } else {
@@ -293,13 +229,9 @@ public class SwirldsPlatform implements Platform {
      *
      * @param signedState the state to initialize
      */
-    private void initializeState(
-            @NonNull final SignedState signedState,
-            @NonNull final ConsensusStateEventHandler consensusStateEventHandler) {
-
+    private void initializeState(@NonNull final SignedState signedState, @NonNull final ConsensusStateEventHandler consensusStateEventHandler) {
         final SemanticVersion previousSoftwareVersion;
         final InitTrigger trigger;
-
         if (signedState.isGenesisState()) {
             previousSoftwareVersion = null;
             trigger = GENESIS;
@@ -307,119 +239,74 @@ public class SwirldsPlatform implements Platform {
             previousSoftwareVersion = creationSoftwareVersionOf(signedState.getState());
             trigger = RESTART;
         }
-
         final State initialState = signedState.getState();
-
         // Although the state from disk / genesis state is initially hashed, we are actually dealing with a copy
         // of that state here. That copy should have caused the hash to be cleared.
-
         if (initialState.isHashed()) {
             throw new IllegalStateException("Expected initial state to be unhashed");
         }
-
         consensusStateEventHandler.onStateInitialized(signedState.getState(), this, trigger, previousSoftwareVersion);
-
         // calculate hash
-        abortAndThrowIfInterrupted(
-                initialState::getHash, // calculate hash
-                "interrupted while attempting to hash the state");
-
+        abortAndThrowIfInterrupted(// calculate hash
+        initialState::getHash, "interrupted while attempting to hash the state");
         // If our hash changes as a result of the new address book then our old signatures may become invalid.
         if (trigger != GENESIS) {
             signedState.pruneInvalidSignatures();
         }
-
         logger.info(STARTUP.getMarker(), """
-                The platform is using the following initial state:
-                {}""", getInfoString(signedState.getState()));
+            The platform is using the following initial state:
+            {}""", getInfoString(signedState.getState()));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public NodeId getSelfId() {
-        return selfId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start this platform.
-     */
     @Override
     public void start() {
-        logger.info(STARTUP.getMarker(), "Starting platform {}", selfId);
-
-        platformContext.getRecycleBin().start();
-        platformContext.getMetrics().start();
-        platformCoordinator.start();
-
-        platformComponents.pcesModule().replayPcesEvents(pcesReplayLowerBound, startingRound);
-        platformCoordinator.startGossip();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void destroy() throws InterruptedException {
-        notificationEngine.shutdown();
-        platformContext.getRecycleBin().stop();
-        platformCoordinator.stop();
-        getMetricsProvider().removePlatformMetrics(selfId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public PlatformContext getContext() {
-        return platformContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public NotificationEngine getNotificationEngine() {
-        return notificationEngine;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Signature sign(@NonNull final byte[] data) {
-        return new PlatformSigner(keysAndCerts).sign(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void quiescenceCommand(@NonNull final QuiescenceCommand quiescenceCommand) {
-        platformCoordinator.quiescenceCommand(quiescenceCommand);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Roster getRoster() {
-        return currentRoster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public <T extends State> AutoCloseableWrapper<T> getLatestImmutableState(@NonNull final String reason) {
-        final ReservedSignedState wrapper = latestImmutableStateNexus.getState(reason);
-        return wrapper == null
-                ? AutoCloseableWrapper.empty()
-                : new AutoCloseableWrapper<>((T) wrapper.get().getState(), wrapper::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -20,6 +20,7 @@ import org.hiero.consensus.model.transaction.TransactionWrapper;
  * An event that has not yet been signed
  */
 public class UnsignedEvent implements Hashable {
+
     /**
      * The core event data.
      */
@@ -35,7 +36,9 @@ public class UnsignedEvent implements Hashable {
      */
     private final EventMetadata metadata;
 
-    /** The parents of the event. */
+    /**
+     * The parents of the event.
+     */
     private final List<EventDescriptor> parents;
 
     /**
@@ -48,118 +51,70 @@ public class UnsignedEvent implements Hashable {
      * @param transactions    list of transactions included in this event instance
      * @param coin            a random number, see {@link EventCore#coin()} for more details
      */
-    public UnsignedEvent(
-            @NonNull final NodeId creatorId,
-            @NonNull final List<EventDescriptorWrapper> allParents,
-            final long birthRound,
-            @NonNull final Instant timeCreated,
-            @NonNull final List<Bytes> transactions,
-            final long coin) {
+    public UnsignedEvent(@NonNull final NodeId creatorId, @NonNull final List<EventDescriptorWrapper> allParents, final long birthRound, @NonNull final Instant timeCreated, @NonNull final List<Bytes> transactions, final long coin) {
         this.transactions = Objects.requireNonNull(transactions, "transactions must not be null");
         this.metadata = new EventMetadata(creatorId, allParents, timeCreated, transactions, birthRound);
-        this.parents =
-                allParents.stream().map(EventDescriptorWrapper::eventDescriptor).toList();
+        this.parents = allParents.stream().map(EventDescriptorWrapper::eventDescriptor).toList();
         this.eventCore = new EventCore(creatorId.id(), birthRound, HapiUtils.asTimestamp(timeCreated), coin);
     }
 
-    /**
-     * @return the metadata of the event
-     */
     public EventMetadata getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public Instant getTimeCreated() {
-        return metadata.getTimeCreated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return list of transactions inside this event instance
-     */
     @NonNull
     public List<TransactionWrapper> getTransactions() {
-        return metadata.getTransactions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the event descriptor for this event, creating one if it hasn't yet been created. If called more than once
-     * then return the same instance.
-     *
-     * @return an event descriptor for this event
-     * @throws IllegalStateException if called prior to this event being hashed
-     */
     @NonNull
     public EventDescriptorWrapper getDescriptor() {
-        return metadata.getDescriptor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the core event data.
-     *
-     * @return the core event data
-     */
     @NonNull
     public EventCore getEventCore() {
-        return eventCore;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the parents of the event.
-     *
-     * @return list of parents
-     */
     @NonNull
     public List<EventDescriptor> getParents() {
-        return parents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the transactions of the event.
-     *
-     * @return list of transactions
-     */
     @NonNull
     public List<Bytes> getTransactionsBytes() {
-        return transactions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Hash getHash() {
-        return metadata.getHash();
+    @Nullable
+    public Hash getHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setHash(final Hash hash) {
-        metadata.setHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        final UnsignedEvent that = (UnsignedEvent) o;
-
-        return (Objects.equals(eventCore, that.eventCore)) && Objects.equals(transactions, that.transactions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(eventCore, transactions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .append(eventCore)
-                .append(transactions)
-                .append("hash", getHash() == null ? "null" : getHash().toHex(5))
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.hints;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.hints.CRSState;
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.hints.PreprocessingVote;
@@ -31,6 +30,7 @@ public interface ReadableHintsStore {
      * @param adoptionTime the time at which the key was adopted
      */
     record HintsKeyPublication(long nodeId, @NonNull Bytes hintsKey, int partyId, @NonNull Instant adoptionTime) {
+
         public HintsKeyPublication {
             requireNonNull(hintsKey);
             requireNonNull(adoptionTime);
@@ -49,15 +49,8 @@ public interface ReadableHintsStore {
     @NonNull
     HintsConstruction getNextConstruction();
 
-    /**
-     * Returns whether the give roster hash is ready to be adopted.
-     *
-     * @param rosterHash the roster hash
-     * @return whether the give roster hash is ready to be adopted
-     */
     default boolean isReadyToAdopt(@NonNull final Bytes rosterHash) {
-        final var construction = getNextConstruction();
-        return construction.hasHintsScheme() && construction.targetRosterHash().equals(rosterHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,12 +96,9 @@ public interface ReadableHintsStore {
      */
     CRSState getCrsState();
 
-    /**
-     * Returns the current CRS, if known; or null otherwise;
-     */
-    default @Nullable Bytes crsIfKnown() {
-        final var candidate = getCrsState().crs();
-        return candidate.length() > 0 ? candidate : null;
+    @Nullable
+    default Bytes crsIfKnown() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

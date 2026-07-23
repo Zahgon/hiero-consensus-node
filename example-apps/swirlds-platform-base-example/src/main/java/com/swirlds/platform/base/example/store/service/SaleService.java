@@ -19,6 +19,7 @@ import java.util.Objects;
 public class SaleService extends CrudService<Sale> {
 
     private final BaseContext context;
+
     private final OperationService operationService;
 
     public SaleService(@NonNull final BaseContext context) {
@@ -30,18 +31,6 @@ public class SaleService extends CrudService<Sale> {
     @NonNull
     @Override
     public Sale create(@NonNull final Sale sale) {
-        final StockHandlingMode mode = Objects.requireNonNullElse(
-                sale.mode(), context.configuration().getValue("sale.preferredStockHandling", StockHandlingMode.class));
-        final OperationDetail operationDetail =
-                new OperationDetail(sale.itemId(), sale.amount(), sale.salePrice(), mode);
-        final Operation operation =
-                operationService.create(new Operation(null, List.of(operationDetail), -1L, OperationType.DEDUCTION));
-        return new Sale(
-                operation.uuid(),
-                sale.itemId(),
-                sale.amount(),
-                sale.salePrice(),
-                mode,
-                DataTransferUtils.fromEpoc(operation.timestamp()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

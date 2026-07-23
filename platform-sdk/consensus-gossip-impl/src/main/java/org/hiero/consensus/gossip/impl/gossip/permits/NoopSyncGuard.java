@@ -11,35 +11,24 @@ import org.hiero.consensus.model.node.NodeId;
  * and releases.
  */
 public class NoopSyncGuard implements SyncGuard {
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public boolean isSyncAllowed(@NonNull final NodeId nodeId) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onForcedSync(@NonNull final NodeId nodeId) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onSyncCompleted(@NonNull final NodeId nodeId) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addRemovePeers(@NonNull final List<PeerInfo> added, @NonNull final List<PeerInfo> removed) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

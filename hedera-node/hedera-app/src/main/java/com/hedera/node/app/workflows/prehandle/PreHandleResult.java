@@ -5,7 +5,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.UNKNOWN;
 import static com.hedera.node.app.hapi.utils.keys.KeyUtils.IMMUTABILITY_SENTINEL_KEY;
 import static com.hedera.node.app.workflows.prehandle.PreHandleResult.Status.NODE_DUE_DILIGENCE_FAILURE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -45,84 +44,57 @@ import java.util.concurrent.Future;
  * @param innerResults {@link PreHandleResult}s of the inner transactions if this is an atomic batch transaction.
  * @param configVersion The version of the configuration that was used during pre-handle
  */
-public record PreHandleResult(
-        @Nullable AccountID payer,
-        @Nullable Key payerKey,
-        @NonNull Status status,
-        @NonNull ResponseCodeEnum responseCode,
-        @Nullable TransactionInfo txInfo,
-        @Nullable Set<Key> requiredKeys,
-        @Nullable Set<Key> optionalKeys,
-        @Nullable Set<Account> hollowAccounts,
-        @Nullable Map<Key, SignatureVerificationFuture> verificationResults,
-        @Nullable List<PreHandleResult> innerResults,
-        long configVersion) {
+public record PreHandleResult(@Nullable AccountID payer, @Nullable Key payerKey, @NonNull Status status, @NonNull ResponseCodeEnum responseCode, @Nullable TransactionInfo txInfo, @Nullable Set<Key> requiredKeys, @Nullable Set<Key> optionalKeys, @Nullable Set<Account> hollowAccounts, @Nullable Map<Key, SignatureVerificationFuture> verificationResults, @Nullable List<PreHandleResult> innerResults, long configVersion) {
 
-    /**
-     * Returns whether this result's verification results are valid for the given context. This is <b>only</b>
-     * true if all keys linked to the transaction are exactly the same as those determined to be necessary
-     * in the given context.
-     *
-     * <p>Any change at all in a linked key means we must re-compute the verification results.
-     *
-     * @param context the context that might be able to reuse our verification results
-     * @return whether our verification results are reusable in the given context
-     */
     public boolean hasReusableVerificationResultsFor(@NonNull final PreHandleContext context) {
-        return getPayerKey().equals(context.payerKey())
-                && getRequiredKeys().equals(context.requiredNonPayerKeys())
-                && getOptionalKeys().equals(context.optionalNonPayerKeys())
-                && getHollowAccounts().equals(context.requiredHollowAccounts());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this result represents a node due diligence failure.
-     */
     public HederaRecordCache.DueDiligenceFailure dueDiligenceFailure() {
-        return status == NODE_DUE_DILIGENCE_FAILURE
-                ? HederaRecordCache.DueDiligenceFailure.YES
-                : HederaRecordCache.DueDiligenceFailure.NO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the transaction info for this result, or throws an exception if it is not available.
-     */
-    public @NonNull TransactionInfo txnInfoOrThrow() {
-        return requireNonNull(txInfo);
+    @NonNull
+    public TransactionInfo txnInfoOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the key verifications for this result; or an empty map if none could be computed.
-     *
-     * @return the key verifications for this result; or an empty map if none could be computed.
-     */
-    public @NonNull Map<Key, SignatureVerificationFuture> getVerificationResults() {
-        return verificationResults == null ? Collections.emptyMap() : verificationResults;
+    @NonNull
+    public Map<Key, SignatureVerificationFuture> getVerificationResults() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Set<Key> getRequiredKeys() {
-        return requiredKeys == null ? Collections.emptySet() : requiredKeys;
+    @NonNull
+    public Set<Key> getRequiredKeys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Set<Key> getOptionalKeys() {
-        return optionalKeys == null ? Collections.emptySet() : optionalKeys;
+    @NonNull
+    public Set<Key> getOptionalKeys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Key getPayerKey() {
-        return payerKey == null ? IMMUTABILITY_SENTINEL_KEY : payerKey;
+    @NonNull
+    public Key getPayerKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<Account> getHollowAccounts() {
-        return hollowAccounts == null ? Collections.emptySet() : hollowAccounts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * An enumeration of all possible types of pre-handle results.
      */
     public enum Status {
-        /** When the pre-handle fails for completely unknown reasons. This indicates a bug in our software. */
+
+        /**
+         * When the pre-handle fails for completely unknown reasons. This indicates a bug in our software.
+         */
         UNKNOWN_FAILURE,
-        /** When the pre-handle fails due to node due diligence failures. */
+        /**
+         * When the pre-handle fails due to node due diligence failures.
+         */
         NODE_DUE_DILIGENCE_FAILURE,
         /**
          * When the pre-handle fails because the payer was either unwilling (or unable) to pay the service fee.
@@ -143,100 +115,31 @@ public record PreHandleResult(
 
     private static final long UNKNOWN_VERSION = -1L;
 
-    /** Create a new instance. */
+    /**
+     * Create a new instance.
+     */
     public PreHandleResult {
         requireNonNull(status);
         requireNonNull(responseCode);
     }
 
-    /**
-     * Creates a new {@link PreHandleResult} in the event of a random failure that should not be automatically
-     * charged to the node. Instead, during the handle phase, we will try again and charge the node if it fails again.
-     * The {@link #responseCode()} will be set to {@link ResponseCodeEnum#UNKNOWN} and {@link #status()} will be set
-     * to {@link Status#UNKNOWN_FAILURE}.
-     *
-     * @return A new {@link PreHandleResult} with the given parameters.
-     */
     @NonNull
     public static PreHandleResult unknownFailure() {
-        return new PreHandleResult(
-                null, null, Status.UNKNOWN_FAILURE, UNKNOWN, null, null, null, null, null, null, UNKNOWN_VERSION);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link PreHandleResult} in the event of node due diligence failure. The node itself will be charged
-     * for the transaction. If the {@link TransactionInfo} is not available because the failure happened while parsing
-     * the bytes, then it may be omitted as {@code null}. The {@link #status()} will be set to
-     * {@link Status#NODE_DUE_DILIGENCE_FAILURE}.
-     *
-     * @param node The node that is responsible for paying for this due diligence failure.
-     * @param responseCode The response code of the failure.
-     * @param txInfo The transaction info, if available.
-     * @param configVersion The version of the configuration that was used to compute the result
-     * @return A new {@link PreHandleResult} with the given parameters.
-     */
     @NonNull
-    public static PreHandleResult nodeDueDiligenceFailure(
-            @NonNull final AccountID node,
-            @NonNull final ResponseCodeEnum responseCode,
-            @Nullable final TransactionInfo txInfo,
-            final long configVersion) {
-        return new PreHandleResult(
-                node,
-                null,
-                Status.NODE_DUE_DILIGENCE_FAILURE,
-                responseCode,
-                txInfo,
-                null,
-                null,
-                null,
-                null,
-                null,
-                configVersion);
+    public static PreHandleResult nodeDueDiligenceFailure(@NonNull final AccountID node, @NonNull final ResponseCodeEnum responseCode, @Nullable final TransactionInfo txInfo, final long configVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link PreHandleResult} in the event of a failure that should be charged to the payer.
-     *
-     * @param payer The account that will pay for this transaction.
-     * @param responseCode The responseCode code of the failure.
-     * @param txInfo The transaction info
-     * @param verificationResults A map of {@link Future<SignatureVerificationFuture>} yielding the
-     * {@link SignatureVerificationFuture} for a given cryptographic key. Ony cryptographic keys are used as the key of
-     * this map.
-     * @return A new {@link PreHandleResult} with the given parameters.
-     */
     @NonNull
-    public static PreHandleResult preHandleFailure(
-            @NonNull final AccountID payer,
-            @Nullable final Key payerKey,
-            @NonNull final ResponseCodeEnum responseCode,
-            @NonNull final TransactionInfo txInfo,
-            @Nullable Set<Key> requiredKeys,
-            @Nullable Set<Key> optionalKeys,
-            @Nullable Set<Account> hollowAccounts,
-            @Nullable Map<Key, SignatureVerificationFuture> verificationResults) {
-        return new PreHandleResult(
-                payer,
-                payerKey,
-                Status.PRE_HANDLE_FAILURE,
-                responseCode,
-                txInfo,
-                requiredKeys,
-                optionalKeys,
-                hollowAccounts,
-                verificationResults,
-                null,
-                UNKNOWN_VERSION);
+    public static PreHandleResult preHandleFailure(@NonNull final AccountID payer, @Nullable final Key payerKey, @NonNull final ResponseCodeEnum responseCode, @NonNull final TransactionInfo txInfo, @Nullable Set<Key> requiredKeys, @Nullable Set<Key> optionalKeys, @Nullable Set<Account> hollowAccounts, @Nullable Map<Key, SignatureVerificationFuture> verificationResults) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link PreHandleResult} when encountering any transaction type that doesn't need to
-     * pass through the entire handle workflow (e.g. a {@link com.hedera.hapi.platform.event.StateSignatureTransaction}).
-     */
     @NonNull
     public static PreHandleResult shortCircuitingTransaction(@Nullable final TransactionInfo txInfo) {
-        return new PreHandleResult(
-                null, null, Status.SO_FAR_SO_GOOD, UNKNOWN, txInfo, null, null, null, null, null, UNKNOWN_VERSION);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

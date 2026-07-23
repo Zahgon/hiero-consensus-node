@@ -27,14 +27,8 @@ public interface EmergencyLogger {
      */
     void log(@NonNull LogEvent event);
 
-    /**
-     * Logs a message.
-     *
-     * @param level   the level of the message
-     * @param message the message to log
-     */
     default void log(@NonNull final Level level, @NonNull final String message) {
-        log(level, message, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -13,23 +13,18 @@ public class NoOpLongGauge extends AbstractNoOpMetric implements LongGauge {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void set(final long newValue) {}
+    public void set(final long newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void add(final long change) {}
+    public void add(final long change) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

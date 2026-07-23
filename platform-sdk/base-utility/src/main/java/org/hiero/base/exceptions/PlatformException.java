@@ -27,6 +27,6 @@ public class PlatformException extends RuntimeException {
     }
 
     public LogMarker getLogMarkerInfo() {
-        return logMarker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

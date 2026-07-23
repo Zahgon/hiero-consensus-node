@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.exec.operations;
 import static com.hedera.node.app.service.contract.impl.exec.operations.CustomizedOpcodes.CREATE2;
 import static org.hyperledger.besu.evm.code.CodeV0.EMPTY_CODE;
 import static org.hyperledger.besu.evm.internal.Words.clampedToLong;
-
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
 import com.hedera.node.app.service.contract.impl.state.ProxyWorldUpdater;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -24,6 +23,7 @@ import org.hyperledger.besu.evm.operation.Create2Operation;
  * A Hedera customization of the Besu {@link org.hyperledger.besu.evm.operation.Create2Operation}.
  */
 public class CustomCreate2Operation extends AbstractCustomCreateOperation {
+
     private static final Bytes EIP_1014_PREFIX = Bytes.fromHexString("0xFF");
 
     private final FeatureFlags featureFlags;
@@ -33,52 +33,30 @@ public class CustomCreate2Operation extends AbstractCustomCreateOperation {
      * @param gasCalculator the gas calculator to use
      * @param featureFlags current evm module feature flags
      */
-    public CustomCreate2Operation(
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final CodeFactory codeFactory) {
+    public CustomCreate2Operation(@NonNull final GasCalculator gasCalculator, @NonNull final FeatureFlags featureFlags, @NonNull final CodeFactory codeFactory) {
         super(CREATE2.opcode(), "ħCREATE2", 4, 1, gasCalculator, codeFactory);
         this.featureFlags = featureFlags;
     }
 
     @Override
     protected boolean isEnabled(@NonNull final MessageFrame frame) {
-        return featureFlags.isCreate2Enabled(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the amount of gas the CREATE2 operation will consume.
-     *
-     * @param frame The current frame
-     * @return the amount of gas the CREATE2 operation will consume
-     * <p>Compose the operation cost from {@link GasCalculator#txCreateCost()}, {@link
-     * GasCalculator#memoryExpansionGasCost(MessageFrame, long, long)}, {@link GasCalculator#createKeccakCost(int)}, and
-     * {@link GasCalculator#initcodeCost(int)}. As done in {@link
-     * org.hyperledger.besu.evm.operation.Create2Operation#cost(MessageFrame, Supplier)}
-     */
     @Override
     protected long cost(@NonNull final MessageFrame frame) {
-        return new Create2Operation(gasCalculator()).cost(frame, () -> EMPTY_CODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @Nullable Address setupPendingCreation(@NonNull final MessageFrame frame) {
-        final var alias = eip1014AddressFor(frame);
-        final var updater = (ProxyWorldUpdater) frame.getWorldUpdater();
-        // A bit arbitrary maybe, but if implicit creation isn't enabled, we also
-        // don't support finalizing hollow accounts as contracts, so return null
-        if (updater.isHollowAccount(alias) && !featureFlags.isImplicitCreationEnabled()) {
-            return null;
-        }
-        final var sender = getSenderAddress(frame);
-        updater.setupInternalAliasedCreate(sender, alias);
-        frame.warmUpAddress(alias);
-        return alias;
+    @Nullable
+    protected Address setupPendingCreation(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void onSuccess(@NonNull final MessageFrame frame, @NonNull final Address creation) {
-        // No-op, CustomContractCreationProcessor will finalize the creation address if a hollow account
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Address eip1014AddressFor(@NonNull final MessageFrame frame) {

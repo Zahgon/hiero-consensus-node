@@ -14,18 +14,13 @@ import java.util.Map;
  * and the previous active roster, and their corresponding starting round numbers.
  */
 public class RosterHistory {
+
     private final List<RoundRosterPair> history;
+
     private final Map<Bytes, Roster> rosters;
 
-    /**
-     * Construct a RosterHistory for a genesis roster.
-     * @param roster the genesis roster
-     * @return a RosterHistory for the genesis roster
-     */
     public static RosterHistory fromGenesis(@NonNull final Roster roster) {
-        final var hash = RosterUtils.hash(roster).getBytes();
-        return new RosterHistory(
-                List.of(RoundRosterPair.newBuilder().activeRosterHash(hash).build()), Map.of(hash, roster));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -36,75 +31,32 @@ public class RosterHistory {
     public RosterHistory(@NonNull final List<RoundRosterPair> history, @NonNull final Map<Bytes, Roster> rosters) {
         this.history = history;
         this.rosters = rosters;
-
         if (history.isEmpty()) {
             throw new IllegalArgumentException("Roster history is empty");
         }
-
         if (history.stream().map(RoundRosterPair::activeRosterHash).anyMatch(hash -> !rosters.containsKey(hash))) {
-            throw new IllegalArgumentException(
-                    "Roster history refers to roster hashes not found in the roster map: history: " + history
-                            + ", rosters: " + rosters);
+            throw new IllegalArgumentException("Roster history refers to roster hashes not found in the roster map: history: " + history + ", rosters: " + rosters);
         }
     }
 
-    /**
-     * Returns the current active roster, which is the very first (index == 0) entry in the history list.
-     * @return the current active roster
-     */
     @NonNull
     public Roster getCurrentRoster() {
-        return rosters.get(history.getFirst().activeRosterHash());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the previous roster, which is the second (index == 1) entry in the history list,
-     * or the very first entry equal to the current active roster if the history has a single entry only.
-     * @return the previous roster
-     */
     @NonNull
     public Roster getPreviousRoster() {
-        return rosters.get(history.get(history.size() > 1 ? 1 : 0).activeRosterHash());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a roster active in a given round, or null if the given round predates the available roster history.
-     * @param roundNumber a round number
-     * @return an active roster for that round
-     */
     @Nullable
     public Roster getRosterForRound(final long roundNumber) {
-        for (final RoundRosterPair roundRosterPair : history) {
-            if (roundRosterPair.roundNumber() <= roundNumber) {
-                return rosters.get(roundRosterPair.activeRosterHash());
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the roster history in a JSON compatible format.
-     *
-     * @return a JSON representation of the roster history
-     */
     @Override
     @NonNull
     public String toString() {
-        final boolean previousExists = history.size() > 1;
-
-        final StringBuilder sb = new StringBuilder();
-        sb.append("RosterHistory[ currentRosterRound: ")
-                .append(history.getFirst().roundNumber())
-                .append(" ][ ");
-        if (previousExists) {
-            sb.append("previousRosterRound: ").append(history.get(1).roundNumber());
-        } else {
-            sb.append("no previous roster set");
-        }
-        sb.append(" ]\nCurrent Roster: ").append(Roster.JSON.toJSON(getCurrentRoster()));
-        if (previousExists) {
-            sb.append("\nPrevious Roster: ").append(Roster.JSON.toJSON(getPreviousRoster()));
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

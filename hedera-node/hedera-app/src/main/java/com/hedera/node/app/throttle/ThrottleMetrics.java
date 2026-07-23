@@ -2,7 +2,6 @@
 package com.hedera.node.app.throttle;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hapi.utils.throttles.CongestibleThrottle;
 import com.hedera.node.app.hapi.utils.throttles.DeterministicThrottle;
 import com.hedera.node.app.hapi.utils.throttles.LeakyBucketDeterministicThrottle;
@@ -29,15 +28,23 @@ public class ThrottleMetrics {
     private static final Logger log = LogManager.getLogger(ThrottleMetrics.class);
 
     private static final String GAS_THROTTLE_ID = "<GAS>";
+
     private static final String BYTES_THROTTLE_ID = "<GAS>";
+
     private static final String OPS_DURATION_ID = "<OPS_DURATION>";
 
     private final Metrics metrics;
+
     private final String nameTemplate;
+
     private final String descriptionTemplate;
+
     private final Function<StatsConfig, List<String>> throttlesToSampleSupplier;
+
     private List<MetricPair> liveMetricPairs = List.of();
+
     private MetricPair gasThrottleMetricPair;
+
     private MetricPair opsDurationThrottleMetricPair;
 
     /**
@@ -51,92 +58,27 @@ public class ThrottleMetrics {
         final var typePrefix = requireNonNull(throttleType) == ThrottleType.FRONTEND_THROTTLE ? "HAPI" : "cons";
         this.nameTemplate = typePrefix.toLowerCase() + "%sPercentUsed";
         this.descriptionTemplate = "instantaneous %% used in " + typePrefix + " %s throttle bucket";
-        this.throttlesToSampleSupplier = throttleType == ThrottleType.FRONTEND_THROTTLE
-                ? StatsConfig::hapiThrottlesToSample
-                : StatsConfig::consThrottlesToSample;
+        this.throttlesToSampleSupplier = throttleType == ThrottleType.FRONTEND_THROTTLE ? StatsConfig::hapiThrottlesToSample : StatsConfig::consThrottlesToSample;
     }
 
-    /**
-     * Sets up all metrics for the given throttles.
-     *
-     * @param throttles the throttles to set up metrics for
-     * @param configuration the configuration that specifies which throttles should be monitored
-     */
-    public void setupThrottleMetrics(
-            @NonNull final List<DeterministicThrottle> throttles, @NonNull final Configuration configuration) {
-        final var statsConfig = configuration.getConfigData(StatsConfig.class);
-        final var throttlesToSample = throttlesToSampleSupplier.apply(statsConfig);
-
-        liveMetricPairs = throttles.stream()
-                .filter(throttle -> throttlesToSample.contains(throttle.name()))
-                .map(this::setupLiveMetricPair)
-                .toList();
-
-        // If there is a configured throttle to sample, that doesn't have a corresponding
-        // DeterministicThrottle live metric created (not sure when would that be the case?) we add it
-        // as an "inert" metric, that never changes.
-        // Unless it's a GAS or OPS_DURATION throttle - we don't include those.
-        final var throttlesExcludedFromInertMetrics = Set.of(GAS_THROTTLE_ID, OPS_DURATION_ID);
-        final var throttleNames =
-                throttles.stream().map(DeterministicThrottle::name).collect(Collectors.toSet());
-        throttlesToSample.stream()
-                .filter(name -> !throttleNames.contains(name) && !throttlesExcludedFromInertMetrics.contains(name))
-                .forEach(this::setupInertMetric);
+    public void setupThrottleMetrics(@NonNull final List<DeterministicThrottle> throttles, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets up the gas throttle metric.
-     *
-     * @param gasThrottle the gas throttle to set up the metric for
-     * @param configuration the configuration that specifies which throttles should be monitored
-     */
-    public void setupGasThrottleMetric(
-            @NonNull final LeakyBucketDeterministicThrottle gasThrottle, @NonNull final Configuration configuration) {
-        final var statsConfig = configuration.getConfigData(StatsConfig.class);
-        final var throttlesToSample = throttlesToSampleSupplier.apply(statsConfig);
-
-        gasThrottleMetricPair = throttlesToSample.contains(GAS_THROTTLE_ID) ? setupLiveMetricPair(gasThrottle) : null;
+    public void setupGasThrottleMetric(@NonNull final LeakyBucketDeterministicThrottle gasThrottle, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets up the bytes throttle metric.
-     *
-     * @param bytesThrottle the bytes throttle to set up the metric for
-     * @param configuration the configuration that specifies which throttles should be monitored
-     */
-    public void setupBytesThrottleMetric(
-            @NonNull final LeakyBucketDeterministicThrottle bytesThrottle, @NonNull final Configuration configuration) {
-        final var statsConfig = configuration.getConfigData(StatsConfig.class);
-        final var throttlesToSample = throttlesToSampleSupplier.apply(statsConfig);
-
-        gasThrottleMetricPair =
-                throttlesToSample.contains(BYTES_THROTTLE_ID) ? setupLiveMetricPair(bytesThrottle) : null;
+    public void setupBytesThrottleMetric(@NonNull final LeakyBucketDeterministicThrottle bytesThrottle, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void setupOpsDurationMetric(
-            @NonNull final OpsDurationDeterministicThrottle opsDurationThrottle,
-            @NonNull final Configuration configuration) {
-        final var statsConfig = configuration.getConfigData(StatsConfig.class);
-        final var throttlesToSample = throttlesToSampleSupplier.apply(statsConfig);
-        opsDurationThrottleMetricPair =
-                throttlesToSample.contains(OPS_DURATION_ID) ? setupLiveMetricPair(opsDurationThrottle) : null;
+    public void setupOpsDurationMetric(@NonNull final OpsDurationDeterministicThrottle opsDurationThrottle, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates all metrics for the given throttles.
-     */
     public void updateAllMetrics() {
-        for (final var metricPair : liveMetricPairs) {
-            metricPair.gauge().set(metricPair.throttle().instantaneousPercentUsed());
-        }
-        if (gasThrottleMetricPair != null) {
-            gasThrottleMetricPair.gauge().set(gasThrottleMetricPair.throttle().instantaneousPercentUsed());
-        }
-        if (opsDurationThrottleMetricPair != null) {
-            opsDurationThrottleMetricPair
-                    .gauge()
-                    .set(opsDurationThrottleMetricPair.throttle().instantaneousPercentUsed());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private MetricPair setupLiveMetricPair(@NonNull final CongestibleThrottle throttle) {
@@ -157,5 +99,6 @@ public class ThrottleMetrics {
         return gauge;
     }
 
-    private record MetricPair(CongestibleThrottle throttle, DoubleGauge gauge) {}
+    private record MetricPair(CongestibleThrottle throttle, DoubleGauge gauge) {
+    }
 }

@@ -19,55 +19,23 @@ public class ExportCommand implements Runnable {
     @ParentCommand
     private StateOperatorCommand parent;
 
-    @Option(
-            names = {"-s", "--service-name"},
-            description = "Service name.")
+    @Option(names = { "-s", "--service-name" }, description = "Service name.")
     private String serviceName;
 
-    @Option(
-            names = {"-k", "--state-key"},
-            description = "State key.")
+    @Option(names = { "-k", "--state-key" }, description = "State key.")
     private String stateKey;
 
-    @Option(
-            names = {"-f", "--first-leaf-path"},
-            defaultValue = "-1",
-            description =
-                    "First leaf path in the export range (inclusive). If not specified, defaults to the actual first leaf path in the supplied state. Must be within the range of actual leaf paths in the supplied state.")
+    @Option(names = { "-f", "--first-leaf-path" }, defaultValue = "-1", description = "First leaf path in the export range (inclusive). If not specified, defaults to the actual first leaf path in the supplied state. Must be within the range of actual leaf paths in the supplied state.")
     private long firstLeafPath;
 
-    @Option(
-            names = {"-l", "--last-leaf-path"},
-            defaultValue = "-1",
-            description =
-                    "Last leaf path in the export range (inclusive). If not specified, defaults to the actual last leaf path in the supplied state. Must be within the range of actual leaf paths in the supplied state.")
+    @Option(names = { "-l", "--last-leaf-path" }, defaultValue = "-1", description = "Last leaf path in the export range (inclusive). If not specified, defaults to the actual last leaf path in the supplied state. Must be within the range of actual leaf paths in the supplied state.")
     private long lastLeafPath;
 
-    @Option(
-            names = {"-o", "--out"},
-            required = true,
-            description = "Directory where the exported JSON files are written. Must exist before invocation.")
+    @Option(names = { "-o", "--out" }, required = true, description = "Directory where the exported JSON files are written. Must exist before invocation.")
     private String outputDirStr;
 
     @Override
     public void run() {
-        parent.initializeStateDir();
-        final File outputDir = new File(outputDirStr);
-        if (!outputDir.exists()) {
-            throw new RuntimeException(outputDir.getAbsolutePath() + " does not exist");
-        }
-        if (!outputDir.isDirectory()) {
-            throw new RuntimeException(outputDir.getAbsolutePath() + " is not a directory");
-        }
-
-        log.debug("Initializing the state...");
-        long start = System.currentTimeMillis();
-        final VirtualMapState state = StateUtils.getDefaultState();
-        log.debug("State has been initialized in {} seconds.", (System.currentTimeMillis() - start) / 1000);
-
-        final JsonExporter exporter =
-                new JsonExporter(outputDir, state, serviceName, stateKey, firstLeafPath, lastLeafPath);
-        exporter.export();
-        log.debug("Total time is {} seconds.", (System.currentTimeMillis() - start) / 1000);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -5,7 +5,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Collections;
 import java.util.Set;
 
-/** An implementation of {@link ReadableStates} that is always empty. */
+/**
+ * An implementation of {@link ReadableStates} that is always empty.
+ */
 public final class EmptyReadableStates implements ReadableStates {
 
     public static final ReadableStates INSTANCE = new EmptyReadableStates();
@@ -13,29 +15,29 @@ public final class EmptyReadableStates implements ReadableStates {
     @NonNull
     @Override
     public <K, V> ReadableKVState<K, V> get(final int stateId) {
-        throw new IllegalArgumentException("There are no k/v states");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T> ReadableSingletonState<T> getSingleton(final int stateId) {
-        throw new IllegalArgumentException("There are no singleton states");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <E> ReadableQueueState<E> getQueue(final int stateId) {
-        throw new IllegalArgumentException("There are no queue states");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean contains(final int stateId) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Set<Integer> stateIds() {
-        return Collections.emptySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

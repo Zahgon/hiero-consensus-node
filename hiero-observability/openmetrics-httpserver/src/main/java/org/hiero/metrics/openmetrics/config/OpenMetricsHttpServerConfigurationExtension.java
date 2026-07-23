@@ -14,6 +14,6 @@ public final class OpenMetricsHttpServerConfigurationExtension implements Config
     @NonNull
     @Override
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(OpenMetricsHttpServerConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -8,41 +8,28 @@ import org.hiero.consensus.metrics.statistics.StatsBuffered;
  */
 public class NoOpStatsBuffered implements StatsBuffered {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void reset(final double halflife) {}
+    public void reset(final double halflife) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getMean() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getMax() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getMin() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getStdDev() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

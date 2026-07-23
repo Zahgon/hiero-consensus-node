@@ -29,6 +29,7 @@ import java.util.function.Supplier;
 public class EmergencyLoggerImpl implements EmergencyLogger {
 
     private static final class InstanceHolder {
+
         /**
          * The singleton instance of the logger.
          */
@@ -121,26 +122,17 @@ public class EmergencyLoggerImpl implements EmergencyLogger {
 
     @Override
     public void logNPE(@NonNull final String nameOfNullParam) {
-        log(
-                Level.ERROR,
-                "Null parameter: " + nameOfNullParam,
-                new NullPointerException("Null parameter: " + nameOfNullParam));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull Level level, @NonNull String message, @Nullable Throwable thrown) {
-        log(logEventFactory.createLogEvent(level, EMERGENCY_LOGGER_NAME, message, thrown));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull LogEvent event) {
-        if (event == null) {
-            logNPE("event");
-            return;
-        }
-        if (isLoggable(event.level())) {
-            callGuarded(event, () -> handle(event));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -189,15 +181,10 @@ public class EmergencyLoggerImpl implements EmergencyLogger {
      * @return the result of the supplier
      */
     @Nullable
-    private <T> T callGuarded(
-            @Nullable final LogEvent fallbackLogEvent, @Nullable T fallbackValue, @NonNull final Supplier<T> supplier) {
+    private <T> T callGuarded(@Nullable final LogEvent fallbackLogEvent, @Nullable T fallbackValue, @NonNull final Supplier<T> supplier) {
         final Boolean guard = recursionGuard.get();
         if (guard != null && guard) {
-            final LogEvent logEvent = logEventFactory.createLogEvent(
-                    Level.ERROR,
-                    EMERGENCY_LOGGER_NAME,
-                    "Recursion in Emergency logger",
-                    new IllegalStateException("Recursion in Emergency logger"));
+            final LogEvent logEvent = logEventFactory.createLogEvent(Level.ERROR, EMERGENCY_LOGGER_NAME, "Recursion in Emergency logger", new IllegalStateException("Recursion in Emergency logger"));
             handle(logEvent);
             if (fallbackLogEvent != null) {
                 handle(fallbackLogEvent);
@@ -208,8 +195,7 @@ public class EmergencyLoggerImpl implements EmergencyLogger {
             try {
                 return supplier.get();
             } catch (final Throwable t) {
-                final LogEvent logEvent = logEventFactory.createLogEvent(
-                        Level.ERROR, EMERGENCY_LOGGER_NAME, "Error in Emergency logger", t);
+                final LogEvent logEvent = logEventFactory.createLogEvent(Level.ERROR, EMERGENCY_LOGGER_NAME, "Error in Emergency logger", t);
                 handle(logEvent);
                 if (fallbackLogEvent != null) {
                     handle(fallbackLogEvent);
@@ -245,7 +231,6 @@ public class EmergencyLoggerImpl implements EmergencyLogger {
         } else {
             // LET'S HOPE THAT THIS NEVER HAPPENS...
         }
-
         logEventsAddLock.lock();
         try {
             if (logEvents.remainingCapacity() == 0) {
@@ -263,32 +248,21 @@ public class EmergencyLoggerImpl implements EmergencyLogger {
      * Gets with lazy initialization the field an instance of {@link FormattedLinePrinter}
      * @return a {@link FormattedLinePrinter} instance
      */
-    private @NonNull FormattedLinePrinter getLinePrinter() {
+    @NonNull
+    private FormattedLinePrinter getLinePrinter() {
         if (linePrinter.get() == null) {
             linePrinter.compareAndSet(null, new FormattedLinePrinter(false));
         }
         return linePrinter.get();
     }
 
-    /**
-     * Returns the list of logged events and clears the list.
-     *
-     * @return the list of logged events
-     */
     @NonNull
     public List<LogEvent> publishLoggedEvents() {
-        List<LogEvent> result = List.copyOf(logEvents);
-        logEvents.clear();
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the instance of the logger.
-     *
-     * @return the instance of the logger
-     */
     @NonNull
     public static EmergencyLoggerImpl getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

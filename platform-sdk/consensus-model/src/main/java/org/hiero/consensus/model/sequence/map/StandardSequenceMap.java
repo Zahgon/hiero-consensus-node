@@ -25,11 +25,7 @@ public class StandardSequenceMap<K, V> extends AbstractSequenceMap<K, V> {
      *                                    and any value with a sequence number outside that range will be rejected.
      * @param getSequenceNumberFromKey    a method that extracts the sequence number from a key
      */
-    public StandardSequenceMap(
-            final long firstSequenceNumberInWindow,
-            final int sequenceNumberCapacity,
-            final ToLongFunction<K> getSequenceNumberFromKey) {
-
+    public StandardSequenceMap(final long firstSequenceNumberInWindow, final int sequenceNumberCapacity, final ToLongFunction<K> getSequenceNumberFromKey) {
         this(firstSequenceNumberInWindow, sequenceNumberCapacity, false, getSequenceNumberFromKey);
     }
 
@@ -47,37 +43,23 @@ public class StandardSequenceMap<K, V> extends AbstractSequenceMap<K, V> {
      *                                    current capacity.
      * @param getSequenceNumberFromKey    a method that extracts the sequence number from a key
      */
-    public StandardSequenceMap(
-            final long firstSequenceNumberInWindow,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            final ToLongFunction<K> getSequenceNumberFromKey) {
-
+    public StandardSequenceMap(final long firstSequenceNumberInWindow, final int sequenceNumberCapacity, final boolean allowExpansion, final ToLongFunction<K> getSequenceNumberFromKey) {
         super(firstSequenceNumberInWindow, sequenceNumberCapacity, allowExpansion, getSequenceNumberFromKey);
         this.firstSequenceNumberInWindow = firstSequenceNumberInWindow;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getFirstSequenceNumberInWindow() {
-        return firstSequenceNumberInWindow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void setFirstSequenceNumberInWindow(final long firstSequenceNumberInWindow) {
-        this.firstSequenceNumberInWindow = firstSequenceNumberInWindow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Map<K, V> buildDataMap() {
-        return new HashMap<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

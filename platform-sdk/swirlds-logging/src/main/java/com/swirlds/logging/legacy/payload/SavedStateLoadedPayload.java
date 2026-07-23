@@ -11,6 +11,7 @@ import java.util.Objects;
 public class SavedStateLoadedPayload extends AbstractLogPayload {
 
     private long round;
+
     private Instant consensusTimestamp;
 
     public SavedStateLoadedPayload(final long round, @NonNull final Instant consensusTimestamp) {
@@ -20,18 +21,18 @@ public class SavedStateLoadedPayload extends AbstractLogPayload {
     }
 
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRound(final long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConsensusTimestamp(final Instant consensusTimestamp) {
-        this.consensusTimestamp = consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

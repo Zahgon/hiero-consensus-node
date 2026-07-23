@@ -2,7 +2,6 @@
 package com.hedera.node.app.throttle;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.fees.congestion.CongestionMultipliers;
 import com.hedera.node.app.spi.store.ReadableStoreFactory;
 import com.hedera.node.app.workflows.TransactionInfo;
@@ -14,22 +13,20 @@ import javax.inject.Singleton;
 
 @Singleton
 public class CongestionMetrics {
+
     private final CongestionMultipliers congestionMultipliers;
+
     private final LongGauge congestionMultiplierGauge;
 
     @Inject
-    public CongestionMetrics(
-            @NonNull final Metrics metrics, @NonNull final CongestionMultipliers congestionMultipliers) {
+    public CongestionMetrics(@NonNull final Metrics metrics, @NonNull final CongestionMultipliers congestionMultipliers) {
         requireNonNull(metrics);
         this.congestionMultipliers = requireNonNull(congestionMultipliers);
-
-        final var config =
-                new LongGauge.Config("app", "congestionMultiplier").withDescription("Current congestion multiplier");
+        final var config = new LongGauge.Config("app", "congestionMultiplier").withDescription("Current congestion multiplier");
         this.congestionMultiplierGauge = metrics.getOrCreate(config);
     }
 
-    public void updateMultiplier(
-            @NonNull final TransactionInfo txnInfo, @NonNull final ReadableStoreFactory storeFactory) {
-        congestionMultiplierGauge.set(congestionMultipliers.maxCurrentMultiplier(txnInfo, storeFactory));
+    public void updateMultiplier(@NonNull final TransactionInfo txnInfo, @NonNull final ReadableStoreFactory storeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

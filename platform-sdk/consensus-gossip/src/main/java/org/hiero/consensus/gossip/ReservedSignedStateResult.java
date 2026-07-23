@@ -9,22 +9,14 @@ import org.hiero.consensus.state.signed.ReservedSignedState;
  * This is used as the resource type for the {@link org.hiero.base.concurrent.BlockingResourceProvider}
  * that manages access to reconnect states.
  */
-public record ReservedSignedStateResult(
-        @Nullable ReservedSignedState reservedSignedState,
-        @Nullable RuntimeException throwable) implements AutoCloseable {
+public record ReservedSignedStateResult(@Nullable ReservedSignedState reservedSignedState, @Nullable RuntimeException throwable) implements AutoCloseable {
+
     @Override
     public void close() {
-        if (reservedSignedState != null) {
-            reservedSignedState.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this result represents an error.
-     *
-     * @return true if this result contains an exception and no state, false otherwise
-     */
     public boolean isError() {
-        return this.reservedSignedState() == null && this.throwable() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

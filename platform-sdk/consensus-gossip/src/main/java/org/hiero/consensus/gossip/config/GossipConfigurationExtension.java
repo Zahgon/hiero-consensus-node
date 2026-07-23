@@ -11,29 +11,15 @@ import java.util.Set;
  */
 public class GossipConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(
-                GossipConfig.class,
-                GossipWiringConfig.class,
-                ProtocolConfig.class,
-                SocketConfig.class,
-                SyncConfig.class,
-                BroadcastConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<ConverterPair<?>> getConverters() {
-        return Set.of(
-                new ConverterPair<>(NetworkEndpoint.class, new NetworkEndpointConverter()),
-                new ConverterPair<>(TaskSchedulerConfiguration.class, TaskSchedulerConfiguration::parse));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

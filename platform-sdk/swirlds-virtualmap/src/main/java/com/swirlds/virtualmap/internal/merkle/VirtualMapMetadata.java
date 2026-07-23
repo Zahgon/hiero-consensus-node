@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.merkle;
 
 import static com.swirlds.virtualmap.datasource.VirtualDataSource.INVALID_PATH;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.virtualmap.VirtualMap;
 import com.swirlds.virtualmap.internal.Path;
@@ -65,111 +64,46 @@ public class VirtualMapMetadata {
         lastLeafPath = virtualMapMetadata.getLastLeafPath();
     }
 
-    /**
-     * Gets the firstLeafPath. Can be {@link Path#INVALID_PATH} if there are no leaves.
-     *
-     * @return The first leaf path.
-     */
     public long getFirstLeafPath() {
-        return firstLeafPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the first leaf path.
-     *
-     * @param path The new path. Can be {@link Path#INVALID_PATH}, or positive. Cannot be 0 or any other negative value.
-     * @throws IllegalArgumentException If the path is not valid
-     */
     public void setFirstLeafPath(final long path) {
-        if (path < 1 && path != Path.INVALID_PATH) {
-            throw new IllegalArgumentException("The path must be positive, or INVALID_PATH, but was " + path);
-        }
-        if (path > lastLeafPath) {
-            throw new IllegalArgumentException("The firstLeafPath must be less than or equal to the lastLeafPath");
-        }
-        firstLeafPath = path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the lastLeafPath. Can be {@link Path#INVALID_PATH} if there are no leaves.
-     *
-     * @return The last leaf path.
-     */
     public long getLastLeafPath() {
-        return lastLeafPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the last leaf path.
-     *
-     * @param path The new path. Can be {@link Path#INVALID_PATH}, or positive. Cannot be 0 or any other negative value.
-     * @throws IllegalArgumentException If the path is not valid
-     */
     public void setLastLeafPath(final long path) {
-        if (path < 1 && path != Path.INVALID_PATH) {
-            throw new IllegalArgumentException("The path must be positive, or INVALID_PATH, but was " + path);
-        }
-        if (path < firstLeafPath && path != Path.INVALID_PATH) {
-            throw new IllegalArgumentException("The lastLeafPath must be greater than or equal to the firstLeafPath");
-        }
-        this.lastLeafPath = path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPaths(final long firstLeafPath, final long lastLeafPath) {
-        if (lastLeafPath == firstLeafPath) {
-            if ((firstLeafPath != INVALID_PATH) && (firstLeafPath != 1)) {
-                throw new IllegalArgumentException("Invalid paths: " + firstLeafPath + "/" + lastLeafPath);
-            }
-        } else if (lastLeafPath < firstLeafPath) {
-            throw new IllegalArgumentException("The lastLeafPath must be greater than or equal to the firstLeafPath");
-        }
-        this.firstLeafPath = firstLeafPath;
-        this.lastLeafPath = lastLeafPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the size of the virtual map. The size is defined as the number of leaves in the tree.
-     * @return The size of the virtual map.
-     */
     public long getSize() {
-        if (firstLeafPath == -1) {
-            return 0;
-        }
-
-        return lastLeafPath - firstLeafPath + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public VirtualMapMetadata copy() {
-        return new VirtualMapMetadata(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .append("firstLeafPath", firstLeafPath)
-                .append("lastLeafPath", lastLeafPath)
-                .append("size", getSize())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        VirtualMapMetadata that = (VirtualMapMetadata) o;
-        return firstLeafPath == that.firstLeafPath && lastLeafPath == that.lastLeafPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(firstLeafPath, lastLeafPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

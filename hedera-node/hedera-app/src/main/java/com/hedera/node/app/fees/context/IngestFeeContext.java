@@ -2,7 +2,6 @@
 package com.hedera.node.app.fees.context;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -33,17 +32,29 @@ import java.time.Instant;
  * {@link DispatchHandleContext}, which also implements{@link FeeContext}
  */
 public class IngestFeeContext implements FeeContext {
+
     private final Instant consensusTime;
+
     private final TransactionInfo txInfo;
+
     private final Key payerKey;
+
     private final AccountID payerId;
+
     private final FeeManager feeManager;
+
     private final ReadableStoreFactory storeFactory;
+
     private final Configuration configuration;
+
     private final Authorizer authorizer;
+
     private final int numSignatures;
+
     private final TransactionDispatcher transactionDispatcher;
+
     private final HederaFunctionality function;
+
     private final SynchronizedThrottleAccumulator frontendThrottle;
 
     /**
@@ -59,18 +70,7 @@ public class IngestFeeContext implements FeeContext {
      * @param transactionDispatcher the {@link TransactionDispatcher} to dispatch child transactions
      * @param frontendThrottle the {@link SynchronizedThrottleAccumulator} to get high volume throttle utilization
      */
-    public IngestFeeContext(
-            @NonNull final Instant consensusTime,
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final Key payerKey,
-            @NonNull final AccountID payerId,
-            @NonNull final FeeManager feeManager,
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final Configuration configuration,
-            @NonNull final Authorizer authorizer,
-            final int numSignatures,
-            final TransactionDispatcher transactionDispatcher,
-            final SynchronizedThrottleAccumulator frontendThrottle) {
+    public IngestFeeContext(@NonNull final Instant consensusTime, @NonNull final TransactionInfo txInfo, @NonNull final Key payerKey, @NonNull final AccountID payerId, @NonNull final FeeManager feeManager, @NonNull final ReadableStoreFactory storeFactory, @NonNull final Configuration configuration, @NonNull final Authorizer authorizer, final int numSignatures, final TransactionDispatcher transactionDispatcher, final SynchronizedThrottleAccumulator frontendThrottle) {
         this.consensusTime = consensusTime;
         this.txInfo = txInfo;
         this.payerKey = payerKey;
@@ -86,14 +86,15 @@ public class IngestFeeContext implements FeeContext {
     }
 
     @Override
-    public @NonNull AccountID payer() {
-        return payerId;
+    @NonNull
+    public AccountID payer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public TransactionBody body() {
-        return txInfo.txBody();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -101,102 +102,76 @@ public class IngestFeeContext implements FeeContext {
         // For mono-service compatibility, we treat the sig map size as the number of verifications
         final var numVerifications = txInfo.signatureMap().sigPair().size();
         final var signatureMapSize = SignatureMap.PROTOBUF.measureRecord(txInfo.signatureMap());
-        return feeManager.createFeeCalculator(
-                txInfo.txBody(),
-                payerKey,
-                txInfo.functionality(),
-                numVerifications,
-                signatureMapSize,
-                consensusTime,
-                subType,
-                false,
-                storeFactory);
+        return feeManager.createFeeCalculator(txInfo.txBody(), payerKey, txInfo.functionality(), numVerifications, signatureMapSize, consensusTime, subType, false, storeFactory);
     }
 
     @NonNull
     @Override
     public FeeCalculatorFactory feeCalculatorFactory() {
-        return this::createFeeCalculator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SimpleFeeCalculator getSimpleFeeCalculator() {
-        return feeManager.getSimpleFeeCalculator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ReadableStoreFactory readableStoreFactory() {
-        return storeFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T> T readableStore(@NonNull Class<T> storeInterface) {
-        return storeFactory.readableStore(storeInterface);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Configuration configuration() {
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Authorizer authorizer() {
-        return authorizer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnSignatures() {
-        return numSignatures;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnBytes() {
-        // serialized signed transaction is null for system transaction dispatches
-        return (int)
-                (txInfo.serializedSignedTx() != null
-                        ? txInfo.serializedSignedTx().length()
-                        : 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees dispatchComputeFees(
-            @NonNull final TransactionBody childTxBody, @NonNull final AccountID syntheticPayerId) {
-        return transactionDispatcher.dispatchComputeFees(new ChildFeeContext(
-                feeManager,
-                this,
-                childTxBody,
-                syntheticPayerId,
-                true,
-                authorizer,
-                storeFactory,
-                consensusTime,
-                null, // This is only used when dispatching synthetic transactions,
-                // so no signatures to verify
-                numSignatures,
-                function));
+    public Fees dispatchComputeFees(@NonNull final TransactionBody childTxBody, @NonNull final AccountID syntheticPayerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ExchangeRate activeRate() {
-        return feeManager.getExchangeRateManager().activeRate(consensusTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getGasPriceInTinycents() {
-        return feeManager.getGasPriceInTinyCents(consensusTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HederaFunctionality functionality() {
-        return function;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getHighVolumeThrottleUtilization(@NonNull HederaFunctionality functionality) {
-        return frontendThrottle.getHighVolumeThrottleUtilization(functionality);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

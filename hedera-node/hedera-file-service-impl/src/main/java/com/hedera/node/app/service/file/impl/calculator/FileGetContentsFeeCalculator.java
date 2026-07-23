@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.file.impl.calculator;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.service.file.ReadableFileStore;
@@ -15,27 +14,14 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 
 public class FileGetContentsFeeCalculator implements QueryFeeCalculator {
+
     @Override
-    public void accumulateNodePayment(
-            @NonNull Query query,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule) {
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.FILE_GET_CONTENTS);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        if (simpleFeeContext.queryContext() != null) {
-            final var fileStore = simpleFeeContext.queryContext().createStore(ReadableFileStore.class);
-            final var op = query.fileGetContentsOrThrow();
-            final var file = fileStore.getFileLeaf(op.fileIDOrThrow());
-            if (file != null) {
-                final var fileContents = file.contents();
-                addExtraFee(feeResult, serviceDef, Extra.PROCESSING_BYTES, feeSchedule, fileContents.length());
-            }
-        }
+    public void accumulateNodePayment(@NonNull Query query, @NonNull SimpleFeeContext simpleFeeContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Query.QueryOneOfType getQueryType() {
-        return Query.QueryOneOfType.FILE_GET_CONTENTS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

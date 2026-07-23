@@ -6,8 +6,11 @@ import com.hedera.hapi.node.base.Duration;
 import java.util.Objects;
 
 public class TokenExpiryWrapper {
+
     private final long second;
+
     private AccountID autoRenewAccount;
+
     private Duration autoRenewPeriod;
 
     public TokenExpiryWrapper(final long second, final AccountID autoRenewAccount, final Duration autoRenewPeriod) {
@@ -17,45 +20,33 @@ public class TokenExpiryWrapper {
     }
 
     public long second() {
-        return second;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AccountID autoRenewAccount() {
-        return autoRenewAccount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAutoRenewAccount(final AccountID autoRenewAccount) {
-        this.autoRenewAccount = autoRenewAccount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Duration autoRenewPeriod() {
-        return autoRenewPeriod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        TokenExpiryWrapper that = (TokenExpiryWrapper) o;
-        return second == that.second
-                && autoRenewPeriod == that.autoRenewPeriod
-                && Objects.equals(autoRenewAccount, that.autoRenewAccount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(second, autoRenewAccount, autoRenewPeriod);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "TokenExpiryWrapper{"
-                + "second="
-                + second
-                + ", autoRenewAccount="
-                + autoRenewAccount
-                + ", autoRenewPeriod="
-                + autoRenewPeriod
-                + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

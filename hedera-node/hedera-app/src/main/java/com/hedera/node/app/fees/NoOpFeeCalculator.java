@@ -19,69 +19,69 @@ public class NoOpFeeCalculator implements FeeCalculator {
     @NonNull
     @Override
     public FeeCalculator withResourceUsagePercent(double percent) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addBytesPerTransaction(long bytes) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addStorageBytesSeconds(long seconds) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addNetworkRamByteSeconds(long amount) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addRamByteSeconds(long amount) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public FeeCalculator addVerificationsPerTransaction(long amount) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addGas(final long amount) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public FeeCalculator resetUsage() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public FeeSchedule getSimpleFeesSchedule() {
-        return FeeSchedule.DEFAULT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees legacyCalculate(@NonNull Function<SigValueObj, FeeData> callback) {
-        return Fees.FREE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculate() {
-        return Fees.FREE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCongestionMultiplier() {
-        return 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -15,13 +15,12 @@ public class ValidationException extends RuntimeException {
         this.validatorName = validatorName;
     }
 
-    public ValidationException(
-            @NonNull final String validatorName, @NonNull final String message, @NonNull final Throwable cause) {
+    public ValidationException(@NonNull final String validatorName, @NonNull final String message, @NonNull final Throwable cause) {
         super(String.format("[%s] Validation failed at: %s", validatorName, message), cause);
         this.validatorName = validatorName;
     }
 
     public String getValidatorName() {
-        return validatorName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

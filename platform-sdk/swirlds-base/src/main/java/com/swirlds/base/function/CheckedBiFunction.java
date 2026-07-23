@@ -28,20 +28,8 @@ public interface CheckedBiFunction<T, U, R, E extends Exception> {
     @Nullable
     R apply(@Nullable T value1, @Nullable U value2) throws E;
 
-    /**
-     * Convert a {@link BiFunction} to a {@link CheckedBiFunction}.
-     *
-     * @param function the function
-     * @param <T>      the type of the first arg accepted by the function
-     * @param <U>      the type of the second arg accepted by the function
-     * @param <R>      the return type of the function
-     * @param <E>      the type thrown by the function
-     * @return the {@link CheckedBiFunction}
-     */
     @NonNull
-    static <T, U, R, E extends Exception> CheckedBiFunction<T, U, R, E> of(
-            @NonNull final BiFunction<T, U, R> function) {
-        Objects.requireNonNull(function, "function must not be null");
-        return function::apply;
+    static <T, U, R, E extends Exception> CheckedBiFunction<T, U, R, E> of(@NonNull final BiFunction<T, U, R> function) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

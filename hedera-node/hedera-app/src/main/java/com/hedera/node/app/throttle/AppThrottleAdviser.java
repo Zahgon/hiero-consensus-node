@@ -2,7 +2,6 @@
 package com.hedera.node.app.throttle;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.node.app.spi.throttle.ThrottleAdviser;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -14,33 +13,31 @@ import java.time.Instant;
 public class AppThrottleAdviser implements ThrottleAdviser {
 
     private final NetworkUtilizationManager networkUtilizationManager;
+
     private final Instant consensusNow;
 
-    public AppThrottleAdviser(
-            @NonNull final NetworkUtilizationManager networkUtilizationManager, @NonNull final Instant consensusNow) {
+    public AppThrottleAdviser(@NonNull final NetworkUtilizationManager networkUtilizationManager, @NonNull final Instant consensusNow) {
         this.networkUtilizationManager = requireNonNull(networkUtilizationManager);
         this.consensusNow = requireNonNull(consensusNow);
     }
 
     @Override
     public boolean shouldThrottleNOfUnscaled(int n, @NonNull final HederaFunctionality function) {
-        requireNonNull(function);
-        return networkUtilizationManager.shouldThrottleNOfUnscaled(n, function, consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long availableOpsDurationCapacity() {
-        return networkUtilizationManager.availableOpsDurationCapacity(consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void consumeOpsDurationThrottleCapacity(final long opsDurationUnitsToConsume) {
-        networkUtilizationManager.consumeOpsDurationThrottleCapacity(opsDurationUnitsToConsume, consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int highVolumeThrottleUtilization(@NonNull final HederaFunctionality function) {
-        requireNonNull(function);
-        return networkUtilizationManager.highVolumeThrottleUtilization(function, consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

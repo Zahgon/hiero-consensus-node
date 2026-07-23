@@ -2,7 +2,6 @@
 package com.hedera.node.app.util;
 
 import static com.hedera.pbj.runtime.ProtoParserTools.TAG_FIELD_OFFSET;
-
 import com.hedera.hapi.node.base.schema.QueryHeaderSchema;
 import com.hedera.hapi.node.transaction.Query.QueryOneOfType;
 import com.hedera.hapi.node.transaction.schema.TransactionGetReceiptQuerySchema;
@@ -22,24 +21,18 @@ import java.util.stream.Stream;
 
 public class ProtobufUtils {
 
-    private ProtobufUtils() {}
+    private ProtobufUtils() {
+    }
 
-    private static final Set<Integer> QUERY_FIELDS = Stream.of(QueryOneOfType.values())
-            .map(QueryOneOfType::protoOrdinal)
-            .collect(Collectors.toUnmodifiableSet());
+    private static final Set<Integer> QUERY_FIELDS = Stream.of(QueryOneOfType.values()).map(QueryOneOfType::protoOrdinal).collect(Collectors.toUnmodifiableSet());
 
     @NonNull
     public static Bytes extractPaymentBytes(@NonNull final Bytes serializedQuery) throws IOException, ParseException {
-        final var queryBody = extractQuery(serializedQuery.toReadableSequentialData());
-        final var queryHeader =
-                extractFieldBytes(queryBody.toReadableSequentialData(), TransactionGetReceiptQuerySchema.HEADER);
-        return extractFieldBytes(queryHeader.toReadableSequentialData(), QueryHeaderSchema.PAYMENT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private static Bytes extractFieldBytes(
-            @NonNull final ReadableSequentialData input, @NonNull final FieldDefinition field)
-            throws IOException, ParseException {
+    private static Bytes extractFieldBytes(@NonNull final ReadableSequentialData input, @NonNull final FieldDefinition field) throws IOException, ParseException {
         if (field.repeated()) {
             throw new IllegalArgumentException("Cannot extract field bytes for a repeated field: " + field);
         }

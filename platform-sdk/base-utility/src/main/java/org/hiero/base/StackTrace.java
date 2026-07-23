@@ -6,35 +6,16 @@ package org.hiero.base;
  */
 public record StackTrace(StackTraceElement[] frames) {
 
-    /**
-     * Convenience method for getting a stack trace of the current thread.
-     *
-     * @return a stack grace
-     */
     public static StackTrace getStackTrace() {
-        return new StackTrace(ignoreFrames(Thread.currentThread().getStackTrace(), 2));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method for getting the stack trace of a thread.
-     *
-     * @param thread
-     * 		the target thread
-     * @return a stack trace
-     */
     public static StackTrace getStackTrace(final Thread thread) {
-        return new StackTrace(thread.getStackTrace());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extract a stack trace from a throwable
-     *
-     * @param t
-     * 		a throwable
-     * @return a stack trace
-     */
     public static StackTrace getStackTrace(final Throwable t) {
-        return new StackTrace(t.getStackTrace());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -55,26 +36,8 @@ public record StackTrace(StackTraceElement[] frames) {
         return reducedFrames;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        for (final StackTraceElement element : frames) {
-            if (element != frames[0]) {
-                sb.append("\tat ");
-            }
-            sb.append(element.getClassName())
-                    .append(".")
-                    .append(element.getMethodName())
-                    .append("(")
-                    .append(element.getFileName())
-                    .append(":")
-                    .append(element.getLineNumber())
-                    .append(")")
-                    .append("\n");
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

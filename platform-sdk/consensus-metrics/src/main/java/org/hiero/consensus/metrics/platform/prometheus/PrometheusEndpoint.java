@@ -7,7 +7,6 @@ import static org.hiero.consensus.metrics.platform.DefaultPlatformMetrics.EXCEPT
 import static org.hiero.consensus.metrics.platform.DefaultPlatformMetrics.calculateMetricKey;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.GLOBAL;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.PLATFORM;
-
 import com.sun.net.httpserver.HttpServer;
 import com.swirlds.base.utility.AutoCloseableNonThrowing;
 import com.swirlds.metrics.api.Counter;
@@ -40,25 +39,33 @@ public class PrometheusEndpoint implements AutoCloseableNonThrowing {
 
     private static final Logger logger = LogManager.getLogger(PrometheusEndpoint.class);
 
-    /** Prometheus-label to differentiate between nodes */
+    /**
+     * Prometheus-label to differentiate between nodes
+     */
     public static final String NODE_LABEL = "node";
-    /** Prometheus-label to differentiate between value-types (mean, min, max, stddev) */
+
+    /**
+     * Prometheus-label to differentiate between value-types (mean, min, max, stddev)
+     */
     public static final String TYPE_LABEL = "type";
 
-    private static final String TIME_METRIC_KEY =
-            DefaultPlatformMetrics.calculateMetricKey(Metrics.INFO_CATEGORY, "time");
+    private static final String TIME_METRIC_KEY = DefaultPlatformMetrics.calculateMetricKey(Metrics.INFO_CATEGORY, "time");
 
-    /** Scope of a metric */
+    /**
+     * Scope of a metric
+     */
     public enum AdapterType {
-        GLOBAL,
-        PLATFORM
+
+        GLOBAL, PLATFORM
     }
 
     private final CollectorRegistry registry;
+
     private final Map<String, MetricAdapter> adapters = new ConcurrentHashMap<>();
+
     private final HTTPServer httpServer;
-    private final ThresholdLimitingHandler<Throwable> exceptionRateLimiter =
-            new ThresholdLimitingHandler<>(EXCEPTION_RATE_THRESHOLD);
+
+    private final ThresholdLimitingHandler<Throwable> exceptionRateLimiter = new ThresholdLimitingHandler<>(EXCEPTION_RATE_THRESHOLD);
 
     /**
      * Constructor of the {@code PrometheusEndpoint}
@@ -81,76 +88,16 @@ public class PrometheusEndpoint implements AutoCloseableNonThrowing {
     public PrometheusEndpoint(final HttpServer httpServer, final CollectorRegistry registry) throws IOException {
         Objects.requireNonNull(httpServer, "httpServer must not be null");
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
-
-        logger.info(
-                STARTUP.getMarker(),
-                "PrometheusEndpoint: Starting server listing on port: {}",
-                httpServer.getAddress().getPort());
-
-        this.httpServer = new HTTPServer.Builder()
-                .withHttpServer(httpServer)
-                .withRegistry(registry)
-                .build();
+        logger.info(STARTUP.getMarker(), "PrometheusEndpoint: Starting server listing on port: {}", httpServer.getAddress().getPort());
+        this.httpServer = new HTTPServer.Builder().withHttpServer(httpServer).withRegistry(registry).build();
     }
 
-    /**
-     * This method handles the addition and removal of {@link Metric}s. It should only be called by
-     * the NotificationEngine.
-     *
-     * @param notification
-     * 		the {@link MetricsEvent}
-     * @throws NullPointerException in case {@code notification} parameter is {@code null}
-     */
     public void handleMetricsChange(final MetricsEvent notification) {
-        Objects.requireNonNull(notification, "notification must not be null");
-
-        final Metric metric = notification.metric();
-        final String metricKey = calculateMetricKey(metric);
-        if (TIME_METRIC_KEY.equals(metricKey)) {
-            // filter out the time metric, because Prometheus has its own mechanism to store the timestamp,
-            // and it cannot handle often changing String-values
-            return;
-        }
-
-        if (notification.type() == MetricsEvent.Type.ADDED) {
-            adapters.computeIfAbsent(metricKey, key -> doCreate(notification.nodeId(), metric))
-                    .incAndGetReferenceCount();
-        } else {
-            final MetricAdapter adapter = adapters.get(metricKey);
-            if (adapter != null && adapter.decAndGetReferenceCount() == 0) {
-                adapter.unregister(registry);
-                adapters.remove(metricKey);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method handles new snapshots. It should only be called by
-     * the NotificationEngine.
-     *
-     * @param notification
-     * 		the {@link SnapshotEvent}
-     */
     public void handleSnapshots(final SnapshotEvent notification) {
-        Objects.requireNonNull(notification, "notification must not be null");
-
-        for (final Snapshot snapshot : notification.snapshots()) {
-            final String metricKey = calculateMetricKey(snapshot.metric());
-            final MetricAdapter adapter = adapters.get(metricKey);
-            if (adapter != null) {
-                try {
-                    adapter.update(snapshot, notification.nodeId());
-                } catch (RuntimeException ex) {
-                    exceptionRateLimiter.handle(
-                            ex,
-                            error -> logger.error(
-                                    EXCEPTION.getMarker(),
-                                    "Exception while trying to update Prometheus endpoint with snapshot {}",
-                                    snapshot,
-                                    ex));
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("removal")
@@ -160,24 +107,22 @@ public class PrometheusEndpoint implements AutoCloseableNonThrowing {
             return new CounterAdapter(registry, metric, adapterType);
         } else if (metric instanceof RunningAverageMetric || metric instanceof SpeedometerMetric) {
             return new DistributionAdapter(registry, metric, adapterType);
-        } else if (metric instanceof IntegerPairAccumulator<?>
-                || metric instanceof FunctionGauge<?>
-                || metric instanceof StatEntry) {
-            return switch (metric.getDataType()) {
-                case STRING -> new StringAdapter(registry, metric, adapterType);
-                case BOOLEAN -> new BooleanAdapter(registry, metric, adapterType);
-                default -> new NumberAdapter(registry, metric, adapterType);
+        } else if (metric instanceof IntegerPairAccumulator<?> || metric instanceof FunctionGauge<?> || metric instanceof StatEntry) {
+            return switch(metric.getDataType()) {
+                case STRING ->
+                    new StringAdapter(registry, metric, adapterType);
+                case BOOLEAN ->
+                    new BooleanAdapter(registry, metric, adapterType);
+                default ->
+                    new NumberAdapter(registry, metric, adapterType);
             };
         } else {
             return new NumberAdapter(registry, metric, adapterType);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        httpServer.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

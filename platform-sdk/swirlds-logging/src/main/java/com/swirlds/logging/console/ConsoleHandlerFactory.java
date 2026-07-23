@@ -20,23 +20,15 @@ public class ConsoleHandlerFactory implements LogHandlerFactory {
 
     public static final String CONSOLE_HANDLER_TYPE = "console";
 
-    /**
-     * Creates a new {@link ConsoleHandler} instance with the specified {@link Configuration}.
-     *
-     * @param handlerName   The name of the handler instance.
-     * @param configuration The configuration for the new handler instance.
-     * @return A new {@link ConsoleHandler} instance.
-     * @throws NullPointerException if the provided {@code configuration} is {@code null}.
-     */
     @Override
     @NonNull
     public LogHandler create(@NonNull final String handlerName, @NonNull final Configuration configuration) {
-        return new ConsoleHandler(handlerName, configuration, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public String getTypeName() {
-        return CONSOLE_HANDLER_TYPE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

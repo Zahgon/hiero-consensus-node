@@ -3,7 +3,6 @@ package org.hiero.consensus.platformstate;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.PbjConverters.fromPbjTimestamp;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
 import com.hedera.hapi.platform.state.PlatformState;
@@ -33,110 +32,64 @@ public class ReadablePlatformStateStore implements PlatformStateAccessor {
         this.state = requireNonNull(readableStates).getSingleton(V0540PlatformStateSchema.PLATFORM_STATE_STATE_ID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public SemanticVersion getCreationSoftwareVersion() {
-        return stateOrThrow().creationSoftwareVersionOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getRound() {
-        final var consensusSnapshot = stateOrThrow().consensusSnapshot();
-        if (consensusSnapshot == null) {
-            return GENESIS_ROUND;
-        } else {
-            return consensusSnapshot.round();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public Hash getLegacyRunningEventHash() {
-        final var hash = stateOrThrow().legacyRunningEventHash();
-        return hash.length() == 0 ? null : new Hash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public Instant getConsensusTimestamp() {
-        final var consensusSnapshot = stateOrThrow().consensusSnapshot();
-        if (consensusSnapshot == null) {
-            return null;
-        }
-        return fromPbjTimestamp(consensusSnapshot.consensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getAncientThreshold() {
-        final var consensusSnapshot = stateOrThrow().consensusSnapshot();
-        requireNonNull(consensusSnapshot, "No minimum judge info found in state for round, snapshot is null");
-        final var minimumJudgeInfos = consensusSnapshot.minimumJudgeInfoList();
-        if (minimumJudgeInfos.isEmpty()) {
-            if (consensusSnapshot.round() == GENESIS_ROUND) {
-                return ConsensusConstants.ROUND_FIRST;
-            }
-            throw new IllegalStateException(
-                    "No minimum judge info found in state for round " + consensusSnapshot.round() + ", list is empty");
-        }
-        return minimumJudgeInfos.getFirst().minimumJudgeBirthRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getRoundsNonAncient() {
-        return stateOrThrow().roundsNonAncient();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public ConsensusSnapshot getSnapshot() {
-        return stateOrThrow().consensusSnapshot();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Instant getFreezeTime() {
-        return fromPbjTimestamp(stateOrThrow().freezeTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Instant getLastFrozenTime() {
-        return fromPbjTimestamp(stateOrThrow().lastFrozenTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLatestFreezeRound() {
-        return stateOrThrow().latestFreezeRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull PlatformState stateOrThrow() {
+    @NonNull
+    private PlatformState stateOrThrow() {
         return requireNonNull(state.get());
     }
 }

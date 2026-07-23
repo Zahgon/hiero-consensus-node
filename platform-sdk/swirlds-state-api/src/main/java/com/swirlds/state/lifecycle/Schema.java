@@ -21,7 +21,10 @@ import java.util.Set;
  * @param <V> - version type
  */
 public abstract class Schema<V> implements Comparable<Schema<V>> {
-    /** The version of this schema */
+
+    /**
+     * The version of this schema
+     */
     private final V version;
 
     private final Comparator<V> versionComparator;
@@ -36,106 +39,48 @@ public abstract class Schema<V> implements Comparable<Schema<V>> {
         this.versionComparator = Objects.requireNonNull(versionComparator);
     }
 
-    /**
-     * Gets the version of this {@link Schema}
-     *
-     * @return The version
-     */
     @NonNull
     public V getVersion() {
-        return version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets a {@link Set} of state definitions for states to create in this schema. For example,
-     * perhaps in this version of the schema, you need to create a new state FOO. The set will have
-     * a {@link StateDefinition} specifying the metadata for that state.
-     *
-     * <p>If a state is defined in this set that already exists, it will be redefined based on the
-     * returned values. This can be used if a state exists but needs to use a new {@link Codec}, for
-     * example.
-     *
-     * @return A map of all states to be created. Possibly empty.
-     */
     @NonNull
     @SuppressWarnings("rawtypes")
     public Set<StateDefinition> statesToCreate() {
-        return Collections.emptySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A variant of {@link #statesToCreate()} that allows for the {@link Configuration} to be
-     * consulted when determining which states to create. This is useful if the schema needs to
-     * create different states based on the configuration.
-     *
-     * @param configuration The configuration to consult
-     * @return A map of all states to be created. Possibly empty.
-     */
     @NonNull
     @SuppressWarnings("rawtypes")
     public Set<StateDefinition> statesToCreate(@NonNull final Configuration configuration) {
-        return statesToCreate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called after all new states have been created (as per {@link #statesToCreate()}), this method
-     * is used to perform all <b>synchronous</b> migrations of state. Only called at network genesis
-     * or when restarting from a state whose version is strictly earlier than this schema's. The
-     * {@link MigrationContext} will contain the {@link ReadableStates} from the saved state; or
-     * there was no previous version, a non-null empty {@link ReadableStates}.
-     *
-     * @param ctx {@link MigrationContext} for this schema migration
-     */
     public void migrate(@NonNull final MigrationContext<V> ctx) {
-        Objects.requireNonNull(ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The {@link Set} of state IDs of all states that should be removed <b>AFTER</b> {@link
-     * #migrate(MigrationContext)}.
-     *
-     * @return the set of states to remove
-     */
     @NonNull
     public Set<Integer> statesToRemove() {
-        return Collections.emptySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called on this schema if and only if it is the most recent schema that is not newer
-     * than the version of software in use when the node is restarted. A service might override
-     * this if it uses views of a state that need to be rebuilt on restart. This is not common
-     * but is provided for completeness.
-     *
-     * @param ctx {@link MigrationContext} for this schema restart operation
-     */
     public void restart(@NonNull final MigrationContext<V> ctx) {
-        Objects.requireNonNull(ctx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public int compareTo(Schema<V> o) {
-        return versionComparator.compare(version, o.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (!(o instanceof Schema<?> other)) {
-            return false;
-        }
-
-        return version.equals(other.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public int hashCode() {
-        return version.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

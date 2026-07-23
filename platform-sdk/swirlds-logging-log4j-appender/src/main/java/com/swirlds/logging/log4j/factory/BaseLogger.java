@@ -49,350 +49,141 @@ public class BaseLogger extends AbstractLogger {
      * @param logEventConsumer the log event consumer
      * @param logEventFactory the log event factory
      */
-    public BaseLogger(
-            @Nullable final String name,
-            @NonNull final LogEventConsumer logEventConsumer,
-            @NonNull final LogEventFactory logEventFactory) {
+    public BaseLogger(@Nullable final String name, @NonNull final LogEventConsumer logEventConsumer, @NonNull final LogEventFactory logEventFactory) {
         super(name);
         this.logEventConsumer = Objects.requireNonNull(logEventConsumer, "logEventConsumer is required");
         this.logEventFactory = Objects.requireNonNull(logEventFactory, "logEventFactory is required");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Level getLevel() {
-        if (logEventConsumer.isEnabled(getName(), com.swirlds.logging.api.Level.TRACE, null)) {
-            return Level.TRACE;
-        }
-        if (logEventConsumer.isEnabled(getName(), com.swirlds.logging.api.Level.DEBUG, null)) {
-            return Level.DEBUG;
-        }
-        if (logEventConsumer.isEnabled(getName(), com.swirlds.logging.api.Level.INFO, null)) {
-            return Level.INFO;
-        }
-        if (logEventConsumer.isEnabled(getName(), com.swirlds.logging.api.Level.WARN, null)) {
-            return Level.WARN;
-        }
-        if (logEventConsumer.isEnabled(getName(), com.swirlds.logging.api.Level.ERROR, null)) {
-            return Level.ERROR;
-        }
-
-        return Level.OFF;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final Message data,
-            @Nullable final Throwable t) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final Message data, @Nullable final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final CharSequence data,
-            @Nullable final Throwable t) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final CharSequence data, @Nullable final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final Object data,
-            @Nullable final Throwable t) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final Object data, @Nullable final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String data) {
-        return isEnabledFor(level, marker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String data,
-            @Nullable final Object... p1) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String data, @Nullable final Object... p1) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4,
-            @Nullable final Object p5) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4, @Nullable final Object p5) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4,
-            @Nullable final Object p5,
-            @Nullable final Object p6) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4, @Nullable final Object p5, @Nullable final Object p6) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4,
-            @Nullable final Object p5,
-            @Nullable final Object p6,
-            @Nullable final Object p7) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4, @Nullable final Object p5, @Nullable final Object p6, @Nullable final Object p7) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4,
-            @Nullable final Object p5,
-            @Nullable final Object p6,
-            @Nullable final Object p7,
-            @Nullable final Object p8) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4, @Nullable final Object p5, @Nullable final Object p6, @Nullable final Object p7, @Nullable final Object p8) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level,
-            @Nullable final Marker marker,
-            @Nullable final String message,
-            @Nullable final Object p0,
-            @Nullable final Object p1,
-            @Nullable final Object p2,
-            @Nullable final Object p3,
-            @Nullable final Object p4,
-            @Nullable final Object p5,
-            @Nullable final Object p6,
-            @Nullable final Object p7,
-            @Nullable final Object p8,
-            @Nullable final Object p9) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, @Nullable final String message, @Nullable final Object p0, @Nullable final Object p1, @Nullable final Object p2, @Nullable final Object p3, @Nullable final Object p4, @Nullable final Object p5, @Nullable final Object p6, @Nullable final Object p7, @Nullable final Object p8, @Nullable final Object p9) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean isEnabled(
-            @NonNull final Level level, @Nullable final Marker marker, final String data, final Throwable t) {
-        return isEnabledFor(level, marker);
+    public boolean isEnabled(@NonNull final Level level, @Nullable final Marker marker, final String data, final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void logMessage(
-            final String fqcn,
-            final Level level,
-            @Nullable final Marker marker,
-            final Message message,
-            final Throwable t) {
-        final com.swirlds.logging.api.Marker baseMarker = getMarker(marker);
-        final Log4JMessage log4JMessage = new Log4JMessage(message);
-
-        final LogEvent event = logEventFactory.createLogEvent(
-                convertLevel(level), getName(), log4JMessage, t, baseMarker, ThreadContext.getImmutableContext());
-        logEventConsumer.accept(event);
+    public void logMessage(final String fqcn, final Level level, @Nullable final Marker marker, final Message message, final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder always() {
-        return atLevel(Level.OFF);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atTrace() {
-        return atLevel(Level.TRACE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atDebug() {
-        return atLevel(Level.DEBUG);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atInfo() {
-        return atLevel(Level.INFO);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atWarn() {
-        return atLevel(Level.WARN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atError() {
-        return atLevel(Level.ERROR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atFatal() {
-        return atLevel(Level.TRACE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LogBuilder atLevel(final Level level) {
-        return super.atLevel(level);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -439,22 +230,8 @@ public class BaseLogger extends AbstractLogger {
         return new com.swirlds.logging.api.Marker(marker.getName(), null);
     }
 
-    /**
-     * Converts the log4j level to the base logging level.
-     *
-     * @param level the log4j level
-     *
-     * @return the base logging level
-     */
     @NonNull
     public static com.swirlds.logging.api.Level convertLevel(@NonNull final Level level) {
-        Objects.requireNonNull(level, "level is required");
-        return switch (level.getStandardLevel()) {
-            case DEBUG -> com.swirlds.logging.api.Level.DEBUG;
-            case TRACE -> com.swirlds.logging.api.Level.TRACE;
-            case WARN -> com.swirlds.logging.api.Level.WARN;
-            case ERROR -> com.swirlds.logging.api.Level.ERROR;
-            default -> com.swirlds.logging.api.Level.INFO;
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

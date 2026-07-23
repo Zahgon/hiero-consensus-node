@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  * @param <T>
  * 		the type of the element in the queue
  */
-@SuppressWarnings({"NullableProblems", "SuspiciousToArrayCall"})
+@SuppressWarnings({ "NullableProblems", "SuspiciousToArrayCall" })
 public abstract class AbstractBlockingQueue<T> implements BlockingQueue<T> {
 
     private final BlockingQueue<T> queue;
@@ -21,203 +21,128 @@ public abstract class AbstractBlockingQueue<T> implements BlockingQueue<T> {
         this.queue = queue;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean add(final T t) {
-        return queue.add(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean offer(final T t) {
-        return queue.offer(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T remove() {
-        return queue.remove();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T poll() {
-        return queue.poll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T element() {
-        return queue.element();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T peek() {
-        return queue.peek();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void put(final T t) throws InterruptedException {
-        queue.put(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean offer(final T t, final long timeout, final TimeUnit unit) throws InterruptedException {
-        return queue.offer(t, timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T take() throws InterruptedException {
-        return queue.take();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T poll(final long timeout, final TimeUnit unit) throws InterruptedException {
-        return queue.poll(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int remainingCapacity() {
-        return queue.remainingCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean remove(final Object o) {
-        return queue.remove(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean containsAll(final Collection<?> c) {
-        return queue.containsAll(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean addAll(final Collection<? extends T> c) {
-        return queue.addAll(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean removeAll(final Collection<?> c) {
-        return queue.removeAll(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean retainAll(final Collection<?> c) {
-        return queue.retainAll(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        queue.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int size() {
-        return queue.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEmpty() {
-        return queue.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean contains(final Object o) {
-        return queue.contains(o);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterator<T> iterator() {
-        return queue.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object[] toArray() {
-        return queue.toArray();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T1> T1[] toArray(final T1[] a) {
-        return queue.toArray(a);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int drainTo(final Collection<? super T> c) {
-        return queue.drainTo(c);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int drainTo(final Collection<? super T> c, final int maxElements) {
-        return queue.drainTo(c, maxElements);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -9,12 +9,21 @@ import org.hyperledger.besu.evm.tracing.OperationTracer;
 
 // spotless:off
 public class PublicMessageCallProcessor extends MessageCallProcessor implements PublicMessageProcessor {
+
     public PublicMessageCallProcessor(HEVM evm, PrecompileContractRegistry precompiles) {
         super(evm, precompiles);
     }
 
-    public void start      (MessageFrame f, OperationTracer t) { super.start      (f, t); }
-    public void codeSuccess(MessageFrame f, OperationTracer t) { super.codeSuccess(f, t); }
-    public void revert     (MessageFrame f                   ) { super.revert     (f   ); }
+    public void start(MessageFrame f, OperationTracer t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void codeSuccess(MessageFrame f, OperationTracer t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void revert(MessageFrame f) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
 // spotless:on

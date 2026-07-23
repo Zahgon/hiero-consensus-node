@@ -5,7 +5,6 @@ import static com.hedera.node.app.blocks.BlockHashSigner.Request.SUCCINCT_SIGNAT
 import static com.hedera.node.app.hapi.utils.CommonUtils.noThrowSha384HashOf;
 import static com.hedera.node.config.types.StreamMode.RECORDS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.blocks.BlockHashSigner;
 import com.hedera.node.app.hints.HintsService;
 import com.hedera.node.app.hints.impl.HintsContext;
@@ -52,6 +51,7 @@ import org.apache.logging.log4j.Logger;
  * to prove chain of trust over.
  */
 public class TssBlockHashSigner implements BlockHashSigner {
+
     private static final Logger log = LogManager.getLogger(TssBlockHashSigner.class);
 
     public static final String SIGNER_READY_MSG = "TSS protocol ready to sign blocks";
@@ -66,61 +66,21 @@ public class TssBlockHashSigner implements BlockHashSigner {
 
     private boolean loggedReady = false;
 
-    public TssBlockHashSigner(
-            @NonNull final HintsService hintsService,
-            @NonNull final HistoryService historyService,
-            @NonNull final ConfigProvider configProvider) {
+    public TssBlockHashSigner(@NonNull final HintsService hintsService, @NonNull final HistoryService historyService, @NonNull final ConfigProvider configProvider) {
         this.configProvider = requireNonNull(configProvider);
         final var tssConfig = configProvider.getConfiguration().getConfigData(TssConfig.class);
-        final var streamMode = configProvider
-                .getConfiguration()
-                .getConfigData(BlockStreamConfig.class)
-                .streamMode();
+        final var streamMode = configProvider.getConfiguration().getConfigData(BlockStreamConfig.class).streamMode();
         this.hintsService = (tssConfig.hintsEnabled() && streamMode != RECORDS) ? hintsService : null;
         this.historyService = (tssConfig.historyEnabled() && streamMode != RECORDS) ? historyService : null;
     }
 
     @Override
     public boolean isReady() {
-        final var tssConfig = configProvider.getConfiguration().getConfigData(TssConfig.class);
-        final boolean answer = tssConfig.forceMockSignatures()
-                || ((hintsService == null || hintsService.isReady())
-                        && (historyService == null || historyService.isReady()));
-        if (answer && !loggedReady) {
-            log.info(SIGNER_READY_MSG);
-            loggedReady = true;
-        }
-        return answer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Attempt sign(@NonNull final Bytes blockHash, @NonNull final Request request) {
-        requireNonNull(blockHash);
-        requireNonNull(request);
-        if (request != SUCCINCT_SIGNATURE) {
-            throw new IllegalArgumentException("TSS signer only supports succinct block hash signatures");
-        }
-        if (!isReady()) {
-            throw new IllegalStateException("TSS protocol not ready to sign block hash " + blockHash);
-        }
-        final var tssConfig = configProvider.getConfiguration().getConfigData(TssConfig.class);
-        if (tssConfig.forceMockSignatures() || hintsService == null) {
-            return new Attempt(null, null, CompletableFuture.supplyAsync(() -> noThrowSha384HashOf(blockHash)));
-        } else {
-            final var signingResult = hintsService.sign(blockHash);
-            if (!(signingResult.signing() instanceof HintsContext.Signing signing)) {
-                throw new IllegalStateException("hinTS signing required for TSS block hash " + blockHash);
-            }
-            if (historyService == null) {
-                return new Attempt(signing.verificationKey(), null, signing.future(), signingResult.submissionFuture());
-            } else {
-                final var chainOfTrustProof = historyService.getCurrentChainOfTrustProof(signing.verificationKey());
-                return new Attempt(
-                        signing.verificationKey(),
-                        chainOfTrustProof,
-                        signing.future(),
-                        signingResult.submissionFuture());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

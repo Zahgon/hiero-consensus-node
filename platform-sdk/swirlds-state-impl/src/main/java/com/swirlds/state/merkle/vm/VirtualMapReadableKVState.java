@@ -3,7 +3,6 @@ package com.swirlds.state.merkle.vm;
 
 import static com.swirlds.state.merkle.StateUtils.getStateKeyForKv;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.state.merkle.StateValue;
@@ -22,7 +21,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class VirtualMapReadableKVState<K, V> extends ReadableKVStateBase<K, V> {
 
-    /** The backing merkle data structure to use */
+    /**
+     * The backing merkle data structure to use
+     */
     @NonNull
     private final VirtualMap virtualMap;
 
@@ -40,26 +41,16 @@ public final class VirtualMapReadableKVState<K, V> extends ReadableKVStateBase<K
      * @param keyCodec    the codec for the key
      * @param virtualMap  the backing merkle data structure to use
      */
-    public VirtualMapReadableKVState(
-            final int stateId,
-            @NonNull final String label,
-            @NonNull final Codec<K> keyCodec,
-            @NonNull final Codec<V> valueCodec,
-            @NonNull final VirtualMap virtualMap) {
+    public VirtualMapReadableKVState(final int stateId, @NonNull final String label, @NonNull final Codec<K> keyCodec, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
         super(stateId, requireNonNull(label));
         this.keyCodec = requireNonNull(keyCodec);
         this.stateValueCodec = new StateValueCodec<>(stateId, requireNonNull(valueCodec));
         this.virtualMap = requireNonNull(virtualMap);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected V readFromDataSource(@NonNull K key) {
-        final Bytes stateKey = getStateKeyForKv(stateId, key, keyCodec);
-        final StateValue<V> stateValue = virtualMap.get(stateKey, stateValueCodec);
-        return stateValue != null ? stateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -73,7 +64,6 @@ public final class VirtualMapReadableKVState<K, V> extends ReadableKVStateBase<K
 
     @Override
     public void warm(@NonNull final K key) {
-        final Bytes stateKey = getStateKeyForKv(stateId, key, keyCodec);
-        virtualMap.warm(stateKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.hapi.utils.throttles;
 
 import static com.hedera.node.app.hapi.utils.CommonUtils.productWouldOverflow;
-
 import java.math.BigInteger;
 
 /**
@@ -34,49 +33,55 @@ import java.math.BigInteger;
  * instance could only ever return {@code false} from {@link BucketThrottle#allow(int, long)}.
  */
 public class BucketThrottle {
+
     private static final int DEFAULT_BURST_PERIOD = 1;
 
     static final long MS_PER_SEC = 1_000L;
+
     static final long MTPS_PER_TPS = 1_000L;
+
     public static final long NTPS_PER_MTPS = 1_000_000L;
+
     static final long CAPACITY_UNITS_PER_TXN = 1_000_000_000_000L;
+
     public static final long CAPACITY_UNITS_PER_NANO_TXN = 1_000L;
 
     public static long capacityUnitsPerTxn() {
-        return CAPACITY_UNITS_PER_TXN;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static long capacityUnitsPerMs(final long mtps) {
-        return mtps * NTPS_PER_MTPS * CAPACITY_UNITS_PER_NANO_TXN / MS_PER_SEC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final long mtps;
+
     private final DiscreteLeakyBucket bucket;
 
     private long lastAllowedUnits = 0L;
 
     static BucketThrottle withTps(final int tps) {
-        return new BucketThrottle(tps * MTPS_PER_TPS, DEFAULT_BURST_PERIOD * MS_PER_SEC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static BucketThrottle withMtps(final long mtps) {
-        return new BucketThrottle(mtps, DEFAULT_BURST_PERIOD * MS_PER_SEC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static BucketThrottle withTpsAndBurstPeriod(final int tps, final int burstPeriod) {
-        return new BucketThrottle(tps * MTPS_PER_TPS, burstPeriod * MS_PER_SEC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static BucketThrottle withTpsAndBurstPeriodMs(final int tps, final long burstPeriodMs) {
-        return new BucketThrottle(tps * MTPS_PER_TPS, burstPeriodMs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static BucketThrottle withMtpsAndBurstPeriod(final long mtps, final int burstPeriod) {
-        return new BucketThrottle(mtps, burstPeriod * MS_PER_SEC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BucketThrottle withMtpsAndBurstPeriodMs(final long mtps, final long burstPeriodMs) {
-        return new BucketThrottle(mtps, burstPeriodMs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BucketThrottle(final long mtps, final long burstPeriodMs) {
@@ -85,11 +90,7 @@ public class BucketThrottle {
         final long capacity = (mtps * NTPS_PER_MTPS * CAPACITY_UNITS_PER_NANO_TXN) / 1_000 * burstPeriodMs;
         bucket = DiscreteLeakyBucket.ofFixedCapacity(capacity);
         if (bucket.brimfulCapacity() < CAPACITY_UNITS_PER_TXN) {
-            throw new IllegalArgumentException("A throttle with "
-                    + mtps
-                    + " MTPS and "
-                    + burstPeriodMs
-                    + "ms burst period can never allow a transaction");
+            throw new IllegalArgumentException("A throttle with " + mtps + " MTPS and " + burstPeriodMs + "ms burst period can never allow a transaction");
         }
     }
 
@@ -104,80 +105,35 @@ public class BucketThrottle {
     }
 
     boolean allow(final int numReqs, final long elapsedNanos) {
-        leakFor(elapsedNanos);
-        return allowInstantaneous(numReqs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Leaks the given number of capacity units from the bucket.
-     *
-     * @param capacity the number of capacity units to leak
-     */
     void leakCapacity(final long capacity) {
-        bucket.leak(capacity);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void leakFor(final long elapsedNanos) {
-        final var leakedUnits = effectiveLeak(elapsedNanos);
-        bucket.leak(leakedUnits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean allowInstantaneous(final int numReqs) {
-        if (productWouldOverflow(numReqs, CAPACITY_UNITS_PER_TXN)) {
-            return false;
-        }
-        final long requiredUnits = numReqs * CAPACITY_UNITS_PER_TXN;
-        if (requiredUnits > bucket.brimfulCapacityFree()) {
-            return false;
-        }
-
-        bucket.useCapacity(requiredUnits);
-        lastAllowedUnits += requiredUnits;
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the bucket has enough capacity to leak the given number of
-     * instantaneous requests, leaks corresponding capacity units.
-     * @param numReqs the number of instantaneous requests to leak
-     */
     void leakInstantaneous(final int numReqs) {
-        if (productWouldOverflow(numReqs, CAPACITY_UNITS_PER_TXN)) {
-            return;
-        }
-        bucket.leak(numReqs * CAPACITY_UNITS_PER_TXN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the percent of the throttle bucket's capacity that is used, given some number of
-     * nanoseconds have elapsed since the last capacity test.
-     *
-     * @param givenElapsedNanos time since last test
-     * @return the percent of the bucket that is used
-     */
     double percentUsed(final long givenElapsedNanos) {
-        final var used = bucket.capacityUsed();
-        return 100.0 * (used - Math.min(used, effectiveLeak(givenElapsedNanos))) / bucket.brimfulCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the percent of the throttle bucket's capacity that is used at this instant.
-     *
-     * @return the percent of the bucket that is used
-     */
     public double instantaneousPercentUsed() {
-        return 100.0 * bucket.capacityUsed() / bucket.brimfulCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Returns the percent of the throttle bucket's capacity that is used at this instant, in hundredths of a percent.
-     *
-     * @return the percent of the bucket that is used, in hundredths of a percent
-     */
+
     public int instantaneousBps() {
-        return BigInteger.valueOf(bucket.capacityUsed())
-                .multiply(BigInteger.valueOf(10000))
-                .divide(BigInteger.valueOf(bucket.brimfulCapacity()))
-                .intValueExact();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long effectiveLeak(final long elapsedNanos) {
@@ -185,19 +141,18 @@ public class BucketThrottle {
     }
 
     void resetLastAllowedUse() {
-        lastAllowedUnits = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void reclaimLastAllowedUse() {
-        bucket.leak(lastAllowedUnits);
-        lastAllowedUnits = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DiscreteLeakyBucket bucket() {
-        return bucket;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long mtps() {
-        return mtps;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

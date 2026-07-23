@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.scope;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -35,71 +34,59 @@ import org.apache.tuweni.bytes.Bytes;
  */
 @QueryScope
 public class QuerySystemContractOperations implements SystemContractOperations {
+
     private final QueryContext context;
+
     private final InstantSource instantSource;
 
     @Inject
-    public QuerySystemContractOperations(
-            @NonNull final QueryContext queryContext, @NonNull final InstantSource instantSource) {
+    public QuerySystemContractOperations(@NonNull final QueryContext queryContext, @NonNull final InstantSource instantSource) {
         this.context = requireNonNull(queryContext);
         this.instantSource = requireNonNull(instantSource);
     }
 
     @Override
-    public @NonNull <T extends StreamBuilder> T dispatch(
-            @NonNull final TransactionBody syntheticTransaction,
-            @NonNull final VerificationStrategy strategy,
-            @NonNull final AccountID syntheticPayerId,
-            @NonNull final Class<T> streamBuilderType,
-            @NonNull final Set<Key> authorizingKeys,
-            @NonNull final UsePresetTxnId usePresetTxnId) {
-        throw new UnsupportedOperationException("Cannot dispatch synthetic transaction");
+    @NonNull
+    public <T extends StreamBuilder> T dispatch(@NonNull final TransactionBody syntheticTransaction, @NonNull final VerificationStrategy strategy, @NonNull final AccountID syntheticPayerId, @NonNull final Class<T> streamBuilderType, @NonNull final Set<Key> authorizingKeys, @NonNull final UsePresetTxnId usePresetTxnId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ContractCallStreamBuilder externalizePreemptedDispatch(
-            @NonNull final TransactionBody syntheticBody,
-            @NonNull final ResponseCodeEnum preemptingStatus,
-            @NonNull final HederaFunctionality functionality) {
-        throw new UnsupportedOperationException("Cannot externalize preempted dispatch");
+    public ContractCallStreamBuilder externalizePreemptedDispatch(@NonNull final TransactionBody syntheticBody, @NonNull final ResponseCodeEnum preemptingStatus, @NonNull final HederaFunctionality functionality) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Predicate<Key> primitiveSignatureTestWith(@NonNull final VerificationStrategy strategy) {
-        throw new UnsupportedOperationException("Cannot compute a signature test");
+    @NonNull
+    public Predicate<Key> primitiveSignatureTestWith(@NonNull final VerificationStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Predicate<Key> signatureTestWith(@NonNull final VerificationStrategy strategy) {
-        throw new UnsupportedOperationException("Cannot compute a signature test");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void externalizeResult(
-            @NonNull final ContractFunctionResult result,
-            @NonNull final ResponseCodeEnum responseStatus,
-            @Nullable final SignedTransaction signedTx,
-            @NonNull final EvmTransactionResult txResult) {
-        // No-op
+    public void externalizeResult(@NonNull final ContractFunctionResult result, @NonNull final ResponseCodeEnum responseStatus, @Nullable final SignedTransaction signedTx, @NonNull final EvmTransactionResult txResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public SignedTransaction syntheticSignedTxForNativeCall(
-            @NonNull final Bytes input, @NonNull final ContractID contractID, final boolean isViewCall) {
-        // Ignored since externalizeResult() is a no-op
-        return SignedTransaction.DEFAULT;
+    public SignedTransaction syntheticSignedTxForNativeCall(@NonNull final Bytes input, @NonNull final ContractID contractID, final boolean isViewCall) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public ExchangeRate currentExchangeRate() {
-        return context.exchangeRateInfo().activeRate(instantSource.instant());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Key maybeEthSenderKey() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

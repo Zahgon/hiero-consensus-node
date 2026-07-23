@@ -23,62 +23,97 @@ import org.hiero.consensus.model.node.NodeId;
  * platform. This data is not relevant after consensus has been calculated.
  */
 public class EventImpl extends LinkedEvent<EventImpl> implements Clearable {
-    /** the round number in which this event reached a consensus order */
+
+    /**
+     * the round number in which this event reached a consensus order
+     */
     private long roundReceived = ConsensusConstants.ROUND_UNDEFINED;
-    /** is this a witness? (is round > selfParent's round, or there is no self parent?) */
+
+    /**
+     * is this a witness? (is round > selfParent's round, or there is no self parent?)
+     */
     private boolean isWitness;
-    /** has this witness decided as famous? */
+
+    /**
+     * has this witness decided as famous?
+     */
     private boolean isFamous;
-    /** is this both a witness and the fame election is over? */
+
+    /**
+     * is this both a witness and the fame election is over?
+     */
     private boolean isFameDecided;
-    /** is this event a judge? */
+
+    /**
+     * is this event a judge?
+     */
     private boolean isJudge;
-    /** is this part of the consensus order yet? */
+
+    /**
+     * is this part of the consensus order yet?
+     */
     private boolean isConsensus;
+
     /**
      * a field used to store consensus time while it is still not finalized. depending on the phase of consensus
      * calculation, this field may or may not store the final consensus time.
      */
     private Instant preliminaryConsensusTimestamp;
-    /** lastSee[m] is the last ancestor created by m (memoizes function from Swirlds-TR-2020-01) */
+
+    /**
+     * lastSee[m] is the last ancestor created by m (memoizes function from Swirlds-TR-2020-01)
+     */
     private EventImpl[] lastSee;
+
     /**
      * stronglySeeP[m] is strongly-seen witness in parent round by m (memoizes function from Swirlds-TR-2020-01)
      */
     private EventImpl[] stronglySeeP;
+
     /**
      * The first witness that's a self-ancestor in the self round (memoizes function from Swirlds-TR-2020-01)
      */
     private EventImpl firstSelfWitnessS;
+
     /**
      * the first witness that's an ancestor in the self round (memoizes function from Swirlds-TR-2020-01)
      */
     private EventImpl firstWitnessS;
+
     /**
      * temporarily used during any graph algorithm that needs to mark vertices (events) already visited
      */
     private int mark;
+
     /**
      * the time at which each unique famous witness in the received round first received this event
      */
     private List<Instant> recTimes;
+
     /**
      * the created round of this event (max of parents', plus either 0 or 1. 1 if no parents. 0 if neg infinity)
      */
     private long roundCreated = ConsensusConstants.ROUND_UNDEFINED;
+
     /**
      * an array that holds votes for witness elections. the index for each vote matches the index of the witness in the
      * current election
      */
     private boolean[] votes;
 
-    /** Local consensus generation, for more info, see {@link LocalConsensusGeneration} */
+    /**
+     * Local consensus generation, for more info, see {@link LocalConsensusGeneration}
+     */
     private int cGen = LocalConsensusGeneration.GENERATION_UNDEFINED;
 
-    /** The deterministic generation, see {@link DeGen} */
+    /**
+     * The deterministic generation, see {@link DeGen}
+     */
     private int deGen = 0;
 
-    /** A unique sequence number determining the order in which this event was processed */
+    /**
+     * A unique sequence number determining the order in which this event was processed
+     */
     private long consensusSequence = Sequencer.NO_SEQUENCE;
 
     /**
@@ -97,320 +132,179 @@ public class EventImpl extends LinkedEvent<EventImpl> implements Clearable {
     //
     // Getters and setters
     //
-
-    /**
-     * @return the base event
-     */
-    public @NonNull PlatformEvent getBaseEvent() {
-        return getPlatformEvent();
+    @NonNull
+    public PlatformEvent getBaseEvent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the round number in which this event reached a consensus order, or
-     * {@link ConsensusConstants#ROUND_UNDEFINED} if this event has not reached consensus
-     */
     public long getRoundReceived() {
-        return roundReceived;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the round number in which this event reached a consensus order
-     *
-     * @param roundReceived the round number in which this event reached a consensus order
-     */
     public void setRoundReceived(final long roundReceived) {
-        this.roundReceived = roundReceived;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isWitness() {
-        return isWitness;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setWitness(final boolean witness) {
-        isWitness = witness;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isFamous() {
-        return isFamous;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFamous(final boolean famous) {
-        isFamous = famous;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return is this both a witness and the fame election is over?
-     */
     public boolean isFameDecided() {
-        return isFameDecided;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param fameDecided is this both a witness and the fame election is over?
-     */
     public void setFameDecided(final boolean fameDecided) {
-        isFameDecided = fameDecided;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return true if this event is a judge
-     */
     public boolean isJudge() {
-        return isJudge;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Mark this event as a judge */
     public void setJudgeTrue() {
-        isJudge = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return is this part of the consensus order yet?
-     */
     public boolean isConsensus() {
-        return isConsensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param consensus is this part of the consensus order yet?
-     */
     public void setConsensus(final boolean consensus) {
-        isConsensus = consensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a field used to store consensus time while it is still not finalized. depending on the phase of consensus
-     * calculation, this field may or may not store the final consensus time.
-     */
-    public @Nullable Instant getPreliminaryConsensusTimestamp() {
-        return preliminaryConsensusTimestamp;
+    @Nullable
+    public Instant getPreliminaryConsensusTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the preliminary consensus timestamp
-     *
-     * @param preliminaryConsensusTimestamp the preliminary consensus timestamp
-     */
     public void setPreliminaryConsensusTimestamp(@Nullable final Instant preliminaryConsensusTimestamp) {
-        this.preliminaryConsensusTimestamp = preliminaryConsensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param m the member ID
-     * @return last ancestor created by m (memoizes lastSee function from Swirlds-TR-2020-01)
-     */
-    public @Nullable EventImpl getLastSee(final int m) {
-        return lastSee[m];
+    @Nullable
+    public EventImpl getLastSee(final int m) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * remember event, the last ancestor created by m (memoizes lastSee function from Swirlds-TR-2020-01)
-     *
-     * @param m     the member ID
-     * @param event the last seen {@link EventImpl} object created by m
-     */
     public void setLastSee(final int m, @Nullable final EventImpl event) {
-        lastSee[m] = event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Initialize the lastSee array to hold n elements (for n &ge; 0) (memoizes lastSee function from
-     * Swirlds-TR-2020-01)
-     *
-     * @param n number of members in the initial address book
-     */
     public void initLastSee(final int n) {
-        lastSee = n == 0 ? null : new EventImpl[n];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of elements lastSee holds (memoizes lastSee function from Swirlds-TR-2020-01)
-     */
     public int sizeLastSee() {
-        return lastSee == null ? 0 : lastSee.length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param m the member ID
-     * @return strongly-seen witness in parent round by m (memoizes stronglySeeP function from Swirlds-TR-2020-01)
-     */
-    public @Nullable EventImpl getStronglySeeP(final int m) {
-        return stronglySeeP[m];
+    @Nullable
+    public EventImpl getStronglySeeP(final int m) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return strongly-seen witness in parent round (memoizes stronglySeeP function from Swirlds-TR-2020-01)
-     */
     public EventImpl[] getStronglySeeP() {
-        return stronglySeeP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * remember event, the strongly-seen witness in parent round by m (memoizes stronglySeeP function from
-     * Swirlds-TR-2020-01)
-     *
-     * @param m     the member ID
-     * @param event the strongly-seen witness in parent round created by m
-     */
     public void setStronglySeeP(final int m, @Nullable final EventImpl event) {
-        stronglySeeP[m] = event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Initialize the stronglySeeP array to hold n elements (for n &ge; 0) (memoizes stronglySeeP function from
-     * Swirlds-TR-2020-01)
-     *
-     * @param n number of members in AddressBook
-     */
     public void initStronglySeeP(final int n) {
-        stronglySeeP = n == 0 ? null : new EventImpl[n];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of elements stronglySeeP holds (memoizes stronglySeeP function from Swirlds-TR-2020-01)
-     */
     public int sizeStronglySeeP() {
-        return stronglySeeP == null ? 0 : stronglySeeP.length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return The first witness that's a self-ancestor in the self round (memoizes function from Swirlds-TR-2020-01)
-     */
-    public @Nullable EventImpl getFirstSelfWitnessS() {
-        return firstSelfWitnessS;
+    @Nullable
+    public EventImpl getFirstSelfWitnessS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param firstSelfWitnessS The first witness that's a self-ancestor in the self round (memoizes function from
-     *                          Swirlds-TR-2020-01)
-     */
     public void setFirstSelfWitnessS(@Nullable final EventImpl firstSelfWitnessS) {
-        this.firstSelfWitnessS = firstSelfWitnessS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the first witness that's an ancestor in the self round (memoizes function from Swirlds-TR-2020-01)
-     */
-    public @Nullable EventImpl getFirstWitnessS() {
-        return firstWitnessS;
+    @Nullable
+    public EventImpl getFirstWitnessS() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param firstWitnessS the first witness that's an ancestor in the self round (memoizes function from
-     *                      Swirlds-TR-2020-01)
-     */
     public void setFirstWitnessS(@Nullable final EventImpl firstWitnessS) {
-        this.firstWitnessS = firstWitnessS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return temporarily used during any graph algorithm that needs to mark vertices (events) already visited
-     */
     public int getMark() {
-        return mark;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param mark temporarily used during any graph algorithm that needs to mark vertices (events) already visited
-     */
     public void setMark(final int mark) {
-        this.mark = mark;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the time at which each unique famous witness in the received round first received this event
-     */
-    public @Nullable List<Instant> getRecTimes() {
-        return recTimes;
+    @Nullable
+    public List<Instant> getRecTimes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param recTimes the time at which each unique famous witness in the received round first received this event
-     */
     public void setRecTimes(@Nullable final List<Instant> recTimes) {
-        this.recTimes = recTimes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getRoundCreated() {
-        return roundCreated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRoundCreated(final long roundCreated) {
-        this.roundCreated = roundCreated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Initialize the voting array
-     *
-     * @param numWitnesses the number of witnesses we are voting on
-     */
     public void initVoting(final int numWitnesses) {
-        if (votes == null || votes.length < numWitnesses) {
-            votes = new boolean[numWitnesses];
-            return;
-        }
-        Arrays.fill(votes, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get this witness' vote on the witness provided
-     *
-     * @param witness the witness being voted on
-     * @return true if it's a YES vote, false if it's a NO vote
-     */
     public boolean getVote(@NonNull final CandidateWitness witness) {
-        return votes != null && votes.length > witness.getElectionIndex() && votes[witness.getElectionIndex()];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the vote for a specific election index.
-     *
-     * @param electionIndex the index of the election to retrieve the vote for
-     * @return true if it's a YES vote, false if it's a NO vote
-     */
     public boolean getVote(final int electionIndex) {
-        return votes != null && votes.length > electionIndex && votes[electionIndex];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the size of the votes array.
-     *
-     * @return the number of elements in the votes array. If the votes array is null, returns 0.
-     */
     public int getVotesSize() {
-        return votes == null ? 0 : votes.length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set this witness' vote on the witness provided
-     *
-     * @param witness the witness being voted on
-     * @param vote    true if it's a YES vote, false if it's a NO vote
-     */
     public void setVote(@NonNull final CandidateWitness witness, final boolean vote) {
-        this.votes[witness.getElectionIndex()] = vote;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //
     // Clear methods
     //
-
-    /**
-     * Erase all references to other events within this event. This can be used so other events can be garbage
-     * collected, even if this one still has things pointing to it. Calling this on every event assists the GC
-     * in clearing memory when events become ancient.
-     */
     @Override
     public void clear() {
-        super.clear();
-        clearMetadata();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Clear all metadata used to calculate consensus, this metadata changes with every round */
     public void clearMetadata() {
-        clearJudgeFlags();
-        clearNonJudgeMetadata();
-        DeGen.clearDeGen(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void clearJudgeFlags() {
@@ -431,165 +325,78 @@ public class EventImpl extends LinkedEvent<EventImpl> implements Clearable {
     //
     // Convenience methods for data inside platform event
     //
-
-    /**
-     * Check if the event has a self parent.
-     *
-     * @return true if the event has a self parent
-     */
     public boolean hasSelfParent() {
-        return getPlatformEvent().getSelfParent() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return returns {@link PlatformEvent#getTimeCreated()}}
-     */
     public Instant getTimeCreated() {
-        return getPlatformEvent().getTimeCreated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus timestamp of this event
-     *
-     * @return the consensus timestamp of this event
-     */
     public Instant getConsensusTimestamp() {
-        return getPlatformEvent().getConsensusTimestamp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the non-deterministic generation of this event
-     *
-     * @return the non-deterministic generation of this event
-     */
     public long getNGen() {
-        return getPlatformEvent().getNGen();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The sequence number of this event, order in which it was released from the orphan buffer
-     * @return the sequence number of this event.
-     */
     public long getSequenceNumber() {
-        return getPlatformEvent().getSequenceNumber();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the birth round of this event
-     *
-     * @return the birth round of this event
-     */
     public long getBirthRound() {
-        return getPlatformEvent().getBirthRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Same as {@link PlatformEvent#getCreatorId()}
-     */
     @NonNull
     public NodeId getCreatorId() {
-        return getPlatformEvent().getCreatorId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the local consensus generation (cGen) of this event.
-     *
-     * @return the local consensus generation
-     * @see LocalConsensusGeneration
-     */
     public int getCGen() {
-        return cGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the local consensus generation (cGen) of this event.
-     *
-     * @param cGen the local consensus generation to set
-     * @see LocalConsensusGeneration
-     */
     public void setCGen(final int cGen) {
-        this.cGen = cGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the deterministic generation (deGen) of this event.
-     *
-     * @return the deterministic generation
-     * @see DeGen
-     */
     public int getDeGen() {
-        return deGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the deterministic generation (deGen) of this event.
-     *
-     * @param deGen the deterministic generation to set
-     * @see DeGen
-     */
     public void setDeGen(final int deGen) {
-        this.deGen = deGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus sequence number of this event, which indicates the order in which this event was processed in consensus.
-     *
-     * @return the sequence number of this event
-     */
     public long getConsensusSequence() {
-        return consensusSequence;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the sequence number of this event, which indicates the order in which this event was processed by consensus.
-     *
-     * @param consensusSequence the sequence number to set
-     */
     public void setConsensusSequence(final long consensusSequence) {
-        this.consensusSequence = consensusSequence;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //
     // Overrides
     //
-
     @Override
     public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        final EventImpl event = (EventImpl) o;
-
-        return Objects.equals(getPlatformEvent(), event.getPlatformEvent()) && roundReceived == event.roundReceived;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getPlatformEvent(), roundReceived);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        getPlatformEvent().getDescriptor().shortString(sb);
-        final List<EventDescriptorWrapper> allParents = getPlatformEvent().getAllParents();
-        for (final EventDescriptorWrapper parent : allParents) {
-            parent.shortString(sb);
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a short string representation of this event without any parent information.
-     *
-     * @return a short string
-     */
     public String shortString() {
-        return getPlatformEvent().getDescriptor().shortString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

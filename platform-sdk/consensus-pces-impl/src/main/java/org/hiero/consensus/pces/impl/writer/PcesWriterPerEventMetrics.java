@@ -3,7 +3,6 @@ package org.hiero.consensus.pces.impl.writer;
 
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
 import static org.hiero.consensus.metrics.IntegerPairAccumulator.AVERAGE;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.metrics.api.Metrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -15,27 +14,28 @@ import org.hiero.consensus.metrics.IntegerPairAccumulator;
  */
 class PcesWriterPerEventMetrics {
 
-    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_EVENT_SIZE =
-            new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgEventSize", Double.class, AVERAGE)
-                    .withDescription("The average length in bytes of an event written in a pces file");
-    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_SYNC_DURATION =
-            new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgSyncDuration", Double.class, AVERAGE)
-                    .withDescription("The amount of time it takes to complete a flush operation");
-    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_WRITE_DURATION =
-            new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgWriteDuration", Double.class, AVERAGE)
-                    .withDescription("The amount of time it takes to complete a single write operation");
-    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_TOTAL_WRITE_DURATION =
-            new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgTotalWriteDuration", Double.class, AVERAGE)
-                    .withDescription("The amount of time it takes to write a single event to the stream");
+    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_EVENT_SIZE = new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgEventSize", Double.class, AVERAGE).withDescription("The average length in bytes of an event written in a pces file");
+
+    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_SYNC_DURATION = new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgSyncDuration", Double.class, AVERAGE).withDescription("The amount of time it takes to complete a flush operation");
+
+    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_WRITE_DURATION = new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgWriteDuration", Double.class, AVERAGE).withDescription("The amount of time it takes to complete a single write operation");
+
+    private static final IntegerPairAccumulator.Config<Double> PCES_AVG_TOTAL_WRITE_DURATION = new IntegerPairAccumulator.Config<>(PLATFORM_CATEGORY, "pcesAvgTotalWriteDuration", Double.class, AVERAGE).withDescription("The amount of time it takes to write a single event to the stream");
 
     private final IntegerPairAccumulator<Double> avgWriteMetric;
+
     private final IntegerPairAccumulator<Double> avgSyncMetric;
+
     private final IntegerPairAccumulator<Double> avgTotalWrite;
+
     private final IntegerPairAccumulator<Double> avgEventSizeMetric;
+
     private final Time time;
 
     private long totalWriteStart;
+
     private long writeStart;
+
     private long syncStart;
 
     PcesWriterPerEventMetrics(@NonNull final Metrics metrics, @NonNull final Time time) {
@@ -46,56 +46,32 @@ class PcesWriterPerEventMetrics {
         this.time = time;
     }
 
-    /**
-     * marks the start of the write operation.
-     */
     void startWriteEvent() {
-        this.totalWriteStart = time.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * marks the start of the sync operation.
-     */
     void startFileSync() {
-        this.syncStart = time.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * marks the start of the write operation.
-     */
     void startFileWrite() {
-        this.writeStart = time.nanoTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * reports the duration of the write operation
-     */
     void endFileWrite(final long size) {
-        avgWriteMetric.update(getDurationInNanos(writeStart), 1);
-        this.avgEventSizeMetric.update(asInt(size), 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * reports the duration of the total write operation
-     */
     void endWriteEvent() {
-        avgTotalWrite.update(getDurationInNanos(totalWriteStart), 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * reports the duration of the sync operation
-     */
     void endFileSync() {
-        avgSyncMetric.update(getDurationInNanos(syncStart), 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the previously recorded start times
-     */
     void clear() {
-        this.totalWriteStart = 0;
-        this.writeStart = 0;
-        this.syncStart = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

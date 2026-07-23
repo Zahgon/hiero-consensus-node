@@ -21,12 +21,7 @@ public class PlatformStatusChangeNotification extends AbstractNotification {
         this.newStatus = newStatus;
     }
 
-    /**
-     * Get the new platform status.
-     *
-     * @return the new platform status
-     */
     public PlatformStatus getNewStatus() {
-        return newStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

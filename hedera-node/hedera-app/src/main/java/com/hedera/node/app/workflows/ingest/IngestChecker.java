@@ -35,7 +35,6 @@ import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.status.PlatformStatus.ACTIVE;
 import static org.hiero.consensus.model.status.PlatformStatus.FREEZE_COMPLETE;
 import static org.hiero.consensus.model.status.PlatformStatus.FREEZING;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SignaturePair;
 import com.hedera.hapi.node.base.TokenTransferList;
@@ -96,34 +95,41 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public final class IngestChecker {
+
     private static final Logger logger = LogManager.getLogger(IngestChecker.class);
-    private static final Set<HederaFunctionality> FEATURE_FLAGGED_TRANSACTIONS = EnumSet.of(
-            HOOK_STORE,
-            CRYPTO_CREATE,
-            CONTRACT_CREATE,
-            CRYPTO_UPDATE,
-            CONTRACT_UPDATE,
-            CRYPTO_TRANSFER,
-            SCHEDULE_CREATE,
-            TOKEN_AIRDROP);
-    private static final Set<HederaFunctionality> UNSUPPORTED_TRANSACTIONS =
-            EnumSet.of(CRYPTO_ADD_LIVE_HASH, CRYPTO_DELETE_LIVE_HASH);
-    private static final Set<HederaFunctionality> PRIVILEGED_TRANSACTIONS =
-            EnumSet.of(FREEZE, SYSTEM_DELETE, SYSTEM_UNDELETE);
+
+    private static final Set<HederaFunctionality> FEATURE_FLAGGED_TRANSACTIONS = EnumSet.of(HOOK_STORE, CRYPTO_CREATE, CONTRACT_CREATE, CRYPTO_UPDATE, CONTRACT_UPDATE, CRYPTO_TRANSFER, SCHEDULE_CREATE, TOKEN_AIRDROP);
+
+    private static final Set<HederaFunctionality> UNSUPPORTED_TRANSACTIONS = EnumSet.of(CRYPTO_ADD_LIVE_HASH, CRYPTO_DELETE_LIVE_HASH);
+
+    private static final Set<HederaFunctionality> PRIVILEGED_TRANSACTIONS = EnumSet.of(FREEZE, SYSTEM_DELETE, SYSTEM_UNDELETE);
 
     private final CurrentPlatformStatus currentPlatformStatus;
+
     private final BlockHashSigner blockHashSigner;
+
     private final TransactionChecker transactionChecker;
+
     private final SolvencyPreCheck solvencyPreCheck;
+
     private final SignatureVerifier signatureVerifier;
+
     private final SignatureExpander signatureExpander;
+
     private final DeduplicationCache deduplicationCache;
+
     private final TransactionDispatcher dispatcher;
+
     private final FeeManager feeManager;
+
     private final NetworkInfo networkInfo;
+
     private final Authorizer authorizer;
+
     private final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator;
+
     private final InstantSource instantSource;
+
     private final OpWorkflowMetrics workflowMetrics;
 
     @Nullable
@@ -133,25 +139,28 @@ public final class IngestChecker {
      * The result of running all checks.
      */
     public static class Result {
+
         @Nullable
         private TransactionInfo txnInfo;
 
         private List<ThrottleUsage> throttleUsages = new ArrayList<>();
 
-        public @NonNull TransactionInfo txnInfoOrThrow() {
-            return requireNonNull(txnInfo);
+        @NonNull
+        public TransactionInfo txnInfoOrThrow() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setTxnInfo(@Nullable TransactionInfo txnInfo) {
-            this.txnInfo = txnInfo;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull List<ThrottleUsage> throttleUsages() {
-            return throttleUsages;
+        @NonNull
+        public List<ThrottleUsage> throttleUsages() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void setThrottleUsages(@Nullable List<ThrottleUsage> throttleUsages) {
-            this.throttleUsages = throttleUsages;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -173,22 +182,7 @@ public final class IngestChecker {
      * @throws NullPointerException if one of the arguments is {@code null}
      */
     @Inject
-    public IngestChecker(
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final CurrentPlatformStatus currentPlatformStatus,
-            @NonNull final BlockHashSigner blockHashSigner,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final SolvencyPreCheck solvencyPreCheck,
-            @NonNull final SignatureExpander signatureExpander,
-            @NonNull final SignatureVerifier signatureVerifier,
-            @NonNull final DeduplicationCache deduplicationCache,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final FeeManager feeManager,
-            @NonNull final Authorizer authorizer,
-            @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator,
-            @NonNull final InstantSource instantSource,
-            @NonNull final OpWorkflowMetrics workflowMetrics,
-            @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
+    public IngestChecker(@NonNull final NetworkInfo networkInfo, @NonNull final CurrentPlatformStatus currentPlatformStatus, @NonNull final BlockHashSigner blockHashSigner, @NonNull final TransactionChecker transactionChecker, @NonNull final SolvencyPreCheck solvencyPreCheck, @NonNull final SignatureExpander signatureExpander, @NonNull final SignatureVerifier signatureVerifier, @NonNull final DeduplicationCache deduplicationCache, @NonNull final TransactionDispatcher dispatcher, @NonNull final FeeManager feeManager, @NonNull final Authorizer authorizer, @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator, @NonNull final InstantSource instantSource, @NonNull final OpWorkflowMetrics workflowMetrics, @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
         this.networkInfo = requireNonNull(networkInfo, "networkInfo must not be null");
         this.currentPlatformStatus = requireNonNull(currentPlatformStatus, "currentPlatformStatus must not be null");
         this.blockHashSigner = blockHashSigner;
@@ -200,80 +194,32 @@ public final class IngestChecker {
         this.dispatcher = requireNonNull(dispatcher, "dispatcher must not be null");
         this.feeManager = requireNonNull(feeManager, "feeManager must not be null");
         this.authorizer = requireNonNull(authorizer, "authorizer must not be null");
-        this.synchronizedThrottleAccumulator =
-                requireNonNull(synchronizedThrottleAccumulator, "synchronizedThrottleAccumulator must not be null");
+        this.synchronizedThrottleAccumulator = requireNonNull(synchronizedThrottleAccumulator, "synchronizedThrottleAccumulator must not be null");
         this.instantSource = requireNonNull(instantSource, "instantSource must not be null");
         this.workflowMetrics = requireNonNull(workflowMetrics, "workflowMetrics must not be null");
         this.systemEntitiesCreatedFlag = systemEntitiesCreatedFlag;
     }
 
-    /**
-     * Verifies the platform is active and this node should be processing HAPI operations.
-     *
-     * @throws PreCheckException if the node is unable to process HAPI operations
-     */
     public void verifyPlatformActive() throws PreCheckException {
-        if (currentPlatformStatus.get() != ACTIVE) {
-            throw new PreCheckException(PLATFORM_NOT_ACTIVE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws if the platform is not in a state where we can guarantee that free queries will be processed correctly.
-     * @throws PreCheckException if the response might be unreliable due to platform disruptions
-     */
     public void verifyFreeQueryable() throws PreCheckException {
-        final var status = currentPlatformStatus.get();
-        if (status != ACTIVE && status != FREEZING && status != FREEZE_COMPLETE) {
-            throw new PreCheckException(PLATFORM_NOT_ACTIVE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Verifies the network is ready to handle transactions.
-     *
-     * @throws PreCheckException if the node is unable to process HAPI operations
-     */
     public void verifyReadyForTransactions() throws PreCheckException {
-        verifyPlatformActive();
-        if (systemEntitiesCreatedFlag != null && !systemEntitiesCreatedFlag.get()) {
-            throw new PreCheckException(CREATING_SYSTEM_ENTITIES);
-        }
-        if (!blockHashSigner.isReady()) {
-            throw new PreCheckException(WAITING_FOR_LEDGER_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Runs all the ingest checks on a {@link Transaction}
-     *
-     * @param state the {@link State} to use
-     * @param serializedTransaction the {@link Transaction} to check
-     * @param configuration the {@link Configuration} to use
-     * @param result the {@link Result} to populate with the results of the checks
-     * @throws PreCheckException if a check fails
-     */
-    public void runAllChecks(
-            @NonNull final State state,
-            @NonNull final Bytes serializedTransaction,
-            @NonNull final Configuration configuration,
-            @NonNull final Result result)
-            throws PreCheckException {
-        runAllChecks(state, serializedTransaction, configuration, result, NO);
+    public void runAllChecks(@NonNull final State state, @NonNull final Bytes serializedTransaction, @NonNull final Configuration configuration, @NonNull final Result result) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void runAllChecks(
-            @NonNull final State state,
-            @NonNull final Bytes serializedTransaction,
-            @NonNull final Configuration configuration,
-            @NonNull final Result result,
-            @NonNull final InnerTransaction innerTransaction)
-            throws PreCheckException {
+    private void runAllChecks(@NonNull final State state, @NonNull final Bytes serializedTransaction, @NonNull final Configuration configuration, @NonNull final Result result, @NonNull final InnerTransaction innerTransaction) throws PreCheckException {
         requireNonNull(result);
-
         // During ingest we approximate consensus time with wall clock time
         final var consensusTime = instantSource.instant();
-
         // 1. Check the syntax
         TransactionInfo txInfo;
         if (innerTransaction == YES) {
@@ -282,31 +228,25 @@ public final class IngestChecker {
             txInfo = transactionChecker.parseAndCheck(serializedTransaction);
             result.setTxnInfo(txInfo);
         }
-
         // check jumbo size after parsing (preliminary validation before payer is known)
         transactionChecker.checkTransactionSize(txInfo);
         final var txBody = txInfo.txBody();
         final var functionality = txInfo.functionality();
-
         // 1a. Verify the transaction has been sent to *this* node
         final var nodeAccountId = networkInfo.selfNodeInfo().accountId();
         if (!nodeAccountId.equals(txBody.nodeAccountID()) && innerTransaction == NO) {
             throw new PreCheckException(INVALID_NODE_ACCOUNT);
         }
-
         // 2. Check the time box of the transaction
         transactionChecker.checkTimeBox(txBody, consensusTime, RequireMinValidLifetimeBuffer.YES);
-
         // This should never happen, because HapiUtils#checkFunctionality() will throw
         // UnknownHederaFunctionality if it cannot map to a proper value, and WorkflowOnset
         // will convert that to INVALID_TRANSACTION_BODY.
         assert functionality != HederaFunctionality.NONE;
-
         // 3. Deduplicate
         if (deduplicationCache.contains(txInfo.transactionID())) {
             throw new PreCheckException(DUPLICATE_TRANSACTION);
         }
-
         // 4. Check throttles
         try {
             checkThrottles(txInfo, state, configuration, result.throttleUsages());
@@ -314,20 +254,16 @@ public final class IngestChecker {
             // Always keep throttle usages up to date for refund logic
             result.setThrottleUsages(result.throttleUsages());
         }
-
         // 4a. Run pure checks
         final var pureChecksContext = new PureChecksContextImpl(txBody, dispatcher);
         dispatcher.dispatchPureChecks(pureChecksContext);
-
         // 5. Get payer account
         final var storeFactory = new ReadableStoreFactoryImpl(state);
         final var payer = solvencyPreCheck.getPayerAccount(storeFactory, txInfo.payerID());
         final var payerAccountId = payer.accountIdOrThrow();
-
         // 5a. Check transaction size limits based on the payer account's privileges
         // (governance accounts may submit larger transactions)
         transactionChecker.checkTransactionSizeLimitBasedOnPayer(txInfo, payerAccountId);
-
         final var payerKey = payer.key();
         // There should, absolutely, be a key for this account. If there isn't, then something is wrong in
         // state. So we will log this with a warning. We will also have to do something about the fact that
@@ -337,27 +273,13 @@ public final class IngestChecker {
             logger.warn("Payer account {} has no key, indicating a problem with state", txInfo.payerID());
             throw new PreCheckException(UNAUTHORIZED);
         }
-
         // 6. Verify payer's signatures
         verifyAccountSignature(txInfo, payer, configuration);
-
         // 7. Check payer solvency
         final var numSigs = txInfo.signatureMap().sigPair().size();
-        final FeeContext feeContext = new IngestFeeContext(
-                consensusTime,
-                txInfo,
-                payerKey,
-                txInfo.payerID(),
-                feeManager,
-                storeFactory,
-                configuration,
-                authorizer,
-                numSigs,
-                dispatcher,
-                synchronizedThrottleAccumulator);
+        final FeeContext feeContext = new IngestFeeContext(consensusTime, txInfo, payerKey, txInfo.payerID(), feeManager, storeFactory, configuration, authorizer, numSigs, dispatcher, synchronizedThrottleAccumulator);
         final var fees = dispatcher.dispatchComputeFees(feeContext);
         solvencyPreCheck.checkSolvency(txInfo, payer, fees, INGEST);
-
         // 8. Re-run checks against inner transactions
         if (functionality == ATOMIC_BATCH) {
             for (final Bytes bytes : txBody.atomicBatch().transactions()) {
@@ -366,44 +288,30 @@ public final class IngestChecker {
         }
     }
 
-    private void checkThrottles(
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final State state,
-            @NonNull final Configuration configuration,
-            @NonNull final List<ThrottleUsage> throttleUsages)
-            throws PreCheckException {
+    private void checkThrottles(@NonNull final TransactionInfo txInfo, @NonNull final State state, @NonNull final Configuration configuration, @NonNull final List<ThrottleUsage> throttleUsages) throws PreCheckException {
         final var hederaConfig = configuration.getConfigData(HederaConfig.class);
         final var hooksConfig = configuration.getConfigData(HooksConfig.class);
         final var networkAdminConfig = configuration.getConfigData(NetworkAdminConfig.class);
         final var feesConfig = configuration.getConfigData(FeesConfig.class);
         assertThrottlingPreconditions(txInfo, hederaConfig, hooksConfig, networkAdminConfig, feesConfig);
-        if (hederaConfig.ingestThrottleEnabled()
-                && synchronizedThrottleAccumulator.shouldThrottle(txInfo, state, throttleUsages)) {
+        if (hederaConfig.ingestThrottleEnabled() && synchronizedThrottleAccumulator.shouldThrottle(txInfo, state, throttleUsages)) {
             workflowMetrics.incrementThrottled(txInfo.functionality());
             throw new PreCheckException(BUSY);
         }
     }
 
-    private void assertThrottlingPreconditions(
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final HederaConfig hederaConfig,
-            @NonNull final HooksConfig hooksConfig,
-            @NonNull final NetworkAdminConfig networkAdminConfig,
-            @NonNull final FeesConfig feesConfig)
-            throws PreCheckException {
+    private void assertThrottlingPreconditions(@NonNull final TransactionInfo txInfo, @NonNull final HederaConfig hederaConfig, @NonNull final HooksConfig hooksConfig, @NonNull final NetworkAdminConfig networkAdminConfig, @NonNull final FeesConfig feesConfig) throws PreCheckException {
         final var function = txInfo.functionality();
         // Reject transactions with highVolume=true if the feature is not enabled.
         // High volume entity creation HIP depends on simple fees to be enabled.
-        if (txInfo.txBody().highVolume()
-                && (!feesConfig.simpleFeesEnabled() || !networkAdminConfig.highVolumeThrottlesEnabled())) {
+        if (txInfo.txBody().highVolume() && (!feesConfig.simpleFeesEnabled() || !networkAdminConfig.highVolumeThrottlesEnabled())) {
             throw new PreCheckException(NOT_SUPPORTED);
         }
         if (UNSUPPORTED_TRANSACTIONS.contains(function)) {
             throw new PreCheckException(NOT_SUPPORTED);
         }
         if (PRIVILEGED_TRANSACTIONS.contains(function)) {
-            final var payerNum =
-                    txInfo.payerID() == null ? Long.MAX_VALUE : txInfo.payerID().accountNumOrElse(Long.MAX_VALUE);
+            final var payerNum = txInfo.payerID() == null ? Long.MAX_VALUE : txInfo.payerID().accountNumOrElse(Long.MAX_VALUE);
             // This adds a mild restriction that privileged transactions can only
             // be issued by system accounts; (FUTURE) consider giving non-trivial
             // minimum fees to privileged transactions that fail with NOT_SUPPORTED
@@ -415,85 +323,47 @@ public final class IngestChecker {
         }
         if (FEATURE_FLAGGED_TRANSACTIONS.contains(function)) {
             if (!hooksConfig.hooksEnabled()) {
-                switch (function) {
-                    case HOOK_STORE -> throw new PreCheckException(HOOKS_NOT_ENABLED);
+                switch(function) {
+                    case HOOK_STORE ->
+                        throw new PreCheckException(HOOKS_NOT_ENABLED);
                     case CRYPTO_CREATE ->
-                        validateTruePreCheck(
-                                txInfo.txBody()
-                                        .cryptoCreateAccountOrThrow()
-                                        .hookCreationDetails()
-                                        .isEmpty(),
-                                HOOKS_NOT_ENABLED);
+                        validateTruePreCheck(txInfo.txBody().cryptoCreateAccountOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
                     case CONTRACT_CREATE ->
-                        validateTruePreCheck(
-                                txInfo.txBody()
-                                        .contractCreateInstanceOrThrow()
-                                        .hookCreationDetails()
-                                        .isEmpty(),
-                                HOOKS_NOT_ENABLED);
-                    case CRYPTO_UPDATE -> {
-                        final var op = txInfo.txBody().cryptoUpdateAccountOrThrow();
-                        validateTruePreCheck(
-                                op.hookIdsToDelete().isEmpty()
-                                        && op.hookCreationDetails().isEmpty(),
-                                HOOKS_NOT_ENABLED);
-                    }
-                    case CONTRACT_UPDATE -> {
-                        final var op = txInfo.txBody().contractUpdateInstanceOrThrow();
-                        validateTruePreCheck(
-                                op.hookIdsToDelete().isEmpty()
-                                        && op.hookCreationDetails().isEmpty(),
-                                HOOKS_NOT_ENABLED);
-                    }
-                    case CRYPTO_TRANSFER -> validateNoHooks(txInfo.txBody().cryptoTransferOrThrow());
-                    case TOKEN_AIRDROP -> validateNoHooks(txInfo.txBody().tokenAirdropOrThrow());
-                    case SCHEDULE_CREATE -> {
-                        final var op = txInfo.txBody().scheduleCreateOrThrow();
-                        final var scheduledBody = op.scheduledTransactionBody();
-                        if (scheduledBody != null) {
-                            if (scheduledBody.hasCryptoCreateAccount()) {
-                                validateTruePreCheck(
-                                        scheduledBody
-                                                .cryptoCreateAccountOrThrow()
-                                                .hookCreationDetails()
-                                                .isEmpty(),
-                                        HOOKS_NOT_ENABLED);
-                            } else if (scheduledBody.hasContractCreateInstance()) {
-                                validateTruePreCheck(
-                                        scheduledBody
-                                                .contractCreateInstanceOrThrow()
-                                                .hookCreationDetails()
-                                                .isEmpty(),
-                                        HOOKS_NOT_ENABLED);
-                            } else if (scheduledBody.hasCryptoUpdateAccount()) {
-                                validateTruePreCheck(
-                                        scheduledBody
-                                                        .cryptoUpdateAccountOrThrow()
-                                                        .hookIdsToDelete()
-                                                        .isEmpty()
-                                                && scheduledBody
-                                                        .cryptoUpdateAccountOrThrow()
-                                                        .hookCreationDetails()
-                                                        .isEmpty(),
-                                        HOOKS_NOT_ENABLED);
-                            } else if (scheduledBody.hasContractUpdateInstance()) {
-                                validateTruePreCheck(
-                                        scheduledBody
-                                                        .contractUpdateInstanceOrThrow()
-                                                        .hookIdsToDelete()
-                                                        .isEmpty()
-                                                && scheduledBody
-                                                        .contractUpdateInstanceOrThrow()
-                                                        .hookCreationDetails()
-                                                        .isEmpty(),
-                                        HOOKS_NOT_ENABLED);
-                            } else if (scheduledBody.hasCryptoTransfer()) {
-                                validateNoHooks(scheduledBody.cryptoTransferOrThrow());
-                            } else if (scheduledBody.hasTokenAirdrop()) {
-                                validateNoHooks(scheduledBody.tokenAirdropOrThrow());
+                        validateTruePreCheck(txInfo.txBody().contractCreateInstanceOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                    case CRYPTO_UPDATE ->
+                        {
+                            final var op = txInfo.txBody().cryptoUpdateAccountOrThrow();
+                            validateTruePreCheck(op.hookIdsToDelete().isEmpty() && op.hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                        }
+                    case CONTRACT_UPDATE ->
+                        {
+                            final var op = txInfo.txBody().contractUpdateInstanceOrThrow();
+                            validateTruePreCheck(op.hookIdsToDelete().isEmpty() && op.hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                        }
+                    case CRYPTO_TRANSFER ->
+                        validateNoHooks(txInfo.txBody().cryptoTransferOrThrow());
+                    case TOKEN_AIRDROP ->
+                        validateNoHooks(txInfo.txBody().tokenAirdropOrThrow());
+                    case SCHEDULE_CREATE ->
+                        {
+                            final var op = txInfo.txBody().scheduleCreateOrThrow();
+                            final var scheduledBody = op.scheduledTransactionBody();
+                            if (scheduledBody != null) {
+                                if (scheduledBody.hasCryptoCreateAccount()) {
+                                    validateTruePreCheck(scheduledBody.cryptoCreateAccountOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                                } else if (scheduledBody.hasContractCreateInstance()) {
+                                    validateTruePreCheck(scheduledBody.contractCreateInstanceOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                                } else if (scheduledBody.hasCryptoUpdateAccount()) {
+                                    validateTruePreCheck(scheduledBody.cryptoUpdateAccountOrThrow().hookIdsToDelete().isEmpty() && scheduledBody.cryptoUpdateAccountOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                                } else if (scheduledBody.hasContractUpdateInstance()) {
+                                    validateTruePreCheck(scheduledBody.contractUpdateInstanceOrThrow().hookIdsToDelete().isEmpty() && scheduledBody.contractUpdateInstanceOrThrow().hookCreationDetails().isEmpty(), HOOKS_NOT_ENABLED);
+                                } else if (scheduledBody.hasCryptoTransfer()) {
+                                    validateNoHooks(scheduledBody.cryptoTransferOrThrow());
+                                } else if (scheduledBody.hasTokenAirdrop()) {
+                                    validateNoHooks(scheduledBody.tokenAirdropOrThrow());
+                                }
                             }
                         }
-                    }
                 }
             }
         }
@@ -505,7 +375,7 @@ public final class IngestChecker {
      * @param op the {@link TokenAirdropTransactionBody} to validate
      * @throws PreCheckException if any allowance hooks are used
      */
-    private static void validateNoHooks(final @NonNull TokenAirdropTransactionBody op) throws PreCheckException {
+    private static void validateNoHooks(@NonNull final TokenAirdropTransactionBody op) throws PreCheckException {
         validateNoHooks(op.tokenTransfers());
     }
 
@@ -515,10 +385,9 @@ public final class IngestChecker {
      * @param op the {@link CryptoTransferTransactionBody} to validate
      * @throws PreCheckException if any allowance hooks are used
      */
-    private static void validateNoHooks(final @NonNull CryptoTransferTransactionBody op) throws PreCheckException {
+    private static void validateNoHooks(@NonNull final CryptoTransferTransactionBody op) throws PreCheckException {
         for (final var adjust : op.transfersOrElse(TransferList.DEFAULT).accountAmounts()) {
-            validateFalsePreCheck(
-                    adjust.hasPreTxAllowanceHook() || adjust.hasPrePostTxAllowanceHook(), HOOKS_NOT_ENABLED);
+            validateFalsePreCheck(adjust.hasPreTxAllowanceHook() || adjust.hasPrePostTxAllowanceHook(), HOOKS_NOT_ENABLED);
         }
         validateNoHooks(op.tokenTransfers());
     }
@@ -529,62 +398,18 @@ public final class IngestChecker {
      * @param tokenTransferLists the token transfers to validate
      * @throws PreCheckException if any allowance hooks are used
      */
-    private static void validateNoHooks(@NonNull final List<TokenTransferList> tokenTransferLists)
-            throws PreCheckException {
+    private static void validateNoHooks(@NonNull final List<TokenTransferList> tokenTransferLists) throws PreCheckException {
         for (final var tokenTransfers : tokenTransferLists) {
             for (final var adjust : tokenTransfers.transfers()) {
-                validateFalsePreCheck(
-                        adjust.hasPreTxAllowanceHook() || adjust.hasPrePostTxAllowanceHook(), HOOKS_NOT_ENABLED);
+                validateFalsePreCheck(adjust.hasPreTxAllowanceHook() || adjust.hasPrePostTxAllowanceHook(), HOOKS_NOT_ENABLED);
             }
             for (final var nftTransfer : tokenTransfers.nftTransfers()) {
-                validateFalsePreCheck(
-                        nftTransfer.hasPreTxSenderAllowanceHook()
-                                || nftTransfer.hasPrePostTxSenderAllowanceHook()
-                                || nftTransfer.hasPreTxReceiverAllowanceHook()
-                                || nftTransfer.hasPrePostTxReceiverAllowanceHook(),
-                        HOOKS_NOT_ENABLED);
+                validateFalsePreCheck(nftTransfer.hasPreTxSenderAllowanceHook() || nftTransfer.hasPrePostTxSenderAllowanceHook() || nftTransfer.hasPreTxReceiverAllowanceHook() || nftTransfer.hasPrePostTxReceiverAllowanceHook(), HOOKS_NOT_ENABLED);
             }
         }
     }
 
-    public void verifyAccountSignature(
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final Account account,
-            @NonNull final Configuration configuration)
-            throws PreCheckException {
-        final var payerKey = account.key();
-        final var hederaConfig = configuration.getConfigData(HederaConfig.class);
-        final var sigPairs = txInfo.signatureMap().sigPair();
-
-        // Expand the signatures
-        final var expandedSigs = new HashSet<ExpandedSignaturePair>();
-        signatureExpander.expand(sigPairs, expandedSigs);
-        if (!isHollow(account)) {
-            signatureExpander.expand(payerKey, sigPairs, expandedSigs);
-        } else {
-            // If the account is hollow, then we need to expand the signature for the account
-            final var originals = txInfo.signatureMap().sigPair().stream()
-                    .filter(SignaturePair::hasEcdsaSecp256k1)
-                    .filter(pair -> Bytes.wrap(EthSigsUtils.recoverAddressFromPubKey(
-                                    pair.pubKeyPrefix().toByteArray()))
-                            .equals(account.alias()))
-                    .findFirst();
-            validateTruePreCheck(originals.isPresent(), INVALID_SIGNATURE);
-            signatureExpander.expand(List.of(originals.get()), expandedSigs);
-        }
-
-        // Verify the signatures
-        final var results = signatureVerifier.verify(txInfo.signedBytes(), expandedSigs);
-        final var verifier = new DefaultKeyVerifier(hederaConfig, results);
-        final SignatureVerification keyVerification;
-        if (!isHollow(account)) {
-            keyVerification = verifier.verificationFor(payerKey);
-        } else {
-            keyVerification = verifier.verificationFor(account.alias());
-        }
-        // This can happen if the signature map was missing a signature for the account.
-        if (keyVerification.failed()) {
-            throw new PreCheckException(INVALID_SIGNATURE);
-        }
+    public void verifyAccountSignature(@NonNull final TransactionInfo txInfo, @NonNull final Account account, @NonNull final Configuration configuration) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -21,16 +21,8 @@ public interface CheckedSupplier<V, E extends Exception> {
      */
     V get() throws E;
 
-    /**
-     * Convert a {@link Supplier} to a {@link CheckedSupplier}.
-     *
-     * @param supplier the supplier
-     * @param <E>      the type thrown by the supplier
-     * @return the {@link CheckedSupplier}
-     */
     @NonNull
     static <V, E extends Exception> CheckedSupplier<V, E> of(@NonNull final Supplier<V> supplier) {
-        Objects.requireNonNull(supplier, "supplier must not be null");
-        return supplier::get;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

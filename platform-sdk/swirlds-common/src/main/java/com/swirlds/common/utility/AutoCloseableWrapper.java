@@ -8,8 +8,12 @@ package com.swirlds.common.utility;
  * 		the type of the wrapped object
  */
 public class AutoCloseableWrapper<T> implements AutoCloseable {
-    private static final AutoCloseableWrapper<?> EMPTY = new AutoCloseableWrapper<>(null, () -> {});
+
+    private static final AutoCloseableWrapper<?> EMPTY = new AutoCloseableWrapper<>(null, () -> {
+    });
+
     private final T object;
+
     private final Runnable closeCallback;
 
     /**
@@ -25,30 +29,17 @@ public class AutoCloseableWrapper<T> implements AutoCloseable {
         this.closeCallback = closeCallback;
     }
 
-    /**
-     * Get the wrapped object.
-     *
-     * @return the wrapped object
-     */
     public T get() {
-        return object;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        closeCallback.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an empty wrapper.
-     *
-     * @return an empty wrapper
-     */
     @SuppressWarnings("unchecked")
     public static <T> AutoCloseableWrapper<T> empty() {
-        return (AutoCloseableWrapper<T>) EMPTY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.store;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hints.HintsService;
 import com.hedera.node.app.hints.WritableHintsStore;
 import com.hedera.node.app.hints.impl.WritableHintsStoreImpl;
@@ -56,6 +55,7 @@ import org.hiero.consensus.roster.WritableRosterStore;
  * dynamic approach.
  */
 public class WritableStoreFactory {
+
     // This is the hard-coded part that needs to be replaced by a dynamic approach later,
     // e.g. services have to register their stores
     private static final Map<Class<?>, StoreEntry> STORE_FACTORY = createFactoryMap();
@@ -64,14 +64,8 @@ public class WritableStoreFactory {
         final Map<Class<?>, StoreEntry> newMap = new HashMap<>();
         // AddressBookService
         newMap.put(WritableNodeStore.class, new StoreEntry(AddressBookService.NAME, WritableNodeStore::new));
-        newMap.put(
-                WritableRegisteredNodeStore.class,
-                new StoreEntry(AddressBookService.NAME, WritableRegisteredNodeStore::new));
-        newMap.put(
-                WritableAccountNodeRelStore.class,
-                new StoreEntry(
-                        AddressBookService.NAME, (states, entityCounters) -> new WritableAccountNodeRelStore(states)));
-
+        newMap.put(WritableRegisteredNodeStore.class, new StoreEntry(AddressBookService.NAME, WritableRegisteredNodeStore::new));
+        newMap.put(WritableAccountNodeRelStore.class, new StoreEntry(AddressBookService.NAME, (states, entityCounters) -> new WritableAccountNodeRelStore(states)));
         // ConsensusService
         newMap.put(WritableTopicStore.class, new StoreEntry(ConsensusService.NAME, WritableTopicStore::new));
         // TokenService
@@ -79,55 +73,35 @@ public class WritableStoreFactory {
         newMap.put(WritableAirdropStore.class, new StoreEntry(TokenService.NAME, WritableAirdropStore::new));
         newMap.put(WritableNftStore.class, new StoreEntry(TokenService.NAME, WritableNftStore::new));
         newMap.put(WritableTokenStore.class, new StoreEntry(TokenService.NAME, WritableTokenStore::new));
-        newMap.put(
-                WritableTokenRelationStore.class, new StoreEntry(TokenService.NAME, WritableTokenRelationStore::new));
-        newMap.put(
-                WritableNetworkStakingRewardsStore.class,
-                new StoreEntry(
-                        TokenService.NAME, (states, entityCounters) -> new WritableNetworkStakingRewardsStore(states)));
+        newMap.put(WritableTokenRelationStore.class, new StoreEntry(TokenService.NAME, WritableTokenRelationStore::new));
+        newMap.put(WritableNetworkStakingRewardsStore.class, new StoreEntry(TokenService.NAME, (states, entityCounters) -> new WritableNetworkStakingRewardsStore(states)));
         newMap.put(WritableStakingInfoStore.class, new StoreEntry(TokenService.NAME, WritableStakingInfoStore::new));
-        newMap.put(
-                WritableNodePaymentsStore.class,
-                new StoreEntry(TokenService.NAME, (states, entityCounters) -> new WritableNodePaymentsStore(states)));
+        newMap.put(WritableNodePaymentsStore.class, new StoreEntry(TokenService.NAME, (states, entityCounters) -> new WritableNodePaymentsStore(states)));
         // FreezeService
-        newMap.put(
-                WritableFreezeStore.class,
-                new StoreEntry(FreezeService.NAME, (states, entityCounters) -> new WritableFreezeStore(states)));
+        newMap.put(WritableFreezeStore.class, new StoreEntry(FreezeService.NAME, (states, entityCounters) -> new WritableFreezeStore(states)));
         // FileService
         newMap.put(WritableFileStore.class, new StoreEntry(FileService.NAME, WritableFileStore::new));
-        newMap.put(
-                WritableUpgradeFileStore.class,
-                new StoreEntry(FileService.NAME, (states, entityCounters) -> new WritableUpgradeFileStore(states)));
+        newMap.put(WritableUpgradeFileStore.class, new StoreEntry(FileService.NAME, (states, entityCounters) -> new WritableUpgradeFileStore(states)));
         // ContractService
-        newMap.put(
-                WritableContractStateStore.class,
-                new StoreEntry(ContractService.NAME, WritableContractStateStore::new));
+        newMap.put(WritableContractStateStore.class, new StoreEntry(ContractService.NAME, WritableContractStateStore::new));
         newMap.put(WritableEvmHookStore.class, new StoreEntry(ContractService.NAME, WritableEvmHookStore::new));
         // EntityIdService
-        newMap.put(
-                WritableEntityIdStore.class,
-                new StoreEntry(
-                        EntityIdService.NAME, (states, entityCounters) -> new WritableEntityIdStoreImpl(states)));
+        newMap.put(WritableEntityIdStore.class, new StoreEntry(EntityIdService.NAME, (states, entityCounters) -> new WritableEntityIdStoreImpl(states)));
         // Schedule Service
         newMap.put(WritableScheduleStore.class, new StoreEntry(ScheduleService.NAME, WritableScheduleStoreImpl::new));
         // Roster Service
-        newMap.put(
-                WritableRosterStore.class,
-                new StoreEntry(RosterService.NAME, (states, entityCounters) -> new WritableRosterStore(states)));
+        newMap.put(WritableRosterStore.class, new StoreEntry(RosterService.NAME, (states, entityCounters) -> new WritableRosterStore(states)));
         // HintsService
         newMap.put(WritableHintsStore.class, new StoreEntry(HintsService.NAME, WritableHintsStoreImpl::new));
-        newMap.put(
-                WritableHistoryStore.class,
-                new StoreEntry(HistoryService.NAME, (states, entityCounters) -> new WritableHistoryStoreImpl(states)));
-        newMap.put(
-                WritableBlockRecordStore.class,
-                new StoreEntry(
-                        BlockRecordService.NAME, (states, entityCounters) -> new WritableBlockRecordStore(states)));
+        newMap.put(WritableHistoryStore.class, new StoreEntry(HistoryService.NAME, (states, entityCounters) -> new WritableHistoryStoreImpl(states)));
+        newMap.put(WritableBlockRecordStore.class, new StoreEntry(BlockRecordService.NAME, (states, entityCounters) -> new WritableBlockRecordStore(states)));
         return Collections.unmodifiableMap(newMap);
     }
 
     private final String serviceName;
+
     private final WritableStates states;
+
     private final WritableEntityIdStore writableEntityIdStore;
 
     /**
@@ -139,52 +113,27 @@ public class WritableStoreFactory {
      * @throws NullPointerException     if one of the arguments is {@code null}
      * @throws IllegalArgumentException if the service name is unknown
      */
-    public WritableStoreFactory(
-            @NonNull final State state,
-            @NonNull final String serviceName,
-            @NonNull final WritableEntityIdStore writableEntityIdStore) {
+    public WritableStoreFactory(@NonNull final State state, @NonNull final String serviceName, @NonNull final WritableEntityIdStore writableEntityIdStore) {
         requireNonNull(state);
         this.serviceName = requireNonNull(serviceName, "The argument 'serviceName' cannot be null!");
         this.states = state.getWritableStates(serviceName);
         this.writableEntityIdStore = requireNonNull(writableEntityIdStore);
     }
 
-    /**
-     * Create a new store given the store's interface. This gives read and write access to the store.
-     *
-     * @param <C>            Interface class for a Store
-     * @param storeInterface The store interface to find and create a store for
-     * @return An implementation of the provided store interface
-     * @throws IllegalArgumentException if the storeInterface class provided is unknown to the app
-     * @throws NullPointerException     if {@code storeInterface} is {@code null}
-     */
     @NonNull
     public <C> C getStore(@NonNull final Class<C> storeInterface) throws IllegalArgumentException {
-        requireNonNull(storeInterface, "The supplied argument 'storeInterface' cannot be null!");
-        final var entry = STORE_FACTORY.get(storeInterface);
-        if (entry != null && serviceName.equals(entry.name())) {
-            final var store = entry.factory().create(states, writableEntityIdStore);
-            if (!storeInterface.isInstance(store)) {
-                throw new IllegalArgumentException("No instance " + storeInterface
-                        + " is available"); // This needs to be ensured while stores are registered
-            }
-            return storeInterface.cast(store);
-        }
-        throw new IllegalArgumentException("No store of the given class is available " + storeInterface.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the name of the service this factory is creating stores for.
-     *
-     * @return the name of the service
-     */
     public String getServiceName() {
-        return serviceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private interface StoreFactory {
+
         Object create(@NonNull WritableStates states, @NonNull WritableEntityIdStore writableEntityIdStore);
     }
 
-    private record StoreEntry(@NonNull String name, @NonNull StoreFactory factory) {}
+    private record StoreEntry(@NonNull String name, @NonNull StoreFactory factory) {
+    }
 }

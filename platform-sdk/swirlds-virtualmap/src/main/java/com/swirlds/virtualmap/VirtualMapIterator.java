@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.swirlds.virtualmap;
 
 import com.swirlds.virtualmap.datasource.VirtualLeafBytes;
@@ -30,7 +29,6 @@ import java.util.function.Predicate;
 
 /**
  * An iterator that iterates over the leaves of a {@link VirtualMap}.
- *
  */
 public class VirtualMapIterator implements Iterator<VirtualLeafBytes> {
 
@@ -79,83 +77,23 @@ public class VirtualMapIterator implements Iterator<VirtualLeafBytes> {
         this.nextPath = this.firstPath;
     }
 
-    /**
-     * Set a filter for nodes. Only nodes that pass the filter will be returned.
-     *
-     * A realistic example of such a filter could be
-     * <pre>
-     *     leafBytes -&gt; StateKeyUtils.extractStateIdFromStateKeyOneOf(leafBytes.keyBytes()) == expectedStateId
-     * </pre>
-     * This filter would make this iterator only return leaves that belong to a specific state.
-     *
-     * @param filter the filter
-     * @return this iterator
-     * @throws IllegalStateException if called after iteration has started
-     */
     @NonNull
     public VirtualMapIterator setFilter(@Nullable final Predicate<VirtualLeafBytes> filter) {
-        if (nextNode != null || previousPath != Path.INVALID_PATH || nextPath != firstPath) {
-            throw new IllegalStateException("Cannot set filter after iteration has started");
-        }
-        if (filter == null) {
-            this.filter = null;
-        } else {
-            this.filter = (node, path) -> filter.test(node);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        if (nextNode != null) {
-            return true;
-        }
-
-        if (nextPath == Path.INVALID_PATH) {
-            return false;
-        }
-
-        while (nextPath <= lastPath) {
-            final long path = nextPath++;
-            final VirtualLeafBytes<?> leaf = map.getRecords().findLeafRecord(path);
-            assert leaf != null;
-            if (filter == null || filter.test(leaf, path)) {
-                nextNode = leaf;
-                return true;
-            }
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public VirtualLeafBytes next() {
-        if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-
-        final VirtualLeafBytes result = nextNode;
-        nextNode = null;
-        previousPath = result.path();
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the path of the most recently returned node.
-     *
-     * @return path of the most recently returned node, or null if no node has been returned
-     */
     @Nullable
     public Long getPath() {
-        if (previousPath == Path.INVALID_PATH) {
-            return null;
-        }
-        return previousPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

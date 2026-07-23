@@ -22,16 +22,6 @@ public class FunctionalitySetConverter implements ConfigConverter<HederaFunction
     @NonNull
     @Override
     public HederaFunctionalitySet convert(@NonNull final String value) throws IllegalArgumentException {
-        final String[] entries = value.split(PATTERN, 0);
-        if (entries == null || entries.length < 1) {
-            throw new IllegalArgumentException("Invalid HederaFunctionality Set: %s.".formatted(value));
-        }
-        Set<HederaFunctionality> conversions = new TreeSet<>();
-        for (final String entry : entries) {
-            if (!conversions.add(HederaFunctionality.fromString(entry))) {
-                throw new IllegalArgumentException("Invalid HederaFunctionality name: %s.".formatted(entry));
-            }
-        }
-        return new HederaFunctionalitySet(conversions);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

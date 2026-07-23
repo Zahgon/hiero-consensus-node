@@ -12,7 +12,9 @@ import java.util.Objects;
 public class StateSavedToDiskPayload extends AbstractLogPayload {
 
     private long round;
+
     private boolean freezeState;
+
     /**
      * The reason for writing the state to disk
      */
@@ -23,7 +25,8 @@ public class StateSavedToDiskPayload extends AbstractLogPayload {
      */
     private Path directory;
 
-    public StateSavedToDiskPayload() {}
+    public StateSavedToDiskPayload() {
+    }
 
     /**
      * Constructor
@@ -33,11 +36,8 @@ public class StateSavedToDiskPayload extends AbstractLogPayload {
      * @param reason      the reason for writing the state to disk
      * @param directory   the directory where the state was written
      */
-    public StateSavedToDiskPayload(
-            final long round, final boolean freezeState, @NonNull final String reason, @NonNull final Path directory) {
-
-        super("Finished writing state for round " + round + " to disk. Reason: " + reason + ", directory: "
-                + directory);
+    public StateSavedToDiskPayload(final long round, final boolean freezeState, @NonNull final String reason, @NonNull final Path directory) {
+        super("Finished writing state for round " + round + " to disk. Reason: " + reason + ", directory: " + directory);
         this.round = round;
         this.freezeState = freezeState;
         this.reason = Objects.requireNonNull(reason);
@@ -45,38 +45,28 @@ public class StateSavedToDiskPayload extends AbstractLogPayload {
     }
 
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRound(final long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isFreezeState() {
-        return freezeState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFreezeState(boolean freezeState) {
-        this.freezeState = freezeState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the reason for writing the state to disk
-     *
-     * @return the reason for writing the state to disk
-     */
     @Nullable
     public String getReason() {
-        return reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the directory where the state was written
-     *
-     * @return the directory where the state was written
-     */
     @Nullable
     public Path getDirectory() {
-        return directory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,40 +2,44 @@
 package com.hedera.services.yahcli.commands.ivy.scenarios;
 
 public class PersistentContract {
+
     Long num;
+
     Long bytecode;
+
     String source;
+
     Integer luckyNo;
 
     public Long getNum() {
-        return num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNum(Long num) {
-        this.num = num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Integer getLuckyNo() {
-        return luckyNo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLuckyNo(Integer luckyNo) {
-        this.luckyNo = luckyNo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Long getBytecode() {
-        return bytecode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBytecode(Long bytecode) {
-        this.bytecode = bytecode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSource() {
-        return source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setSource(String source) {
-        this.source = source;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

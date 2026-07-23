@@ -2,7 +2,6 @@
 package com.hedera.node.app.state.listeners;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.blocks.impl.streaming.BlockBufferService;
 import com.hedera.node.app.service.addressbook.ReadableNodeStore;
 import com.hedera.node.app.service.entityid.EntityIdFactory;
@@ -32,23 +31,23 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class WriteStateToDiskListener implements StateWriteToDiskCompleteListener {
+
     private static final Logger log = LogManager.getLogger(WriteStateToDiskListener.class);
 
     private final Supplier<AutoCloseableWrapper<State>> stateAccessor;
+
     private final Executor executor;
+
     private final ConfigProvider configProvider;
+
     private final StartupNetworks startupNetworks;
+
     private final EntityIdFactory entityIdFactory;
+
     private final BlockBufferService blockBufferService;
 
     @Inject
-    public WriteStateToDiskListener(
-            @NonNull final Supplier<AutoCloseableWrapper<State>> stateAccessor,
-            @NonNull @Named("FreezeService") final Executor executor,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final StartupNetworks startupNetworks,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final BlockBufferService blockBufferService) {
+    public WriteStateToDiskListener(@NonNull final Supplier<AutoCloseableWrapper<State>> stateAccessor, @NonNull @Named("FreezeService") final Executor executor, @NonNull final ConfigProvider configProvider, @NonNull final StartupNetworks startupNetworks, @NonNull final EntityIdFactory entityIdFactory, @NonNull final BlockBufferService blockBufferService) {
         this.stateAccessor = requireNonNull(stateAccessor);
         this.executor = requireNonNull(executor);
         this.configProvider = requireNonNull(configProvider);
@@ -59,48 +58,10 @@ public class WriteStateToDiskListener implements StateWriteToDiskCompleteListene
 
     @Override
     public void notify(@NonNull final StateWriteToDiskCompleteNotification notification) {
-        try {
-            blockBufferService.persistBuffer();
-        } catch (final Exception e) {
-            log.error("Error while writing block buffer to disk", e);
-        }
-
-        if (notification.isFreezeState()) {
-            log.info(
-                    "StateWriteToDiskCompleteNotification Received : Freeze State Finished. "
-                            + "consensusTimestamp: {}, roundNumber: {}, sequence: {}",
-                    notification.getConsensusTimestamp(),
-                    notification.getRoundNumber(),
-                    notification.getSequence());
-            externalizeFreezeIfUpgradePending();
-        }
-        // We don't archive genesis startup assets until at least one round has actually been handled,
-        // since we need these assets to create genesis entities at the beginning of the first round
-        if (notification.getRoundNumber() > 0) {
-            startupNetworks.archiveStartupNetworks();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void externalizeFreezeIfUpgradePending() {
-        try (final var wrappedState = stateAccessor.get()) {
-            final var readableStoreFactory = new ReadableStoreFactoryImpl(wrappedState.get());
-            final var readableFreezeStore = readableStoreFactory.readableStore(ReadableFreezeStore.class);
-            final var readableUpgradeFileStore = readableStoreFactory.readableStore(ReadableUpgradeFileStore.class);
-            final var readableNodeStore = readableStoreFactory.readableStore(ReadableNodeStore.class);
-            final var readableStakingInfoStore = readableStoreFactory.readableStore(ReadableStakingInfoStore.class);
-
-            final var upgradeActions = new ReadableFreezeUpgradeActions(
-                    configProvider.getConfiguration(),
-                    readableFreezeStore,
-                    executor,
-                    readableUpgradeFileStore,
-                    readableNodeStore,
-                    readableStakingInfoStore,
-                    entityIdFactory);
-            log.info("Externalizing freeze if upgrade is pending");
-            upgradeActions.externalizeFreezeIfUpgradePending();
-        } catch (final Exception e) {
-            log.error("Error while responding to freeze state notification", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

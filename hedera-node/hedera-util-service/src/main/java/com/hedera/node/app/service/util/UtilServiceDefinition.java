@@ -13,11 +13,10 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class UtilServiceDefinition implements RpcServiceDefinition {
+
     public static final UtilServiceDefinition INSTANCE = new UtilServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("prng", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("atomicBatch", Transaction.class, TransactionResponse.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("prng", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("atomicBatch", Transaction.class, TransactionResponse.class));
 
     private UtilServiceDefinition() {
         // Forbid instantiation
@@ -26,12 +25,12 @@ public final class UtilServiceDefinition implements RpcServiceDefinition {
     @Override
     @NonNull
     public String basePath() {
-        return "proto.UtilService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

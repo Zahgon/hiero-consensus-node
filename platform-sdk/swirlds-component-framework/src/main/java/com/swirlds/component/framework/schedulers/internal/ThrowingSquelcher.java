@@ -5,33 +5,19 @@ package com.swirlds.component.framework.schedulers.internal;
  * A squelcher object that does not support squelching.
  */
 public class ThrowingSquelcher implements Squelcher {
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always
-     */
+
     @Override
     public void startSquelching() {
-        throw new UnsupportedOperationException("Squelching is not supported by this task scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void stopSquelching() {
-        throw new UnsupportedOperationException("Squelching is not supported by this task scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @return false
-     */
     @Override
     public boolean shouldSquelch() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

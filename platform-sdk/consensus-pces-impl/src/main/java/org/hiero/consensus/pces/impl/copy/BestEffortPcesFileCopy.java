@@ -4,7 +4,6 @@ package org.hiero.consensus.pces.impl.copy;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.STATE_TO_DISK;
 import static org.hiero.base.file.FileUtils.executeAndRename;
-
 import com.swirlds.config.api.Configuration;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
@@ -39,67 +38,11 @@ public final class BestEffortPcesFileCopy {
      */
     private static final int COPY_PCES_MAX_RETRIES = 10;
 
-    private BestEffortPcesFileCopy() {}
+    private BestEffortPcesFileCopy() {
+    }
 
-    /**
-     * Copy preconsensus event files into the signed state directory. Copying these files is not thread safe and may
-     * fail as a result. This method retries several times if a failure is encountered. Success is not guaranteed, but
-     * success or failure is atomic and will not throw an exception.
-     *
-     * @param configuration the platform configuration
-     * @param selfId the id of this node
-     * @param destinationDirectory the directory where the state is being written
-     * @param fileSystemManager the file system manager for resolving on-disk locations
-     * @param lowerBound the lower bound of events that are not ancient, with respect to the state that is being
-     * written
-     * @param round the round of the state that is being written
-     */
-    public static void copyPcesFilesRetryOnFailure(
-            @NonNull final Configuration configuration,
-            @NonNull final NodeId selfId,
-            @NonNull final Path destinationDirectory,
-            @NonNull final FileSystemManager fileSystemManager,
-            final long lowerBound,
-            final long round) {
-
-        final boolean copyPreconsensusStream =
-                configuration.getConfigData(PcesConfig.class).copyRecentStreamToStateSnapshots();
-        if (!copyPreconsensusStream) {
-            // PCES copying is disabled
-            return;
-        }
-
-        final Path pcesDestination =
-                destinationDirectory.resolve("preconsensus-events").resolve(Long.toString(selfId.id()));
-
-        int triesRemaining = COPY_PCES_MAX_RETRIES;
-        while (triesRemaining > 0) {
-            triesRemaining--;
-            try {
-                final Path pcesSourceDirectory =
-                        PcesUtilities.getDatabaseDirectory(configuration, fileSystemManager, selfId);
-                executeAndRename(
-                        pcesDestination,
-                        fileSystemManager.resolveNewTemp(),
-                        temporaryDirectory -> copyPcesFiles(pcesSourceDirectory, temporaryDirectory, lowerBound));
-
-                return;
-            } catch (final IOException | UncheckedIOException e) {
-                // Note: Files.walk() sometimes throws an UncheckedIOException (?!!), so we have to catch both.
-
-                if (triesRemaining > 0) {
-                    logger.warn(STATE_TO_DISK.getMarker(), "Unable to copy PCES files. Retrying.");
-                } else {
-                    logger.error(
-                            EXCEPTION.getMarker(),
-                            "Unable to copy the last PCES file after {} retries. "
-                                    + "PCES files will not be written into the state snapshot for round {}.",
-                            COPY_PCES_MAX_RETRIES,
-                            round,
-                            e);
-                }
-            }
-        }
+    public static void copyPcesFilesRetryOnFailure(@NonNull final Configuration configuration, @NonNull final NodeId selfId, @NonNull final Path destinationDirectory, @NonNull final FileSystemManager fileSystemManager, final long lowerBound, final long round) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -118,25 +61,18 @@ public final class BestEffortPcesFileCopy {
      * @param lowerBound the lower bound of events that are not ancient, with respect to the state that is being
      * written
      */
-    private static void copyPcesFiles(
-            @NonNull final Path preconsensusEventStreamDirectory,
-            @NonNull final Path destinationDirectory,
-            final long lowerBound)
-            throws IOException {
+    private static void copyPcesFiles(@NonNull final Path preconsensusEventStreamDirectory, @NonNull final Path destinationDirectory, final long lowerBound) throws IOException {
         final List<PcesFile> allFiles = gatherPcesFilesOnDisk(preconsensusEventStreamDirectory);
         if (allFiles.isEmpty()) {
             return;
         }
-
         // Sort by sequence number
         Collections.sort(allFiles);
-
         // Discard all files that either have an incorrect origin or that do not contain non-ancient events.
         final List<PcesFile> filesToCopy = getRequiredPcesFiles(allFiles, lowerBound);
         if (filesToCopy.isEmpty()) {
             return;
         }
-
         copyPcesFileList(filesToCopy, destinationDirectory);
     }
 
@@ -151,7 +87,6 @@ public final class BestEffortPcesFileCopy {
      */
     @NonNull
     private static List<PcesFile> getRequiredPcesFiles(@NonNull final List<PcesFile> allFiles, final long lowerBound) {
-
         final List<PcesFile> filesToCopy = new ArrayList<>();
         final PcesFile lastFile = allFiles.getLast();
         for (final PcesFile file : allFiles) {
@@ -159,37 +94,22 @@ public final class BestEffortPcesFileCopy {
                 filesToCopy.add(file);
             }
         }
-
         if (filesToCopy.isEmpty()) {
-            logger.warn(
-                    STATE_TO_DISK.getMarker(),
-                    "No preconsensus event files meeting specified criteria found to copy. Lower bound: {}",
-                    lowerBound);
+            logger.warn(STATE_TO_DISK.getMarker(), "No preconsensus event files meeting specified criteria found to copy. Lower bound: {}", lowerBound);
         } else if (filesToCopy.size() == 1) {
-            logger.info(
-                    STATE_TO_DISK.getMarker(),
-                    """
-                            Found 1 preconsensus event file meeting specified criteria to copy.
-                                Lower bound: {}
-                                File: {}
-                            """,
-                    lowerBound,
-                    filesToCopy.getFirst().getPath());
+            logger.info(STATE_TO_DISK.getMarker(), """
+                Found 1 preconsensus event file meeting specified criteria to copy.
+                    Lower bound: {}
+                    File: {}
+                """, lowerBound, filesToCopy.getFirst().getPath());
         } else {
-            logger.info(
-                    STATE_TO_DISK.getMarker(),
-                    """
-                            Found {} preconsensus event files meeting specified criteria to copy.
-                                Lower bound: {}
-                                First file to copy: {}
-                                Last file to copy: {}
-                            """,
-                    filesToCopy.size(),
-                    lowerBound,
-                    filesToCopy.getFirst().getPath(),
-                    filesToCopy.getLast().getPath());
+            logger.info(STATE_TO_DISK.getMarker(), """
+                Found {} preconsensus event files meeting specified criteria to copy.
+                    Lower bound: {}
+                    First file to copy: {}
+                    Last file to copy: {}
+                """, filesToCopy.size(), lowerBound, filesToCopy.getFirst().getPath(), filesToCopy.getLast().getPath());
         }
-
         return filesToCopy;
     }
 
@@ -200,8 +120,7 @@ public final class BestEffortPcesFileCopy {
      * @return a list of all PCES files on disk
      */
     @NonNull
-    private static List<PcesFile> gatherPcesFilesOnDisk(@NonNull final Path preconsensusEventStreamDirectory)
-            throws IOException {
+    private static List<PcesFile> gatherPcesFilesOnDisk(@NonNull final Path preconsensusEventStreamDirectory) throws IOException {
         final List<PcesFile> allFiles = new ArrayList<>();
         try (final Stream<Path> stream = Files.walk(preconsensusEventStreamDirectory)) {
             stream.filter(Files::isRegularFile).forEach(path -> {
@@ -212,25 +131,18 @@ public final class BestEffortPcesFileCopy {
                 }
             });
         }
-
         if (allFiles.isEmpty()) {
             logger.warn(STATE_TO_DISK.getMarker(), "No preconsensus event files found to copy");
         } else if (allFiles.size() == 1) {
             logger.info(STATE_TO_DISK.getMarker(), """
-                            Found 1 preconsensus file on disk.
-                                File: {}""", allFiles.getFirst().getPath());
+                Found 1 preconsensus file on disk.
+                    File: {}""", allFiles.getFirst().getPath());
         } else {
-            logger.info(
-                    STATE_TO_DISK.getMarker(),
-                    """
-                            Found {} preconsensus files on disk.
-                                First file: {}
-                                Last file: {}""",
-                    allFiles.size(),
-                    allFiles.getFirst().getPath(),
-                    allFiles.getLast().getPath());
+            logger.info(STATE_TO_DISK.getMarker(), """
+                Found {} preconsensus files on disk.
+                    First file: {}
+                    Last file: {}""", allFiles.size(), allFiles.getFirst().getPath(), allFiles.getLast().getPath());
         }
-
         return allFiles;
     }
 
@@ -240,10 +152,8 @@ public final class BestEffortPcesFileCopy {
      * @param filesToCopy the files to copy
      * @param pcesDestination the directory where the files should be copied
      */
-    private static void copyPcesFileList(@NonNull final List<PcesFile> filesToCopy, @NonNull final Path pcesDestination)
-            throws IOException {
+    private static void copyPcesFileList(@NonNull final List<PcesFile> filesToCopy, @NonNull final Path pcesDestination) throws IOException {
         logger.info(STATE_TO_DISK.getMarker(), "Copying {} preconsensus event file(s)", filesToCopy.size());
-
         // Copy files from newest to oldest. Newer files are more likely to be modified concurrently by the
         // PCES file writer and are more likely to fail. If we fail to copy files, it's better to fail early
         // so that we can retry again more quickly.
@@ -251,7 +161,6 @@ public final class BestEffortPcesFileCopy {
             final PcesFile file = filesToCopy.get(index);
             Files.copy(file.getPath(), pcesDestination.resolve(file.getFileName()));
         }
-
         logger.info(STATE_TO_DISK.getMarker(), "Finished copying {} preconsensus event file(s)", filesToCopy.size());
     }
 }

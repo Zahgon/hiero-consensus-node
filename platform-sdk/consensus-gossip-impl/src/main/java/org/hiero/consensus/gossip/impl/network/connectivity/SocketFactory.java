@@ -20,95 +20,26 @@ import org.hiero.consensus.model.node.NodeId;
  * Creates, binds and connects server and client sockets
  */
 public interface SocketFactory {
-    /** The IPv4 address to listen all interface: [0.0.0.0]. */
-    byte[] ALL_INTERFACES = new byte[] {0, 0, 0, 0};
+
+    /**
+     * The IPv4 address to listen all interface: [0.0.0.0].
+     */
+    byte[] ALL_INTERFACES = new byte[] { 0, 0, 0, 0 };
 
     int IP_TOP_MIN = 0;
+
     int IP_TOP_MAX = 255;
 
     static boolean isIpTopInRange(final int ipTos) {
-        return IP_TOP_MIN <= ipTos && ipTos <= IP_TOP_MAX;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Configures and binds the provided ServerSocket
-     *
-     * @param serverSocket
-     * 		the socket to configure and bind
-     * @param socketConfig
-     * 		the configuration for the socket
-     * @param gossipConfig
-     *    the gossip configuration
-     * @param port
-     * 		the TCP port to bind
-     * @throws IOException
-     * 		if the bind is unsuccessful
-     */
-    static void configureAndBind(
-            @NonNull final NodeId selfId,
-            @NonNull final ServerSocket serverSocket,
-            @NonNull final SocketConfig socketConfig,
-            @NonNull final GossipConfig gossipConfig,
-            final int port)
-            throws IOException {
-        Objects.requireNonNull(selfId);
-        Objects.requireNonNull(serverSocket);
-        Objects.requireNonNull(socketConfig);
-        Objects.requireNonNull(gossipConfig);
-
-        final NetworkEndpoint networkEndpoint = gossipConfig
-                .getInterfaceBindings(selfId.id())
-                .orElseGet(() -> {
-                    try {
-                        return new NetworkEndpoint(selfId.id(), InetAddress.getByAddress(ALL_INTERFACES), port);
-                    } catch (UnknownHostException e) {
-                        throw new RuntimeException("Host 'ALL_INTERFACES' not found", e);
-                    }
-                });
-
-        if (isIpTopInRange(socketConfig.ipTos())) {
-            // set the IP_TOS option
-            serverSocket.setOption(java.net.StandardSocketOptions.IP_TOS, socketConfig.ipTos());
-        }
-        final InetSocketAddress endpoint = new InetSocketAddress(networkEndpoint.hostname(), networkEndpoint.port());
-        serverSocket.setReuseAddress(true);
-        serverSocket.bind(endpoint); // try to grab a port on this computer
-        // do NOT do clientSocket.setSendBufferSize or clientSocket.setReceiveBufferSize
-        // because it causes a major bug in certain situations
-
-        serverSocket.setSoTimeout(socketConfig.timeoutServerAcceptConnect());
+    static void configureAndBind(@NonNull final NodeId selfId, @NonNull final ServerSocket serverSocket, @NonNull final SocketConfig socketConfig, @NonNull final GossipConfig gossipConfig, final int port) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Configures and connects the provided client Socket
-     *
-     * @param clientSocket
-     * 		the socket to configure and connect
-     * @param socketConfig
-     * 		the configuration for the socket
-     * @param hostname
-     * 		the address to connect to
-     * @param port
-     * 		the TCP port to connect to
-     * @throws IOException
-     * 		if the connections fails
-     */
-    static void configureAndConnect(
-            @NonNull final Socket clientSocket,
-            @NonNull final SocketConfig socketConfig,
-            @NonNull final String hostname,
-            final int port)
-            throws IOException {
-        if (isIpTopInRange(socketConfig.ipTos())) {
-            // set the IP_TOS option
-            clientSocket.setOption(java.net.StandardSocketOptions.IP_TOS, socketConfig.ipTos());
-        }
-
-        clientSocket.setSoTimeout(socketConfig.timeoutSyncClientSocket());
-        clientSocket.setTcpNoDelay(socketConfig.tcpNoDelay());
-        // do NOT do clientSocket.setSendBufferSize or clientSocket.setReceiveBufferSize
-        // because it causes a major bug in certain situations
-        clientSocket.connect(new InetSocketAddress(hostname, port), socketConfig.timeoutSyncClientConnect());
+    static void configureAndConnect(@NonNull final Socket clientSocket, @NonNull final SocketConfig socketConfig, @NonNull final String hostname, final int port) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

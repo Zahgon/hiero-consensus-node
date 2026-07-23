@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.contract.impl.exec.utils.PendingAirdro
 import static com.hedera.node.app.service.contract.impl.exec.utils.PendingAirdropsHelper.pendingNFTAirdrop;
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.token.TokenCancelAirdropTransactionBody;
@@ -29,6 +28,7 @@ public class TokenCancelAirdropDecoder {
     // cancelAirdropFT(address)
     // cancelAirdropNFT(address,int64)
     private static final int HRC_RECEIVER = 0;
+
     private static final int HRC_SERIAL = 1;
 
     @Inject
@@ -37,48 +37,14 @@ public class TokenCancelAirdropDecoder {
     }
 
     public TransactionBody decodeCancelAirdrop(@NonNull final HtsCallAttempt attempt) {
-        final var call = TokenCancelAirdropTranslator.CANCEL_AIRDROPS.decodeCall(attempt.inputBytes());
-        final var maxPendingAirdropsToCancel =
-                attempt.configuration().getConfigData(TokensConfig.class).maxAllowedPendingAirdropsToCancel();
-        final var transferList = (Tuple[]) call.get(TRANSFER_LIST);
-        validateFalse(transferList.length > maxPendingAirdropsToCancel, PENDING_AIRDROP_ID_LIST_TOO_LONG);
-
-        final var pendingAirdrops = decodePendingAirdrops(attempt, transferList);
-
-        return TransactionBody.newBuilder()
-                .tokenCancelAirdrop(
-                        TokenCancelAirdropTransactionBody.newBuilder().pendingAirdrops(pendingAirdrops))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody decodeCancelAirdropFT(@NonNull final HtsCallAttempt attempt) {
-        final var call = TokenCancelAirdropTranslator.HRC_CANCEL_AIRDROP_FT.decodeCall(attempt.inputBytes());
-
-        final var senderId = attempt.senderId();
-        final var receiverAddress = (Address) call.get(HRC_RECEIVER);
-        final var token = attempt.redirectTokenId();
-        validateTrue(token != null, INVALID_TOKEN_ID);
-        final var receiverId = attempt.addressIdConverter().convert(receiverAddress);
-
-        return TransactionBody.newBuilder()
-                .tokenCancelAirdrop(TokenCancelAirdropTransactionBody.newBuilder()
-                        .pendingAirdrops(pendingFTAirdrop(senderId, receiverId, token)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody decodeCancelAirdropNFT(@NonNull final HtsCallAttempt attempt) {
-        final var call = TokenCancelAirdropTranslator.HRC_CANCEL_AIRDROP_NFT.decodeCall(attempt.inputBytes());
-
-        final var senderId = attempt.senderId();
-        final var receiverAddress = (Address) call.get(HRC_RECEIVER);
-        final var serial = (long) call.get(HRC_SERIAL);
-        final var token = attempt.redirectTokenId();
-        validateTrue(token != null, INVALID_TOKEN_ID);
-        final var receiverId = attempt.addressIdConverter().convert(receiverAddress);
-
-        return TransactionBody.newBuilder()
-                .tokenCancelAirdrop(TokenCancelAirdropTransactionBody.newBuilder()
-                        .pendingAirdrops(pendingNFTAirdrop(senderId, receiverId, token, serial)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

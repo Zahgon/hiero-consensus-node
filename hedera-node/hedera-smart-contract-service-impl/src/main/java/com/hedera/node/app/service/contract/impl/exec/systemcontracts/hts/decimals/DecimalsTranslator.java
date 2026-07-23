@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.decimals;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -22,35 +21,30 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class DecimalsTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for decimals() method. */
-    public static final SystemContractMethod DECIMALS = SystemContractMethod.declare("decimals()", ReturnTypes.BYTE)
-            .withModifier(Modifier.VIEW)
-            .withCategory(Category.TOKEN_QUERY);
+
+    /**
+     * Selector for decimals() method.
+     */
+    public static final SystemContractMethod DECIMALS = SystemContractMethod.declare("decimals()", ReturnTypes.BYTE).withModifier(Modifier.VIEW).withCategory(Category.TOKEN_QUERY);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public DecimalsTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public DecimalsTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(DECIMALS);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(DECIMALS);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        return new DecimalsCall(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.redirectToken());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

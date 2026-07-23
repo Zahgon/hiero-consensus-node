@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.platform;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.metrics.api.snapshot.Snapshot;
 import com.swirlds.metrics.impl.AbstractMetric;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -16,7 +15,9 @@ import org.hiero.consensus.metrics.DurationGauge;
  * Platform-implementation of {@link DurationGauge}
  */
 public class PlatformDurationGauge extends AbstractMetric implements DurationGauge {
+
     private final AtomicLong nanos;
+
     private final ChronoUnit unit;
 
     /**
@@ -29,13 +30,10 @@ public class PlatformDurationGauge extends AbstractMetric implements DurationGau
         this.nanos = new AtomicLong();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<Snapshot.SnapshotEntry> takeSnapshot() {
-        return List.of(new Snapshot.SnapshotEntry(VALUE, get()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private double getAsDouble() {
@@ -44,19 +42,16 @@ public class PlatformDurationGauge extends AbstractMetric implements DurationGau
 
     @Override
     public long getNanos() {
-        return nanos.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void set(final Duration duration) {
-        if (duration == null) {
-            return;
-        }
-        nanos.set(duration.toNanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public double get() {
-        return getAsDouble() / unit.getDuration().toNanos();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

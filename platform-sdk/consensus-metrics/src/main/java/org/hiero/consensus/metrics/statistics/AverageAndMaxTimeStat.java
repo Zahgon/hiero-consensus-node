@@ -13,32 +13,29 @@ import org.hiero.consensus.metrics.StatEntry;
  * {@link AtomicAverage} so it is both thread safe and performant.
  */
 public class AverageAndMaxTimeStat {
+
     private static final String FORMAT_DEFAULT = "%,10.3f";
+
     private static final String FORMAT_SECONDS = "%,5.4f";
+
     private static final String FORMAT_MILLIS = "%,10.1f";
 
     private final ChronoUnit unit;
+
     private final AtomicAverage average;
+
     private final AtomicMax max;
 
-    public AverageAndMaxTimeStat(
-            final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc) {
+    public AverageAndMaxTimeStat(final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc) {
         this(metrics, unit, category, name, desc, AverageStat.WEIGHT_SMOOTH);
     }
 
-    public AverageAndMaxTimeStat(
-            final Metrics metrics,
-            final ChronoUnit unit,
-            final String category,
-            final String name,
-            final String desc,
-            final double weight) {
+    public AverageAndMaxTimeStat(final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc, final double weight) {
         this.unit = unit;
         average = new AtomicAverage(weight);
         max = new AtomicMax();
-
         final String format;
-        switch (unit) {
+        switch(unit) {
             case MILLIS:
                 format = FORMAT_MILLIS;
                 break;
@@ -48,15 +45,8 @@ public class AverageAndMaxTimeStat {
             default:
                 format = FORMAT_DEFAULT;
         }
-        metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, this::getAvg)
-                .withDescription(desc)
-                .withFormat(format)
-                .withReset(this::resetAvg));
-        metrics.getOrCreate(new StatEntry.Config<>(category, name + "MAX", Double.class, this::getMax)
-                .withDescription("max value of " + name)
-                .withFormat(format)
-                .withReset(this::resetMax)
-                .withResetStatsStringSupplier(this::getAndResetMax));
+        metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, this::getAvg).withDescription(desc).withFormat(format).withReset(this::resetAvg));
+        metrics.getOrCreate(new StatEntry.Config<>(category, name + "MAX", Double.class, this::getMax).withDescription("max value of " + name).withFormat(format).withReset(this::resetMax).withResetStatsStringSupplier(this::getAndResetMax));
     }
 
     private double convert(final long nanos) {
@@ -88,20 +78,15 @@ public class AverageAndMaxTimeStat {
     }
 
     public void update(final long startTime) {
-        update(startTime, System.nanoTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(final long start, final long end) {
-        updateInternal(end - start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the metrics with the duration between the supplied start time and current system time
-     *
-     * @param start the start time
-     */
     public void update(@NonNull final Instant start) {
-        updateInternal(Duration.between(start, Instant.now()).toNanos());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

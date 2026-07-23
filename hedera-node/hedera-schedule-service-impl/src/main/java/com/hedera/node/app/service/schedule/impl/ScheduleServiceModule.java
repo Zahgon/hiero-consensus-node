@@ -15,14 +15,11 @@ import javax.inject.Singleton;
 
 @Module
 public interface ScheduleServiceModule {
+
     @Provides
     @Singleton
-    static ScheduleHandlers provideScheduleHandlers(
-            ScheduleCreateHandler createHandler,
-            ScheduleGetInfoHandler getInfoHandler,
-            ScheduleSignHandler signHandler,
-            ScheduleDeleteHandler deleteHandler) {
-        return new ScheduleHandlers(createHandler, deleteHandler, getInfoHandler, signHandler);
+    static ScheduleHandlers provideScheduleHandlers(ScheduleCreateHandler createHandler, ScheduleGetInfoHandler getInfoHandler, ScheduleSignHandler signHandler, ScheduleDeleteHandler deleteHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds

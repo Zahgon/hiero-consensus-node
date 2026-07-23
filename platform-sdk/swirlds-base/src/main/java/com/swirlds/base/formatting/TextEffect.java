@@ -7,6 +7,7 @@ import java.util.List;
  * A utility for ANSI Text effects (e.g. color, underlines). <img src="TextEffect-Colors.png" alt="TextEffect">
  */
 public enum TextEffect {
+
     RESET(0),
     BOLD(1),
     ITALIC(3),
@@ -30,26 +31,18 @@ public enum TextEffect {
 
     private static boolean textEffectsEnabled = false;
 
-    /**
-     * Set if color should be enabled in this JVM. Colored output (and other ANSI formatted output) should only
-     * ever be written to a terminal, not to a file or other output stream. When the JVM starts, if we
-     * know we are in an environment that supports color then we should enable this. If we are unsure then
-     * we can't enable color. This method should be called before any threads are started, and it is not thread
-     * safe to call this method in parallel to threads that use text effects.
-     */
     public static void setTextEffectsEnabled(final boolean textEffectsEnabled) {
-        TextEffect.textEffectsEnabled = textEffectsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if color is enabled.
-     */
     public static boolean areTextEffectsEnabled() {
-        return textEffectsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final String FORMAT_ESCAPE = "\u001B[";
+
     private static final String FORMAT_SEPARATOR = ";";
+
     private static final String FORMAT_END = "m";
 
     private final int code;
@@ -58,34 +51,16 @@ public enum TextEffect {
         this.code = code;
     }
 
-    /**
-     * Get the ANSI code for this effect.
-     */
     public int getCode() {
-        return code;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply this text effect to some text.
-     *
-     * @param text
-     * 		the text
-     * @return a string formatted with the effect (if color isn't disabled)
-     */
     public String apply(final String text) {
-        return applyEffects(text, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply this text effect to some text and write the result to a string builder.
-     *
-     * @param sb
-     * 		a string builder to write to
-     * @param text
-     * 		the text
-     */
     public void apply(final StringBuilder sb, final String text) {
-        applyEffects(sb, text, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,7 +70,6 @@ public enum TextEffect {
         if (effects == null || effects.length == 0) {
             return;
         }
-
         sb.append(FORMAT_ESCAPE);
         for (int index = 0; index < effects.length; index++) {
             sb.append(effects[index].getCode());
@@ -113,7 +87,6 @@ public enum TextEffect {
         if (effects == null || effects.isEmpty()) {
             return;
         }
-
         sb.append(FORMAT_ESCAPE);
         for (int index = 0; index < effects.size(); index++) {
             sb.append(effects.get(index).getCode());
@@ -124,105 +97,23 @@ public enum TextEffect {
         sb.append(FORMAT_END);
     }
 
-    /**
-     * Apply zero or more text effects to some text.
-     *
-     * @param text
-     * 		the text
-     * @param effects
-     * 		zero or more effects
-     * @return a string formatted with the effect
-     */
     public static String applyEffects(final String text, final TextEffect... effects) {
-        if (!textEffectsEnabled) {
-            return text;
-        }
-
-        final StringBuilder sb = new StringBuilder();
-        applyEffects(sb, text, effects);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply zero or more text effects to some text and write the result to a string builder.
-     *
-     * @param sb
-     * 		the text is added to this string builder
-     * @param text
-     * 		the text
-     * @param effects
-     * 		zero or more effects
-     */
     public static void applyEffects(final StringBuilder sb, final String text, final TextEffect... effects) {
-        if (!textEffectsEnabled) {
-            sb.append(text);
-            return;
-        }
-
-        generateEscapeSequence(sb, effects);
-        sb.append(text);
-        generateEscapeSequence(sb, RESET);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply zero or more text effects to some text.
-     *
-     * @param text
-     * 		the text
-     * @param effects
-     * 		zero or more effects
-     * @return a string formatted with the effect
-     */
     public static String applyEffects(final String text, final List<TextEffect> effects) {
-        if (!textEffectsEnabled) {
-            return text;
-        }
-
-        final StringBuilder sb = new StringBuilder();
-        applyEffects(sb, text, effects);
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply zero or more text effects to some text and write the result to a string builder.
-     *
-     * @param sb
-     * 		the text is added to this string builder
-     * @param text
-     * 		the text
-     * @param effects
-     * 		zero or more effects
-     */
     public static void applyEffects(final StringBuilder sb, final String text, final List<TextEffect> effects) {
-        if (!textEffectsEnabled) {
-            sb.append(text);
-            return;
-        }
-
-        generateEscapeSequence(sb, effects);
-        sb.append(text);
-        generateEscapeSequence(sb, RESET);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parse a string and figure out the number of printable characters in that string
-     * (i.e. the length minus the ANSI escape codes).
-     *
-     * @param formattedString
-     * 		a string that may contain ANSI escape codes
-     * @return the number of printable characters in the string
-     */
     public static int getPrintableTextLength(final String formattedString) {
-        int length = 0;
-        for (int i = 0; i < formattedString.length(); i++) {
-            if (formattedString.charAt(i) == '\u001B') {
-                while (formattedString.charAt(i) != 'm') {
-                    i++;
-                }
-            } else {
-                length++;
-            }
-        }
-        return length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

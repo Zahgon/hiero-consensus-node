@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.NftID;
 import com.hedera.hapi.node.state.token.Nft;
 import com.hedera.node.app.hapi.utils.EntityType;
@@ -20,7 +19,9 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  */
 public class ReadableNftStoreImpl implements ReadableNftStore {
 
-    /** The underlying data storage class that holds the token data. */
+    /**
+     * The underlying data storage class that holds the token data.
+     */
     private final ReadableKVState<NftID, Nft> nftState;
 
     private final ReadableEntityCounters entityCounters;
@@ -30,8 +31,7 @@ public class ReadableNftStoreImpl implements ReadableNftStore {
      *
      * @param states The state to use.
      */
-    public ReadableNftStoreImpl(
-            @NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
+    public ReadableNftStoreImpl(@NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
         requireNonNull(states);
         this.entityCounters = requireNonNull(entityCounters);
         this.nftState = states.get(V0490TokenSchema.NFTS_STATE_ID);
@@ -40,20 +40,15 @@ public class ReadableNftStoreImpl implements ReadableNftStore {
     @Override
     @Nullable
     public Nft get(@NonNull final NftID nftId) {
-        requireNonNull(nftId);
-        return nftState.get(nftId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of nfts in the state.
-     * @return the number of nfts in the state
-     */
     public long sizeOfState() {
-        return entityCounters.getCounterFor(EntityType.NFT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void warm(@NonNull final NftID nftID) {
-        nftState.warm(nftID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

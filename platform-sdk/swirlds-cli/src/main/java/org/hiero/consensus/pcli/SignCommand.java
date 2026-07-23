@@ -20,6 +20,7 @@ import picocli.CommandLine;
  * An abstract command type for generating signature files
  */
 public abstract class SignCommand extends AbstractCommand {
+
     private static final Logger logger = LogManager.getLogger(SignCommand.class);
 
     /**
@@ -73,35 +74,19 @@ public abstract class SignCommand extends AbstractCommand {
         this.keyAlias = keyAlias;
     }
 
-    @CommandLine.Option(
-            names = {"-p", "--paths-to-sign"},
-            description = "The paths to what will be signed. Can contain single files, as well as directories."
-                    + "Defaults to the current working directory")
+    @CommandLine.Option(names = { "-p", "--paths-to-sign" }, description = "The paths to what will be signed. Can contain single files, as well as directories." + "Defaults to the current working directory")
     private void setPathsToSign(@NonNull final List<Path> pathsToSign) {
-        this.pathsToSign = pathsToSign.stream()
-                .map((path -> pathMustExist(path.toAbsolutePath().normalize())))
-                .toList();
+        this.pathsToSign = pathsToSign.stream().map((path -> pathMustExist(path.toAbsolutePath().normalize()))).toList();
     }
 
-    @CommandLine.Option(
-            names = {"-d", "--destination-directory"},
-            description = "Specify the destination directory where signature files will be generated. If specified,"
-                    + "source files will be copied to the destination directory. If not specified,"
-                    + "the signature file will simply be generated in the same directory as the source file")
+    @CommandLine.Option(names = { "-d", "--destination-directory" }, description = "Specify the destination directory where signature files will be generated. If specified," + "source files will be copied to the destination directory. If not specified," + "the signature file will simply be generated in the same directory as the source file")
     private void setDestinationDirectory(@NonNull final Path destinationDirectory) {
         this.destinationDirectory = destinationDirectory.toAbsolutePath().normalize();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Integer call() {
-        keyPair = FileSigningUtils.loadPfxKey(keyFilePath, keyFilePassword, keyAlias);
-
-        pathsToSign.forEach(this::signFilesAtPath);
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,10 +97,7 @@ public abstract class SignCommand extends AbstractCommand {
      * @param keyPair                  the key pair to use to generate the signature
      * @return true if the signature file was generated successfully, false otherwise
      */
-    public abstract boolean generateSignatureFile(
-            @NonNull final Path signatureFileDestination,
-            @NonNull final Path fileToSign,
-            @NonNull final KeyPair keyPair);
+    public abstract boolean generateSignatureFile(@NonNull final Path signatureFileDestination, @NonNull final Path fileToSign, @NonNull final KeyPair keyPair);
 
     /**
      * Check if a file is supported by this command
@@ -142,37 +124,24 @@ public abstract class SignCommand extends AbstractCommand {
         } else {
             signatureFileDestinationPath = FileSigningUtils.buildSignatureFilePath(destinationDirectory, fileToSign);
         }
-
         // if signature file already exists, don't continue
         if (Files.exists(signatureFileDestinationPath)) {
-            logger.warn(
-                    LogMarker.CLI.getMarker(),
-                    "Signature file {} already exists. Skipping file {}",
-                    signatureFileDestinationPath,
-                    fileToSign);
+            logger.warn(LogMarker.CLI.getMarker(), "Signature file {} already exists. Skipping file {}", signatureFileDestinationPath, fileToSign);
             return;
         }
-
         // if signature generation fails, don't continue
         if (!generateSignatureFile(signatureFileDestinationPath, fileToSign, keyPair)) {
             // don't print anything here, as a specific error message should be printed by the signing implementation
             return;
         }
-
         // if input destinationDirectory was null, then we generated in-place signatures. No need to copy source files
         if (destinationDirectory == null) {
             return;
         }
-
         try {
             Files.copy(fileToSign, destinationDirectory.resolve(fileToSign.getFileName()));
         } catch (final IOException e) {
-            logger.error(
-                    LogMarker.EXCEPTION.getMarker(),
-                    "Failed to copy source file {} to destination directory {}",
-                    fileToSign.getFileName(),
-                    destinationDirectory,
-                    e);
+            logger.error(LogMarker.EXCEPTION.getMarker(), "Failed to copy source file {} to destination directory {}", fileToSign.getFileName(), destinationDirectory, e);
         }
     }
 

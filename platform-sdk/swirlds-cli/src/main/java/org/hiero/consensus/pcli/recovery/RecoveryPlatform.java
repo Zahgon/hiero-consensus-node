@@ -3,7 +3,6 @@ package org.hiero.consensus.pcli.recovery;
 
 import static com.swirlds.platform.crypto.CryptoStatic.initNodeSecurity;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.base.utility.AutoCloseableNonThrowing;
 import com.swirlds.common.context.PlatformContext;
@@ -29,6 +28,7 @@ import org.hiero.consensus.state.signed.SignedStateReference;
 public class RecoveryPlatform implements Platform, AutoCloseableNonThrowing {
 
     private final NodeId selfId;
+
     private final Roster roster;
 
     private final KeysAndCerts keysAndCerts;
@@ -48,129 +48,78 @@ public class RecoveryPlatform implements Platform, AutoCloseableNonThrowing {
      * @param loadSigningKeys whether to load the signing keys, if false then {@link #sign(byte[])} will throw if
      *                        called
      */
-    public RecoveryPlatform(
-            @NonNull final Configuration configuration,
-            @NonNull final SignedState initialState,
-            @NonNull final NodeId selfId,
-            final boolean loadSigningKeys) {
+    public RecoveryPlatform(@NonNull final Configuration configuration, @NonNull final SignedState initialState, @NonNull final NodeId selfId, final boolean loadSigningKeys) {
         Objects.requireNonNull(configuration, "configuration must not be null");
         Objects.requireNonNull(initialState, "initialState must not be null");
         this.selfId = Objects.requireNonNull(selfId, "selfId must not be null");
-
         this.roster = initialState.getRoster();
-
         if (loadSigningKeys) {
             keysAndCerts = initNodeSecurity(configuration, selfId, roster.rosterEntries());
         } else {
             keysAndCerts = null;
         }
-
         notificationEngine = NotificationEngine.buildEngine(getStaticThreadManager());
-
         context = PlatformContext.create(configuration);
-
         setLatestState(initialState);
     }
 
-    /**
-     * Set the most recent immutable state.
-     *
-     * @param signedState the most recent signed state
-     */
     public synchronized void setLatestState(final SignedState signedState) {
-        immutableState.set(signedState, "RecoveryPlatform.setLatestState");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Signature sign(final byte[] data) {
-        if (keysAndCerts == null) {
-            throw new UnsupportedOperationException(
-                    "RecoveryPlatform was not loaded with signing keys, this operation is not supported");
-        }
-        return new PlatformSigner(keysAndCerts).sign(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void quiescenceCommand(@NonNull final QuiescenceCommand quiescenceCommand) {
-        throw new UnsupportedOperationException("RecoveryPlatform does not support quiescence status changes");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public PlatformContext getContext() {
-        return context;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public NotificationEngine getNotificationEngine() {
-        return notificationEngine;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Roster getRoster() {
-        return roster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public NodeId getSelfId() {
-        return selfId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public <T extends State> AutoCloseableWrapper<T> getLatestImmutableState(@NonNull String reason) {
-        final ReservedSignedState reservedSignedState = immutableState.getAndReserve(reason);
-        return new AutoCloseableWrapper<>(
-                reservedSignedState.isNull()
-                        ? null
-                        : (T) reservedSignedState.get().getState(),
-                reservedSignedState::close);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        immutableState.clear();
-        notificationEngine.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void destroy() {
-        close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

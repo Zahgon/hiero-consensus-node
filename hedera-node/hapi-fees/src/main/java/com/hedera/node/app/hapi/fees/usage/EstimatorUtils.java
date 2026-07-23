@@ -2,41 +2,34 @@
 package com.hedera.node.app.hapi.fees.usage;
 
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_TX_BODY_SIZE;
-
 import com.hederahashgraph.api.proto.java.FeeComponents;
 import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.SubType;
 import com.hederahashgraph.api.proto.java.TransactionBody;
 
 public interface EstimatorUtils {
+
     /* A century of seconds */
     long MAX_ENTITY_LIFETIME = 100L * 365L * 24L * 60L * 60L;
 
     default long baseBodyBytes(TransactionBody txn) {
-        return (long) BASIC_TX_BODY_SIZE + txn.getMemoBytes().size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long nonDegenerateDiv(long dividend, int divisor) {
-        return (dividend == 0) ? 0 : Math.max(1, dividend / divisor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long relativeLifetime(TransactionBody txn, long expiry) {
-        long effectiveNow = txn.getTransactionID().getTransactionValidStart().getSeconds();
-        return relativeLifetime(effectiveNow, expiry);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long relativeLifetime(long now, long expiry) {
-        return expiry - now;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default long changeInBsUsage(long oldB, long oldLifetimeSecs, long newB, long newLifetimeSecs) {
-        oldLifetimeSecs = Math.min(MAX_ENTITY_LIFETIME, oldLifetimeSecs);
-        newLifetimeSecs = Math.min(MAX_ENTITY_LIFETIME, newLifetimeSecs);
-
-        newLifetimeSecs = Math.max(oldLifetimeSecs, newLifetimeSecs);
-        long oldBs = Math.multiplyExact(oldB, oldLifetimeSecs);
-        long newBs = Math.multiplyExact(newB, newLifetimeSecs);
-        return Math.max(0, newBs - oldBs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long baseNetworkRbs();

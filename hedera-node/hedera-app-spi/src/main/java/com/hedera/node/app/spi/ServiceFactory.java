@@ -15,30 +15,11 @@ import java.util.ServiceLoader;
  */
 public final class ServiceFactory {
 
-    private ServiceFactory() {}
+    private ServiceFactory() {
+    }
 
-    /**
-     * This method returns a service instance of the given service that is provided by the Java SPI.
-     *
-     * @param type the service type
-     * @param serviceLoader the service loaded that will be used
-     * @param <S> the service type
-     * @return the service instance
-     * @throws IllegalStateException if no or multiple services are found
-     */
     @NonNull
-    public static <S extends Service> S loadService(
-            @NonNull final Class<S> type, @NonNull final ServiceLoader<S> serviceLoader) {
-        Objects.requireNonNull(type, "type must not be null");
-        Objects.requireNonNull(serviceLoader, "serviceLoader must not be null");
-        final Iterator<S> iterator = serviceLoader.iterator();
-        if (!iterator.hasNext()) {
-            throw new IllegalStateException("No service implementation found for service type '" + type + "'");
-        }
-        final S serviceInstance = iterator.next();
-        if (iterator.hasNext()) {
-            throw new IllegalStateException("Multiple service implementations found for service type '" + type + "'");
-        }
-        return serviceInstance;
+    public static <S extends Service> S loadService(@NonNull final Class<S> type, @NonNull final ServiceLoader<S> serviceLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

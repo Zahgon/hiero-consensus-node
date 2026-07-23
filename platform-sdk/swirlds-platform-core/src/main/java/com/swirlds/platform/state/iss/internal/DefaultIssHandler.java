@@ -17,8 +17,11 @@ import org.hiero.consensus.state.config.StateConfig;
  * A standard implementation of {@link IssHandler}.
  */
 public class DefaultIssHandler implements IssHandler {
+
     private final StateConfig stateConfig;
+
     private final FatalErrorConsumer fatalErrorConsumer;
+
     private final Scratchpad<IssScratchpad> issScratchpad;
 
     private boolean halted;
@@ -30,25 +33,15 @@ public class DefaultIssHandler implements IssHandler {
      * @param fatalErrorConsumer    consumer to invoke if a fatal error occurs
      * @param issScratchpad         scratchpad for ISS data, is persistent across restarts
      */
-    public DefaultIssHandler(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final FatalErrorConsumer fatalErrorConsumer,
-            @NonNull final Scratchpad<IssScratchpad> issScratchpad) {
+    public DefaultIssHandler(@NonNull final PlatformContext platformContext, @NonNull final FatalErrorConsumer fatalErrorConsumer, @NonNull final Scratchpad<IssScratchpad> issScratchpad) {
         this.fatalErrorConsumer = Objects.requireNonNull(fatalErrorConsumer);
         this.stateConfig = platformContext.getConfiguration().getConfigData(StateConfig.class);
         this.issScratchpad = Objects.requireNonNull(issScratchpad);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void issObserved(@NonNull final IssNotification issNotification) {
-        switch (issNotification.getIssType()) {
-            case SELF_ISS -> selfIssObserved(issNotification.getRound());
-            case OTHER_ISS -> otherIssObserved();
-            case CATASTROPHIC_ISS -> catastrophicIssObserver(issNotification.getRound());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -73,12 +66,10 @@ public class DefaultIssHandler implements IssHandler {
     private void updateIssRoundInScratchpad(final long issRound) {
         issScratchpad.atomicOperation(data -> {
             final SerializableLong lastIssRound = (SerializableLong) data.get(IssScratchpad.LAST_ISS_ROUND);
-
             if (lastIssRound == null || lastIssRound.getValue() < issRound) {
                 data.put(IssScratchpad.LAST_ISS_ROUND, new SerializableLong(issRound));
                 return true;
             }
-
             // Data was not modified, no need to flush data to disk. It is possible to observe ISS rounds out of order,
             // and we only want to increment this number.
             return false;
@@ -91,14 +82,11 @@ public class DefaultIssHandler implements IssHandler {
      * @param round the round of the ISS
      */
     private void selfIssObserved(@NonNull final Long round) {
-
         if (halted) {
             // don't take any action once halted
             return;
         }
-
         updateIssRoundInScratchpad(round);
-
         if (stateConfig.haltOnAnyIss()) {
             halted = true;
         } else if (stateConfig.automatedSelfIssRecovery()) {
@@ -158,21 +146,17 @@ public class DefaultIssHandler implements IssHandler {
               .xWMWNWNx'                                                            .dXWWWMWk'
                .xNMW0:.                                                               ;kNWNx'
      */
-
     /**
      * This method is called when there is a catastrophic ISS.
      *
      * @param round the round of the ISS
      */
     private void catastrophicIssObserver(@NonNull final Long round) {
-
         if (halted) {
             // don't take any action once halted
             return;
         }
-
         updateIssRoundInScratchpad(round);
-
         if (stateConfig.haltOnAnyIss() || stateConfig.haltOnCatastrophicIss()) {
             halted = true;
         }

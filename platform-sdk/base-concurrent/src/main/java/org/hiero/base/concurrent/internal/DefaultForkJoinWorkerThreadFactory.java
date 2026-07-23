@@ -41,10 +41,7 @@ public class DefaultForkJoinWorkerThreadFactory implements ForkJoinWorkerThreadF
      * @param threadNameFactory the thread name factory
      * @param onStartup         the runnable to run on startup
      */
-    public DefaultForkJoinWorkerThreadFactory(
-            @NonNull final ThreadGroup threadGroup,
-            @NonNull final Supplier<String> threadNameFactory,
-            @Nullable final Runnable onStartup) {
+    public DefaultForkJoinWorkerThreadFactory(@NonNull final ThreadGroup threadGroup, @NonNull final Supplier<String> threadNameFactory, @Nullable final Runnable onStartup) {
         this.threadGroup = Objects.requireNonNull(threadGroup, "threadGroup must not be null");
         this.threadNameFactory = Objects.requireNonNull(threadNameFactory, "threadNameFactory must not be null");
         this.onStartup = onStartup;
@@ -53,18 +50,11 @@ public class DefaultForkJoinWorkerThreadFactory implements ForkJoinWorkerThreadF
     @Override
     @NonNull
     public ForkJoinWorkerThread newThread(@NonNull final ForkJoinPool pool) {
-        return new DefaultForkJoinWorkerThread(
-                threadNameFactory.get(), threadGroup, pool, PRESERVE_THREAD_LOCALS, onStartup);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new instance of {@link DefaultForkJoinWorkerThreadFactory}.
-     *
-     * @param threadNamePrefix the thread name prefix
-     * @return the new instance
-     */
     @NonNull
     public static Supplier<String> createThreadNameFactory(@NonNull final String threadNamePrefix) {
-        return DefaultThreadFactory.createThreadNameFactory(threadNamePrefix);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

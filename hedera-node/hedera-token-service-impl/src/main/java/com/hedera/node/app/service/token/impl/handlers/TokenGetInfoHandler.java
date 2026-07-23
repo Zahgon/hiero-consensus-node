@@ -18,7 +18,6 @@ import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Duration;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -50,6 +49,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenGetInfoHandler extends PaidQueryHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -60,53 +60,22 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.tokenGetInfoOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = TokenGetInfoResponse.newBuilder().header(requireNonNull(header));
-        return Response.newBuilder().tokenGetInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var query = context.query();
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var op = query.tokenGetInfoOrThrow();
-        validateTruePreCheck(op.hasToken(), INVALID_TOKEN_ID);
-
-        final var token = tokenStore.get(requireNonNull(op.token()));
-        validateFalsePreCheck(token == null, INVALID_TOKEN_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var query = context.query();
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var op = query.tokenGetInfoOrThrow();
-        final var response = TokenGetInfoResponse.newBuilder();
-        final var tokenID = op.tokenOrElse(TokenID.DEFAULT);
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        response.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var optionalInfo = infoForToken(tokenID, tokenStore, context.ledgerId());
-            if (optionalInfo.isPresent()) {
-                response.tokenInfo(optionalInfo.get());
-            } else {
-                response.header(ResponseHeader.newBuilder()
-                        .nodeTransactionPrecheckCode(INVALID_TOKEN_ID)
-                        .cost(0)); // FUTURE: from mono service, check in EET
-            }
-        }
-
-        return Response.newBuilder().tokenGetInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -120,14 +89,10 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
      * the ledger ID to surface in the query response
      * @return the {@link TokenInfo} for the given {@link TokenID}, if it exists
      */
-    private Optional<TokenInfo> infoForToken(
-            @NonNull final TokenID tokenID,
-            @NonNull final ReadableTokenStore readableTokenStore,
-            @NonNull final Bytes ledgerId) {
+    private Optional<TokenInfo> infoForToken(@NonNull final TokenID tokenID, @NonNull final ReadableTokenStore readableTokenStore, @NonNull final Bytes ledgerId) {
         requireNonNull(tokenID);
         requireNonNull(readableTokenStore);
         requireNonNull(ledgerId);
-
         final var token = readableTokenStore.get(tokenID);
         if (token == null) {
             return Optional.empty();
@@ -146,7 +111,8 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
             info.maxSupply(token.maxSupply());
             info.decimals(token.decimals());
             info.expiry(Timestamp.newBuilder().seconds(token.expirationSecond()));
-            if (!isEmpty(token.adminKey())) info.adminKey(token.adminKey());
+            if (!isEmpty(token.adminKey()))
+                info.adminKey(token.adminKey());
             if (!isEmpty(token.supplyKey())) {
                 info.supplyKey(token.supplyKey());
             }
@@ -156,12 +122,10 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
             if (!isEmpty(token.feeScheduleKey())) {
                 info.feeScheduleKey(token.feeScheduleKey());
             }
-
             if (token.autoRenewAccountId() != null) {
                 info.autoRenewAccount(token.autoRenewAccountId());
                 info.autoRenewPeriod(Duration.newBuilder().seconds(token.autoRenewSeconds()));
             }
-
             if (!isEmpty(token.freezeKey())) {
                 info.freezeKey(token.freezeKey());
                 info.defaultFreezeStatus(token.accountsFrozenByDefault() ? FROZEN : UNFROZEN);
@@ -174,7 +138,6 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
             } else {
                 info.defaultKycStatus(KYC_NOT_APPLICABLE);
             }
-
             if (!isEmpty(token.pauseKey())) {
                 info.pauseKey(token.pauseKey());
                 info.pauseStatus(token.paused() ? PAUSED : UNPAUSED);
@@ -186,7 +149,6 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
             }
             info.metadata(token.metadata());
             info.customFees(token.customFees());
-
             return Optional.of(info.build());
         }
     }
@@ -194,51 +156,12 @@ public class TokenGetInfoHandler extends PaidQueryHandler {
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var tokenStore = queryContext.createStore(ReadableTokenStore.class);
-        final var op = query.tokenGetInfoOrThrow();
-        final var tokenId = op.tokenOrElse(TokenID.DEFAULT);
-        final var token = tokenStore.get(tokenId);
-
-        return queryContext
-                .feeCalculator()
-                .legacyCalculate(sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(query), token));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGiven(final com.hederahashgraph.api.proto.java.Query query, final Token token) {
         if (token != null) {
-            final var estimate = TokenGetInfoUsage.newEstimate(query)
-                    .givenCurrentAdminKey(
-                            token.hasAdminKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.adminKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentFreezeKey(
-                            token.hasFreezeKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.freezeKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentWipeKey(
-                            token.hasWipeKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.wipeKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentSupplyKey(
-                            token.hasSupplyKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.supplyKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentKycKey(
-                            token.hasKycKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.kycKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentPauseKey(
-                            token.hasPauseKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.pauseKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentMetadataKey(
-                            token.hasMetadataKey()
-                                    ? Optional.of(CommonPbjConverters.fromPbj(token.metadataKeyOrThrow()))
-                                    : Optional.empty())
-                    .givenCurrentName(token.name())
-                    .givenCurrentMemo(token.memo())
-                    .givenCurrentSymbol(token.symbol());
+            final var estimate = TokenGetInfoUsage.newEstimate(query).givenCurrentAdminKey(token.hasAdminKey() ? Optional.of(CommonPbjConverters.fromPbj(token.adminKeyOrThrow())) : Optional.empty()).givenCurrentFreezeKey(token.hasFreezeKey() ? Optional.of(CommonPbjConverters.fromPbj(token.freezeKeyOrThrow())) : Optional.empty()).givenCurrentWipeKey(token.hasWipeKey() ? Optional.of(CommonPbjConverters.fromPbj(token.wipeKeyOrThrow())) : Optional.empty()).givenCurrentSupplyKey(token.hasSupplyKey() ? Optional.of(CommonPbjConverters.fromPbj(token.supplyKeyOrThrow())) : Optional.empty()).givenCurrentKycKey(token.hasKycKey() ? Optional.of(CommonPbjConverters.fromPbj(token.kycKeyOrThrow())) : Optional.empty()).givenCurrentPauseKey(token.hasPauseKey() ? Optional.of(CommonPbjConverters.fromPbj(token.pauseKeyOrThrow())) : Optional.empty()).givenCurrentMetadataKey(token.hasMetadataKey() ? Optional.of(CommonPbjConverters.fromPbj(token.metadataKeyOrThrow())) : Optional.empty()).givenCurrentName(token.name()).givenCurrentMemo(token.memo()).givenCurrentSymbol(token.symbol());
             if (token.hasAutoRenewAccountId()) {
                 estimate.givenCurrentlyUsingAutoRenewAccount();
             }

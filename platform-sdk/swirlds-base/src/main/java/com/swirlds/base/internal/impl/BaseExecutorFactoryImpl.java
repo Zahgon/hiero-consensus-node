@@ -13,27 +13,24 @@ import java.util.concurrent.ScheduledExecutorService;
 public class BaseExecutorFactoryImpl implements BaseExecutorFactory {
 
     private static final class InstanceHolder {
+
         private static final BaseExecutorFactory INSTANCE = new BaseExecutorFactoryImpl();
     }
 
     /**
      * Constructs a new factory.
      */
-    private BaseExecutorFactoryImpl() {}
+    private BaseExecutorFactoryImpl() {
+    }
 
     @NonNull
     @Override
     public ScheduledExecutorService getScheduledExecutor() {
-        return BaseScheduledExecutorService.getInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the singleton instance of this factory.
-     *
-     * @return the instance
-     */
     @NonNull
     public static BaseExecutorFactory getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package org.hiero.consensus.roster;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.roster.RosterUtils.isWeightRotation;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RoundRosterPair;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -15,6 +14,7 @@ import java.util.List;
  * Read-only implementation for accessing rosters states.
  */
 public interface ReadableRosterStore {
+
     /**
      * Gets the candidate roster if found in state or null otherwise.
      * Note that state commits are buffered,
@@ -39,16 +39,8 @@ public interface ReadableRosterStore {
     @Nullable
     Roster getActiveRoster();
 
-    /**
-     * Returns if there is a pending candidate roster that changes at most the weights from the active roster.
-     */
     default boolean candidateIsWeightRotation() {
-        final Roster candidateRoster = getCandidateRoster();
-        if (candidateRoster == null) {
-            return false;
-        } else {
-            return isWeightRotation(requireNonNull(getActiveRoster()), candidateRoster);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

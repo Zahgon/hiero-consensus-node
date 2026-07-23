@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class ShortConverter implements ConfigConverter<Short> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Short convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Short.valueOf(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

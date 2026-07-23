@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks;
 
 import static com.hedera.node.app.hapi.utils.CommonUtils.noThrowSha384HashOf;
-
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.node.app.spi.records.BlockRecordInfo;
@@ -31,7 +30,9 @@ import org.hiero.consensus.model.hashgraph.Round;
  * Merkle trees will be in the order they are written.
  */
 public interface BlockStreamManager extends BlockRecordInfo, StateHashedListener {
-    byte[] HASH_OF_ZERO_BYTES = noThrowSha384HashOf(new byte[] {0x0});
+
+    byte[] HASH_OF_ZERO_BYTES = noThrowSha384HashOf(new byte[] { 0x0 });
+
     Bytes HASH_OF_ZERO = Bytes.wrap(HASH_OF_ZERO_BYTES);
 
     /*
@@ -43,6 +44,7 @@ public interface BlockStreamManager extends BlockRecordInfo, StateHashedListener
      * The types of work that may be identified as pending within a block.
      */
     enum PendingWork {
+
         /**
          * No work is pending.
          */
@@ -62,6 +64,7 @@ public interface BlockStreamManager extends BlockRecordInfo, StateHashedListener
      * need to take place at start of block and end of block. For example, updating node rewards information.
      */
     interface Lifecycle {
+
         /**
          * Called when a block is opened. This will allow any additional actions that need to take place
          * at the start of the block.
@@ -212,13 +215,8 @@ public interface BlockStreamManager extends BlockRecordInfo, StateHashedListener
     @NonNull
     CompletableFuture<Void> pendingBlockProofsFuture();
 
-    /**
-     * Returns whether this node has submitted its partial signatures for all blocks requested so far.
-     *
-     * @return true if all requested block signatures have been submitted
-     */
     default boolean allBlocksSigned() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

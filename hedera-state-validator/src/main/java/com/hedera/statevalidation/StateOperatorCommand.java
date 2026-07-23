@@ -8,20 +8,7 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
 
-@Command(
-        name = "operator",
-        mixinStandardHelpOptions = true,
-        subcommands = {
-            ValidateCommand.class,
-            AnalyzeCommand.class,
-            IntrospectCommand.class,
-            ExportCommand.class,
-            SortedExportCommand.class,
-            DiffCommand.class,
-            CompactionCommand.class,
-            ApplyBlocksCommand.class
-        },
-        description = "CLI tool with validation and introspection modes.")
+@Command(name = "operator", mixinStandardHelpOptions = true, subcommands = { ValidateCommand.class, AnalyzeCommand.class, IntrospectCommand.class, ExportCommand.class, SortedExportCommand.class, DiffCommand.class, CompactionCommand.class, ApplyBlocksCommand.class }, description = "CLI tool with validation and introspection modes.")
 public class StateOperatorCommand implements Runnable {
 
     private static final Logger log = LogManager.getLogger(StateOperatorCommand.class);
@@ -31,29 +18,19 @@ public class StateOperatorCommand implements Runnable {
 
     // shorthand for subcommands
     void initializeStateDir() {
-        System.setProperty("state.dir", stateDir.getAbsolutePath());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        // This runs if no subcommand is provided
-        System.out.println(
-                "Specify a subcommand (validate/analyze/introspect/export/sorted-export/compact/apply-blocks).");
-        CommandLine.usage(this, System.out);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String[] args) {
-        long startTime = System.currentTimeMillis();
-        try {
-            int exitCode = new CommandLine(new StateOperatorCommand()).execute(args);
-            log.info("Execution time: {} ms.", System.currentTimeMillis() - startTime);
-            System.exit(exitCode);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     File getStateDir() {
-        return stateDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

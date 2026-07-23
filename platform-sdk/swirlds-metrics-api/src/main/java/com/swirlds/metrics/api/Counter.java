@@ -2,7 +2,6 @@
 package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.EnumSet;
@@ -15,44 +14,28 @@ import java.util.Objects;
  */
 public interface Counter extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     default MetricType getMetricType() {
-        return MetricType.COUNTER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     default DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     default Long get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -104,56 +87,37 @@ public interface Counter extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit) {
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit) {
             super(category, name, description, unit, "%d");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Counter.Config withDescription(@NonNull final String description) {
-            return new Counter.Config(getCategory(), getName(), description, getUnit());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Counter.Config withUnit(@NonNull final String unit) {
-            return new Counter.Config(getCategory(), getName(), getDescription(), unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<Counter> getResultClass() {
-            return Counter.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public Counter create(@NonNull final MetricsFactory factory) {
-            return factory.createCounter(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this).appendSuper(super.toString()).toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

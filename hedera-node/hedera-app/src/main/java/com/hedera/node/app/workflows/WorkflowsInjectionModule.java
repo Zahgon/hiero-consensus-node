@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows;
 
 import static com.hedera.node.app.throttle.ThrottleAccumulator.ThrottleType.BACKEND_THROTTLE;
-
 import com.hedera.node.app.throttle.ThrottleAccumulator;
 import com.hedera.node.app.throttle.ThrottleMetrics;
 import com.hedera.node.app.throttle.annotations.BackendThrottle;
@@ -23,32 +22,20 @@ import javax.inject.Singleton;
 /**
  * Dagger module for all workflows
  */
-@Module(
-        includes = {
-            HandleWorkflowModule.class,
-            IngestWorkflowInjectionModule.class,
-            PreHandleWorkflowInjectionModule.class,
-            QueryWorkflowInjectionModule.class
-        })
+@Module(includes = { HandleWorkflowModule.class, IngestWorkflowInjectionModule.class, PreHandleWorkflowInjectionModule.class, QueryWorkflowInjectionModule.class })
 public interface WorkflowsInjectionModule {
+
     @Provides
     @Nullable
     @Singleton
     static AtomicBoolean provideMaybeSystemEntitiesCreatedFlag(@NonNull final InitTrigger initTrigger) {
-        return initTrigger == InitTrigger.GENESIS ? new AtomicBoolean(false) : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @BackendThrottle
-    static ThrottleAccumulator provideBackendThrottleAccumulator(
-            @NonNull final ConfigProvider configProvider, @NonNull final Metrics metrics) {
-        final var throttleMetrics = new ThrottleMetrics(metrics, BACKEND_THROTTLE);
-        return new ThrottleAccumulator(
-                () -> 1,
-                configProvider::getConfiguration,
-                BACKEND_THROTTLE,
-                throttleMetrics,
-                ThrottleAccumulator.Verbose.YES);
+    static ThrottleAccumulator provideBackendThrottleAccumulator(@NonNull final ConfigProvider configProvider, @NonNull final Metrics metrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

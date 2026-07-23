@@ -15,7 +15,8 @@ public class ValueReference<V> {
     /**
      * Create a new ValueReference with an initial value of null.
      */
-    public ValueReference() {}
+    public ValueReference() {
+    }
 
     /**
      * Create a new ValueReference with an initial value.
@@ -27,25 +28,16 @@ public class ValueReference<V> {
         this.value = value;
     }
 
-    /**
-     * Get the value.
-     */
     public V getValue() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the value.
-     */
     public void setValue(final V value) {
-        this.value = value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return "[" + (value == null ? null : value) + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

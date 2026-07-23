@@ -17,13 +17,8 @@ public interface PropertyMetadata<T> {
      */
     String getRawValue();
 
-    /**
-     * Returns the value of the property.
-     *
-     * @return the value of the property
-     */
     default T getValue() {
-        return getConverter().convert(getRawValue());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

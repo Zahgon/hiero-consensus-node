@@ -5,7 +5,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.AUTHORIZATION_FAILED;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.OK;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -27,12 +26,13 @@ import javax.inject.Singleton;
 public class AuthorizerImpl implements Authorizer {
 
     private final ConfigProvider configProvider;
+
     private final AccountsConfig accountsConfig;
+
     private final PrivilegesVerifier privilegedTransactionChecker;
 
     @Inject
-    public AuthorizerImpl(
-            @NonNull final ConfigProvider configProvider, @NonNull PrivilegesVerifier privilegedTransactionChecker) {
+    public AuthorizerImpl(@NonNull final ConfigProvider configProvider, @NonNull PrivilegesVerifier privilegedTransactionChecker) {
         this.configProvider = requireNonNull(configProvider);
         this.accountsConfig = configProvider.getConfiguration().getConfigData(AccountsConfig.class);
         this.privilegedTransactionChecker = requireNonNull(privilegedTransactionChecker);
@@ -40,35 +40,25 @@ public class AuthorizerImpl implements Authorizer {
 
     @Override
     public boolean isAuthorized(@NonNull final AccountID id, @NonNull final HederaFunctionality function) {
-        Objects.requireNonNull(id);
-        Objects.requireNonNull(function);
-        return permissibilityOf(id, function) == OK;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSuperUser(@NonNull final AccountID accountID) {
-        if (!accountID.hasAccountNum()) return false;
-        long num = accountID.accountNumOrThrow();
-        return num == accountsConfig.treasury() || num == accountsConfig.systemAdmin();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isTreasury(@NonNull final AccountID accountID) {
-        if (!accountID.hasAccountNum()) return false;
-        long num = accountID.accountNumOrThrow();
-        return num == accountsConfig.treasury();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public SystemPrivilege hasPrivilegedAuthorization(
-            @NonNull final AccountID payerId,
-            @NonNull final HederaFunctionality functionality,
-            @NonNull final TransactionBody txBody) {
-        return privilegedTransactionChecker.hasPrivileges(payerId, functionality, txBody);
+    public SystemPrivilege hasPrivilegedAuthorization(@NonNull final AccountID payerId, @NonNull final HederaFunctionality functionality, @NonNull final TransactionBody txBody) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private ResponseCodeEnum permissibilityOf(
-            @NonNull final AccountID givenPayer, @NonNull final HederaFunctionality function) {
+    private ResponseCodeEnum permissibilityOf(@NonNull final AccountID givenPayer, @NonNull final HederaFunctionality function) {
         if (isSuperUser(givenPayer)) {
             return OK;
         }

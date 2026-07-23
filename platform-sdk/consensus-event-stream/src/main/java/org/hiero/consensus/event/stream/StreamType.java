@@ -37,39 +37,19 @@ public interface StreamType {
      */
     byte[] getSigFileHeader();
 
-    /**
-     * check if the file with this name is a stream file of this type
-     * @param fileName a file's name
-     * @return whether the file with this name is a stream file of this type
-     */
     default boolean isStreamFile(final String fileName) {
-        return fileName.endsWith(getExtension());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * check if the given file is a stream file of this type
-     * @param file a file
-     * @return whether the file is a stream file of this type
-     */
     default boolean isStreamFile(final File file) {
-        return file != null && isStreamFile(file.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * check if the given file is a signature file of this stream type
-     * @param fileName a file's name
-     * @return whether the file is a signature file of this stream type
-     */
     default boolean isStreamSigFile(final String fileName) {
-        return fileName.endsWith(getSigExtension());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * check if the given file is a signature file of this stream type
-     * @param file a file
-     * @return whether the file is a signature file of this stream type
-     */
     default boolean isStreamSigFile(final File file) {
-        return file != null && isStreamSigFile(file.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

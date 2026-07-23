@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.wipe;
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asTokenId;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.hapi.node.token.TokenWipeAccountTransactionBody;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -18,71 +17,33 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class WipeDecoder {
+
     @Inject
     public WipeDecoder() {
         // Dagger2
     }
 
-    /**
-     * Decodes the given {@code attempt} into a {@link TransactionBody} for a wipeV1 function call for Fungible Token.
-     *
-     * @param attempt the attempt to decode
-     * @return a {@link TransactionBody}
-     */
     public TransactionBody decodeWipeFungibleV1(@NonNull final HtsCallAttempt attempt) {
-        final var call = WipeTranslator.WIPE_FUNGIBLE_V1.decodeCall(attempt.inputBytes());
-        return bodyOf(wipeFungible(attempt, call.get(0), call.get(1), call.get(2)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes the given {@code attempt} into a {@link TransactionBody} for a wipeV2 function call for Fungible Token.
-     *
-     * @param attempt the attempt to decode
-     * @return a {@link TransactionBody}
-     */
     public TransactionBody decodeWipeFungibleV2(@NonNull final HtsCallAttempt attempt) {
-        final var call = WipeTranslator.WIPE_FUNGIBLE_V2.decodeCall(attempt.inputBytes());
-        return bodyOf(wipeFungible(attempt, call.get(0), call.get(1), call.get(2)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes the given {@code attempt} into a {@link TransactionBody}for a wipe function call for Non-Fungible Token.
-     *
-     * @param attempt the attempt to decode
-     * @return a {@link TransactionBody}
-     */
     public TransactionBody decodeWipeNonFungible(@NonNull final HtsCallAttempt attempt) {
-        final var call = WipeTranslator.WIPE_NFT.decodeCall(attempt.inputBytes());
-        return bodyOf(wipeNonFungible(attempt, call.get(0), call.get(1), call.get(2)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TokenWipeAccountTransactionBody wipeFungible(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final Address tokenAddress,
-            @NonNull final Address accountAddress,
-            final long amount) {
-        return TokenWipeAccountTransactionBody.newBuilder()
-                .token(asTokenId(attempt.nativeOperations().entityIdFactory(), tokenAddress))
-                .account(attempt.addressIdConverter().convert(accountAddress))
-                .amount(amount)
-                .build();
+    private TokenWipeAccountTransactionBody wipeFungible(@NonNull final HtsCallAttempt attempt, @NonNull final Address tokenAddress, @NonNull final Address accountAddress, final long amount) {
+        return TokenWipeAccountTransactionBody.newBuilder().token(asTokenId(attempt.nativeOperations().entityIdFactory(), tokenAddress)).account(attempt.addressIdConverter().convert(accountAddress)).amount(amount).build();
     }
 
-    private TokenWipeAccountTransactionBody wipeNonFungible(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final Address tokenAddress,
-            @NonNull final Address accountAddress,
-            @NonNull final long[] serialNumbers) {
-        return TokenWipeAccountTransactionBody.newBuilder()
-                .token(asTokenId(attempt.nativeOperations().entityIdFactory(), tokenAddress))
-                .account(attempt.addressIdConverter().convert(accountAddress))
-                .serialNumbers(Arrays.stream(serialNumbers).boxed().toList())
-                .build();
+    private TokenWipeAccountTransactionBody wipeNonFungible(@NonNull final HtsCallAttempt attempt, @NonNull final Address tokenAddress, @NonNull final Address accountAddress, @NonNull final long[] serialNumbers) {
+        return TokenWipeAccountTransactionBody.newBuilder().token(asTokenId(attempt.nativeOperations().entityIdFactory(), tokenAddress)).account(attempt.addressIdConverter().convert(accountAddress)).serialNumbers(Arrays.stream(serialNumbers).boxed().toList()).build();
     }
 
     private TransactionBody bodyOf(@NonNull final TokenWipeAccountTransactionBody wipeAccountTransactionBody) {
-        return TransactionBody.newBuilder()
-                .tokenWipe(wipeAccountTransactionBody)
-                .build();
+        return TransactionBody.newBuilder().tokenWipe(wipeAccountTransactionBody).build();
     }
 }

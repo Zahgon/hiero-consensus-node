@@ -9,12 +9,11 @@ import org.hiero.consensus.metrics.RunningAverageMetric;
  * This class encapsulates metrics for the Merkle root snapshot.
  */
 class MerkleRootSnapshotMetrics {
-    private static final RunningAverageMetric.Config WRITE_MERKLE_ROOT_TO_DISK_TIME_CONFIG =
-            new RunningAverageMetric.Config("platform", "writeMerkleRootToDisk")
-                    .withDescription("average time it takes to write a Merkle tree to disk (in milliseconds)")
-                    .withUnit("ms");
+
+    private static final RunningAverageMetric.Config WRITE_MERKLE_ROOT_TO_DISK_TIME_CONFIG = new RunningAverageMetric.Config("platform", "writeMerkleRootToDisk").withDescription("average time it takes to write a Merkle tree to disk (in milliseconds)").withUnit("ms");
 
     private final RunningAverageMetric writeMerkleRootToDiskTime;
+
     /**
      * Constructor.
      *
@@ -24,13 +23,7 @@ class MerkleRootSnapshotMetrics {
         writeMerkleRootToDiskTime = metrics.getOrCreate(WRITE_MERKLE_ROOT_TO_DISK_TIME_CONFIG);
     }
 
-    /**
-     * Update the metric tracking the average time required to write a Merkle tree to disk.
-     * @param timeTakenMs the time taken to write the state to disk
-     */
     public void updateWriteStateToDiskTimeMetric(final long timeTakenMs) {
-        if (writeMerkleRootToDiskTime != null) {
-            writeMerkleRootToDiskTime.update(timeTakenMs);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

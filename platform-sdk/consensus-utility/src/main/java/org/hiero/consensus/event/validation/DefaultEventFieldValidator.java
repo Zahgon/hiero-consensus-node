@@ -4,7 +4,6 @@ package org.hiero.consensus.event.validation;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
 import static org.hiero.consensus.model.hashgraph.ConsensusConstants.ROUND_NEGATIVE_INFINITY;
-
 import com.hedera.hapi.platform.event.EventCore;
 import com.hedera.hapi.platform.event.EventDescriptor;
 import com.hedera.hapi.platform.event.GossipEvent;
@@ -31,6 +30,7 @@ import org.hiero.consensus.transaction.TransactionLimits;
  * limits, parent uniqueness, and birth round consistency.
  */
 public class DefaultEventFieldValidator implements EventFieldValidator {
+
     private static final Logger logger = LogManager.getLogger(DefaultEventFieldValidator.class);
 
     private static final Duration MINIMUM_LOG_PERIOD = Duration.ofMinutes(1);
@@ -38,15 +38,23 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
     private final TransactionLimits transactionLimits;
 
     private final RateLimitedLogger nullFieldLogger;
+
     private final RateLimitedLogger fieldLengthLogger;
+
     private final RateLimitedLogger tooManyTransactionBytesLogger;
+
     private final RateLimitedLogger invalidParentsLogger;
+
     private final RateLimitedLogger invalidBirthRoundLogger;
 
     private final LongAccumulator nullFieldAccumulator;
+
     private final LongAccumulator fieldLengthAccumulator;
+
     private final LongAccumulator tooManyTransactionBytesAccumulator;
+
     private final LongAccumulator invalidParentsAccumulator;
+
     private final LongAccumulator invalidBirthRoundAccumulator;
 
     /**
@@ -56,48 +64,23 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
      * @param time              the time source
      * @param transactionLimits transaction size limits for validation
      */
-    public DefaultEventFieldValidator(
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final TransactionLimits transactionLimits) {
-
+    public DefaultEventFieldValidator(@NonNull final Metrics metrics, @NonNull final Time time, @NonNull final TransactionLimits transactionLimits) {
         this.transactionLimits = Objects.requireNonNull(transactionLimits);
-
         this.nullFieldLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.fieldLengthLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.tooManyTransactionBytesLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.invalidParentsLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.invalidBirthRoundLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
-
-        this.nullFieldAccumulator =
-                metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithNullFields")
-                        .withDescription("Events that had a null field")
-                        .withUnit("events"));
-        this.fieldLengthAccumulator =
-                metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidFieldLength")
-                        .withDescription("Events with an invalid field length")
-                        .withUnit("events"));
-        this.tooManyTransactionBytesAccumulator =
-                metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithTooManyTransactionBytes")
-                        .withDescription("Events that had more transaction bytes than permitted")
-                        .withUnit("events"));
-        this.invalidParentsAccumulator =
-                metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidParents")
-                        .withDescription("Events that have invalid parents")
-                        .withUnit("events"));
-        this.invalidBirthRoundAccumulator =
-                metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidBirthRound")
-                        .withDescription("Events with an invalid birth round")
-                        .withUnit("events"));
+        this.nullFieldAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithNullFields").withDescription("Events that had a null field").withUnit("events"));
+        this.fieldLengthAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidFieldLength").withDescription("Events with an invalid field length").withUnit("events"));
+        this.tooManyTransactionBytesAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithTooManyTransactionBytes").withDescription("Events that had more transaction bytes than permitted").withUnit("events"));
+        this.invalidParentsAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidParents").withDescription("Events that have invalid parents").withUnit("events"));
+        this.invalidBirthRoundAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "eventsWithInvalidBirthRound").withDescription("Events with an invalid birth round").withUnit("events"));
     }
 
     @Override
     public boolean isValid(@NonNull final PlatformEvent event) {
-        return areRequiredFieldsNonNull(event)
-                && areByteFieldsCorrectLength(event)
-                && isTransactionByteCountValid(event)
-                && areParentsFromUniqueCreators(event)
-                && isEventBirthRoundValid(event);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean areRequiredFieldsNonNull(@NonNull final PlatformEvent event) {
@@ -127,13 +110,8 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
 
     private boolean areByteFieldsCorrectLength(@NonNull final PlatformEvent event) {
         final GossipEvent gossipEvent = event.getGossipEvent();
-        if (gossipEvent.parents().stream()
-                .map(EventDescriptor::hash)
-                .anyMatch(hash -> hash.length() != DigestType.SHA_384.digestLength())) {
-            fieldLengthLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Event parent descriptor has a hash that is the wrong length {}",
-                    gossipEvent);
+        if (gossipEvent.parents().stream().map(EventDescriptor::hash).anyMatch(hash -> hash.length() != DigestType.SHA_384.digestLength())) {
+            fieldLengthLogger.error(EXCEPTION.getMarker(), "Event parent descriptor has a hash that is the wrong length {}", gossipEvent);
             fieldLengthAccumulator.update(1);
             return false;
         }
@@ -146,13 +124,8 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
         while (iterator.hasNext()) {
             totalTransactionBytes += iterator.next().getSize();
         }
-
         if (totalTransactionBytes > transactionLimits.maxTransactionBytesPerEvent()) {
-            tooManyTransactionBytesLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Event {} has {} transaction bytes, which is more than permitted",
-                    event,
-                    totalTransactionBytes);
+            tooManyTransactionBytesLogger.error(EXCEPTION.getMarker(), "Event {} has {} transaction bytes, which is more than permitted", event, totalTransactionBytes);
             tooManyTransactionBytesAccumulator.update(1);
             return false;
         }
@@ -160,18 +133,10 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
     }
 
     private boolean areParentsFromUniqueCreators(@NonNull final PlatformEvent event) {
-        final long numUniqueParentCreators = event.getAllParents().stream()
-                .map(EventDescriptorWrapper::creator)
-                .distinct()
-                .count();
-
+        final long numUniqueParentCreators = event.getAllParents().stream().map(EventDescriptorWrapper::creator).distinct().count();
         if (numUniqueParentCreators < event.getAllParents().size()) {
             invalidParentsAccumulator.update(1);
-            invalidParentsLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Event {} has multiple parents from the same creator: {}",
-                    event.getDescriptor(),
-                    event.getAllParents());
+            invalidParentsLogger.error(EXCEPTION.getMarker(), "Event {} has multiple parents from the same creator: {}", event.getDescriptor(), event.getAllParents());
             return false;
         }
         return true;
@@ -179,21 +144,12 @@ public class DefaultEventFieldValidator implements EventFieldValidator {
 
     private boolean isEventBirthRoundValid(@NonNull final PlatformEvent event) {
         final long eventBirthRound = event.getDescriptor().eventDescriptor().birthRound();
-
         long maxParentBirthRound = ROUND_NEGATIVE_INFINITY;
         for (final EventDescriptorWrapper parent : event.getAllParents()) {
-            maxParentBirthRound =
-                    Math.max(maxParentBirthRound, parent.eventDescriptor().birthRound());
+            maxParentBirthRound = Math.max(maxParentBirthRound, parent.eventDescriptor().birthRound());
         }
-
         if (eventBirthRound < maxParentBirthRound) {
-            invalidBirthRoundLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Event {} has an invalid birth round that is less than the max of its parents. Event birth round: {}, "
-                            + " the max of all parent birth rounds is: {}",
-                    event,
-                    eventBirthRound,
-                    maxParentBirthRound);
+            invalidBirthRoundLogger.error(EXCEPTION.getMarker(), "Event {} has an invalid birth round that is less than the max of its parents. Event birth round: {}, " + " the max of all parent birth rounds is: {}", event, eventBirthRound, maxParentBirthRound);
             invalidBirthRoundAccumulator.update(1);
             return false;
         }

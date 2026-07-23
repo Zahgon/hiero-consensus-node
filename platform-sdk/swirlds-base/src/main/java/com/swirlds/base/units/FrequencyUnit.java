@@ -7,16 +7,15 @@ import com.swirlds.base.units.internal.UnitConverter;
  * Units for describing frequency.
  */
 public enum FrequencyUnit implements Unit<FrequencyUnit> {
-    UNIT_HERTZ(1, "hertz", "Hz"),
-    UNIT_KILOHERTZ(1000, "kilohertz", "kHz"),
-    UNIT_MEGAHERTZ(1000, "megahertz", "MHz"),
-    UNIT_GIGAHERTZ(1000, "gigahertz", "GHz"),
-    UNIT_TERAHERTZ(1000, "terahertz", "THz");
+
+    UNIT_HERTZ(1, "hertz", "Hz"), UNIT_KILOHERTZ(1000, "kilohertz", "kHz"), UNIT_MEGAHERTZ(1000, "megahertz", "MHz"), UNIT_GIGAHERTZ(1000, "gigahertz", "GHz"), UNIT_TERAHERTZ(1000, "terahertz", "THz");
 
     private static final UnitConverter<FrequencyUnit> converter = new UnitConverter<>(FrequencyUnit.values());
 
     private final int conversionFactor;
+
     private final String name;
+
     private final String abbreviation;
 
     FrequencyUnit(final int conversionFactor, final String name, final String abbreviation) {
@@ -25,59 +24,38 @@ public enum FrequencyUnit implements Unit<FrequencyUnit> {
         this.abbreviation = abbreviation;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SimplifiedQuantity<FrequencyUnit> simplify(final double quantity) {
-        return converter.simplify(quantity, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final double quantity, final FrequencyUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final long quantity, final FrequencyUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getConversionFactor() {
-        return conversionFactor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPluralName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getAbbreviation() {
-        return abbreviation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

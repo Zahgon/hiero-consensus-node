@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.addressbook.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.addressbook.RegisteredNode;
 import com.hedera.hapi.node.state.common.EntityNumber;
 import com.hedera.node.app.hapi.utils.EntityType;
@@ -15,46 +14,28 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Writable store for registered nodes.
  */
 public class WritableRegisteredNodeStore extends ReadableRegisteredNodeStoreImpl {
+
     private final WritableEntityIdStore writableEntityIdStore;
 
-    public WritableRegisteredNodeStore(
-            @NonNull final WritableStates states, @NonNull final WritableEntityIdStore writableEntityIdStore) {
+    public WritableRegisteredNodeStore(@NonNull final WritableStates states, @NonNull final WritableEntityIdStore writableEntityIdStore) {
         super(states, writableEntityIdStore);
         this.writableEntityIdStore = requireNonNull(writableEntityIdStore);
     }
 
     @Override
     protected WritableKVState<EntityNumber, RegisteredNode> registeredNodesState() {
-        return super.registeredNodesState();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void put(@NonNull final RegisteredNode node) {
-        requireNonNull(node);
-        registeredNodesState()
-                .put(EntityNumber.newBuilder().number(node.registeredNodeId()).build(), node);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Persists a new {@link RegisteredNode} into the state. Increments both the highest node ID
-     * and the {@link EntityType#REGISTERED_NODE} entity type count.
-     *
-     * @param node the registered node to store
-     */
     public void putAndIncrement(@NonNull final RegisteredNode node) {
-        requireNonNull(node);
-        put(node);
-        writableEntityIdStore.incrementHighestNodeIdAndGet();
-        writableEntityIdStore.incrementEntityTypeCount(EntityType.REGISTERED_NODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes a registered node from state and decrements the registered node entity count.
-     *
-     * @param registeredNodeId the ID of the registered node to remove
-     */
     public void remove(final long registeredNodeId) {
-        registeredNodesState()
-                .remove(EntityNumber.newBuilder().number(registeredNodeId).build());
-        writableEntityIdStore.decrementEntityTypeCounter(EntityType.REGISTERED_NODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

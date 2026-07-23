@@ -13,30 +13,21 @@ import org.hiero.consensus.metrics.IntegerPairAccumulator;
  * accumulated time is about 35 minutes before it overflows.
  */
 public class AccumulatedAverageTime {
+
     private static final String UNIT_APPENDIX = " (ms)";
+
     private final IntegerPairAccumulator<Double> accumulator;
 
-    public AccumulatedAverageTime(
-            final Metrics metrics, final String category, final String name, final String description) {
-
-        accumulator = metrics.getOrCreate(new IntegerPairAccumulator.Config<>(
-                        category, name + UNIT_APPENDIX, Double.class, AccumulatedAverageTime::averageMillis)
-                .withDescription(description)
-                .withFormat(FloatFormats.FORMAT_10_6));
+    public AccumulatedAverageTime(final Metrics metrics, final String category, final String name, final String description) {
+        accumulator = metrics.getOrCreate(new IntegerPairAccumulator.Config<>(category, name + UNIT_APPENDIX, Double.class, AccumulatedAverageTime::averageMillis).withDescription(description).withFormat(FloatFormats.FORMAT_10_6));
     }
 
-    /**
-     * Add time to the accumulated value
-     *
-     * @param nanoTime
-     * 		the time in nanoseconds
-     */
     public void add(final long nanoTime) {
-        accumulator.update((int) (nanoTime * UnitConstants.NANOSECONDS_TO_MICROSECONDS), 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public double get() {
-        return accumulator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static double averageMillis(final int sum, final int count) {

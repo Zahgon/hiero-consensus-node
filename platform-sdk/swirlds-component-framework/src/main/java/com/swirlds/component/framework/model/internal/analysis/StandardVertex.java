@@ -6,7 +6,6 @@ import static com.swirlds.component.framework.model.internal.analysis.WiringFlow
 import static com.swirlds.component.framework.model.internal.analysis.WiringFlowchart.SCHEDULER_COLOR;
 import static com.swirlds.component.framework.model.internal.analysis.WiringFlowchart.SUBSTITUTION_COLOR;
 import static com.swirlds.component.framework.model.internal.analysis.WiringFlowchart.TEXT_COLOR;
-
 import com.swirlds.component.framework.schedulers.builders.TaskSchedulerType;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -63,12 +62,7 @@ public class StandardVertex implements ModelVertex {
      * @param hyperlink           the link to the documentation for this vertex, ignored if null
      * @param insertionIsBlocking true if the insertion of this vertex may block until capacity is available
      */
-    public StandardVertex(
-            @NonNull final String name,
-            @NonNull final TaskSchedulerType type,
-            @NonNull final ModelVertexMetaType metaType,
-            @Nullable final String hyperlink,
-            final boolean insertionIsBlocking) {
+    public StandardVertex(@NonNull final String name, @NonNull final TaskSchedulerType type, @NonNull final ModelVertexMetaType metaType, @Nullable final String hyperlink, final boolean insertionIsBlocking) {
         this.name = Objects.requireNonNull(name);
         this.type = Objects.requireNonNull(type);
         this.metaType = Objects.requireNonNull(metaType);
@@ -76,88 +70,54 @@ public class StandardVertex implements ModelVertex {
         this.insertionIsBlocking = insertionIsBlocking;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public TaskSchedulerType getType() {
-        return type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public String getHyperlink() {
-        return hyperlink;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isInsertionIsBlocking() {
-        return insertionIsBlocking;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Set<ModelEdge> getOutgoingEdges() {
-        return outgoingEdges;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Set<String> getSubstitutedInputs() {
-        return substitutedInputs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return name.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(@Nullable final Object obj) {
-        if (obj instanceof final StandardVertex that) {
-            return name.equals(that.name);
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Makes the vertex nicer to look at in a debugger.
-     */
     @Override
     public String toString() {
-        if (insertionIsBlocking) {
-            return "[" + name + "]";
-        } else {
-            return "(" + name + ")";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -167,86 +127,33 @@ public class StandardVertex implements ModelVertex {
      */
     @NonNull
     private String generateStyle() {
-        final String color =
-                switch (metaType) {
-                    case SUBSTITUTION -> SUBSTITUTION_COLOR;
-                    case GROUP -> GROUP_COLOR;
-                    case SCHEDULER -> switch (type) {
-                        case DIRECT -> DIRECT_SCHEDULER_COLOR;
-                        case DIRECT_THREADSAFE -> DIRECT_SCHEDULER_COLOR;
-                        default -> SCHEDULER_COLOR;
-                    };
+        final String color = switch(metaType) {
+            case SUBSTITUTION ->
+                SUBSTITUTION_COLOR;
+            case GROUP ->
+                GROUP_COLOR;
+            case SCHEDULER ->
+                switch(type) {
+                    case DIRECT ->
+                        DIRECT_SCHEDULER_COLOR;
+                    case DIRECT_THREADSAFE ->
+                        DIRECT_SCHEDULER_COLOR;
+                    default ->
+                        SCHEDULER_COLOR;
                 };
-
+        };
         final StringBuilder sb = new StringBuilder();
         sb.append("fill:#").append(color).append(",stroke:#").append(TEXT_COLOR).append(",stroke-width:2px");
-
         return sb.toString();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void render(
-            @NonNull final StringBuilder sb,
-            @NonNull final MermaidNameShortener nameProvider,
-            @NonNull final MermaidStyleManager styleManager) {
-        final String shortenedName = nameProvider.getShortVertexName(name);
-        sb.append(shortenedName);
-
-        switch (metaType) {
-            case SUBSTITUTION -> sb.append("((");
-            case GROUP -> sb.append("[");
-            case SCHEDULER -> {
-                switch (type) {
-                    case CONCURRENT -> sb.append("[[");
-                    case DIRECT -> sb.append("[/");
-                    case DIRECT_THREADSAFE -> sb.append("{{");
-                    default -> sb.append("[");
-                }
-            }
-        }
-
-        sb.append("\"");
-        if (hyperlink != null) {
-            sb.append("<a href='").append(hyperlink).append("' style='color: #EEEEEE; text-decoration:none'>");
-        }
-        sb.append(name);
-        if (hyperlink != null) {
-            sb.append("</a>");
-        }
-
-        if (!substitutedInputs.isEmpty()) {
-            sb.append("<br />");
-            substitutedInputs.stream().sorted().forEachOrdered(sb::append);
-        }
-
-        sb.append("\"");
-
-        switch (metaType) {
-            case SUBSTITUTION -> sb.append("))");
-            case GROUP -> sb.append("]");
-            case SCHEDULER -> {
-                switch (type) {
-                    case CONCURRENT -> sb.append("]]");
-                    case DIRECT -> sb.append("/]");
-                    case DIRECT_THREADSAFE -> sb.append("}}");
-                    default -> sb.append("]");
-                }
-            }
-        }
-
-        sb.append("\n");
-
-        styleManager.registerStyle(shortenedName, generateStyle());
+    public void render(@NonNull final StringBuilder sb, @NonNull final MermaidNameShortener nameProvider, @NonNull final MermaidStyleManager styleManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setDepth(final int depth) {
-        // ignored
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

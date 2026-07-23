@@ -7,7 +7,6 @@ import static com.hedera.node.app.hapi.fees.usage.crypto.CryptoOpsUsage.txnEstim
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.base.SubType;
@@ -41,6 +40,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenDeleteHandler implements TransactionHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -51,76 +51,28 @@ public class TokenDeleteHandler implements TransactionHandler {
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().tokenDeletionOrThrow();
-        final var tokenId = op.tokenOrElse(TokenID.DEFAULT);
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var tokenMetadata = tokenStore.getTokenMeta(tokenId);
-        if (tokenMetadata == null) throw new PreCheckException(INVALID_TOKEN_ID);
-        // we will fail in handle() if token has no admin key (no need to fail here)
-        if (tokenMetadata.hasAdminKey()) {
-            context.requireKey(tokenMetadata.adminKey());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.tokenDeletionOrThrow();
-
-        validateTruePreCheck(op.hasToken(), INVALID_TOKEN_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        final var storeFactory = context.storeFactory();
-        final var tokenStore = storeFactory.writableStore(WritableTokenStore.class);
-        final var accountStore = storeFactory.writableStore(WritableAccountStore.class);
-        final var txn = context.body();
-        final var op = txn.tokenDeletionOrThrow();
-        final var tokenId = op.tokenOrThrow();
-        final var token = validateSemantics(tokenId, tokenStore);
-
-        // Update the token to be deleted
-        final var updatedToken = token.copyBuilder().deleted(true).build();
-        tokenStore.put(updatedToken);
-
-        // Update the token treasury account's treasury titles count
-        final var account = accountStore.get(token.treasuryAccountId());
-        final var updatedAccount = account.copyBuilder()
-                .numberTreasuryTitles(account.numberTreasuryTitles() - 1)
-                .build();
-        accountStore.put(updatedAccount);
-
-        final var tokenBaseStreamBuilder = context.savepointStack().getBaseBuilder(TokenBaseStreamBuilder.class);
-        tokenBaseStreamBuilder.tokenType(updatedToken.tokenType());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates the semantics of the token to be deleted.
-     * @param tokenId the token to be deleted
-     * @param tokenStore the token store
-     * @return the token to be deleted
-     */
     @NonNull
     public Token validateSemantics(@NonNull final TokenID tokenId, @NonNull final ReadableTokenStore tokenStore) {
-        final var token = TokenHandlerHelper.getIfUsable(tokenId, tokenStore);
-
-        validateTrue(token.adminKey() != null, ResponseCodeEnum.TOKEN_IS_IMMUTABLE);
-
-        return token;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var op = feeContext.body();
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(op), sigValueObj));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGiven(final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj svo) {

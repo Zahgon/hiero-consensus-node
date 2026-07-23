@@ -13,14 +13,18 @@ import picocli.CommandLine;
 public class PlatformCliPreParser implements Runnable {
 
     private List<String> cliPackagePrefixes;
+
     private Path log4jPath;
+
     private String[] unparsedArgs;
+
     private boolean colorDisabled;
+
     private String bootstrapFunction;
 
     private static final ClassLoader classLoader = PlatformCliPreParser.class.getClassLoader();
 
-    @CommandLine.Option(names = {"-C", "--cli"})
+    @CommandLine.Option(names = { "-C", "--cli" })
     private void setCliPackagePrefixes(final List<String> cliPackagePrefixes) {
         this.cliPackagePrefixes = cliPackagePrefixes;
     }
@@ -28,93 +32,51 @@ public class PlatformCliPreParser implements Runnable {
     /**
      * Set the log4j path.
      */
-    @CommandLine.Option(names = {"-L", "--log4j"})
+    @CommandLine.Option(names = { "-L", "--log4j" })
     private void setLog4jPath(final Path log4jPath) {
         this.log4jPath = log4jPath;
     }
 
-    @CommandLine.Option(names = {"--no-color"})
+    @CommandLine.Option(names = { "--no-color" })
     private void setColorDisabled(final boolean colorDisabled) {
         this.colorDisabled = colorDisabled;
     }
 
-    @CommandLine.Option(names = {"-B", "--bootstrap"})
+    @CommandLine.Option(names = { "-B", "--bootstrap" })
     private void setBoostrapFunction(final String boostrapFunction) {
         this.bootstrapFunction = boostrapFunction;
     }
 
-    /**
-     * Get CLI package prefixes that should be scanned for additional CLI commands. Returns null if there are none.
-     */
     public List<String> getCliPackagePrefixes() {
-        return cliPackagePrefixes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The path where log4j configuration can be found. Returns null if there is none provided.
-     */
     public Path getLog4jPath() {
-        return log4jPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if color is disabled.
-     */
     public boolean isColorDisabled() {
-        return colorDisabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the arguments that were not parsed by this object.
-     */
     public String[] getUnparsedArgs() {
-        return unparsedArgs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the arguments that were not parsed by this object.
-     */
     public void setUnparsedArgs(final String[] unparsedArgs) {
-        this.unparsedArgs = unparsedArgs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * An example bootstrap function.
-     */
     public static void exampleBootstrapFunction() {
-        System.out.println("running example bootstrap function");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Run the bootstrap function if one was provided.
-     */
     public void runBootstrapFunction() {
-        if (bootstrapFunction == null) {
-            return;
-        }
-
-        try {
-            final int lastPeriodIndex = bootstrapFunction.lastIndexOf('.');
-            final String className = bootstrapFunction.substring(0, lastPeriodIndex);
-            final String methodName = bootstrapFunction.substring(lastPeriodIndex + 1);
-
-            final Class<?> clazz = classLoader.loadClass(className);
-            final Method method = clazz.getMethod(methodName);
-
-            method.invoke(null);
-
-        } catch (final Throwable t) {
-            System.err.println("Error running bootstrap function " + bootstrapFunction);
-            t.printStackTrace();
-            System.exit(1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void run() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -14,11 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.hedera.node.app.spi.fees;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupExtraFee;
-
 import com.hedera.hapi.node.transaction.TransactionBody;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.hiero.hapi.fees.FeeResult;
@@ -27,8 +25,11 @@ import org.hiero.hapi.support.fees.ExtraFeeReference;
 import org.hiero.hapi.support.fees.FeeSchedule;
 import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 
-/** Calculates transaction and query fees. Null context = approximate, non-null = exact using state. */
+/**
+ * Calculates transaction and query fees. Null context = approximate, non-null = exact using state.
+ */
 public interface ServiceFeeCalculator {
+
     /**
      * Accumulated service fees as a side effect into the given fee result. This will be implemented by every
      * single handler's fee calculator.
@@ -38,40 +39,15 @@ public interface ServiceFeeCalculator {
      * @param feeResult the fee result
      * @param feeSchedule the fee schedule
      */
-    void accumulateServiceFee(
-            @NonNull TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule);
+    void accumulateServiceFee(@NonNull TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule);
+
     /**
      * Returns the transaction type this calculator is for.
      * @return the transaction type
      */
     TransactionBody.DataOneOfType getTransactionType();
 
-    /**
-     * Adds an extra fee to the result.
-     *
-     * @param result the fee result
-     * @param serviceFeeDef the service fee definition containing operation-specific extras with includedCount
-     * @param extra the extra fee
-     * @param feeSchedule the fee schedule
-     * @param amount the amount of the extra fee
-     */
-    default void addExtraFee(
-            @NonNull final FeeResult result,
-            @NonNull final ServiceFeeDefinition serviceFeeDef,
-            @NonNull final Extra extra,
-            @NonNull FeeSchedule feeSchedule,
-            final long amount) {
-        for (ExtraFeeReference ref : serviceFeeDef.extras()) {
-            if (ref.name() == extra) {
-                int included = ref.includedCount();
-                long extraFee = lookupExtraFee(feeSchedule, ref.name()).fee();
-                result.addServiceExtraFeeTinycents(ref.name().name(), extraFee, amount, included);
-                return;
-            }
-        }
-        throw new IllegalArgumentException("Extra not defined " + extra.name());
+    default void addExtraFee(@NonNull final FeeResult result, @NonNull final ServiceFeeDefinition serviceFeeDef, @NonNull final Extra extra, @NonNull FeeSchedule feeSchedule, final long amount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

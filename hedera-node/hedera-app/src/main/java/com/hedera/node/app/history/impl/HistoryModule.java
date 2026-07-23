@@ -2,7 +2,6 @@
 package com.hedera.node.app.history.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.history.handlers.HistoryHandlers;
 import com.hedera.node.app.history.handlers.HistoryProofKeyPublicationHandler;
 import com.hedera.node.app.history.handlers.HistoryProofSignatureHandler;
@@ -19,10 +18,11 @@ import javax.inject.Singleton;
 
 @Module
 public interface HistoryModule {
+
     @Provides
     @Singleton
     static Supplier<NodeInfo> provideSelfNodeInfoSupplier(@NonNull final AppContext appContext) {
-        return requireNonNull(appContext).selfNodeInfoSupplier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
@@ -31,17 +31,13 @@ public interface HistoryModule {
 
     @Provides
     @Singleton
-    static HistoryHandlers provideHistoryHandlers(
-            @NonNull final HistoryProofSignatureHandler historyProofSignatureHandler,
-            @NonNull final HistoryProofKeyPublicationHandler historyProofKeyPublicationHandler,
-            @NonNull final HistoryProofVoteHandler historyProofVoteHandler) {
-        return new HistoryHandlers(
-                historyProofSignatureHandler, historyProofKeyPublicationHandler, historyProofVoteHandler);
+    static HistoryHandlers provideHistoryHandlers(@NonNull final HistoryProofSignatureHandler historyProofSignatureHandler, @NonNull final HistoryProofKeyPublicationHandler historyProofKeyPublicationHandler, @NonNull final HistoryProofVoteHandler historyProofVoteHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static Supplier<Configuration> provideConfigSupplier(@NonNull final AppContext appContext) {
-        return requireNonNull(appContext).configSupplier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,18 +10,20 @@ public class SigValueObj {
     }
 
     private int totalSigCount;
+
     private int payerAcctSigCount;
+
     private int signatureSize;
 
     public int getTotalSigCount() {
-        return totalSigCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getPayerAcctSigCount() {
-        return payerAcctSigCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getSignatureSize() {
-        return signatureSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

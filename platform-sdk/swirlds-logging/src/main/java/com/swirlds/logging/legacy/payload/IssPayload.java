@@ -5,12 +5,17 @@ package com.swirlds.logging.legacy.payload;
  * A message that gets logged when a node receives a signature for a state that is invalid.
  */
 public class IssPayload extends AbstractLogPayload {
+
     private long round;
+
     private String selfHash;
+
     private String consensusHash;
+
     private boolean catastrophic;
 
-    public IssPayload() {}
+    public IssPayload() {
+    }
 
     /**
      * Create a new payload for an ISS.
@@ -27,12 +32,7 @@ public class IssPayload extends AbstractLogPayload {
      * @param catastrophic
      * 		if this was a catastrophic ISS
      */
-    public IssPayload(
-            final String message,
-            final long round,
-            final String selfHash,
-            final String consensusHash,
-            final boolean catastrophic) {
+    public IssPayload(final String message, final long round, final String selfHash, final String consensusHash, final boolean catastrophic) {
         super(message);
         this.round = round;
         this.selfHash = selfHash;
@@ -40,59 +40,35 @@ public class IssPayload extends AbstractLogPayload {
         this.catastrophic = catastrophic;
     }
 
-    /**
-     * Get the round when the ISS was observed.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the round when the ISS was observed.
-     */
     public void setRound(long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the hash computed by this node.
-     */
     public String getSelfHash() {
-        return selfHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the hash computed by this node.
-     */
     public void setSelfHash(final String selfHash) {
-        this.selfHash = selfHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus hash, or an empty string if there is no consensus hash (i.e. catastrophic ISS).
-     */
     public String getConsensusHash() {
-        return consensusHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the consensus hash, or an empty string if there is no consensus hash (i.e. catastrophic ISS).
-     */
     public void setConsensusHash(final String consensusHash) {
-        this.consensusHash = consensusHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this is a catastrophic ISS.
-     */
     public boolean isCatastrophic() {
-        return catastrophic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set if this is a catastrophic ISS.
-     */
     public void setCatastrophic(final boolean catastrophic) {
-        this.catastrophic = catastrophic;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

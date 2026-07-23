@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.virtualmap.datasource.DataSourceHashChunkPreloader;
 import com.swirlds.virtualmap.datasource.VirtualHashChunk;
 import com.swirlds.virtualmap.internal.hash.VirtualHashListener;
@@ -18,11 +17,11 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * {@link com.swirlds.virtualmap.internal.pipeline.VirtualPipeline} This is essential for performance
  * and memory reasons, since during reconnect we may need to process the entire data set, which is too
  * large to fit in memory.
- *
  */
 public class ReconnectHashListener implements VirtualHashListener {
 
     private final ReconnectHashLeafFlusher flusher;
+
     private final DataSourceHashChunkPreloader hashChunkPreloader;
 
     /**
@@ -30,19 +29,13 @@ public class ReconnectHashListener implements VirtualHashListener {
      *
      * @param flusher Hash / leaf flusher to use to flush data to disk
      */
-    public ReconnectHashListener(
-            @NonNull final ReconnectHashLeafFlusher flusher,
-            @NonNull final DataSourceHashChunkPreloader hashChunkPreloader) {
+    public ReconnectHashListener(@NonNull final ReconnectHashLeafFlusher flusher, @NonNull final DataSourceHashChunkPreloader hashChunkPreloader) {
         this.flusher = requireNonNull(flusher);
         this.hashChunkPreloader = requireNonNull(hashChunkPreloader);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onHashChunkHashed(@NonNull final VirtualHashChunk chunk) {
-        flusher.updateHashChunk(chunk);
-        hashChunkPreloader.clearCache(chunk.getChunkId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

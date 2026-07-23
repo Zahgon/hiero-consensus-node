@@ -15,25 +15,13 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class SmartContractServiceDefinition implements RpcServiceDefinition {
+
     /**
      * Singleton instance of the Token Service.
      */
     public static final SmartContractServiceDefinition INSTANCE = new SmartContractServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("createContract", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateContract", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("contractCallMethod", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("contractCallLocalMethod", Query.class, Response.class),
-            new RpcMethodDefinition<>("deleteContract", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("systemDelete", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("systemUndelete", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("callEthereum", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("hookStore", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("ContractGetBytecode", Query.class, Response.class),
-            new RpcMethodDefinition<>("getBySolidityID", Query.class, Response.class),
-            new RpcMethodDefinition<>("getTxRecordByContractID", Query.class, Response.class),
-            new RpcMethodDefinition<>("getContractInfo", Query.class, Response.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("createContract", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateContract", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("contractCallMethod", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("contractCallLocalMethod", Query.class, Response.class), new RpcMethodDefinition<>("deleteContract", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("systemDelete", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("systemUndelete", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("callEthereum", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("hookStore", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("ContractGetBytecode", Query.class, Response.class), new RpcMethodDefinition<>("getBySolidityID", Query.class, Response.class), new RpcMethodDefinition<>("getTxRecordByContractID", Query.class, Response.class), new RpcMethodDefinition<>("getContractInfo", Query.class, Response.class));
 
     private SmartContractServiceDefinition() {
         // Forbid instantiation
@@ -42,12 +30,12 @@ public final class SmartContractServiceDefinition implements RpcServiceDefinitio
     @Override
     @NonNull
     public String basePath() {
-        return "proto.SmartContractService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

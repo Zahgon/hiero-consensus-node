@@ -26,14 +26,9 @@ public interface LogProvider {
      */
     boolean isActive();
 
-    /**
-     * Returns the name of the log provider.
-     *
-     * @return the name of the log provider
-     */
     @NonNull
     default String getName() {
-        return getClass().getSimpleName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

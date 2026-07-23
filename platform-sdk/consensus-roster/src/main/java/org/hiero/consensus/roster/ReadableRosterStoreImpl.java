@@ -2,7 +2,6 @@
 package org.hiero.consensus.roster;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterState;
@@ -44,86 +43,49 @@ public class ReadableRosterStoreImpl implements ReadableRosterStore {
         this.rosterMap = readableStates.get(RosterStateId.ROSTERS_STATE_ID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Roster getCandidateRoster() {
-        final RosterState rosterStateSingleton = rosterState.get();
-        if (rosterStateSingleton == null) {
-            return null;
-        }
-        final Bytes candidateRosterHash = rosterStateSingleton.candidateRosterHash();
-        return rosterMap.get(ProtoBytes.newBuilder().value(candidateRosterHash).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Roster getActiveRoster() {
-        final var activeRosterHash = getCurrentRosterHash();
-        if (activeRosterHash == null) {
-            return null;
-        }
-        return rosterMap.get(ProtoBytes.newBuilder().value(activeRosterHash).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Roster get(@NonNull final Bytes rosterHash) {
-        return rosterMap.get(ProtoBytes.newBuilder().value(rosterHash).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public Bytes getCurrentRosterHash() {
-        final RosterState rosterStateSingleton = rosterState.get();
-        if (rosterStateSingleton == null) {
-            return null;
-        }
-        final List<RoundRosterPair> rostersAndRounds = rosterStateSingleton.roundRosterPairs();
-        if (rostersAndRounds.isEmpty()) {
-            return null;
-        }
-        // by design, the first round roster pair is the active roster
-        // this may need to be revisited when we reach DAB
-        final RoundRosterPair latestRoundRosterPair = rostersAndRounds.getFirst();
-        return latestRoundRosterPair.activeRosterHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Bytes getPreviousRosterHash() {
-        final var rosterHistory = getRosterHistory();
-        return rosterHistory.size() > 1 ? rosterHistory.get(1).activeRosterHash() : null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public @NonNull List<RoundRosterPair> getRosterHistory() {
-        return requireNonNull(rosterState.get()).roundRosterPairs().stream()
-                .filter(pair -> rosterMap.contains(new ProtoBytes(pair.activeRosterHash())))
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Bytes getCandidateRosterHash() {
-        return Optional.ofNullable(rosterState.get())
-                .map(RosterState::candidateRosterHash)
-                .filter(bytes -> bytes.length() > 0)
-                .orElse(null);
+    @NonNull
+    public List<RoundRosterPair> getRosterHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nullable
+    public Bytes getCandidateRosterHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isTransplantInProgress() {
-        return rosterState.get() != null && requireNonNull(rosterState.get()).transplantInProgress();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

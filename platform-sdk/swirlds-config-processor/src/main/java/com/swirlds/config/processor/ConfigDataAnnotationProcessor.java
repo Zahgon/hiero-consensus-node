@@ -2,7 +2,6 @@
 package com.swirlds.config.processor;
 
 import static com.swirlds.config.processor.ConfigProcessorConstants.CONSTANTS_CLASS_SUFFIX;
-
 import com.swirlds.config.processor.antlr.AntlrConfigRecordParser;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
@@ -32,59 +31,20 @@ import javax.tools.StandardLocation;
 public final class ConfigDataAnnotationProcessor extends AbstractProcessor {
 
     @Override
-    public boolean process(
-            final @NonNull Set<? extends TypeElement> annotations, final @NonNull RoundEnvironment roundEnv) {
-        Objects.requireNonNull(roundEnv, "annotations must not be null");
-        Objects.requireNonNull(roundEnv, "roundEnv must not be null");
-
-        if (annotations.isEmpty()) {
-            return false;
-        }
-        final String executionPath = System.getProperty("user.dir");
-        final Path configDocumentationFile = Paths.get(executionPath, "build/docs/config.md");
-        try {
-            Files.deleteIfExists(configDocumentationFile);
-        } catch (final IOException e) {
-            throw new RuntimeException("Error while deleting " + configDocumentationFile, e);
-        }
-        configDocumentationFile.toFile().getParentFile().mkdirs();
-
-        log("Config Data Annotation Processor started...");
-        try {
-            annotations.stream()
-                    .map(annotation -> (TypeElement) annotation)
-                    .flatMap(annotation -> roundEnv.getElementsAnnotatedWith(annotation).stream())
-                    .filter(element -> element.getKind() == ElementKind.RECORD)
-                    .filter(element -> element instanceof TypeElement)
-                    .map(TypeElement.class::cast)
-                    .forEach(typeElement -> handleTypeElement(typeElement, configDocumentationFile));
-            return true;
-        } catch (final Exception e) {
-            log(Kind.ERROR, "Error while processing annotations: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
+    public boolean process(@NonNull final Set<? extends TypeElement> annotations, @NonNull final RoundEnvironment roundEnv) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void handleTypeElement(
-            @NonNull final TypeElement typeElement, @NonNull final Path configDocumentationFile) {
+    private void handleTypeElement(@NonNull final TypeElement typeElement, @NonNull final Path configDocumentationFile) {
         final String simpleClassName = typeElement.getSimpleName().toString();
         final String fileName = simpleClassName + ConfigProcessorConstants.JAVA_FILE_EXTENSION;
-
-        final String packageName = processingEnv
-                .getElementUtils()
-                .getPackageOf(typeElement)
-                .getQualifiedName()
-                .toString();
+        final String packageName = processingEnv.getElementUtils().getPackageOf(typeElement).getQualifiedName().toString();
         log("handling: " + fileName + " in " + packageName);
         try {
             final FileObject recordSource = getSource(fileName, packageName);
-            final List<ConfigDataRecordDefinition> recordDefinitions = AntlrConfigRecordParser.parse(
-                    recordSource.getCharContent(true).toString());
-
+            final List<ConfigDataRecordDefinition> recordDefinitions = AntlrConfigRecordParser.parse(recordSource.getCharContent(true).toString());
             if (!recordDefinitions.isEmpty()) {
-                final JavaFileObject constantsSourceFile =
-                        getConstantSourceFile(packageName, simpleClassName, typeElement);
+                final JavaFileObject constantsSourceFile = getConstantSourceFile(packageName, simpleClassName, typeElement);
                 log("generating config constants file: " + constantsSourceFile.getName());
                 ConstantClassFactory.doWork(recordDefinitions.getFirst(), constantsSourceFile);
                 log("generating config doc file: " + configDocumentationFile.getFileName());
@@ -96,15 +56,10 @@ public final class ConfigDataAnnotationProcessor extends AbstractProcessor {
     }
 
     @NonNull
-    private JavaFileObject getConstantSourceFile(
-            @NonNull final String packageName,
-            @NonNull final String simpleClassName,
-            @NonNull final TypeElement originatingElement)
-            throws IOException {
+    private JavaFileObject getConstantSourceFile(@NonNull final String packageName, @NonNull final String simpleClassName, @NonNull final TypeElement originatingElement) throws IOException {
         Objects.requireNonNull(packageName, "packageName must not be null");
         Objects.requireNonNull(simpleClassName, "simpleClassName must not be null");
         Objects.requireNonNull(originatingElement, "originatingElement must not be null");
-
         final String constantsClassName = packageName + "." + simpleClassName + CONSTANTS_CLASS_SUFFIX;
         return processingEnv.getFiler().createSourceFile(constantsClassName, originatingElement);
     }
@@ -113,7 +68,6 @@ public final class ConfigDataAnnotationProcessor extends AbstractProcessor {
     private FileObject getSource(@NonNull final String fileName, @NonNull final String packageName) throws IOException {
         Objects.requireNonNull(fileName, "fileName must not be null");
         Objects.requireNonNull(packageName, "packageName must not be null");
-
         return processingEnv.getFiler().getResource(StandardLocation.SOURCE_PATH, packageName, fileName);
     }
 
@@ -123,9 +77,6 @@ public final class ConfigDataAnnotationProcessor extends AbstractProcessor {
 
     private void log(@NonNull final Kind kind, @NonNull final String message) {
         Objects.requireNonNull(message, "message must not be null");
-
-        processingEnv
-                .getMessager()
-                .printMessage(kind, ConfigDataAnnotationProcessor.class.getSimpleName() + ": " + message);
+        processingEnv.getMessager().printMessage(kind, ConfigDataAnnotationProcessor.class.getSimpleName() + ": " + message);
     }
 }

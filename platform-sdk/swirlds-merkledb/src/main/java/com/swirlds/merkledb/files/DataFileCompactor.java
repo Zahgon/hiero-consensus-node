@@ -8,7 +8,6 @@ import static com.swirlds.merkledb.files.DataFileCommon.formatSizeBytes;
 import static com.swirlds.merkledb.files.DataFileCommon.getSizeOfFiles;
 import static com.swirlds.merkledb.files.DataFileCommon.getSizeOfFilesByPath;
 import static com.swirlds.merkledb.files.DataFileCommon.logCompactStats;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.swirlds.base.units.UnitConstants;
 import com.swirlds.merkledb.KeyRange;
@@ -112,10 +111,12 @@ public class DataFileCompactor {
      * taken.
      */
     private final AtomicReference<DataFileWriter> currentWriter = new AtomicReference<>();
+
     /**
      * Current data file reader for the compaction writer above.
      */
     private final AtomicReference<DataFileReader> currentReader = new AtomicReference<>();
+
     /**
      * The list of new files created during compaction. Usually, all files to process are compacted
      * to a single new file, but if compaction is interrupted by a snapshot, there may be more than
@@ -153,13 +154,7 @@ public class DataFileCompactor {
      * @param reportFileSizeByLevelMetricFunction function to report space used by level, in Mb
      * @param updateTotalStatsFunction           updates statistics of total disk and off-heap usage
      */
-    public DataFileCompactor(
-            final DataFileCollection dataFileCollection,
-            CASableLongIndex index,
-            @Nullable final BiConsumer<Integer, Long> reportDurationMetricFunction,
-            @Nullable final BiConsumer<Integer, Double> reportSavedSpaceMetricFunction,
-            @Nullable final BiConsumer<Integer, Double> reportFileSizeByLevelMetricFunction,
-            @Nullable Runnable updateTotalStatsFunction) {
+    public DataFileCompactor(final DataFileCollection dataFileCollection, CASableLongIndex index, @Nullable final BiConsumer<Integer, Long> reportDurationMetricFunction, @Nullable final BiConsumer<Integer, Double> reportSavedSpaceMetricFunction, @Nullable final BiConsumer<Integer, Double> reportFileSizeByLevelMetricFunction, @Nullable Runnable updateTotalStatsFunction) {
         this.storeName = dataFileCollection.getStoreName();
         this.dataFileCollection = dataFileCollection;
         this.index = index;
@@ -169,79 +164,12 @@ public class DataFileCompactor {
         this.updateTotalStatsFunction = updateTotalStatsFunction;
     }
 
-    /**
-     * Returns the data file collection managed by this compactor. Used by the compaction
-     * coordinator to access the file list for evaluating compaction candidates.
-     */
     public DataFileCollection getDataFileCollection() {
-        return dataFileCollection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Compacts pre-selected files from a single source level into the provided target level.
-     *
-     * @param filesToCompact files selected for compaction (all at the same source level)
-     * @param targetLevel    target compaction level for newly created file(s)
-     * @return true if compaction was performed, false otherwise
-     * @throws IOException          if there was a problem merging
-     * @throws InterruptedException if the merge thread was interrupted
-     */
-    public boolean compactSingleLevel(final List<DataFileReader> filesToCompact, final int targetLevel)
-            throws IOException, InterruptedException {
-        assert filesToCompactBelongToCollection(filesToCompact);
-        if (filesToCompact.isEmpty()) {
-            logger.debug(MERKLE_DB.getMarker(), "[{}] No need to compact, as the files list is empty", storeName);
-            return false;
-        }
-
-        final int filesCount = filesToCompact.size();
-        final long start = System.currentTimeMillis();
-        final long filesToCompactSize = getSizeOfFiles(filesToCompact);
-        logger.info(
-                MERKLE_DB.getMarker(),
-                "[{}] Starting compaction to level {} of {} files of size {}",
-                storeName,
-                targetLevel,
-                filesCount,
-                formatSizeBytes(filesToCompactSize));
-
-        final List<Path> newFilesCreated = compactFiles(index, filesToCompact, targetLevel);
-
-        final long end = System.currentTimeMillis();
-        final long tookMillis = end - start;
-        if (reportDurationMetricFunction != null) {
-            reportDurationMetricFunction.accept(targetLevel, tookMillis);
-        }
-
-        final long compactedFilesSize = getSizeOfFilesByPath(newFilesCreated);
-        if (reportSavedSpaceMetricFunction != null) {
-            reportSavedSpaceMetricFunction.accept(
-                    targetLevel, (filesToCompactSize - compactedFilesSize) * UnitConstants.BYTES_TO_MEBIBYTES);
-        }
-
-        reportFileSizeByLevel(dataFileCollection.getAllCompletedFiles());
-
-        logCompactStats(
-                storeName,
-                tookMillis,
-                filesToCompact,
-                filesToCompactSize,
-                newFilesCreated,
-                targetLevel,
-                dataFileCollection);
-        logger.info(
-                MERKLE_DB.getMarker(),
-                "[{}] Finished compaction {} files / {} in {} ms",
-                storeName,
-                filesCount,
-                formatSizeBytes(filesToCompactSize),
-                tookMillis);
-
-        if (updateTotalStatsFunction != null) {
-            updateTotalStatsFunction.run();
-        }
-
-        return true;
+    public boolean compactSingleLevel(final List<DataFileReader> filesToCompact, final int targetLevel) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean filesToCompactBelongToCollection(List<DataFileReader> filesToCompact) {
@@ -254,123 +182,8 @@ public class DataFileCompactor {
         return true;
     }
 
-    /**
-     * Compacts all files in the provided list into one or more new files at the target level.
-     *
-     * @param index                 index to update during compaction
-     * @param filesToCompact        list of files to compact
-     * @param targetCompactionLevel target compaction level
-     * @return list of files created during the compaction
-     * @throws IOException          If there was a problem with the compaction
-     * @throws InterruptedException If the compaction thread was interrupted
-     */
-    List<Path> compactFiles(
-            @NonNull final CASableLongIndex index,
-            @NonNull final List<? extends DataFileReader> filesToCompact,
-            final int targetCompactionLevel)
-            throws IOException, InterruptedException {
-        if (interruptFlag) {
-            return Collections.emptyList();
-        }
-
-        snapshotCompactionLock.lock();
-        try {
-            currentCompactionStartTime.set(Instant.now());
-            newCompactedFiles.clear();
-            startNewCompactionFile(targetCompactionLevel);
-        } finally {
-            snapshotCompactionLock.unlock();
-        }
-
-        // We need a map to find readers by file index below. It doesn't have to be synchronized
-        // as it will be accessed in this thread only, so it can be a simple HashMap or alike.
-        // However, standard Java maps can only work with Integer, not int (yet), so auto-boxing
-        // will put significant load on GC. Let's do something different
-        int minFileIndex = Integer.MAX_VALUE;
-        int maxFileIndex = 0;
-        for (final DataFileReader r : filesToCompact) {
-            minFileIndex = Math.min(minFileIndex, r.getIndex());
-            maxFileIndex = Math.max(maxFileIndex, r.getIndex());
-        }
-        final int firstIndexInc = minFileIndex;
-        final int lastIndexExc = maxFileIndex + 1;
-        final DataFileReader[] readers = new DataFileReader[lastIndexExc - firstIndexInc];
-        for (DataFileReader r : filesToCompact) {
-            readers[r.getIndex() - firstIndexInc] = r;
-        }
-
-        boolean allDataItemsProcessed = false;
-        try {
-            final KeyRange keyRange = dataFileCollection.getValidKeyRange();
-            allDataItemsProcessed = index.forEach(
-                    (path, dataLocation) -> {
-                        if (!keyRange.withinRange(path)) {
-                            return;
-                        }
-                        final int fileIndex = DataFileCommon.fileIndexFromDataLocation(dataLocation);
-                        if ((fileIndex < firstIndexInc) || (fileIndex >= lastIndexExc)) {
-                            return;
-                        }
-                        final DataFileReader reader = readers[fileIndex - firstIndexInc];
-                        if (reader == null) {
-                            return;
-                        }
-                        final long fileOffset = DataFileCommon.byteOffsetFromDataLocation(dataLocation);
-                        // Take the lock. If a snapshot is started in a different thread, this call
-                        // will block until the snapshot is done. The current file will be flushed,
-                        // and current data file writer and reader will point to a new file
-                        snapshotCompactionLock.lock();
-                        try {
-                            final DataFileWriter newFileWriter = currentWriter.get();
-                            final BufferedData itemBytesWithTag = reader.readDataItemWithTag(fileOffset);
-                            assert itemBytesWithTag != null;
-                            // Check if the index was changed while this thread was reading data. If
-                            // changed, there is no need to write the data as the following CAS call
-                            // would fail anyway
-                            if (index.get(path) == dataLocation) {
-                                long newLocation = newFileWriter.storeDataItemWithTag(itemBytesWithTag);
-                                // update the index
-                                index.putIfEqual(path, dataLocation, newLocation);
-                            }
-                        } catch (final IOException z) {
-                            logger.error(
-                                    EXCEPTION.getMarker(),
-                                    "[{}] Failed to copy data item {} / {}",
-                                    storeName,
-                                    fileIndex,
-                                    fileOffset,
-                                    z);
-                            throw z;
-                        } finally {
-                            snapshotCompactionLock.unlock();
-                        }
-                    },
-                    this::notInterrupted);
-        } finally {
-            // Even if the thread is interrupted, make sure the new compacted file is properly closed
-            // and is included to future compactions
-            snapshotCompactionLock.lock();
-            try {
-                // Finish writing the last file. In rare cases, it may be an empty file
-                finishCurrentCompactionFile();
-                // Clear compaction start time
-                currentCompactionStartTime.set(null);
-                if (allDataItemsProcessed) {
-                    logger.debug(
-                            MERKLE_DB.getMarker(), "All files to compact have been processed, they will be deleted");
-                    // Close the readers and delete compacted files
-                    dataFileCollection.deleteFiles(filesToCompact);
-                } else {
-                    logger.info(
-                            MERKLE_DB.getMarker(),
-                            "Some files to compact haven't been processed, they will be compacted later");
-                }
-            } finally {
-                snapshotCompactionLock.unlock();
-            }
-        }
-
-        return newCompactedFiles;
+    List<Path> compactFiles(@NonNull final CASableLongIndex index, @NonNull final List<? extends DataFileReader> filesToCompact, final int targetCompactionLevel) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -393,8 +206,7 @@ public class DataFileCompactor {
         final DataFileMetadata newFileMetadata = newFileWriter.getMetadata();
         final DataFileReader newFileReader = dataFileCollection.addNewDataFileReader(newFileCreated, newFileMetadata);
         currentReader.set(newFileReader);
-        logger.debug(
-                MERKLE_DB.getMarker(), "[{}] New compaction file, newFile={}", storeName, newFileReader.getIndex());
+        logger.debug(MERKLE_DB.getMarker(), "[{}] New compaction file, newFile={}", storeName, newFileReader.getIndex());
     }
 
     /**
@@ -410,113 +222,42 @@ public class DataFileCompactor {
         final DataFileWriter writer = currentWriter.get();
         writer.close();
         currentWriter.set(null);
-
         final DataFileReader reader = currentReader.get();
         if (writer.getMetadata().getItemsCount() == 0) {
             // Nothing was written — discard the empty file
-            logger.info(
-                    MERKLE_DB.getMarker(),
-                    "[{}] Discarding empty compaction file, fileNum={}",
-                    storeName,
-                    reader.getIndex());
+            logger.info(MERKLE_DB.getMarker(), "[{}] Discarding empty compaction file, fileNum={}", storeName, reader.getIndex());
             dataFileCollection.deleteFiles(List.of(reader));
             newCompactedFiles.remove(writer.getPath());
         } else {
             reader.updateMetadata(writer.getMetadata());
             reader.setFileCompleted();
-            logger.info(
-                    MERKLE_DB.getMarker(), "[{}] Compaction file written, fileNum={}", storeName, reader.getIndex());
+            logger.info(MERKLE_DB.getMarker(), "[{}] Compaction file written, fileNum={}", storeName, reader.getIndex());
         }
         currentReader.set(null);
     }
 
-    /**
-     * Puts file compaction on hold, if it's currently in progress. If not in progress, it will
-     * prevent compaction from starting until {@link #resumeCompaction()} is called. The most
-     * important thing this method does is it makes data files consistent and read only, so they can
-     * be included to snapshots as easily as to create hard links. In particular, if compaction is
-     * in progress, and a new data file is being written to, this file is flushed to disk, no files
-     * are created and no index entries are updated until compaction is resumed.
-     * <p>
-     * This method should not be called on the compaction thread.
-     * <p>
-     * <b>This method must be always balanced with and called before {@link #resumeCompaction()}. If
-     * there are more / less calls to resume compactions than to pause, or if they are called in a
-     * wrong order, it will result in deadlocks.</b>
-     *
-     * @throws IOException If an I/O error occurs
-     * @see #resumeCompaction()
-     */
     public void pauseCompaction() throws IOException {
-        snapshotCompactionLock.lock();
-        // Check if compaction is currently in progress. If so, flush and close the current file, so
-        // it's included to the snapshot
-        final DataFileWriter compactionWriter = currentWriter.get();
-        if (compactionWriter != null) {
-            compactionWasInProgress = true;
-            compactionLevelInProgress = compactionWriter.getMetadata().getCompactionLevel();
-            finishCurrentCompactionFile();
-            // Don't start a new compaction file here, as it would be included to snapshots, but
-            // it shouldn't, as it isn't fully written yet. Instead, a new file will be started
-            // right after snapshot is taken, in resumeCompaction()
-        }
-        // Don't release the lock here, it will be done later in resumeCompaction(). If there is no
-        // compaction currently running, the lock will prevent starting a new one until snapshot is
-        // done
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resumes compaction previously put on hold with {@link #pauseCompaction()}. If there was no
-     * compaction running at that moment, but new compaction was started (and blocked) since {@link
-     * #pauseCompaction()}, this new compaction is resumed.
-     *
-     * <p><b>This method must be always balanced with and called after {@link #pauseCompaction()} on
-     * the same thread. If there are more or less calls to resume compactions than to pause, or if
-     * they are called in a wrong order, it will result in deadlocks.</b>
-     *
-     * @throws IOException If an I/O error occurs
-     * @throws IllegalMonitorStateException If this method is called on a different thread than
-     *      {@link #pauseCompaction()}
-     */
     public void resumeCompaction() throws IOException {
-        try {
-            if (compactionWasInProgress) {
-                compactionWasInProgress = false;
-                assert currentWriter.get() == null;
-                assert currentReader.get() == null;
-                currentCompactionStartTime.set(Instant.now());
-                startNewCompactionFile(compactionLevelInProgress);
-                compactionLevelInProgress = 0;
-            }
-        } finally {
-            snapshotCompactionLock.unlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Interrupts this compaction task. This is a less invasive way to stop the task than
-     * {@link Thread#interrupt()}, which has side effects like interrupt exceptions and
-     * closed file channels.
-     *
-     * <p>There is no guarantee that the task, if currently running, is stopped immediately
-     * after this method is called, but it's stopped in reasonable time.
-     */
     public void interruptCompaction() {
-        interruptFlag = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // A helper method to avoid using a lambda in compactFiles()
     public boolean notInterrupted() {
-        return !interruptFlag;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void reportFileSizeByLevel(List<DataFileReader> allCompletedFiles) {
         if (reportFileSizeByLevelMetricFunction != null) {
-            final Map<Integer, List<DataFileReader>> readersByLevel = allCompletedFiles.stream()
-                    .collect(Collectors.groupingBy(r -> r.getMetadata().getCompactionLevel()));
+            final Map<Integer, List<DataFileReader>> readersByLevel = allCompletedFiles.stream().collect(Collectors.groupingBy(r -> r.getMetadata().getCompactionLevel()));
             for (final Map.Entry<Integer, List<DataFileReader>> entry : readersByLevel.entrySet()) {
-                reportFileSizeByLevelMetricFunction.accept(
-                        entry.getKey(), getSizeOfFiles(entry.getValue()) * BYTES_TO_MEBIBYTES);
+                reportFileSizeByLevelMetricFunction.accept(entry.getKey(), getSizeOfFiles(entry.getValue()) * BYTES_TO_MEBIBYTES);
             }
         }
     }

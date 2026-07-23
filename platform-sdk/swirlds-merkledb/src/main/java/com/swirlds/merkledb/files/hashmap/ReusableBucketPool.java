@@ -31,10 +31,14 @@ import java.util.function.Function;
  */
 public class ReusableBucketPool {
 
-    /** Default number of reusable buckets in this pool */
+    /**
+     * Default number of reusable buckets in this pool
+     */
     private static final int DEFAULT_POOL_SIZE = 64;
 
-    /** Buckets */
+    /**
+     * Buckets
+     */
     private final ConcurrentLinkedDeque<Bucket> buckets;
 
     private final Function<ReusableBucketPool, Bucket> newBucketSupplier;
@@ -61,29 +65,11 @@ public class ReusableBucketPool {
         }
     }
 
-    /**
-     * Gets a bucket from the pool. If the pool is empty, the calling thread waits
-     * until a bucket is released to the pool.
-     *
-     * @return A bucket that can be used for reads / writes until it's released back
-     * to the pool
-     */
     public Bucket getBucket() {
-        Bucket bucket = buckets.pollLast();
-        if (bucket == null) {
-            bucket = newBucketSupplier.apply(this);
-        }
-        bucket.clear();
-        return bucket;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Releases a bucket back to this pool. The bucket cannot be used after this call, until it's
-     * borrowed from the pool again using {@link #getBucket()}.
-     *
-     * @param bucket A bucket to release to this pool
-     */
     public void releaseBucket(final Bucket bucket) {
-        buckets.offerLast(bucket);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,68 +27,33 @@ public class MultiObjectCounter extends ObjectCounter {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onRamp(final long delta) {
-        for (final ObjectCounter counter : counters) {
-            counter.onRamp(delta);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean attemptOnRamp(final long delta) {
-        final boolean success = counters[0].attemptOnRamp(delta);
-        if (!success) {
-            return false;
-        }
-
-        for (int i = 1; i < counters.length; i++) {
-            counters[i].forceOnRamp(delta);
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forceOnRamp(final long delta) {
-        for (final ObjectCounter counter : counters) {
-            counter.forceOnRamp(delta);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void offRamp(final long delta) {
-        for (final ObjectCounter counter : counters) {
-            counter.offRamp(delta);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCount() {
-        return counters[0].getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void waitUntilEmpty() {
-        for (final ObjectCounter counter : counters) {
-            counter.waitUntilEmpty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

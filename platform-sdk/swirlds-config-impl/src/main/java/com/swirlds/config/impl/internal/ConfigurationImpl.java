@@ -28,10 +28,7 @@ class ConfigurationImpl implements Configuration, ConfigLifecycle {
 
     private boolean initialized = false;
 
-    ConfigurationImpl(
-            @NonNull final ConfigPropertiesService propertiesService,
-            @NonNull final ConverterService converterService,
-            @NonNull final ConfigValidationService validationService) {
+    ConfigurationImpl(@NonNull final ConfigPropertiesService propertiesService, @NonNull final ConverterService converterService, @NonNull final ConfigValidationService validationService) {
         this.propertiesService = Objects.requireNonNull(propertiesService, "propertiesService must not be null");
         this.converterService = Objects.requireNonNull(converterService, "converterService must not be null");
         this.validationService = Objects.requireNonNull(validationService, "validationService must not be null");
@@ -41,129 +38,66 @@ class ConfigurationImpl implements Configuration, ConfigLifecycle {
     @NonNull
     @Override
     public Stream<String> getPropertyNames() {
-        return propertiesService.getPropertyNames();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean exists(@NonNull final String propertyName) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        return propertiesService.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isListValue(@NonNull final String propertyName) {
-        return propertiesService.isListProperty(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Nullable
     @Override
     public <T> T getValue(@NonNull final String propertyName, @NonNull final Class<T> propertyType) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(propertyType, "propertyType must not be null");
-        final String rawValue = getValue(propertyName);
-        if (Objects.equals(propertyType, String.class)) {
-            return (T) rawValue;
-        }
-        return converterService.convert(rawValue, propertyType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
-    public <T> T getValue(
-            @NonNull final String propertyName, @NonNull final Class<T> propertyType, @Nullable final T defaultValue) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(propertyType, "propertyType must not be null");
-        if (!exists(propertyName)) {
-            return defaultValue;
-        }
-        return getValue(propertyName, propertyType);
+    public <T> T getValue(@NonNull final String propertyName, @NonNull final Class<T> propertyType, @Nullable final T defaultValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public String getValue(@NonNull final String propertyName) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (propertiesService.isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' is a list property");
-        }
-        if (!exists(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' not defined in configuration");
-        }
-        return propertiesService.getProperty(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public String getValue(@NonNull final String propertyName, @Nullable final String defaultValue) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (propertiesService.isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' is a list property");
-        }
-        if (!exists(propertyName)) {
-            return defaultValue;
-        }
-        return propertiesService.getProperty(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public List<String> getValues(@NonNull final String propertyName) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (!propertiesService.isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' is not a list property");
-        }
-        if (!exists(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' not defined in configuration");
-        }
-        return propertiesService.getListProperty(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public List<String> getValues(@NonNull final String propertyName, @Nullable final List<String> defaultValue) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (!propertiesService.isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property '" + propertyName + "' is not a list property");
-        }
-        if (!exists(propertyName)) {
-            return defaultValue;
-        }
-        return propertiesService.getListProperty(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public <T> List<T> getValues(@NonNull final String propertyName, @NonNull final Class<T> propertyType) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(propertyType, "propertyType must not be null");
-        final List<String> values;
-        if (!propertiesService.isListProperty(propertyName)) {
-            final String value = getValue(propertyName);
-            values = ConfigListUtils.createList(value);
-        } else {
-            values = getValues(propertyName);
-        }
-        if (values == null) {
-            return null;
-        }
-        return values.stream()
-                .map(v -> converterService.convert(v, propertyType))
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
-    public <T> List<T> getValues(
-            @NonNull final String propertyName,
-            @NonNull final Class<T> propertyType,
-            @Nullable final List<T> defaultValue) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(propertyType, "propertyType must not be null");
-        if (!exists(propertyName)) {
-            return defaultValue;
-        }
-        return getValues(propertyName, propertyType);
+    public <T> List<T> getValues(@NonNull final String propertyName, @NonNull final Class<T> propertyType, @Nullable final List<T> defaultValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -193,72 +127,55 @@ class ConfigurationImpl implements Configuration, ConfigLifecycle {
     @Override
     @Nullable
     public Set<String> getValueSet(@NonNull final String propertyName) {
-        final List<String> values = getValues(propertyName);
-        return createStableSet(values, String.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Set<String> getValueSet(@NonNull final String propertyName, @Nullable final Set<String> defaultValue) {
-        if (!exists(propertyName)) {
-            return createStableSet(defaultValue, String.class);
-        }
-        return createStableSet(getValues(propertyName), String.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
-    public <T> Set<T> getValueSet(@NonNull final String propertyName, @NonNull final Class<T> propertyType)
-            throws NoSuchElementException, IllegalArgumentException {
-        final List<T> values = getValues(propertyName, propertyType);
-        return createStableSet(values, propertyType);
+    public <T> Set<T> getValueSet(@NonNull final String propertyName, @NonNull final Class<T> propertyType) throws NoSuchElementException, IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
-    public <T> Set<T> getValueSet(
-            @NonNull final String propertyName,
-            @NonNull final Class<T> propertyType,
-            @Nullable final Set<T> defaultValue)
-            throws IllegalArgumentException {
-        if (!exists(propertyName)) {
-            return createStableSet(defaultValue, propertyType);
-        }
-        return createStableSet(getValues(propertyName, propertyType), propertyType);
+    public <T> Set<T> getValueSet(@NonNull final String propertyName, @NonNull final Class<T> propertyType, @Nullable final Set<T> defaultValue) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T extends Record> T getConfigData(@NonNull final Class<T> type) {
-        return configDataService.getConfigData(type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init() {
-        throwIfInitialized();
-        configDataService.init();
-        validationService.validate(this);
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        initialized = false;
-        configDataService.dispose();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T extends Record> void addConfigDataType(@NonNull final Class<T> type) {
-        configDataService.addConfigDataType(type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Collection<Class<? extends Record>> getConfigDataTypes() {
-        return configDataService.getConfigDataTypes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

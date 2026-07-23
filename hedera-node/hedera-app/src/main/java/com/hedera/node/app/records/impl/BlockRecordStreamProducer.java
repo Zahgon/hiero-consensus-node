@@ -14,6 +14,7 @@ import java.util.stream.Stream;
  * Produces a stream of block records. This is used by the {@link BlockRecordManagerImpl}.
  */
 public interface BlockRecordStreamProducer extends AutoCloseable {
+
     /**
      * Initialize the current running hash of record stream items. This is called only once to initialize the running
      * hash on startup. This is called on the handle transaction thread. It is loaded from a saved state. At genesis,
@@ -58,17 +59,10 @@ public interface BlockRecordStreamProducer extends AutoCloseable {
      *                                              assigned consensus time, if the two are different.
      * @return a future that completes with the record file hash signed while closing the previous block
      */
-    CompletableFuture<Bytes> switchBlocks(
-            long lastBlockNumber, long newBlockNumber, @NonNull Instant newBlockFirstTransactionConsensusTime);
+    CompletableFuture<Bytes> switchBlocks(long lastBlockNumber, long newBlockNumber, @NonNull Instant newBlockFirstTransactionConsensusTime);
 
-    /**
-     * Closes the current record file without opening a new file.
-     *
-     * @return a future that completes with the record file hash signed while closing the current block
-     */
     default CompletableFuture<Bytes> finishCurrentBlock() {
-        // Optional for producer implementations that do not need explicit close-without-open handling.
-        return CompletableFuture.completedFuture(Bytes.EMPTY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -11,7 +11,6 @@ import static com.hedera.node.app.history.schemas.V071HistorySchema.PROOF_VOTES_
 import static com.hedera.node.app.history.schemas.V071HistorySchema.WRAPS_MESSAGE_HISTORIES_STATE_ID;
 import static com.hedera.node.app.history.schemas.V0730HistorySchema.WRAPS_PROVING_KEY_HASH_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.history.ConstructionNodeId;
 import com.hedera.hapi.node.state.history.HistoryProofConstruction;
 import com.hedera.hapi.node.state.history.HistoryProofVote;
@@ -39,11 +38,17 @@ import java.util.Set;
 public class ReadableHistoryStoreImpl implements ReadableHistoryStore {
 
     private final ReadableSingletonState<ProtoBytes> ledgerId;
+
     private final ReadableSingletonState<ProtoBytes> expectedWrapsProvingKeyHash;
+
     private final ReadableSingletonState<HistoryProofConstruction> nextConstruction;
+
     private final ReadableSingletonState<HistoryProofConstruction> activeConstruction;
+
     private final ReadableKVState<NodeId, ProofKeySet> proofKeySets;
+
     private final ReadableKVState<ConstructionNodeId, HistoryProofVote> votes;
+
     private final ReadableKVState<ConstructionNodeId, WrapsMessageHistory> wrapsMessageHistories;
 
     public ReadableHistoryStoreImpl(@NonNull final ReadableStates states) {
@@ -58,104 +63,60 @@ public class ReadableHistoryStoreImpl implements ReadableHistoryStore {
     }
 
     @Override
-    public @Nullable Bytes getLedgerId() {
-        final var protoLedgerId = ledgerId.get();
-        if (protoLedgerId == null) {
-            // Very narrow edge case at genesis before handling first round
-            return null;
-        }
-        final var maybeLedgerId = protoLedgerId.value();
-        return Bytes.EMPTY.equals(maybeLedgerId) ? null : maybeLedgerId;
+    @Nullable
+    public Bytes getLedgerId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Bytes getWrapsProvingKeyHash() {
-        final var maybeHash = requireNonNull(expectedWrapsProvingKeyHash.get()).value();
-        return Bytes.EMPTY.equals(maybeHash) ? null : maybeHash;
+    @Nullable
+    public Bytes getWrapsProvingKeyHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull HistoryProofConstruction getActiveConstruction() {
-        return requireNonNull(activeConstruction.get());
+    @NonNull
+    public HistoryProofConstruction getActiveConstruction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull HistoryProofConstruction getNextConstruction() {
-        return requireNonNull(nextConstruction.get());
+    @NonNull
+    public HistoryProofConstruction getNextConstruction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull HistoryProofConstruction getConstructionOrThrow(final long constructionId) {
-        if (requireNonNull(activeConstruction.get()).constructionId() == constructionId) {
-            return requireNonNull(activeConstruction.get());
-        } else if (requireNonNull(nextConstruction.get()).constructionId() == constructionId) {
-            return requireNonNull(nextConstruction.get());
-        } else {
-            throw new IllegalArgumentException("No construction with id " + constructionId);
-        }
+    @NonNull
+    public HistoryProofConstruction getConstructionOrThrow(final long constructionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable HistoryProofConstruction getConstructionFor(@NonNull final ActiveRosters activeRosters) {
-        requireNonNull(activeRosters);
-        return switch (activeRosters.phase()) {
-            case BOOTSTRAP, TRANSITION -> {
-                HistoryProofConstruction construction;
-                if (constructionIsFor(construction = requireNonNull(nextConstruction.get()), activeRosters)) {
-                    yield construction;
-                } else if (constructionIsFor(construction = requireNonNull(activeConstruction.get()), activeRosters)) {
-                    yield construction;
-                }
-                yield null;
-            }
-            case HANDOFF -> null;
-        };
+    @Nullable
+    public HistoryProofConstruction getConstructionFor(@NonNull final ActiveRosters activeRosters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Map<Long, HistoryProofVote> getVotes(final long constructionId, @NonNull final Set<Long> nodeIds) {
-        requireNonNull(nodeIds);
-        final Map<Long, HistoryProofVote> constructionVotes = new HashMap<>();
-        for (final var nodeId : nodeIds) {
-            final var vote = votes.get(new ConstructionNodeId(constructionId, nodeId));
-            if (vote != null) {
-                constructionVotes.put(nodeId, vote);
-            }
-        }
-        return constructionVotes;
+    @NonNull
+    public Map<Long, HistoryProofVote> getVotes(final long constructionId, @NonNull final Set<Long> nodeIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull List<ProofKeyPublication> getProofKeyPublications(@NonNull final Set<Long> nodeIds) {
-        requireNonNull(nodeIds);
-        final List<ProofKeyPublication> publications = new ArrayList<>();
-        nodeIds.forEach(id -> {
-            final var keySet = proofKeySets.get(new NodeId(id));
-            if (keySet != null) {
-                publications.add(new ProofKeyPublication(id, keySet.key(), asInstant(keySet.adoptionTimeOrThrow())));
-            }
-        });
-        return publications;
+    @NonNull
+    public List<ProofKeyPublication> getProofKeyPublications(@NonNull final Set<Long> nodeIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
-    public List<WrapsMessagePublication> getWrapsMessagePublications(
-            final long constructionId, @NonNull final Set<Long> nodeIds) {
-        requireNonNull(nodeIds);
-        final List<WrapsMessagePublication> publications = new ArrayList<>();
-        for (final var nodeId : nodeIds) {
-            final var history = wrapsMessageHistories.get(new ConstructionNodeId(constructionId, nodeId));
-            if (history != null) {
-                publications.addAll(allFromHistory(nodeId, history));
-            }
-        }
-        return publications;
+    public List<WrapsMessagePublication> getWrapsMessagePublications(final long constructionId, @NonNull final Set<Long> nodeIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean constructionIsFor(
-            @NonNull final HistoryProofConstruction construction, @NonNull final ActiveRosters activeRosters) {
-        return activeRosters.sourceRosterHash().equals(construction.sourceRosterHash())
-                && activeRosters.targetRosterHash().equals(construction.targetRosterHash());
+    private boolean constructionIsFor(@NonNull final HistoryProofConstruction construction, @NonNull final ActiveRosters activeRosters) {
+        return activeRosters.sourceRosterHash().equals(construction.sourceRosterHash()) && activeRosters.targetRosterHash().equals(construction.targetRosterHash());
     }
 }

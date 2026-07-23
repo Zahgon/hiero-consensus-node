@@ -20,55 +20,47 @@ public final class PlatformContextHelper {
     private static PlatformContext platformContext;
 
     private static PlatformContext createPlatformContext() {
-
         return new PlatformContext() {
+
             private FileSystemManager fileSystemManager;
 
             @Override
             public Configuration getConfiguration() {
-                return ConfigUtils.getConfiguration();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public Metrics getMetrics() {
-                return new NoOpMetrics();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public Time getTime() {
-                return Time.getCurrent();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public ExecutorFactory getExecutorFactory() {
-                return null;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public RecycleBin getRecycleBin() {
-                return new NoOpRecycleBin();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public FileSystemManager getFileSystemManager() {
-                if (fileSystemManager == null) {
-                    final PathsConfig pathsConfig =
-                            ConfigUtils.getConfiguration().getConfigData(PathsConfig.class);
-                    fileSystemManager = new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
-                }
-                return fileSystemManager;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
 
     public static void resetPlatformContext() {
-        platformContext = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PlatformContext getPlatformContext() {
-        if (platformContext == null) {
-            platformContext = createPlatformContext();
-        }
-        return platformContext;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

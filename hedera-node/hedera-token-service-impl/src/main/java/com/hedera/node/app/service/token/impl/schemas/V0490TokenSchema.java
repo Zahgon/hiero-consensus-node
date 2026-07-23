@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.swirlds.state.lifecycle.StateMetadata.computeLabel;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NftID;
 import com.hedera.hapi.node.base.SemanticVersion;
@@ -36,42 +35,58 @@ public class V0490TokenSchema extends Schema<SemanticVersion> {
     // low. These are just hints for initial virtual map sizes. Over time the maps will be able to
     // contain more elements, if needed
     private static final long MAX_STAKING_INFOS = 1_000L;
+
     private static final long MAX_TOKENS = 1_000_000L;
+
     private static final long MAX_ACCOUNTS = 1_000_000L;
+
     private static final long MAX_TOKEN_RELS = 1_000_000L;
+
     private static final long MAX_MINTABLE_NFTS = 1_000_000L;
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
+
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
 
     public static final int NFTS_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_NFTS.protoOrdinal();
+
     public static final String NFTS_KEY = "NFTS";
+
     public static final String NFTS_STATE_LABEL = computeLabel(TokenService.NAME, NFTS_KEY);
 
     public static final int TOKENS_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_TOKENS.protoOrdinal();
+
     public static final String TOKENS_KEY = "TOKENS";
+
     public static final String TOKENS_STATE_LABEL = computeLabel(TokenService.NAME, TOKENS_KEY);
 
     public static final int ALIASES_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_ALIASES.protoOrdinal();
+
     public static final String ALIASES_KEY = "ALIASES";
+
     public static final String ALIASES_STATE_LABEL = computeLabel(TokenService.NAME, ALIASES_KEY);
 
     public static final int ACCOUNTS_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_ACCOUNTS.protoOrdinal();
+
     public static final String ACCOUNTS_KEY = "ACCOUNTS";
+
     public static final String ACCOUNTS_STATE_LABEL = computeLabel(TokenService.NAME, ACCOUNTS_KEY);
 
     public static final int TOKEN_RELS_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_TOKEN_RELS.protoOrdinal();
+
     public static final String TOKEN_RELS_KEY = "TOKEN_RELS";
+
     public static final String TOKEN_RELS_STATE_LABEL = computeLabel(TokenService.NAME, TOKEN_RELS_KEY);
 
     public static final int STAKING_INFOS_STATE_ID = StateKey.KeyOneOfType.TOKENSERVICE_I_STAKING_INFOS.protoOrdinal();
+
     public static final String STAKING_INFOS_KEY = "STAKING_INFOS";
+
     public static final String STAKING_INFOS_STATE_LABEL = computeLabel(TokenService.NAME, STAKING_INFOS_KEY);
 
-    public static final int STAKING_NETWORK_REWARDS_STATE_ID =
-            SingletonType.TOKENSERVICE_I_STAKING_NETWORK_REWARDS.protoOrdinal();
+    public static final int STAKING_NETWORK_REWARDS_STATE_ID = SingletonType.TOKENSERVICE_I_STAKING_NETWORK_REWARDS.protoOrdinal();
+
     public static final String STAKING_NETWORK_REWARDS_KEY = "STAKING_NETWORK_REWARDS";
-    public static final String STAKING_NETWORK_REWARDS_STATE_LABEL =
-            computeLabel(TokenService.NAME, STAKING_NETWORK_REWARDS_KEY);
+
+    public static final String STAKING_NETWORK_REWARDS_STATE_LABEL = computeLabel(TokenService.NAME, STAKING_NETWORK_REWARDS_KEY);
 
     public V0490TokenSchema() {
         super(VERSION, SEMANTIC_VERSION_COMPARATOR);
@@ -80,16 +95,6 @@ public class V0490TokenSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(
-                StateDefinition.keyValue(TOKENS_STATE_ID, TOKENS_KEY, TokenID.PROTOBUF, Token.PROTOBUF),
-                StateDefinition.keyValue(ACCOUNTS_STATE_ID, ACCOUNTS_KEY, AccountID.PROTOBUF, Account.PROTOBUF),
-                StateDefinition.keyValue(ALIASES_STATE_ID, ALIASES_KEY, ProtoBytes.PROTOBUF, AccountID.PROTOBUF),
-                StateDefinition.keyValue(NFTS_STATE_ID, NFTS_KEY, NftID.PROTOBUF, Nft.PROTOBUF),
-                StateDefinition.keyValue(
-                        TOKEN_RELS_STATE_ID, TOKEN_RELS_KEY, EntityIDPair.PROTOBUF, TokenRelation.PROTOBUF),
-                StateDefinition.keyValue(
-                        STAKING_INFOS_STATE_ID, STAKING_INFOS_KEY, EntityNumber.PROTOBUF, StakingNodeInfo.PROTOBUF),
-                StateDefinition.singleton(
-                        STAKING_NETWORK_REWARDS_STATE_ID, STAKING_NETWORK_REWARDS_KEY, NetworkStakingRewards.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

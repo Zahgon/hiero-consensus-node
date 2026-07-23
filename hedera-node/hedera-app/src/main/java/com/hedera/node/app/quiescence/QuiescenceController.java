@@ -2,7 +2,6 @@
 package com.hedera.node.app.quiescence;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.records.impl.BlockRecordManagerImpl;
 import com.hedera.node.config.data.QuiescenceConfig;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -28,14 +27,19 @@ import org.hiero.consensus.model.transaction.Transaction;
  * expected that all methods may be called concurrently from different threads.
  */
 public class QuiescenceController {
+
     private static final Logger logger = LogManager.getLogger(QuiescenceController.class);
 
     private final QuiescenceConfig config;
+
     private final InstantSource time;
+
     private final LongSupplier pendingTransactionCount;
 
     private final AtomicReference<Instant> nextTct;
+
     private final AtomicLong pipelineTransactionCount;
+
     private final Map<Long, QuiescenceBlockTracker> blockTrackers;
 
     /**
@@ -52,10 +56,7 @@ public class QuiescenceController {
      * @param pendingTransactionCount a supplier that provides the number of transactions submitted to the node but not
      *                                yet included put into an event
      */
-    public QuiescenceController(
-            @NonNull final QuiescenceConfig config,
-            @NonNull final InstantSource time,
-            @NonNull final LongSupplier pendingTransactionCount) {
+    public QuiescenceController(@NonNull final QuiescenceConfig config, @NonNull final InstantSource time, @NonNull final LongSupplier pendingTransactionCount) {
         this.config = requireNonNull(config);
         this.time = requireNonNull(time);
         this.pendingTransactionCount = requireNonNull(pendingTransactionCount);
@@ -64,237 +65,62 @@ public class QuiescenceController {
         blockTrackers = new ConcurrentHashMap<>();
     }
 
-    /**
-     * Notifies the controller that a list of transactions have been sent to be pre-handled. There transactions will be
-     * handled soon or will become stale.
-     *
-     * @param transactions the transactions are being pre-handled
-     */
     public void onPreHandle(@NonNull final List<Transaction> transactions) {
-        // Should be called at the end of Hedera.onPreHandle() when all transactions have been parsed
-        if (isDisabled()) {
-            return;
-        }
-        try {
-            pipelineTransactionCount.addAndGet(QuiescenceUtils.countRelevantTransactions(transactions.iterator()));
-        } catch (final BadMetadataException e) {
-            disableQuiescence(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method should be called when starting to handle a new block. It returns a block tracker that should be
-     * updated with transactions and consensus time and then notified when the block is finalized. Although this class
-     * is thread-safe, the returned block tracker is not thread-safe and should only be used from a single thread.
-     *
-     * @param blockNumber the block number being started
-     * @return the block tracker for the new block
-     */
-    public @Nullable QuiescenceBlockTracker startingBlock(final long blockNumber) {
-        if (isDisabled()) {
-            return null;
-        }
-        inProgressBlockTracker = new QuiescenceBlockTracker(blockNumber, this);
-        return inProgressBlockTracker;
+    @Nullable
+    public QuiescenceBlockTracker startingBlock(final long blockNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller that the in-progress block has finished handling all transactions.
-     * This method should be called after all transactions in the current block have been processed
-     * and the block is ready to be finalized.
-     * <p>
-     * This method delegates to the in-progress block tracker's {@code finishedHandlingTransactions()}
-     * method. If quiescence is disabled or if an exception occurs during the operation, quiescence
-     * will be disabled.
-     * <p>
-     * Note: This method expects that {@link #startingBlock(long)} has been called previously to
-     * initialize the in-progress block tracker.
-     *
-     * @throws NullPointerException if no in-progress block tracker exists (wrapped and handled internally)
-     */
     public void finishHandlingInProgressBlock() {
-        if (isDisabled()) {
-            return;
-        }
-        try {
-            requireNonNull(inProgressBlockTracker).finishedHandlingTransactions();
-        } catch (Exception e) {
-            disableQuiescence(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller that a consensus transaction has been processed in the in-progress block.
-     * This method should be called for each transaction as it is handled within the current block.
-     * <p>
-     * This method performs two operations:
-     * <ol>
-     *   <li>Records the transaction in the in-progress block tracker via {@code blockTransaction()}</li>
-     *   <li>Updates the consensus time tracker with the transaction's consensus timestamp via
-     *       {@code consensusTimeAdvanced()}</li>
-     * </ol>
-     * <p>
-     * If quiescence is disabled or if an exception occurs during the operation, quiescence will be disabled.
-     * <p>
-     * Note: This method expects that {@link #startingBlock(long)} has been called previously to
-     * initialize the in-progress block tracker.
-     *
-     * @param txn the consensus transaction that has been processed in the block
-     * @throws NullPointerException if no in-progress block tracker exists (wrapped and handled internally)
-     */
     public void inProgressBlockTransaction(@NonNull final ConsensusTransaction txn) {
-        if (isDisabled()) {
-            return;
-        }
-        try {
-            requireNonNull(inProgressBlockTracker).blockTransaction(txn);
-            inProgressBlockTracker.consensusTimeAdvanced(txn.getConsensusTimestamp());
-        } catch (final Exception e) {
-            disableQuiescence(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If there is a block in progress, switches the block tracker, synchronously marking the previous block as
-     * having finished handling transactions.
-     * <p>
-     * Only used by the {@link BlockRecordManagerImpl}, whose concept of finality does not extend to achieving a
-     * TSS signature.
-     * @param blockNumber the block number being started
-     * @return whether the previous block was being tracked
-     */
     public boolean switchTracker(final long blockNumber) {
-        if (isDisabled()) {
-            return false;
-        }
-        final boolean finishedPrevious = inProgressBlockTracker != null;
-        // Has side effect of setting inProgressBlockTracker
-        startingBlock(blockNumber);
-        return finishedPrevious;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by a block tracker when the block has been finalized.
-     *
-     * @param blockTracker the block tracker that has been finalized
-     */
     void blockFinalized(@NonNull final QuiescenceBlockTracker blockTracker) {
-        if (isDisabled()) {
-            return;
-        }
-        final QuiescenceBlockTracker prevValue = blockTrackers.put(blockTracker.getBlockNumber(), blockTracker);
-        if (prevValue != null) {
-            disableQuiescence("Block %d was already finalized".formatted(blockTracker.getBlockNumber()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller that a block has been fully signed.
-     *
-     * @param blockNumber the fully signed block number
-     */
     public void blockFullySigned(final long blockNumber) {
-        final QuiescenceBlockTracker blockTracker = blockTrackers.remove(blockNumber);
-        if (blockTracker == null) {
-            disableQuiescence("Cannot find block tracker for block %d".formatted(blockNumber));
-            return;
-        }
-        updateTransactionCount(-blockTracker.getRelevantTransactionCount());
-        nextTct.accumulateAndGet(blockTracker.getMaxConsensusTime(), QuiescenceController::tctUpdate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller that an event has become stale and will not be handled.
-     *
-     * @param event the event that has become stale
-     */
     public void staleEvent(@NonNull final Event event) {
-        if (isDisabled()) {
-            return;
-        }
-        try {
-            pipelineTransactionCount.addAndGet(-QuiescenceUtils.countRelevantTransactions(event.transactionIterator()));
-        } catch (final BadMetadataException e) {
-            disableQuiescence(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller of the next target consensus time.
-     *
-     * @param targetConsensusTime the next target consensus time
-     */
     public void setNextTargetConsensusTime(@Nullable final Instant targetConsensusTime) {
-        if (isDisabled()) {
-            return;
-        }
-        nextTct.set(targetConsensusTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Notifies the controller that the platform status has changed.
-     *
-     * @param platformStatus the new platform status
-     */
     public void platformStatusUpdate(@NonNull final PlatformStatus platformStatus) {
-        if (isDisabled()) {
-            return;
-        }
-        if (platformStatus == PlatformStatus.RECONNECT_COMPLETE) {
-            pipelineTransactionCount.set(0);
-            blockTrackers.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the current quiescence command.
-     *
-     * @return the current quiescence command
-     */
-    public @NonNull QuiescenceCommand getQuiescenceStatus() {
-        if (isDisabled()) {
-            return QuiescenceCommand.DONT_QUIESCE;
-        }
-        if (pipelineTransactionCount.get() > 0) {
-            return QuiescenceCommand.DONT_QUIESCE;
-        }
-        final Instant tct = nextTct.get();
-        if (tct != null && tct.minus(config.tctDuration()).isBefore(time.instant())) {
-            return QuiescenceCommand.DONT_QUIESCE;
-        }
-        if (pendingTransactionCount.getAsLong() > 0) {
-            return QuiescenceCommand.BREAK_QUIESCENCE;
-        }
-        return QuiescenceCommand.QUIESCE;
+    @NonNull
+    public QuiescenceCommand getQuiescenceStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Disables quiescence, logging the reason.
-     *
-     * @param reason the reason quiescence is being disabled
-     */
     void disableQuiescence(@NonNull final String reason) {
-        disableQuiescence();
-        logger.error("Disabling quiescence, reason: {}", reason);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Disables quiescence, logging the exception.
-     *
-     * @param exception the exception that caused quiescence to be disabled
-     */
     void disableQuiescence(@NonNull final Exception exception) {
-        disableQuiescence();
-        logger.error("Disabling quiescence due to exception:", exception);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicates if quiescence is disabled.
-     *
-     * @return true if quiescence is disabled, false otherwise
-     */
     boolean isDisabled() {
-        return !config.enabled() || pipelineTransactionCount.get() < 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void disableQuiescence() {

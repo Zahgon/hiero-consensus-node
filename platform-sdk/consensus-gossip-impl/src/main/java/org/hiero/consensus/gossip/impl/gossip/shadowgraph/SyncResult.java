@@ -7,8 +7,11 @@ import org.hiero.consensus.model.node.NodeId;
  * Information about a successful sync that just occurred
  */
 public class SyncResult {
+
     private final NodeId otherId;
+
     private final int eventsRead;
+
     private final int eventsWritten;
 
     /**
@@ -25,24 +28,15 @@ public class SyncResult {
         this.eventsWritten = eventsWritten;
     }
 
-    /**
-     * @return the ID of the node we synced with
-     */
     public NodeId getOtherId() {
-        return otherId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of events read during the sync
-     */
     public int getEventsRead() {
-        return eventsRead;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of events written during the sync
-     */
     public int getEventsWritten() {
-        return eventsWritten;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -28,130 +28,47 @@ import java.util.stream.Collectors;
  * Utility class for transforming information
  */
 public class DataTransferUtils {
+
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     static {
         MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
     }
 
-    private DataTransferUtils() {}
-
-    /**
-     * Serializes  {@code object} into a Json String
-     *
-     * @param object instance to be serialized
-     * @param <T>    class {@code object} belongs to
-     * @return the serialized json string
-     */
-    public static <T> @NonNull String serializeToJson(final @Nullable T object) {
-        if (Objects.isNull(object)) {
-            return "";
-        }
-        try {
-            return MAPPER.writeValueAsString(object);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Could not serialize object of type " + object.getClass().getName(), e);
-        }
+    private DataTransferUtils() {
     }
 
-    /**
-     * Deserializes a json string {@code json} into an object instance of type {@code type}
-     *
-     * @param json The json string to deserialize
-     * @param type The type to deserialize to
-     * @return an instance of {@code T}
-     */
-    public static <T> @Nullable T deserializeJson(final @Nullable String json, final @NonNull Class<T> type) {
-        if (json == null || json.isBlank()) {
-            return null;
-        }
-        try {
-            return MAPPER.readValue(json, type);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Could not deserialize an object of type " + type + " out of input string", e);
-        }
+    @NonNull
+    public static <T> String serializeToJson(@Nullable final T object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Deserializes a json string {@code json} into an object instance of type {@code type} from a
-     * {@code HttpServerExchange}
-     */
-    public static <T> @Nullable T deserializeJsonFromExchange(
-            final @NonNull HttpExchange exchange, final @NonNull Class<T> clazz) {
-        try {
-            final StringBuilder requestBody = new StringBuilder();
-            try (BufferedReader reader =
-                    new BufferedReader(new InputStreamReader(exchange.getRequestBody(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    requestBody.append(line);
-                }
-            }
-            return deserializeJson(requestBody.toString(), clazz);
-        } catch (IOException e) {
-            throw new IllegalArgumentException("Could not deserialize into requested type:" + clazz, e);
-        }
+    @Nullable
+    public static <T> T deserializeJson(@Nullable final String json, @NonNull final Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Separate the path into a list of components.
-     *
-     * @param path the url
-     * @return the path components of the URL
-     */
-    public static @NonNull List<String> urlToList(final @NonNull String path) {
-        return Arrays.stream(path.split("/"))
-                .filter(segment -> !segment.isEmpty())
-                .collect(Collectors.toList());
+    @Nullable
+    public static <T> T deserializeJsonFromExchange(@NonNull final HttpExchange exchange, @NonNull final Class<T> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * It does not convert lists into List objects.
-     *
-     * @param exchange Http exchange
-     * @return all url parameters in a map.
-     */
-    public static @NonNull Map<String, String> getUrlParams(final @NonNull HttpExchange exchange) {
-        Map<String, String> params = new HashMap<>();
-        String query = exchange.getRequestURI().getQuery();
-        if (query != null) {
-            String[] pairs = query.split("&");
-            for (String pair : pairs) {
-                int idx = pair.indexOf("=");
-                String key = idx > 0 ? URLDecoder.decode(pair.substring(0, idx), StandardCharsets.UTF_8) : pair;
-                String value = idx > 0 && pair.length() > idx + 1
-                        ? URLDecoder.decode(pair.substring(idx + 1), StandardCharsets.UTF_8)
-                        : null;
-                params.put(key, value);
-            }
-        }
-        return params;
+    @NonNull
+    public static List<String> urlToList(@NonNull final String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param dateString parses a date from string
-     */
-    public static @NonNull Date parseDate(@NonNull final String dateString) {
-
-        Instant result;
-        if (dateString.contains(":")) {
-            result = LocalDateTime.parse(dateString, DateTimeFormatter.ISO_DATE_TIME)
-                    .atZone(ZoneOffset.systemDefault())
-                    .toInstant();
-        } else {
-            result = LocalDate.parse(dateString, DateTimeFormatter.ISO_DATE)
-                    .atStartOfDay(ZoneOffset.systemDefault())
-                    .toInstant();
-        }
-        return Date.from(result);
+    @NonNull
+    public static Map<String, String> getUrlParams(@NonNull final HttpExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * creates a date from epoch value
-     */
+    @NonNull
+    public static Date parseDate(@NonNull final String dateString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public static Date fromEpoc(long epoch) {
-        return Date.from(Instant.ofEpochMilli(epoch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

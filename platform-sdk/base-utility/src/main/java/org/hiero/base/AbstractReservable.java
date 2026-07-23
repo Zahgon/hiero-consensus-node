@@ -48,83 +48,41 @@ public abstract class AbstractReservable implements Reservable {
         }
     };
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reserve() {
-        try {
-            reservationCount.updateAndGet(RESERVE);
-        } catch (final ReferenceCountException e) {
-            onReferenceCountException();
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean tryReserve() {
-        return reservationCount.updateAndGet(TRY_RESERVE) != DESTROYED_REFERENCE_COUNT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean release() {
-        final int newReservationCount;
-        try {
-            newReservationCount = reservationCount.updateAndGet(RELEASE);
-        } catch (final ReferenceCountException e) {
-            onReferenceCountException();
-            throw e;
-        }
-        if (newReservationCount == DESTROYED_REFERENCE_COUNT) {
-            onDestroy();
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDestroyed() {
-        return reservationCount.get() == DESTROYED_REFERENCE_COUNT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getReservationCount() {
-        return reservationCount.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is executed when this object becomes fully released.
-     */
     protected void onDestroy() {
-        // override this method if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is executed if there is a {@link ReferenceCountException} when calling {@link #reserve()}. It might
-     * be helpful to do extra logging in certain cases here.
-     */
     protected void onReferenceCountException() {
-        // override this method if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void throwIfDestroyed(@NonNull final String errorMessage) {
-        onReferenceCountException();
-        Reservable.super.throwIfDestroyed(errorMessage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.ReadableSingletonState;
 import com.swirlds.state.spi.WritableSingletonState;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -29,17 +28,17 @@ public class ReadonlySingletonStateWrapper<T> implements ReadableSingletonState<
 
     @Override
     public int getStateId() {
-        return delegate.getStateId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public T get() {
-        return delegate.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isRead() {
-        return delegate.isRead();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

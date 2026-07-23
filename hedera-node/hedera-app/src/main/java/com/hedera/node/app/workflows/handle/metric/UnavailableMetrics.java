@@ -14,58 +14,60 @@ import java.util.Collection;
  * initialize platform state before the metrics are available.
  */
 public enum UnavailableMetrics implements Metrics {
+
     UNAVAILABLE_METRICS;
 
     @Nullable
     @Override
     public Metric getMetric(@NonNull String category, @NonNull String name) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Collection<Metric> findMetricsByCategory(@NonNull String category) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Collection<Metric> getAll() {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T extends Metric> @NonNull T getOrCreate(@NonNull MetricConfig<T, ?> config) {
-        throw new UnsupportedOperationException("Metrics are not available");
+    @NonNull
+    public <T extends Metric> T getOrCreate(@NonNull MetricConfig<T, ?> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(@NonNull String category, @NonNull String name) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(@NonNull Metric metric) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(@NonNull MetricConfig<?, ?> config) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addUpdater(@NonNull Runnable updater) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void removeUpdater(@NonNull Runnable updater) {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        throw new UnsupportedOperationException("Metrics are not available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

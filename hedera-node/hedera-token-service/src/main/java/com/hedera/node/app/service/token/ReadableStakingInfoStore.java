@@ -12,6 +12,7 @@ import java.util.function.LongUnaryOperator;
  * working with node staking infos.
  */
 public interface ReadableStakingInfoStore {
+
     /**
      * Fetches a {@link StakingNodeInfo} object from state with the given node ID. If the node could not be
      * fetched because the given node doesn't exist, returns {@code null}.
@@ -22,17 +23,8 @@ public interface ReadableStakingInfoStore {
     @Nullable
     StakingNodeInfo get(long nodeId);
 
-    /***
-     * Returns a function mapping undeleted node ids to their weights in this store.
-     */
     default LongUnaryOperator weightFunction() {
-        return nodeId -> {
-            final var stakingInfo = get(nodeId);
-            if (stakingInfo != null && !stakingInfo.deleted()) {
-                return stakingInfo.stake();
-            }
-            return 0L;
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

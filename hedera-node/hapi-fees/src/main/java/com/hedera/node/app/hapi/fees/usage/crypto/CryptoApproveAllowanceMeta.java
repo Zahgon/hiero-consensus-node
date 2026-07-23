@@ -9,7 +9,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.CRYPTO_ALLOWANCE_SIZ
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.LONG_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.NFT_ALLOWANCE_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.TOKEN_ALLOWANCE_SIZE;
-
 import com.google.common.base.MoreObjects;
 import com.hederahashgraph.api.proto.java.CryptoApproveAllowanceTransactionBody;
 import java.util.Map;
@@ -17,13 +16,21 @@ import java.util.Set;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-/** Metadata for CryptoApproveAllowance */
+/**
+ * Metadata for CryptoApproveAllowance
+ */
 public class CryptoApproveAllowanceMeta {
+
     private final long effectiveNow;
+
     private final long msgBytesUsed;
+
     private final Map<Long, Long> cryptoAllowances;
+
     private final int cryptoAllowancesCount;
+
     private final Map<AllowanceId, Long> tokenAllowances;
+
     private final Set<AllowanceId> nftAllowances;
 
     public CryptoApproveAllowanceMeta(final Builder builder) {
@@ -35,8 +42,7 @@ public class CryptoApproveAllowanceMeta {
         nftAllowances = builder.nftAllowances;
     }
 
-    public CryptoApproveAllowanceMeta(
-            final CryptoApproveAllowanceTransactionBody cryptoApproveTxnBody, final long transactionValidStartSecs) {
+    public CryptoApproveAllowanceMeta(final CryptoApproveAllowanceTransactionBody cryptoApproveTxnBody, final long transactionValidStartSecs) {
         effectiveNow = transactionValidStartSecs;
         msgBytesUsed = bytesUsedInTxn(cryptoApproveTxnBody);
         cryptoAllowances = convertToCryptoMap(cryptoApproveTxnBody.getCryptoAllowancesList());
@@ -46,70 +52,67 @@ public class CryptoApproveAllowanceMeta {
     }
 
     public int getCryptoAllowancesCount() {
-        return cryptoAllowancesCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int bytesUsedInTxn(final CryptoApproveAllowanceTransactionBody op) {
-        return op.getCryptoAllowancesCount() * CRYPTO_ALLOWANCE_SIZE
-                + op.getTokenAllowancesCount() * TOKEN_ALLOWANCE_SIZE
-                + op.getNftAllowancesCount() * NFT_ALLOWANCE_SIZE
-                + countSerials(op.getNftAllowancesList()) * LONG_SIZE;
+        return op.getCryptoAllowancesCount() * CRYPTO_ALLOWANCE_SIZE + op.getTokenAllowancesCount() * TOKEN_ALLOWANCE_SIZE + op.getNftAllowancesCount() * NFT_ALLOWANCE_SIZE + countSerials(op.getNftAllowancesList()) * LONG_SIZE;
     }
 
     public static Builder newBuilder() {
-        return new CryptoApproveAllowanceMeta.Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEffectiveNow() {
-        return effectiveNow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgBytesUsed() {
-        return msgBytesUsed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<Long, Long> getCryptoAllowances() {
-        return cryptoAllowances;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<AllowanceId, Long> getTokenAllowances() {
-        return tokenAllowances;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Set<AllowanceId> getNftAllowances() {
-        return nftAllowances;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private long effectiveNow;
+
         private long msgBytesUsed;
+
         private Map<Long, Long> cryptoAllowances;
+
         private Map<AllowanceId, Long> tokenAllowances;
+
         private Set<AllowanceId> nftAllowances;
 
         public CryptoApproveAllowanceMeta.Builder cryptoAllowances(final Map<Long, Long> cryptoAllowances) {
-            this.cryptoAllowances = cryptoAllowances;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoApproveAllowanceMeta.Builder tokenAllowances(final Map<AllowanceId, Long> tokenAllowances) {
-            this.tokenAllowances = tokenAllowances;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoApproveAllowanceMeta.Builder nftAllowances(final Set<AllowanceId> nftAllowances) {
-            this.nftAllowances = nftAllowances;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoApproveAllowanceMeta.Builder effectiveNow(final long now) {
-            this.effectiveNow = now;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoApproveAllowanceMeta.Builder msgBytesUsed(final long msgBytesUsed) {
-            this.msgBytesUsed = msgBytesUsed;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder() {
@@ -117,28 +120,22 @@ public class CryptoApproveAllowanceMeta {
         }
 
         public CryptoApproveAllowanceMeta build() {
-            return new CryptoApproveAllowanceMeta(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(final Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("cryptoAllowances", cryptoAllowances)
-                .add("tokenAllowances", tokenAllowances)
-                .add("nftAllowances", nftAllowances)
-                .add("effectiveNow", effectiveNow)
-                .add("msgBytesUsed", msgBytesUsed)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

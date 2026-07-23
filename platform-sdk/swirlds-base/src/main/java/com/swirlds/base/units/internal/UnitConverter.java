@@ -18,7 +18,8 @@ public class UnitConverter<T extends Unit<T>> {
      * @param factor the number which the previous unit must be multiplied by in order to reach this unit
      * @param <T>    the unit family type for this unit
      */
-    public record UnitConversion<T>(@NonNull T type, long factor) {}
+    public record UnitConversion<T>(@NonNull T type, long factor) {
+    }
 
     /**
      * An in-order sequence of units.
@@ -39,14 +40,11 @@ public class UnitConverter<T extends Unit<T>> {
     public UnitConverter(@NonNull final T... units) {
         factors = new long[units.length * units.length];
         types = (T[]) new Unit[units.length];
-
         for (final T from : units) {
             types[from.ordinal()] = from;
             for (final T to : units) {
-
                 final int index = getConversionFactorIndex(from, to);
                 factors[index] = 1;
-
                 if (from.ordinal() > to.ordinal()) {
                     for (int i = from.ordinal(); i > to.ordinal(); i--) {
                         factors[index] *= units[i].getConversionFactor();
@@ -71,72 +69,16 @@ public class UnitConverter<T extends Unit<T>> {
         return to.ordinal() * types.length + from.ordinal();
     }
 
-    /**
-     * Simplify a quantity to the best unit.
-     *
-     * @param quantity the quantity
-     * @param unit     the original unit
-     * @return the new unit
-     */
     @NonNull
     public Unit.SimplifiedQuantity<T> simplify(final double quantity, @NonNull final T unit) {
-        double currentQuantity = quantity;
-        int currentIndex = unit.ordinal();
-
-        while (currentIndex > 0 && Math.abs(currentQuantity) < 1.0) {
-            currentIndex--;
-            currentQuantity = convertTo(quantity, unit, types[currentIndex]);
-        }
-        while (currentIndex < types.length - 1
-                && Math.abs(currentQuantity) >= types[currentIndex + 1].getConversionFactor()) {
-            currentIndex++;
-            currentQuantity = convertTo(quantity, unit, types[currentIndex]);
-        }
-
-        return new Unit.SimplifiedQuantity<>(currentQuantity, types[currentIndex]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert from one unit to another.
-     *
-     * @param quantity the original quantity
-     * @param from     the original unit
-     * @param to       the new unit
-     * @return the new quantity
-     */
     public double convertTo(final double quantity, @NonNull final T from, @NonNull final T to) {
-        if (from == to) {
-            return quantity;
-        }
-
-        final long factor = factors[getConversionFactorIndex(from, to)];
-
-        if (from.ordinal() > to.ordinal()) {
-            return quantity * factor;
-        } else {
-            return quantity / factor;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert from one unit to another.
-     *
-     * @param quantity the original quantity
-     * @param from     the original unit
-     * @param to       the new unit
-     * @return the new quantity
-     */
     public double convertTo(final long quantity, @NonNull final T from, @NonNull final T to) {
-        if (from == to) {
-            return quantity;
-        }
-
-        final long factor = factors[getConversionFactorIndex(from, to)];
-
-        if (from.ordinal() > to.ordinal()) {
-            return (double) (quantity * factor);
-        } else {
-            return ((double) quantity) / factor;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

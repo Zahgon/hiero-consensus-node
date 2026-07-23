@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.schedulers.internal;
 
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerBuilder.UNLIMITED_CAPACITY;
-
 import com.swirlds.component.framework.model.TraceableWiringModel;
 import com.swirlds.component.framework.schedulers.ExceptionHandlers;
 import com.swirlds.component.framework.schedulers.TaskScheduler;
@@ -22,6 +21,7 @@ import java.util.function.Consumer;
  *              just to appease the compiler, as this scheduler never produces output.
  */
 public class NoOpTaskScheduler<OUT> extends TaskScheduler<OUT> {
+
     private final TraceableWiringModel model;
 
     /**
@@ -33,91 +33,56 @@ public class NoOpTaskScheduler<OUT> extends TaskScheduler<OUT> {
      * @param flushEnabled      if true, then {@link #flush()} will be enabled, otherwise it will throw.
      * @param squelchingEnabled if true, then squelching will be enabled, otherwise trying to squelch will throw.
      */
-    public NoOpTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final TaskSchedulerType type,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled) {
+    public NoOpTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final TaskSchedulerType type, final boolean flushEnabled, final boolean squelchingEnabled) {
         super(model, name, type, ExceptionHandlers.NOOP_UNCAUGHT_EXCEPTION, flushEnabled, squelchingEnabled, false);
-
         this.model = Objects.requireNonNull(model);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCapacity() {
-        // No op schedulers have no concept of capacity
-        return UNLIMITED_CAPACITY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        throwIfFlushDisabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        throw new UnsupportedOperationException(
-                "Data should have been discarded before being sent to this no-op scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        throw new UnsupportedOperationException(
-                "Data should have been discarded before being sent to this no-op scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        throw new UnsupportedOperationException(
-                "Data should have been discarded before being sent to this no-op scheduler");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    protected StandardOutputWire<OUT> buildPrimaryOutputWire(
-            @NonNull final TraceableWiringModel model, @NonNull final String name) {
-        return new NoOpOutputWire<>(model, getName());
+    protected StandardOutputWire<OUT> buildPrimaryOutputWire(@NonNull final TraceableWiringModel model, @NonNull final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public <T> StandardOutputWire<T> buildSecondaryOutputWire() {
-        return new NoOpOutputWire<>(model, getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public <I> BindableInputWire<I, OUT> buildInputWire(@NonNull final String name) {
-        return new NoOpInputWire<>(model, this, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

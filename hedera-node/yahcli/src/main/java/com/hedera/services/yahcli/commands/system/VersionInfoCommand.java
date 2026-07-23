@@ -7,22 +7,14 @@ import com.hedera.services.yahcli.config.ConfigUtils;
 import java.util.concurrent.Callable;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "version",
-        subcommands = {picocli.CommandLine.HelpCommand.class},
-        description = "Get the deployed version of a network")
+@CommandLine.Command(name = "version", subcommands = { picocli.CommandLine.HelpCommand.class }, description = "Get the deployed version of a network")
 public final class VersionInfoCommand implements Callable<Integer> {
+
     @CommandLine.ParentCommand
     private Yahcli yahcli;
 
     @Override
     public Integer call() throws Exception {
-        final var config = ConfigUtils.configFrom(yahcli);
-
-        final var delegate = new VersionInfoSpec(config.asSpecConfig());
-
-        delegate.runSuiteSync();
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

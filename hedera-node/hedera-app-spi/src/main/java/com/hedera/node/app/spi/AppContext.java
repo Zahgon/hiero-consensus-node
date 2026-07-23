@@ -4,7 +4,6 @@ package com.hedera.node.app.spi;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.DUPLICATE_TRANSACTION;
 import static com.hedera.hapi.util.HapiUtils.asTimestamp;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.base.TransactionID;
@@ -37,13 +36,16 @@ import org.hiero.base.crypto.Signature;
  * shared functions like verifying signatures or computing the current instant.
  */
 public interface AppContext {
+
     Logger log = LogManager.getLogger(AppContext.class);
 
     /**
      * The {@link Gossip} interface is used to submit transactions to the network.
      */
     interface Gossip {
+
         int NANOS_TO_SKIP_ON_DUPLICATE = 13;
+
         String DUPLICATE_TRANSACTION_REASON = "" + DUPLICATE_TRANSACTION;
 
         /**
@@ -51,104 +53,25 @@ public interface AppContext {
          * if the client code was running in a standalone mode.
          */
         Gossip UNAVAILABLE_GOSSIP = new Gossip() {
+
             @Override
             public void submit(@NonNull final TransactionBody body) {
-                throw new IllegalStateException("Gossip is not available!");
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public Signature sign(final byte[] ledgerId) {
-                throw new IllegalStateException("Gossip is not available!");
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isAvailable() {
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
 
-        /**
-         * Uses the given executor to schedule a retryable gossip submission for a transaction customized by the
-         * provided spec with the given valid duration, node account id, and valid start times no later than the
-         * given estimate of current consensus time.
-         * <p>
-         * Returns a future that completes normally if the transaction is eventually submitted, or exceptionally
-         * if the transaction cannot be submitted after the given number of attempts. The message of the exception
-         * will be the reason for the final failure.
-         *
-         * @param selfId the id of the node submitting the transaction
-         * @param consensusNow an estimate of current consensus time
-         * @param validDuration the duration for which the transaction is valid
-         * @param spec a consumer that will populate the transaction body
-         * @param executor the executor to use for submitting the transaction
-         * @param timesToTry the number of times to try submitting the transaction
-         * @param distinctTxnIdsPerTry the number of distinct transaction ids to try per attempt
-         * @param retryDelay the delay between retries
-         * @param onFailure the consumer to call when a submission attempt fails
-         * @return a future that will complete when the transaction is submitted
-         */
-        default CompletableFuture<Void> submitFuture(
-                @NonNull final AccountID selfId,
-                @NonNull final Instant consensusNow,
-                @NonNull final Duration validDuration,
-                @NonNull final Consumer<TransactionBody.Builder> spec,
-                @NonNull final Executor executor,
-                final int timesToTry,
-                final int distinctTxnIdsPerTry,
-                @NonNull final Duration retryDelay,
-                @NonNull final BiConsumer<TransactionBody, String> onFailure) {
-            final var attemptsLeft = new AtomicInteger(timesToTry);
-            final var validStartTime = new AtomicReference<>(consensusNow);
-            final var txnIdValidDuration = new com.hedera.hapi.node.base.Duration(validDuration.toSeconds());
-            return CompletableFuture.runAsync(
-                    () -> {
-                        var fatalFailure = false;
-                        var failureReason = "<N/A>";
-                        TransactionBody body;
-                        do {
-                            int txnIdsLeft = distinctTxnIdsPerTry;
-                            do {
-                                final var builder = TransactionBody.newBuilder()
-                                        .nodeAccountID(selfId)
-                                        .transactionValidDuration(txnIdValidDuration)
-                                        .transactionID(
-                                                new TransactionID(asTimestamp(validStartTime.get()), selfId, false, 0));
-                                spec.accept(builder);
-                                body = builder.build();
-                                try {
-                                    submit(body);
-                                    return;
-                                } catch (IllegalArgumentException iae) {
-                                    failureReason = iae.getMessage();
-                                    if (DUPLICATE_TRANSACTION_REASON.equals(failureReason)) {
-                                        validStartTime.set(validStartTime.get().plusNanos(NANOS_TO_SKIP_ON_DUPLICATE));
-                                        log.info(
-                                                "Retrying {} after duplicate transaction",
-                                                body.data().kind());
-                                    } else {
-                                        fatalFailure = true;
-                                        break;
-                                    }
-                                } catch (IllegalStateException ise) {
-                                    failureReason = ise.getMessage();
-                                    // There is no point to retry immediately except on a duplicate id
-                                    break;
-                                }
-                            } while (txnIdsLeft-- > 1);
-                            onFailure.accept(body, failureReason);
-                            if (!fatalFailure) {
-                                log.info("Retrying {} after {}", body.data().kind(), failureReason);
-                                try {
-                                    MILLISECONDS.sleep(retryDelay.toMillis());
-                                } catch (InterruptedException e) {
-                                    Thread.currentThread().interrupt();
-                                    throw new IllegalStateException("Interrupted while waiting to retry " + body, e);
-                                }
-                            }
-                        } while (!fatalFailure && attemptsLeft.decrementAndGet() > 0);
-                        throw new IllegalStateException(failureReason);
-                    },
-                    executor);
+        default CompletableFuture<Void> submitFuture(@NonNull final AccountID selfId, @NonNull final Instant consensusNow, @NonNull final Duration validDuration, @NonNull final Consumer<TransactionBody.Builder> spec, @NonNull final Executor executor, final int timesToTry, final int distinctTxnIdsPerTry, @NonNull final Duration retryDelay, @NonNull final BiConsumer<TransactionBody, String> onFailure) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**

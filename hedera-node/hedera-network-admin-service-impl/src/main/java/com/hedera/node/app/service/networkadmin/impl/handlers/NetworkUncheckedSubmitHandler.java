@@ -3,7 +3,6 @@ package com.hedera.node.app.service.networkadmin.impl.handlers;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.node.app.spi.fees.FeeContext;
 import com.hedera.node.app.spi.fees.Fees;
@@ -28,6 +27,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class NetworkUncheckedSubmitHandler implements TransactionHandler {
+
     @Inject
     public NetworkUncheckedSubmitHandler() {
         // Exists for injection
@@ -35,26 +35,22 @@ public class NetworkUncheckedSubmitHandler implements TransactionHandler {
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        throw new PreCheckException(NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        // nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        // this will never actually get called
-        // because preHandle will always throw
-        requireNonNull(context);
-        throw new HandleException(NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(final FeeContext feeContext) {
-        return Fees.FREE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

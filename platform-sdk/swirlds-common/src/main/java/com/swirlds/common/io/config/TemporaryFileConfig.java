@@ -13,18 +13,9 @@ import java.nio.file.Path;
  * 		The directory where temporary files are created.
  */
 @ConfigData("temporaryFiles")
-public record TemporaryFileConfig(
-        @ConfigProperty(defaultValue = "swirlds-tmp") Path temporaryFilePath) {
+public record TemporaryFileConfig(@ConfigProperty(defaultValue = "swirlds-tmp") Path temporaryFilePath) {
 
-    /**
-     * Returns the real path to the temporary files that depends on the {@link StateCommonConfig#savedStateDirectory()}
-     * property.
-     *
-     * @param stateConfig
-     * 		the state config object
-     * @return the location where temporary files are stored
-     */
     public String getTemporaryFilePath(final StateCommonConfig stateConfig) {
-        return stateConfig.savedStateDirectory().resolve(temporaryFilePath()).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

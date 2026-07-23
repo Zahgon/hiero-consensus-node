@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.transactions.TxnVerbs.cryptoUpdate;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.transactions.crypto.HapiCryptoUpdate;
@@ -19,29 +18,29 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class StakeSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(StakeSuite.class);
+
     private static final String STAKER_KEY_IF_NEEDED = "STAKER_KEY";
 
     public enum TargetType {
-        NODE,
-        ACCOUNT,
-        NONE
+
+        NODE, ACCOUNT, NONE
     }
 
     private final ConfigManager configManager;
+
     private final Map<String, String> specConfig;
+
     private final String stakingAccount;
+
     private final String target;
+
     private final TargetType targetType;
+
     private final Boolean declineRewards;
 
-    public StakeSuite(
-            final ConfigManager configManager,
-            final Map<String, String> specConfig,
-            final String target,
-            final TargetType targetType,
-            @Nullable final String stakingAccount,
-            @Nullable final Boolean declineRewards) {
+    public StakeSuite(final ConfigManager configManager, final Map<String, String> specConfig, final String target, final TargetType targetType, @Nullable final String stakingAccount, @Nullable final Boolean declineRewards) {
         this.specConfig = specConfig;
         this.target = target;
         this.targetType = targetType;
@@ -52,19 +51,14 @@ public class StakeSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doStake());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiSpecOperation importKeyIfNecessary() {
         if (stakingAccount == null) {
             return UtilVerbs.noOp();
         } else {
-            return UtilVerbs.keyFromFile(
-                            STAKER_KEY_IF_NEEDED,
-                            ConfigUtils.uncheckedKeyFileFor(
-                                            configManager.keysLoc(), "account" + numberOf(stakingAccount))
-                                    .getAbsolutePath())
-                    .yahcliLogged();
+            return UtilVerbs.keyFromFile(STAKER_KEY_IF_NEEDED, ConfigUtils.uncheckedKeyFileFor(configManager.keysLoc(), "account" + numberOf(stakingAccount)).getAbsolutePath()).yahcliLogged();
         }
     }
 
@@ -73,12 +67,7 @@ public class StakeSuite extends HapiSuite {
     }
 
     final Stream<DynamicTest> doStake() {
-        final var toUpdate = stakingAccount == null ? HapiSuite.DEFAULT_PAYER : stakingAccount;
-        return HapiSpec.customHapiSpec("DoStake")
-                .withProperties(specConfig)
-                .given(importKeyIfNecessary())
-                .when()
-                .then(customized(cryptoUpdate(toUpdate).blankMemo().withYahcliLogging()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiCryptoUpdate customized(final HapiCryptoUpdate baseUpdate) {
@@ -100,6 +89,6 @@ public class StakeSuite extends HapiSuite {
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

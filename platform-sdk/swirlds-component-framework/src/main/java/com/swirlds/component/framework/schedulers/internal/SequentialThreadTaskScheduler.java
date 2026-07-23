@@ -29,14 +29,21 @@ public class SequentialThreadTaskScheduler<OUT> extends TaskScheduler<OUT> imple
     /**
      * This task is meant to unblock tasks list take() operation in case the stop signal is received.
      */
-    private static final SequentialThreadTask POISON_PILL = new SequentialThreadTask(o -> {}, new Object());
+    private static final SequentialThreadTask POISON_PILL = new SequentialThreadTask(o -> {
+    }, new Object());
 
     public static final String THREAD_NAME_PREFIX = "<scheduler ";
+
     public static final String THREAD_NAME_SUFFIX = ">";
+
     private final ObjectCounter onRamp;
+
     private final ObjectCounter offRamp;
+
     private final ToLongFunction<Object> dataCounter;
+
     private final FractionalTimer busyTimer;
+
     private final long capacity;
 
     private final BlockingQueue<SequentialThreadTask> tasks = new LinkedBlockingQueue<>();
@@ -64,107 +71,54 @@ public class SequentialThreadTaskScheduler<OUT> extends TaskScheduler<OUT> imple
      * @param insertionIsBlocking      when data is inserted into this task scheduler, will it block until capacity is
      *                                 available?
      */
-    public SequentialThreadTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final ObjectCounter onRamp,
-            @NonNull final ObjectCounter offRamp,
-            @NonNull final ToLongFunction<Object> dataCounter,
-            @NonNull final FractionalTimer busyTimer,
-            final long capacity,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled,
-            final boolean insertionIsBlocking) {
-        super(
-                model,
-                name,
-                TaskSchedulerType.SEQUENTIAL_THREAD,
-                uncaughtExceptionHandler,
-                flushEnabled,
-                squelchingEnabled,
-                insertionIsBlocking);
-
+    public SequentialThreadTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final ObjectCounter onRamp, @NonNull final ObjectCounter offRamp, @NonNull final ToLongFunction<Object> dataCounter, @NonNull final FractionalTimer busyTimer, final long capacity, final boolean flushEnabled, final boolean squelchingEnabled, final boolean insertionIsBlocking) {
+        super(model, name, TaskSchedulerType.SEQUENTIAL_THREAD, uncaughtExceptionHandler, flushEnabled, squelchingEnabled, insertionIsBlocking);
         this.onRamp = Objects.requireNonNull(onRamp);
         this.offRamp = Objects.requireNonNull(offRamp);
         this.dataCounter = dataCounter;
         this.busyTimer = Objects.requireNonNull(busyTimer);
         this.capacity = capacity;
-
         thread = new Thread(this::run, THREAD_NAME_PREFIX + name + THREAD_NAME_SUFFIX);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return onRamp.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        throwIfFlushDisabled();
-        onRamp.waitUntilEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.onRamp(dataCounter.applyAsLong(data));
-        tasks.add(new SequentialThreadTask(handler, data));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        final boolean accepted = onRamp.attemptOnRamp(dataCounter.applyAsLong(data));
-        if (!accepted) {
-            return false;
-        }
-        tasks.add(new SequentialThreadTask(handler, data));
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.forceOnRamp(dataCounter.applyAsLong(data));
-        tasks.add(new SequentialThreadTask(handler, data));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        thread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        alive = false;
-        tasks.add(POISON_PILL);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -172,7 +126,6 @@ public class SequentialThreadTaskScheduler<OUT> extends TaskScheduler<OUT> imple
      */
     private void run() {
         final List<SequentialThreadTask> buffer = new ArrayList<>(BUFFER_SIZE);
-
         while (alive) {
             if (tasks.drainTo(buffer, BUFFER_SIZE) == 0) {
                 try {
@@ -183,7 +136,6 @@ public class SequentialThreadTaskScheduler<OUT> extends TaskScheduler<OUT> imple
                     return;
                 }
             }
-
             busyTimer.activate();
             for (final SequentialThreadTask task : buffer) {
                 if (!alive) {
@@ -198,7 +150,6 @@ public class SequentialThreadTaskScheduler<OUT> extends TaskScheduler<OUT> imple
                 }
             }
             busyTimer.deactivate();
-
             buffer.clear();
         }
     }

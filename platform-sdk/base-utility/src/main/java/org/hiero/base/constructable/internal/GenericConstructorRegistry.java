@@ -30,12 +30,16 @@ import org.hiero.base.exceptions.NotImplementedException;
  * 		the type of constructor used by this registry
  */
 public class GenericConstructorRegistry<T> implements ConstructorRegistry<T> {
+
     private static final Set<String> IGNORE_METHOD_NAMES = Set.of("$jacocoInit");
 
     private final Class<T> constructorType;
+
     private final Method constructorSignature;
 
-    /** A map that holds the constructors of all RuntimeConstructable classes */
+    /**
+     * A map that holds the constructors of all RuntimeConstructable classes
+     */
     private final Map<Long, GenericClassConstructorPair<T>> constructors = new ConcurrentHashMap<>();
 
     /**
@@ -45,13 +49,9 @@ public class GenericConstructorRegistry<T> implements ConstructorRegistry<T> {
     public GenericConstructorRegistry(@NonNull final Class<T> constructorType) {
         Objects.requireNonNull(constructorType, "constructorType must not be null");
         this.constructorType = constructorType;
-
         if (!constructorType.isInterface()) {
-            throw new IllegalArgumentException(String.format(
-                    "The constructor type needs to be an interface, '%s' is not an interface",
-                    constructorType.getCanonicalName()));
+            throw new IllegalArgumentException(String.format("The constructor type needs to be an interface, '%s' is not an interface", constructorType.getCanonicalName()));
         }
-
         this.constructorSignature = getMethod(constructorType);
         if (!RuntimeConstructable.class.isAssignableFrom(constructorSignature.getReturnType())) {
             throw new IllegalArgumentException("The constructor return type must extend RuntimeConstructable");
@@ -60,33 +60,17 @@ public class GenericConstructorRegistry<T> implements ConstructorRegistry<T> {
 
     @Override
     public T getConstructor(final long classId) {
-        final GenericClassConstructorPair<T> p = constructors.get(classId);
-        if (p == null) {
-            return null;
-        }
-        return p.constructor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void registerConstructable(final Class<? extends RuntimeConstructable> aClass)
-            throws ConstructableRegistryException {
-        registerConstructable(aClass, createConstructorLambda(aClass));
+    public void registerConstructable(final Class<? extends RuntimeConstructable> aClass) throws ConstructableRegistryException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void registerConstructable(final Class<? extends RuntimeConstructable> aClass, final T constructor)
-            throws ConstructableRegistryException {
-        final GenericClassConstructorPair<T> pair = new GenericClassConstructorPair<>(aClass, constructor);
-        final long classId = getClassId(pair);
-        final GenericClassConstructorPair<T> old = constructors.putIfAbsent(classId, pair);
-        if (old != null && !old.classEquals(pair)) {
-            throw new ConstructableRegistryException(String.format(
-                    "Two classes ('%s' and '%s') have the same classId:%d (hex:%s). " + "ClassId must be unique!",
-                    old.constructable().getCanonicalName(),
-                    pair.constructable().getCanonicalName(),
-                    classId,
-                    Long.toHexString(classId)));
-        }
+    public void registerConstructable(final Class<? extends RuntimeConstructable> aClass, final T constructor) throws ConstructableRegistryException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getClassId(final GenericClassConstructorPair<T> pair) throws ConstructableRegistryException {
@@ -106,72 +90,39 @@ public class GenericConstructorRegistry<T> implements ConstructorRegistry<T> {
         } else {
             final ConstructableClass classIdAnnotation = pair.constructable().getAnnotation(ConstructableClass.class);
             if (classIdAnnotation == null) {
-                throw new ConstructableRegistryException(String.format(
-                        "The class %s must have a @ConstructableClass annotation",
-                        pair.constructable().getName()));
+                throw new ConstructableRegistryException(String.format("The class %s must have a @ConstructableClass annotation", pair.constructable().getName()));
             }
             return classIdAnnotation.value();
         }
     }
 
-    private T createConstructorLambda(final Class<? extends RuntimeConstructable> constructable)
-            throws ConstructableRegistryException {
+    private T createConstructorLambda(final Class<? extends RuntimeConstructable> constructable) throws ConstructableRegistryException {
         if (!hasRequiredConstructor(constructable)) {
-            throw new ConstructableRegistryException(String.format(
-                    "Cannot find appropriate constructor for class: %s", constructable.getCanonicalName()));
+            throw new ConstructableRegistryException(String.format("Cannot find appropriate constructor for class: %s", constructable.getCanonicalName()));
         }
         final T constructor;
         try {
             GenericConstructorRegistry.class.getModule().addReads(constructable.getModule());
             final MethodHandles.Lookup lookup = MethodHandles.lookup();
-
             final Class<?>[] params = constructorSignature.getParameterTypes();
             final MethodHandle mh = lookup.findConstructor(constructable, MethodType.methodType(void.class, params));
-
-            final CallSite site = LambdaMetafactory.metafactory(
-                    lookup,
-                    constructorSignature.getName(),
-                    MethodType.methodType(constructorType),
-                    MethodType.methodType(constructorSignature.getReturnType(), params),
-                    mh,
-                    mh.type());
+            final CallSite site = LambdaMetafactory.metafactory(lookup, constructorSignature.getName(), MethodType.methodType(constructorType), MethodType.methodType(constructorSignature.getReturnType(), params), mh, mh.type());
             constructor = constructorType.cast(site.getTarget().invoke());
         } catch (final Throwable throwable) {
-            throw new ConstructableRegistryException(
-                    String.format("Could not create a lambda for constructor: %s", throwable.getMessage()), throwable);
+            throw new ConstructableRegistryException(String.format("Could not create a lambda for constructor: %s", throwable.getMessage()), throwable);
         }
         return constructor;
     }
 
     private boolean hasRequiredConstructor(final Class<? extends RuntimeConstructable> constructable) {
-        return Stream.of(constructable.getConstructors())
-                .anyMatch(c -> Arrays.equals(c.getParameterTypes(), constructorSignature.getParameterTypes()));
+        return Stream.of(constructable.getConstructors()).anyMatch(c -> Arrays.equals(c.getParameterTypes(), constructorSignature.getParameterTypes()));
     }
 
     private static Method getMethod(final Class<?> constructorType) {
         // methods that are overridden will appear more than once, so we filter them out
-        final Method[] methods = Arrays.stream(constructorType.getDeclaredMethods())
-                .filter(m -> !IGNORE_METHOD_NAMES.contains(m.getName()))
-                .map(MethodWrapper::new)
-                .distinct()
-                .map(MethodWrapper::method)
-                .toArray(Method[]::new);
-
+        final Method[] methods = Arrays.stream(constructorType.getDeclaredMethods()).filter(m -> !IGNORE_METHOD_NAMES.contains(m.getName())).map(MethodWrapper::new).distinct().map(MethodWrapper::method).toArray(Method[]::new);
         if (methods.length != 1) {
-            throw new IllegalArgumentException(String.format(
-                    "The constructor type '%s' must have exactly 1 method,"
-                            + " but the following methods have been found:%n%s",
-                    constructorType.getName(),
-                    Arrays.stream(methods)
-                            .map(m -> m.getReturnType().getSimpleName()
-                                    + " "
-                                    + m.getName()
-                                    + "("
-                                    + Arrays.stream(m.getParameterTypes())
-                                            .map(Class::getSimpleName)
-                                            .collect(Collectors.joining(" "))
-                                    + ")")
-                            .collect(Collectors.joining("\n"))));
+            throw new IllegalArgumentException(String.format("The constructor type '%s' must have exactly 1 method," + " but the following methods have been found:%n%s", constructorType.getName(), Arrays.stream(methods).map(m -> m.getReturnType().getSimpleName() + " " + m.getName() + "(" + Arrays.stream(m.getParameterTypes()).map(Class::getSimpleName).collect(Collectors.joining(" ")) + ")").collect(Collectors.joining("\n"))));
         }
         return methods[0];
     }

@@ -3,7 +3,6 @@ package com.swirlds.platform.eventhandling;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.metrics.api.Metrics.INTERNAL_CATEGORY;
-
 import com.hedera.hapi.platform.event.StateSignatureTransaction;
 import com.swirlds.base.time.Time;
 import com.swirlds.common.context.PlatformContext;
@@ -26,10 +25,11 @@ import org.hiero.consensus.state.signed.ReservedSignedState;
  * Default implementation of the {@link TransactionPrehandler} interface
  */
 public class DefaultTransactionPrehandler implements TransactionPrehandler {
+
     private static final Logger logger = LogManager.getLogger(DefaultTransactionPrehandler.class);
 
-    public static final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> NO_OP_CONSUMER =
-            systemTransactions -> {};
+    public static final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> NO_OP_CONSUMER = systemTransactions -> {
+    };
 
     /**
      * A source to get the latest immutable state
@@ -53,57 +53,15 @@ public class DefaultTransactionPrehandler implements TransactionPrehandler {
      *                            of locking mechanism within the supplier)
      * @param consensusStateEventHandler    the state lifecycles
      */
-    public DefaultTransactionPrehandler(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final Supplier<ReservedSignedState> latestStateSupplier,
-            @NonNull ConsensusStateEventHandler consensusStateEventHandler) {
+    public DefaultTransactionPrehandler(@NonNull final PlatformContext platformContext, @NonNull final Supplier<ReservedSignedState> latestStateSupplier, @NonNull ConsensusStateEventHandler consensusStateEventHandler) {
         this.time = platformContext.getTime();
         this.latestStateSupplier = Objects.requireNonNull(latestStateSupplier);
-
-        preHandleTime = new AverageTimeStat(
-                platformContext.getMetrics(),
-                ChronoUnit.MICROS,
-                INTERNAL_CATEGORY,
-                "preHandleMicros",
-                "average time it takes to perform preHandle (in microseconds)");
+        preHandleTime = new AverageTimeStat(platformContext.getMetrics(), ChronoUnit.MICROS, INTERNAL_CATEGORY, "preHandleMicros", "average time it takes to perform preHandle (in microseconds)");
         this.consensusStateEventHandler = consensusStateEventHandler;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Queue<ScopedSystemTransaction<StateSignatureTransaction>> prehandleApplicationTransactions(
-            @NonNull final PlatformEvent event) {
-        final long startTime = time.nanoTime();
-        final Queue<ScopedSystemTransaction<StateSignatureTransaction>> scopedSystemTransactions =
-                new ConcurrentLinkedQueue<>();
-        final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> consumer = scopedSystemTransactions::add;
-
-        ReservedSignedState latestImmutableState = null;
-        try {
-            latestImmutableState = latestStateSupplier.get();
-            while (latestImmutableState == null) {
-                latestImmutableState = latestStateSupplier.get();
-            }
-
-            try {
-                consensusStateEventHandler.onPreHandle(
-                        event, latestImmutableState.get().getState(), consumer);
-            } catch (final Throwable t) {
-                logger.error(
-                        EXCEPTION.getMarker(),
-                        "error invoking ConsensusStateEventHandler.onPreHandle() for event {}",
-                        event,
-                        t);
-            }
-        } finally {
-            event.signalPrehandleCompletion();
-            latestImmutableState.close();
-
-            preHandleTime.update(startTime, time.nanoTime());
-        }
-
-        return scopedSystemTransactions;
+    public Queue<ScopedSystemTransaction<StateSignatureTransaction>> prehandleApplicationTransactions(@NonNull final PlatformEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

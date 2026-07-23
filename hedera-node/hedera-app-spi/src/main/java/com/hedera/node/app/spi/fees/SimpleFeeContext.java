@@ -19,6 +19,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * will throw {@link UnsupportedOperationException}.
  */
 public interface SimpleFeeContext extends FeeContext {
+
     /**
      * Returns the number of signatures in the transaction.
      *
@@ -50,73 +51,71 @@ public interface SimpleFeeContext extends FeeContext {
     @Nullable
     QueryContext queryContext();
 
-    /**
-     * Returns the wrapped {@link FeeContext} or throws if none is available.
-     *
-     * @return the wrapped fee context
-     * @throws UnsupportedOperationException if no fee context is available
-     */
-    default @NonNull FeeContext requireFeeContext() {
-        final var context = feeContext();
-        if (context == null) {
-            throw new UnsupportedOperationException("FeeContext not available for this SimpleFeeContext");
-        }
-        return context;
+    @NonNull
+    default FeeContext requireFeeContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull AccountID payer() {
-        return requireFeeContext().payer();
+    @NonNull
+    default AccountID payer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull TransactionBody body() {
-        return requireFeeContext().body();
+    @NonNull
+    default TransactionBody body() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull FeeCalculatorFactory feeCalculatorFactory() {
-        return requireFeeContext().feeCalculatorFactory();
+    @NonNull
+    default FeeCalculatorFactory feeCalculatorFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default SimpleFeeCalculator getSimpleFeeCalculator() {
-        return requireFeeContext().getSimpleFeeCalculator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull ReadableStoreFactory readableStoreFactory() {
-        return requireFeeContext().readableStoreFactory();
+    @NonNull
+    default ReadableStoreFactory readableStoreFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull <T> T readableStore(@NonNull final Class<T> storeInterface) {
-        return requireFeeContext().readableStore(storeInterface);
+    @NonNull
+    default <T> T readableStore(@NonNull final Class<T> storeInterface) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull Configuration configuration() {
-        return requireFeeContext().configuration();
+    @NonNull
+    default Configuration configuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @Nullable Authorizer authorizer() {
-        return requireFeeContext().authorizer();
+    @Nullable
+    default Authorizer authorizer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull Fees dispatchComputeFees(
-            @NonNull final TransactionBody txBody, @NonNull final AccountID syntheticPayerId) {
-        return requireFeeContext().dispatchComputeFees(txBody, syntheticPayerId);
+    @NonNull
+    default Fees dispatchComputeFees(@NonNull final TransactionBody txBody, @NonNull final AccountID syntheticPayerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default ExchangeRate activeRate() {
-        return requireFeeContext().activeRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default long getGasPriceInTinycents() {
-        return requireFeeContext().getGasPriceInTinycents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

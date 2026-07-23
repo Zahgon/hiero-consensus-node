@@ -37,97 +37,40 @@ public class AsyncNotificationEngine extends AbstractNotificationEngine {
         Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void initialize() {}
+    public void initialize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void shutdown() {
-        for (Dispatcher<?> dispatcher : listenerRegistry.values()) {
-            if (dispatcher.isRunning()) {
-                dispatcher.stop();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(
-            final Class<L> listenerClass,
-            final N notification,
-            final StandardFuture.CompletionCallback<NotificationResult<N>> notificationsCompletedCallback) {
-
-        checkArguments(listenerClass, notification);
-
-        final DispatchOrder dispatchOrder = dispatchOrder(listenerClass);
-        final DispatchMode dispatchMode = dispatchMode(listenerClass);
-
-        final StandardFuture<NotificationResult<N>> future = new StandardFuture<>(notificationsCompletedCallback);
-
-        try {
-            invokeWithDispatcher(dispatchOrder, listenerClass, (dispatcher) -> {
-                assignSequence(notification);
-
-                if (dispatchMode == DispatchMode.ASYNC) {
-                    dispatcher.notifyAsync(notification, future::complete);
-                } else {
-                    dispatcher.notifySync(notification, future::complete);
-                }
-            });
-        } catch (NoListenersAvailableException ex) {
-            future.complete(new NotificationResult<>(notification, 0));
-        }
-
-        return future;
+    public <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(final Class<L> listenerClass, final N notification, final StandardFuture.CompletionCallback<NotificationResult<N>> notificationsCompletedCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <L extends Listener<?>> boolean register(final Class<L> listenerClass, final L callback) {
-
-        checkArguments(listenerClass, callback);
-
-        final Dispatcher<L> dispatcher = ensureDispatcherExists(listenerClass);
-
-        return dispatcher.addListener(callback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <L extends Listener<?>> boolean unregister(final Class<L> listenerClass, final L callback) {
-
-        checkArguments(listenerClass, callback);
-
-        final Dispatcher<L> dispatcher = ensureDispatcherExists(listenerClass);
-
-        return dispatcher.removeListener(callback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unregisterAll() {
-        listenerRegistry.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <L extends Listener<N>, N extends Notification> void checkArguments(
-            final Class<L> listenerClass, final N notification) {
+    private <L extends Listener<N>, N extends Notification> void checkArguments(final Class<L> listenerClass, final N notification) {
         if (listenerClass == null) {
             throw new IllegalArgumentException("listenerClass");
         }
-
         if (notification == null) {
             throw new IllegalArgumentException("notification");
         }
@@ -137,7 +80,6 @@ public class AsyncNotificationEngine extends AbstractNotificationEngine {
         if (listenerClass == null) {
             throw new IllegalArgumentException("listenerClass");
         }
-
         if (callback == null) {
             throw new IllegalArgumentException("callback");
         }
@@ -145,27 +87,20 @@ public class AsyncNotificationEngine extends AbstractNotificationEngine {
 
     private <L extends Listener<?>> Dispatcher<L> ensureDispatcherExists(final Class<L> listenerClass) {
         @SuppressWarnings("unchecked")
-        Dispatcher<L> dispatcher = (Dispatcher<L>)
-                listenerRegistry.putIfAbsent(listenerClass, new Dispatcher<>(threadManager, listenerClass));
-
+        Dispatcher<L> dispatcher = (Dispatcher<L>) listenerRegistry.putIfAbsent(listenerClass, new Dispatcher<>(threadManager, listenerClass));
         if (dispatcher == null) {
             dispatcher = new Dispatcher<>(threadManager, listenerClass);
             listenerRegistry.put(listenerClass, dispatcher);
         }
-
         return dispatcher;
     }
 
-    private <L extends Listener<N>, N extends Notification> void invokeWithDispatcher(
-            final DispatchOrder order, final Class<L> listenerClass, final Consumer<Dispatcher<L>> method)
-            throws NoListenersAvailableException {
+    private <L extends Listener<N>, N extends Notification> void invokeWithDispatcher(final DispatchOrder order, final Class<L> listenerClass, final Consumer<Dispatcher<L>> method) throws NoListenersAvailableException {
         @SuppressWarnings("unchecked")
         final Dispatcher<L> dispatcher = (Dispatcher<L>) listenerRegistry.get(listenerClass);
-
         if (dispatcher == null) {
             throw new NoListenersAvailableException();
         }
-
         if (order == DispatchOrder.ORDERED) {
             synchronized (dispatcher.getMutex()) {
                 method.accept(dispatcher);

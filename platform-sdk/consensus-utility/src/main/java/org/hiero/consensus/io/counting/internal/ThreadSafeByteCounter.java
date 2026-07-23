@@ -12,16 +12,16 @@ public class ThreadSafeByteCounter implements ModifiableByteCounter {
 
     @Override
     public void addToCount(final long value) {
-        count.addAndGet(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCount() {
-        return count.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getAndReset() {
-        return count.getAndSet(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

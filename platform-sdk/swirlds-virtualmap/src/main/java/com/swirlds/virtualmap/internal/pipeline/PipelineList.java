@@ -33,86 +33,31 @@ import java.util.function.Predicate;
 class PipelineList<T> {
 
     private PipelineListNode<T> first;
+
     private PipelineListNode<T> last;
 
     private int size;
 
-    PipelineList() {}
+    PipelineList() {
+    }
 
-    /**
-     * Get the first node in the list.
-     *
-     * @return the first node
-     */
     synchronized PipelineListNode<T> getFirst() {
-        return first;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a value onto the end of the list.
-     *
-     * @param value
-     * 		the value to add
-     */
     synchronized void add(final T value) {
-        final PipelineListNode<T> node = new PipelineListNode<>(value);
-
-        if (first == null) {
-            first = node;
-        } else {
-            last.addNext(node);
-        }
-        last = node;
-
-        size++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove a node from the list.
-     *
-     * @param node
-     * 		the node to remove
-     */
     synchronized void remove(final PipelineListNode<T> node) {
-        if (first == node) {
-            first = node.getNext();
-        }
-        if (last == node) {
-            last = node.getPrevious();
-        }
-        node.remove();
-
-        size--;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check each value in the list with a predicate. Return true iff each value tested
-     * causes the predicate to return true. Also returns true if list is empty.
-     * Performed while the data structure is locked.
-     *
-     * @param predicate
-     * 		the test to run on each value
-     * @return true if the predicate returns true for each value in the list
-     */
     synchronized boolean testAll(final Predicate<T> predicate) {
-        PipelineListNode<T> target = first;
-        while (target != null) {
-
-            if (!predicate.test(target.getValue())) {
-                return false;
-            }
-
-            target = target.getNext();
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current size of this list.
-     *
-     * @return the current size
-     */
     synchronized int getSize() {
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

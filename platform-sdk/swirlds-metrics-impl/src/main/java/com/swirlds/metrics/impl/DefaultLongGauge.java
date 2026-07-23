@@ -2,7 +2,6 @@
 package com.swirlds.metrics.impl;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.LongGauge;
 import com.swirlds.metrics.api.snapshot.Snapshot.SnapshotEntry;
@@ -22,47 +21,29 @@ public class DefaultLongGauge extends AbstractMetric implements LongGauge {
         this.value = new AtomicLong(config.getInitialValue());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        return List.of(new SnapshotEntry(VALUE, get()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long get() {
-        return value.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void set(final long newValue) {
-        value.set(newValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void add(final long change) {
-        value.addAndGet(change);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("value", value.get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -11,7 +11,9 @@ import java.util.Objects;
  * An OutputStream that uses {@link ByteBuffer} before writing to an underlying {@link OutputStream}
  */
 public class BufferedOutputStream extends OutputStream {
+
     private final ByteBuffer buffer;
+
     private final OutputStream outputStream;
 
     /**
@@ -30,66 +32,32 @@ public class BufferedOutputStream extends OutputStream {
         this.buffer = ByteBuffer.wrap(new byte[bufferCapacity]);
     }
 
-    /**
-     * if {@code length} is less than the remaining capacity of the buffer, buffers the {@code bytes} and eventually
-     * writes it to the underlying stream. if the buffer is full or {@code length} is greater than buffers capacity,
-     * writes bytes and the buffer content to the underlying output stream
-     *
-     * @param bytes information to write
-     * @throws IOException in case there was an error writing to the underlying outputStream
-     */
     @Override
     public synchronized void write(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
-        internalWrite(bytes, offset, length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * if {@code bytes} length is less than the remaining capacity of the buffer, buffers the {@code bytes} and
-     * eventually writes it to the underlying stream. if the buffer is full or {@code buffer} length  is greater than
-     * buffers capacity, writes bytes and the buffer content to the underlying output stream
-     *
-     * @param bytes information to write
-     * @throws IOException in case there was an error writing to the underlying outputStream
-     */
     @Override
     public synchronized void write(@NonNull final byte[] bytes) throws IOException {
-        internalWrite(bytes, 0, bytes.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void write(final int b) throws IOException {
-        if (buffer.remaining() >= 1) {
-            buffer.put((byte) b);
-        } else {
-            // if request length exceeds buffer capacity,
-            // flush the buffer and write the data directly
-            flush();
-            outputStream.write(b);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void flush() throws IOException {
-        flushBuffer(buffer);
-        flushDestination();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws IOException {
-        flush();
-        outputStream.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void internalWrite(final @NonNull byte[] bytes, final int offset, final int length) throws IOException {
+    private void internalWrite(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
         if (length >= buffer.capacity()) {
             // if request length exceeds buffer capacity, flush the buffer and write the data directly
             flush();

@@ -23,28 +23,18 @@ public interface ScheduleService extends RpcService {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the RPC definitions for the service.
-     *
-     * @return the RPC definitions
-     */
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(ScheduleServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static ScheduleService getInstance() {
-        return ServiceFactory.loadService(ScheduleService.class, ServiceLoader.load(ScheduleService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -59,8 +49,7 @@ public interface ScheduleService extends RpcService {
      * @param storeFactory the factory for creating service stores
      * @return an iterator over all transactions that should be executed in the interval
      */
-    ExecutableTxnIterator executableTxns(
-            @NonNull Instant start, @NonNull Instant end, @NonNull StoreFactory storeFactory);
+    ExecutableTxnIterator executableTxns(@NonNull Instant start, @NonNull Instant end, @NonNull StoreFactory storeFactory);
 
     /**
      * Returns the API provider for the schedule service.

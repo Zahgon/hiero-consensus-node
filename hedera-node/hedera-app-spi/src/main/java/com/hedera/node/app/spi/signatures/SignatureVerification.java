@@ -14,6 +14,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * as a {@link SignatureVerification}.
  */
 public interface SignatureVerification {
+
     /**
      * Gets the key that was used with this signature check.
      *
@@ -28,14 +29,9 @@ public interface SignatureVerification {
     @Nullable
     Key key();
 
-    /**
-     * Gets the EVM alias for the {@link #key()}, if, and only if, the key is an ECDSA_SECP256K1 key.
-     *
-     * @return The evm alias, or null the key is not of the correct type.
-     */
     @Nullable
     default Bytes evmAlias() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -45,12 +41,7 @@ public interface SignatureVerification {
      */
     boolean passed();
 
-    /**
-     * Gets whether this signature was not verified.
-     *
-     * @return {@code false} if the signature was verified, {@code true} otherwise
-     */
     default boolean failed() {
-        return !passed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

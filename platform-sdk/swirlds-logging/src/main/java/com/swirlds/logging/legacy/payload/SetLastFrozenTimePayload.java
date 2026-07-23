@@ -8,10 +8,13 @@ import java.time.Instant;
  */
 public class SetLastFrozenTimePayload extends AbstractLogPayload {
 
-    /** the last freezeTime based on which the nodes were frozen */
+    /**
+     * the last freezeTime based on which the nodes were frozen
+     */
     private Instant lastFrozenTime;
 
-    public SetLastFrozenTimePayload() {}
+    public SetLastFrozenTimePayload() {
+    }
 
     public SetLastFrozenTimePayload(final Instant lastFrozenTime) {
         super("Set last frozen time");
@@ -19,10 +22,10 @@ public class SetLastFrozenTimePayload extends AbstractLogPayload {
     }
 
     public Instant getLastFrozenTime() {
-        return lastFrozenTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLastFrozenTime(Instant lastFrozenTime) {
-        this.lastFrozenTime = lastFrozenTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

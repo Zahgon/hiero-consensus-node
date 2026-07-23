@@ -23,12 +23,20 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
 
     private static final int MAX_DESCRIPTION_LENGTH = 255;
 
-    private final @NonNull String category;
-    private final @NonNull String name;
+    @NonNull
+    private final String category;
 
-    private final @NonNull String description;
-    private final @NonNull String unit;
-    private final @NonNull String format;
+    @NonNull
+    private final String name;
+
+    @NonNull
+    private final String description;
+
+    @NonNull
+    private final String unit;
+
+    @NonNull
+    private final String format;
 
     /**
      * Constructor of {@code MetricConfig}
@@ -39,21 +47,12 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
      * @throws NullPointerException     if one of the parameters is {@code null}
      * @throws IllegalArgumentException if one of the parameters is consists only of whitespaces
      */
-    protected MetricConfig(
-            final @NonNull String category,
-            final @NonNull String name,
-            final @NonNull String description,
-            final @NonNull String unit,
-            final @NonNull String format) {
-
+    protected MetricConfig(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format) {
         this.category = ArgumentUtils.throwArgBlank(category, "category");
         this.name = ArgumentUtils.throwArgBlank(name, "name");
         this.description = ArgumentUtils.throwArgBlank(description, "description");
         if (description.length() > MAX_DESCRIPTION_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Description has " + description.length() + " characters, must not be longer than "
-                            + MAX_DESCRIPTION_LENGTH + " characters: "
-                            + description);
+            throw new IllegalArgumentException("Description has " + description.length() + " characters, must not be longer than " + MAX_DESCRIPTION_LENGTH + " characters: " + description);
         }
         this.unit = Objects.requireNonNull(unit, "unit must not be null");
         this.format = ArgumentUtils.throwArgBlank(format, "format must not be null");
@@ -67,39 +66,23 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
      * @param defaultFormat a string that can be passed to String.format() to format the metric
      * @throws IllegalArgumentException if one of the parameters is {@code null} or consists only of whitespaces
      */
-    protected MetricConfig(
-            final @NonNull String category, final @NonNull String name, final @NonNull String defaultFormat) {
+    protected MetricConfig(@NonNull final String category, @NonNull final String name, @NonNull final String defaultFormat) {
         this(category, name, name, "", defaultFormat);
     }
 
-    /**
-     * Getter of the {@link Metric#getCategory() Metric.category}
-     *
-     * @return the {@code category}
-     */
     @NonNull
     public String getCategory() {
-        return category;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter of the {@link Metric#getName() Metric.name}
-     *
-     * @return the {@code name}
-     */
     @NonNull
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter of the {@link Metric#getDescription() Metric.description}
-     *
-     * @return the {@code description}
-     */
     @NonNull
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,15 +93,12 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
      * @throws IllegalArgumentException if {@code description} is {@code null}, too long or consists only of
      *                                  whitespaces
      */
-    public abstract @NonNull C withDescription(final String description);
+    @NonNull
+    public abstract C withDescription(final String description);
 
-    /**
-     * Getter of the {@link Metric#getUnit() Metric.unit}
-     *
-     * @return the {@code unit}
-     */
-    public @NonNull String getUnit() {
-        return unit;
+    @NonNull
+    public String getUnit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -128,15 +108,12 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
      * @return a new configuration-object with updated {@code unit}
      * @throws IllegalArgumentException if {@code unit} is {@code null}
      */
-    public abstract @NonNull C withUnit(final String unit);
+    @NonNull
+    public abstract C withUnit(final String unit);
 
-    /**
-     * Getter of the {@link Metric#getFormat() Metric.format}
-     *
-     * @return the format-{@code String}
-     */
-    public @NonNull String getFormat() {
-        return format;
+    @NonNull
+    public String getFormat() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -144,7 +121,8 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
      *
      * @return the {@code Class}
      */
-    public abstract @NonNull Class<T> getResultClass();
+    @NonNull
+    public abstract Class<T> getResultClass();
 
     /**
      * Create a {@code Metric} using the given {@link MetricsFactory}
@@ -158,31 +136,12 @@ public abstract class MetricConfig<T extends Metric, C extends MetricConfig<T, C
     @NonNull
     public abstract T create(final MetricsFactory factory);
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .append("category", category)
-                .append("name", name)
-                .append("description", description)
-                .append("unit", unit)
-                .append("format", format)
-                .append("resultClass", getResultClass())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Metric.DataType mapDataType(final Class<?> type) {
-        if (Double.class.equals(type) || Float.class.equals(type)) {
-            return Metric.DataType.FLOAT;
-        }
-        if (Number.class.isAssignableFrom(type)) {
-            return Metric.DataType.INT;
-        }
-        if (Boolean.class.equals(type)) {
-            return Metric.DataType.BOOLEAN;
-        }
-        return Metric.DataType.STRING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

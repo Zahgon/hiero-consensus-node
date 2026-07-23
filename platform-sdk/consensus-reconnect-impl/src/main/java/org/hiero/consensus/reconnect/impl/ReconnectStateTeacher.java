@@ -5,7 +5,6 @@ import static com.swirlds.base.formatting.StringFormattingUtils.formattedList;
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.getInfoString;
 import static org.hiero.consensus.reconnect.impl.ReconnectStateLearner.endReconnectHandshake;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.pbj.runtime.io.stream.WritableStreamingData;
 import com.swirlds.base.time.Time;
@@ -39,21 +38,31 @@ import org.hiero.consensus.state.signed.SignedState;
  */
 public class ReconnectStateTeacher {
 
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(ReconnectStateTeacher.class);
 
     private final Connection connection;
+
     private final Duration reconnectSocketTimeout;
 
     private final TeacherTreeView teacherView;
+
     private final SigSet signatures;
+
     private final long signingWeight;
+
     private final Roster roster;
+
     private final Hash hash;
 
     private final NodeId selfId;
+
     private final NodeId otherId;
+
     private final long lastRoundReceived;
+
     private final Configuration configuration;
 
     private final ReconnectMetrics statistics;
@@ -64,6 +73,7 @@ public class ReconnectStateTeacher {
     private int originalSocketTimeout;
 
     private final ThreadManager threadManager;
+
     private final Time time;
 
     /**
@@ -78,29 +88,16 @@ public class ReconnectStateTeacher {
      * @param signedState the state used for teaching; must be a signed VirtualMapStateImpl
      * @param statistics reconnect metrics
      */
-    public ReconnectStateTeacher(
-            @NonNull final Configuration configuration,
-            @NonNull final Time time,
-            @NonNull final ThreadManager threadManager,
-            @NonNull final Connection connection,
-            @NonNull final Duration reconnectSocketTimeout,
-            @NonNull final NodeId selfId,
-            @NonNull final NodeId otherId,
-            final long lastRoundReceived,
-            @NonNull final SignedState signedState,
-            @NonNull final ReconnectMetrics statistics) {
-
+    public ReconnectStateTeacher(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final ThreadManager threadManager, @NonNull final Connection connection, @NonNull final Duration reconnectSocketTimeout, @NonNull final NodeId selfId, @NonNull final NodeId otherId, final long lastRoundReceived, @NonNull final SignedState signedState, @NonNull final ReconnectMetrics statistics) {
         this.time = Objects.requireNonNull(time);
         this.threadManager = Objects.requireNonNull(threadManager);
         this.connection = Objects.requireNonNull(connection);
         this.reconnectSocketTimeout = reconnectSocketTimeout;
-
         this.selfId = Objects.requireNonNull(selfId);
         this.otherId = Objects.requireNonNull(otherId);
         this.lastRoundReceived = lastRoundReceived;
         this.statistics = Objects.requireNonNull(statistics);
         this.configuration = Objects.requireNonNull(configuration);
-
         signatures = signedState.getSigSet();
         signingWeight = signedState.getSigningWeight();
         roster = signedState.getRoster();
@@ -109,7 +106,6 @@ public class ReconnectStateTeacher {
         final ReconnectConfig reconnectConfig = configuration.getConfigData(ReconnectConfig.class);
         // The teacher view will be closed by TeacherSynchronizer in reconnect() below
         teacherView = virtualMapState.getRoot().buildTeacherView(reconnectConfig);
-
         logReconnectStart(signedState);
     }
 
@@ -134,14 +130,9 @@ public class ReconnectStateTeacher {
      */
     private void resetSocketTimeout() throws ReconnectStateException {
         if (!connection.connected()) {
-            logger.debug(
-                    RECONNECT.getMarker(),
-                    "{} connection to {} is no longer connected. Returning.",
-                    connection.getSelfId(),
-                    connection.getOtherId());
+            logger.debug(RECONNECT.getMarker(), "{} connection to {} is no longer connected. Returning.", connection.getSelfId(), connection.getOtherId());
             return;
         }
-
         try {
             connection.setTimeout(originalSocketTimeout);
         } catch (final SocketException e) {
@@ -149,63 +140,19 @@ public class ReconnectStateTeacher {
         }
     }
 
-    /**
-     * Perform the reconnect operation.
-     *
-     * @throws ReconnectStateException thrown when current thread is interrupted, or when any I/O related errors occur, or
-     *                            when there is an error in the underlying protocol
-     */
     public void execute() throws ReconnectStateException {
-        // If the connection object to be used here has been disconnected on another thread, we can
-        // not reconnect with this connection.
-        if (!connection.connected()) {
-            logger.debug(
-                    RECONNECT.getMarker(),
-                    "{} connection to {} is no longer connected. Returning.",
-                    connection.getSelfId(),
-                    connection.getOtherId());
-            return;
-        }
-        increaseSocketTimeout();
-
-        try {
-            sendSignatures();
-            reconnect();
-            endReconnectHandshake(connection);
-        } catch (final InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ReconnectStateException(e);
-        } catch (final IOException e) {
-            throw new ReconnectStateException(e);
-        } finally {
-            resetSocketTimeout();
-        }
-        logReconnectFinish();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void logReconnectStart(final SignedState signedState) {
-        logger.info(
-                RECONNECT.getMarker(),
-                () -> new ReconnectStartPayload(
-                        "Starting reconnect in the role of the sender",
-                        false,
-                        selfId.id(),
-                        otherId.id(),
-                        lastRoundReceived));
+        logger.info(RECONNECT.getMarker(), () -> new ReconnectStartPayload("Starting reconnect in the role of the sender", false, selfId.id(), otherId.id(), lastRoundReceived));
         logger.info(RECONNECT.getMarker(), """
-                        The following state will be sent to the learner:
-                        {}""", () -> getInfoString(signedState.getState()));
+            The following state will be sent to the learner:
+            {}""", () -> getInfoString(signedState.getState()));
     }
 
     private void logReconnectFinish() {
-        logger.info(
-                RECONNECT.getMarker(),
-                () -> new ReconnectFinishPayload(
-                        "Finished reconnect in the role of the sender",
-                        false,
-                        selfId.id(),
-                        otherId.id(),
-                        lastRoundReceived));
+        logger.info(RECONNECT.getMarker(), () -> new ReconnectFinishPayload("Finished reconnect in the role of the sender", false, selfId.id(), otherId.id(), lastRoundReceived));
     }
 
     /**
@@ -215,21 +162,11 @@ public class ReconnectStateTeacher {
      */
     private void reconnect() throws InterruptedException, IOException {
         statistics.incrementSenderStartTimes();
-
         connection.getDis().byteCounter().getAndReset();
-
         final ReconnectConfig reconnectConfig = configuration.getConfigData(ReconnectConfig.class);
-        final TeachingSynchronizer synchronizer = new TeachingSynchronizer(
-                time,
-                threadManager,
-                new DataInputStream(connection.getDis()),
-                new DataOutputStream(connection.getDos()),
-                teacherView,
-                connection::disconnect,
-                reconnectConfig);
+        final TeachingSynchronizer synchronizer = new TeachingSynchronizer(time, threadManager, new DataInputStream(connection.getDis()), new DataOutputStream(connection.getDos()), teacherView, connection::disconnect, reconnectConfig);
         synchronizer.synchronize();
         connection.getDos().flush();
-
         statistics.incrementSenderEndTimes();
     }
 
@@ -242,13 +179,7 @@ public class ReconnectStateTeacher {
         final StringBuilder sb = new StringBuilder();
         sb.append("Sending signatures from nodes ");
         formattedList(sb, signatures.iterator());
-        sb.append(" (signing weight = ")
-                .append(signingWeight)
-                .append("/")
-                .append(RosterUtils.computeTotalWeight(roster))
-                .append(") for state hash ")
-                .append(hash);
-
+        sb.append(" (signing weight = ").append(signingWeight).append("/").append(RosterUtils.computeTotalWeight(roster)).append(") for state hash ").append(hash);
         logger.info(RECONNECT.getMarker(), sb);
         final WritableStreamingData wsd = new WritableStreamingData(connection.getDos());
         signatures.serialize(wsd);

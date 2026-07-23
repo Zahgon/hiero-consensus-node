@@ -11,18 +11,14 @@ import java.util.function.Predicate;
 public class HasErrorMarkerFilter implements Predicate<JsonLogEntry> {
 
     public static HasErrorMarkerFilter hasErrorMarker() {
-        return new HasErrorMarkerFilter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public HasErrorMarkerFilter() {}
+    public HasErrorMarkerFilter() {
+    }
 
     @Override
     public boolean test(JsonLogEntry jsonLogEntry) {
-        String markerName = jsonLogEntry.getMarker();
-        try {
-            return LogMarker.valueOf(markerName).getType().equals(LogMarkerType.ERROR);
-        } catch (IllegalArgumentException ignored) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

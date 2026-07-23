@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Hts
 import static org.hyperledger.besu.evm.frame.ExceptionalHaltReason.ILLEGAL_STATE_CHANGE;
 import static org.hyperledger.besu.evm.frame.ExceptionalHaltReason.INSUFFICIENT_GAS;
 import static org.hyperledger.besu.evm.internal.Words.clampedToLong;
-
 import com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils;
 import com.hedera.node.app.service.contract.impl.state.ProxyWorldUpdater;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -38,20 +37,16 @@ import org.hyperledger.besu.evm.operation.Operation;
  * as appropriate.
  */
 public abstract class AbstractCustomCreateOperation extends AbstractOperation {
+
     private static final int MAX_STACK_DEPTH = 1024;
-    private static final Operation.OperationResult INVALID_RESPONSE =
-            new OperationResult(0L, ExceptionalHaltReason.INVALID_OPERATION);
-    private static final Operation.OperationResult UNDERFLOW_RESPONSE =
-            new Operation.OperationResult(0, ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
+
+    private static final Operation.OperationResult INVALID_RESPONSE = new OperationResult(0L, ExceptionalHaltReason.INVALID_OPERATION);
+
+    private static final Operation.OperationResult UNDERFLOW_RESPONSE = new Operation.OperationResult(0, ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
+
     private final CodeFactory codeFactory;
 
-    protected AbstractCustomCreateOperation(
-            final int opcode,
-            @NonNull final String name,
-            final int stackItemsConsumed,
-            final int stackItemsProduced,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final CodeFactory codeFactory) {
+    protected AbstractCustomCreateOperation(final int opcode, @NonNull final String name, final int stackItemsConsumed, final int stackItemsProduced, @NonNull final GasCalculator gasCalculator, @NonNull final CodeFactory codeFactory) {
         super(opcode, name, stackItemsConsumed, stackItemsProduced, gasCalculator);
         this.codeFactory = codeFactory;
     }
@@ -80,7 +75,8 @@ public abstract class AbstractCustomCreateOperation extends AbstractOperation {
      * @param frame the frame running the operation (and possibly spawning the child CONTRACT_CREATION)
      * @return the address for the child message, or null if the creation should be aborted
      */
-    protected abstract @Nullable Address setupPendingCreation(@NonNull final MessageFrame frame);
+    @Nullable
+    protected abstract Address setupPendingCreation(@NonNull final MessageFrame frame);
 
     /**
      * Called when the child {@code CONTRACT_CREATION} message has completed successfully,
@@ -93,70 +89,28 @@ public abstract class AbstractCustomCreateOperation extends AbstractOperation {
 
     @Override
     public OperationResult execute(@NonNull final MessageFrame frame, @NonNull final EVM evm) {
-        if (!isEnabled(frame)) {
-            return INVALID_RESPONSE;
-        }
-        if (frame.stackSize() < getStackItemsConsumed()) {
-            return UNDERFLOW_RESPONSE;
-        }
-        final long cost = cost(frame);
-        if (frame.isStatic()) {
-            return new OperationResult(cost, ILLEGAL_STATE_CHANGE);
-        }
-        if (frame.getRemainingGas() < cost) {
-            return new Operation.OperationResult(cost, INSUFFICIENT_GAS);
-        }
-        final var value = Wei.wrap(frame.getStackItem(0));
-
-        final var senderAddress = getSenderAddress(frame);
-        final var senderAccount = frame.getWorldUpdater().getAccount(senderAddress);
-        frame.clearReturnData();
-        if (value.compareTo(senderAccount.getBalance()) > 0 || frame.getDepth() >= MAX_STACK_DEPTH) {
-            fail(frame);
-        } else {
-            // since the sender address should be the hook owner for HTS hook executions,
-            // we need to explicitly pass in the senderAddress and not use sender.getAddress()
-            spawnChildMessage(frame, senderAccount, senderAddress);
-        }
-        return new Operation.OperationResult(cost, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void spawnChildMessage(
-            @NonNull final MessageFrame frame, final MutableAccount sender, @NonNull final Address senderAddress) {
+    private void spawnChildMessage(@NonNull final MessageFrame frame, final MutableAccount sender, @NonNull final Address senderAddress) {
         // Calculate memory cost prior to expansion
         final var cost = cost(frame);
         frame.decrementRemainingGas(cost);
         sender.incrementNonce();
-
         final var contractAddress = setupPendingCreation(frame);
         if (contractAddress == null) {
             fail(frame);
             return;
         }
-
         final var value = Wei.wrap(frame.getStackItem(0));
         final var inputOffset = clampedToLong(frame.getStackItem(1));
         final var inputSize = clampedToLong(frame.getStackItem(2));
         final var inputData = frame.readMemory(inputOffset, inputSize);
         final var code = codeFactory.createCode(inputData, false);
-
         final var childGasStipend = gasCalculator().gasAvailableForChildCreate(frame.getRemainingGas());
         frame.decrementRemainingGas(childGasStipend);
-
         // child frame is added to frame stack via build method
-        MessageFrame.builder()
-                .parentMessageFrame(frame)
-                .type(MessageFrame.Type.CONTRACT_CREATION)
-                .initialGas(childGasStipend)
-                .address(contractAddress)
-                .contract(contractAddress)
-                .inputData(Bytes.EMPTY)
-                .sender(senderAddress)
-                .value(value)
-                .apparentValue(value)
-                .code(code)
-                .completer(child -> complete(frame, child))
-                .build();
+        MessageFrame.builder().parentMessageFrame(frame).type(MessageFrame.Type.CONTRACT_CREATION).initialGas(childGasStipend).address(contractAddress).contract(contractAddress).inputData(Bytes.EMPTY).sender(senderAddress).value(value).apparentValue(value).code(code).completer(child -> complete(frame, child)).build();
         frame.incrementRemainingGas(cost);
         frame.setState(MessageFrame.State.CODE_SUSPENDED);
     }
@@ -189,16 +143,7 @@ public abstract class AbstractCustomCreateOperation extends AbstractOperation {
         frame.setPC(currentPC + 1);
     }
 
-    /**
-     * Returns the sender address for the next frame.
-     * This is the recipient address for normal contract creation, but the hook owner address for HTS hook executions.
-     *
-     * @param frame the frame
-     * @return the sender address
-     */
-    protected Address getSenderAddress(final @NonNull MessageFrame frame) {
-        return frame.getRecipientAddress().equals(HTS_HOOKS_CONTRACT_ADDRESS)
-                ? FrameUtils.hookOwnerAddress(frame)
-                : frame.getRecipientAddress();
+    protected Address getSenderAddress(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

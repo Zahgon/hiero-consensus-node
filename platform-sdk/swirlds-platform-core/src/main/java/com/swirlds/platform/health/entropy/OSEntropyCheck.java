@@ -2,7 +2,6 @@
 package com.swirlds.platform.health.entropy;
 
 import static com.swirlds.platform.health.OSHealthCheckUtils.timeSupplier;
-
 import com.swirlds.platform.health.OSHealthCheckUtils;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
@@ -26,71 +25,19 @@ public final class OSEntropyCheck {
 
     private static final String DEFAULT_NUMBER_GENERATION_PROVIDER = "SUN";
 
-    private OSEntropyCheck() {}
+    private OSEntropyCheck() {
+    }
 
-    /**
-     * Checks that the OS uses entropy and has collected enough of it to generate a random number using the random
-     * number generation default algorithm and provider. The operation is aborted if it exceeds the default timeout.
-     *
-     * @return the entropy check report
-     * @throws InterruptedException
-     * 		if this thread is interrupted while waiting for the random number generation to complete
-     */
     public static Report execute() throws InterruptedException {
-        return execute(DEFAULT_RANDOM_TIMEOUT_MILLIS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks that the OS uses entropy and has collected enough of it to generate a random number using the default
-     * random number generation algorithm and provider, waiting up to the number of {@code timeoutMillis} for the
-     * operation to complete.
-     *
-     * @param timeoutMillis
-     * 		the number of milliseconds to wait for the random number to be generated before aborting
-     * @return the entropy check report
-     * @throws InterruptedException
-     * 		if this thread is interrupted while waiting for the random number generation to complete
-     */
     public static Report execute(final long timeoutMillis) throws InterruptedException {
-        return execute(
-                timeoutMillis,
-                EntropySource.of(DEFAULT_NUMBER_GENERATION_ALGORITHM, DEFAULT_NUMBER_GENERATION_PROVIDER));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks that the OS uses entropy and has collected enough of it to generate a random number.
-     *
-     * @param timeoutMillis
-     * 		the maximum number of milliseconds to wait for the random number generation to complete
-     * @param entropySource
-     * 		supplies the instance of {@link SecureRandom} to use for the check
-     * @return the entropy check report
-     * @throws InterruptedException
-     * 		if this thread is interrupted while waiting for the random number generation to complete
-     */
-    public static Report execute(final long timeoutMillis, final EntropySource entropySource)
-            throws InterruptedException {
-
-        final Random random;
-        try {
-            random = entropySource.randomSupplier().get();
-        } catch (NoSuchAlgorithmException | NoSuchProviderException e) {
-            return Report.failure(entropySource.description(), e);
-        }
-
-        // Generate only a singe random number to limit the entropy used
-        // If the OS does not have an entropy generator, the call to random may hang
-        final Supplier<Long> randomRequester = random::nextLong;
-
-        final OSHealthCheckUtils.SupplierResult<Long> result = timeSupplier(randomRequester, timeoutMillis);
-
-        if (result == null) {
-            return Report.failure(entropySource.description());
-        } else {
-            final long elapsedNanos = result.duration().toNanos();
-            final Long randomLong = result.result();
-            return Report.success(entropySource.description(), elapsedNanos, randomLong);
-        }
+    public static Report execute(final long timeoutMillis, final EntropySource entropySource) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,37 +57,24 @@ public final class OSEntropyCheck {
      * @param exception
      * 		if the check failed due to an exception, the exception thrown, or {@code null} if no exception occurred
      */
-    public record Report(
-            boolean success, String entropySource, Long elapsedNanos, Long randomLong, Exception exception) {
+    public record Report(boolean success, String entropySource, Long elapsedNanos, Long randomLong, Exception exception) {
 
         private static final String NAME = "Entropy Check";
 
-        /**
-         * The check failed due to timeout
-         */
         public static Report failure(final String entropySource) {
-            return Report.failure(entropySource, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * The check failed due to an exception
-         */
         public static Report failure(final String entropySource, final Exception e) {
-            return new Report(false, entropySource, null, null, e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * The check passed
-         */
         public static Report success(final String entropySource, final long elapsedNanos, final Long randomLong) {
-            return new Report(true, entropySource, elapsedNanos, randomLong, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the name of the check this report applies to
-         */
         public static String name() {
-            return NAME;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

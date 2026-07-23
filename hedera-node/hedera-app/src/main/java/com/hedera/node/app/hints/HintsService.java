@@ -3,7 +3,6 @@ package com.hedera.node.app.hints;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toMap;
-
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.hints.NodePartyId;
 import com.hedera.hapi.node.state.roster.Roster;
@@ -56,6 +55,7 @@ import java.util.concurrent.CompletableFuture;
  * work.
  */
 public interface HintsService extends Service {
+
     String NAME = "HintsService";
 
     /**
@@ -64,8 +64,8 @@ public interface HintsService extends Service {
      * @param signing the in-progress signing attempt
      * @param submissionFuture a future that completes when this node has submitted its partial signature
      */
-    record SigningResult(
-            @NonNull BlockHashSigning signing, @NonNull CompletableFuture<Void> submissionFuture) {
+    record SigningResult(@NonNull BlockHashSigning signing, @NonNull CompletableFuture<Void> submissionFuture) {
+
         public SigningResult {
             requireNonNull(signing);
             requireNonNull(submissionFuture);
@@ -126,12 +126,7 @@ public interface HintsService extends Service {
      * @param adoptedRosterHash the adopted roster hash
      * @param forceHandoff whether to force the handoff when the adopted roster hash doesn't match the next construction
      */
-    void handoff(
-            @NonNull WritableHintsStore hintsStore,
-            @NonNull Roster previousRoster,
-            @NonNull Roster adoptedRoster,
-            @NonNull Bytes adoptedRosterHash,
-            boolean forceHandoff);
+    void handoff(@NonNull WritableHintsStore hintsStore, @NonNull Roster previousRoster, @NonNull Roster adoptedRoster, @NonNull Bytes adoptedRosterHash, boolean forceHandoff);
 
     /**
      * Takes any actions needed to advance the state of the {@link HintsService} toward
@@ -159,12 +154,7 @@ public interface HintsService extends Service {
      * @param tssConfig             the TSS configuration
      * @param isActive              if the platform is active
      */
-    void reconcile(
-            @NonNull ActiveRosters activeRosters,
-            @NonNull WritableHintsStore hintsStore,
-            @NonNull Instant now,
-            @NonNull TssConfig tssConfig,
-            boolean isActive);
+    void reconcile(@NonNull ActiveRosters activeRosters, @NonNull WritableHintsStore hintsStore, @NonNull Instant now, @NonNull TssConfig tssConfig, boolean isActive);
 
     /**
      * Executes the work needed to set the CRS for the network and start the preprocessing vote.
@@ -174,11 +164,7 @@ public interface HintsService extends Service {
      * @param isActive if the platform is active
      * @param networkInfo the network information
      */
-    void executeCrsWork(
-            @NonNull WritableHintsStore hintsStore,
-            @NonNull Instant now,
-            boolean isActive,
-            @NonNull NetworkInfo networkInfo);
+    void executeCrsWork(@NonNull WritableHintsStore hintsStore, @NonNull Instant now, boolean isActive, @NonNull NetworkInfo networkInfo);
 
     /**
      * Stops the hinTS service, causing it to abandon any in-progress work.
@@ -192,52 +178,28 @@ public interface HintsService extends Service {
 
     @Override
     default int migrationOrder() {
-        return MIGRATION_ORDER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    default @NonNull String getServiceName() {
-        return NAME;
+    @NonNull
+    default String getServiceName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void registerSchemas(@NonNull SchemaRegistry registry);
 
-    /**
-     * Returns the party size for the given roster.
-     * @param roster the roster
-     */
     static int partySizeForRoster(@NonNull final Roster roster) {
-        requireNonNull(roster);
-        return partySizeForRosterNodeCount(roster.rosterEntries().size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the smallest power of 2 {@code M = 2^k} such that {@code numSigners + 1 < M}. Equivalently,
-     * if {@code 2^(k-1) <= numSigners + 1 < 2^k}, then the returned party size is {@code 2^k}.
-     *
-     * @param numSigners the number of signers (roster node count)
-     * @return the party size
-     */
     static int partySizeForRosterNodeCount(final int numSigners) {
-        // We want the smallest power of two > (numSigners + 1)
-        final var candidate = numSigners + 2;
-        if ((candidate & (candidate - 1)) == 0) {
-            return candidate;
-        }
-        return Integer.highestOneBit(candidate) << 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the node weights in use for the given hinTS construction, if it is non-null with a complete scheme.
-     * @param construction the construction
-     * @return the node weights
-     */
-    static @Nullable SortedMap<Long, Long> maybeWeightsFrom(@Nullable final HintsConstruction construction) {
-        if (construction == null || !construction.hasHintsScheme()) {
-            return null;
-        }
-        return construction.hintsSchemeOrThrow().nodePartyIds().stream()
-                .collect(toMap(NodePartyId::nodeId, NodePartyId::partyWeight, (a, b) -> a, TreeMap::new));
+    @Nullable
+    static SortedMap<Long, Long> maybeWeightsFrom(@Nullable final HintsConstruction construction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

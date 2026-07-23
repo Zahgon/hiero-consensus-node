@@ -2,7 +2,6 @@
 package com.hedera.node.app.store;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hints.HintsService;
 import com.hedera.node.app.hints.ReadableHintsStore;
 import com.hedera.node.app.hints.impl.ReadableHintsStoreImpl;
@@ -81,6 +80,7 @@ import org.hiero.consensus.roster.ReadableRosterStoreImpl;
  * dynamic approach.
  */
 public class ReadableStoreFactoryImpl implements ReadableStoreFactory {
+
     // This is the hard-coded part that needs to be replaced by a dynamic approach later,
     // e.g. services have to register their stores
     private static final Map<Class<?>, StoreEntry> STORE_FACTORY = createFactoryMap();
@@ -91,77 +91,39 @@ public class ReadableStoreFactoryImpl implements ReadableStoreFactory {
         newMap.put(ReadableAccountStore.class, new StoreEntry(TokenService.NAME, ReadableAccountStoreImpl::new));
         newMap.put(ReadableAirdropStore.class, new StoreEntry(TokenService.NAME, ReadableAirdropStoreImpl::new));
         newMap.put(ReadableNftStore.class, new StoreEntry(TokenService.NAME, ReadableNftStoreImpl::new));
-        newMap.put(
-                ReadableStakingInfoStore.class, new StoreEntry(TokenService.NAME, ReadableStakingInfoStoreImpl::new));
+        newMap.put(ReadableStakingInfoStore.class, new StoreEntry(TokenService.NAME, ReadableStakingInfoStoreImpl::new));
         newMap.put(ReadableTokenStore.class, new StoreEntry(TokenService.NAME, ReadableTokenStoreImpl::new));
-        newMap.put(
-                ReadableTokenRelationStore.class,
-                new StoreEntry(TokenService.NAME, ReadableTokenRelationStoreImpl::new));
-        newMap.put(
-                ReadableNetworkStakingRewardsStore.class,
-                new StoreEntry(
-                        TokenService.NAME,
-                        (states, entityCounters) -> new ReadableNetworkStakingRewardsStoreImpl(states)));
-        newMap.put(
-                ReadableNodePaymentsStore.class,
-                new StoreEntry(
-                        TokenService.NAME, (states, entityCounters) -> new ReadableNodePaymentsStoreImpl(states)));
-        newMap.put(
-                ReadableNodeRewardsStore.class,
-                new StoreEntry(
-                        TokenService.NAME, (states, entityCounters) -> new ReadableNodeRewardsStoreImpl(states)));
+        newMap.put(ReadableTokenRelationStore.class, new StoreEntry(TokenService.NAME, ReadableTokenRelationStoreImpl::new));
+        newMap.put(ReadableNetworkStakingRewardsStore.class, new StoreEntry(TokenService.NAME, (states, entityCounters) -> new ReadableNetworkStakingRewardsStoreImpl(states)));
+        newMap.put(ReadableNodePaymentsStore.class, new StoreEntry(TokenService.NAME, (states, entityCounters) -> new ReadableNodePaymentsStoreImpl(states)));
+        newMap.put(ReadableNodeRewardsStore.class, new StoreEntry(TokenService.NAME, (states, entityCounters) -> new ReadableNodeRewardsStoreImpl(states)));
         // Topics
         newMap.put(ReadableTopicStore.class, new StoreEntry(ConsensusService.NAME, ReadableTopicStoreImpl::new));
         // Schedules
         newMap.put(ReadableScheduleStore.class, new StoreEntry(ScheduleService.NAME, ReadableScheduleStoreImpl::new));
         // Files
         newMap.put(ReadableFileStore.class, new StoreEntry(FileService.NAME, ReadableFileStoreImpl::new));
-        newMap.put(
-                ReadableUpgradeFileStore.class,
-                new StoreEntry(FileService.NAME, (states, entityCounters) -> new ReadableUpgradeFileStoreImpl(states)));
+        newMap.put(ReadableUpgradeFileStore.class, new StoreEntry(FileService.NAME, (states, entityCounters) -> new ReadableUpgradeFileStoreImpl(states)));
         // Network Admin
-        newMap.put(
-                ReadableFreezeStore.class,
-                new StoreEntry(FreezeService.NAME, (states, entityCounters) -> new ReadableFreezeStoreImpl(states)));
+        newMap.put(ReadableFreezeStore.class, new StoreEntry(FreezeService.NAME, (states, entityCounters) -> new ReadableFreezeStoreImpl(states)));
         // Contracts
         newMap.put(ContractStateStore.class, new StoreEntry(ContractService.NAME, ReadableContractStateStore::new));
-        newMap.put(
-                ReadableEvmHookStore.class,
-                new StoreEntry(ContractService.NAME, (states, entityCounters) -> new ReadableEvmHookStoreImpl(states)));
+        newMap.put(ReadableEvmHookStore.class, new StoreEntry(ContractService.NAME, (states, entityCounters) -> new ReadableEvmHookStoreImpl(states)));
         // Block Records
-        newMap.put(
-                ReadableBlockRecordStore.class,
-                new StoreEntry(
-                        BlockRecordService.NAME, (states, entityCounters) -> new ReadableBlockRecordStore(states)));
+        newMap.put(ReadableBlockRecordStore.class, new StoreEntry(BlockRecordService.NAME, (states, entityCounters) -> new ReadableBlockRecordStore(states)));
         // Address book
         newMap.put(ReadableNodeStore.class, new StoreEntry(AddressBookService.NAME, ReadableNodeStoreImpl::new));
-        newMap.put(
-                ReadableRegisteredNodeStore.class,
-                new StoreEntry(AddressBookService.NAME, ReadableRegisteredNodeStoreImpl::new));
-        newMap.put(
-                ReadableAccountNodeRelStore.class,
-                new StoreEntry(
-                        AddressBookService.NAME,
-                        (states, entityCounters) -> new ReadableAccountNodeRelStoreImpl(states)));
+        newMap.put(ReadableRegisteredNodeStore.class, new StoreEntry(AddressBookService.NAME, ReadableRegisteredNodeStoreImpl::new));
+        newMap.put(ReadableAccountNodeRelStore.class, new StoreEntry(AddressBookService.NAME, (states, entityCounters) -> new ReadableAccountNodeRelStoreImpl(states)));
         // Platform
-        newMap.put(
-                ReadablePlatformStateStore.class,
-                new StoreEntry(
-                        PlatformStateService.NAME, (states, entityCounters) -> new ReadablePlatformStateStore(states)));
-        newMap.put(
-                ReadableRosterStore.class,
-                new StoreEntry(RosterService.NAME, (states, entityCounters) -> new ReadableRosterStoreImpl(states)));
+        newMap.put(ReadablePlatformStateStore.class, new StoreEntry(PlatformStateService.NAME, (states, entityCounters) -> new ReadablePlatformStateStore(states)));
+        newMap.put(ReadableRosterStore.class, new StoreEntry(RosterService.NAME, (states, entityCounters) -> new ReadableRosterStoreImpl(states)));
         // Entity ids
-        newMap.put(
-                ReadableEntityIdStore.class,
-                new StoreEntry(
-                        EntityIdService.NAME, (states, entityCounters) -> new ReadableEntityIdStoreImpl(states)));
+        newMap.put(ReadableEntityIdStore.class, new StoreEntry(EntityIdService.NAME, (states, entityCounters) -> new ReadableEntityIdStoreImpl(states)));
         // Hints service
         newMap.put(ReadableHintsStore.class, new StoreEntry(HintsService.NAME, ReadableHintsStoreImpl::new));
         // History service
-        newMap.put(
-                ReadableHistoryStore.class,
-                new StoreEntry(HistoryService.NAME, (states, entityCounters) -> new ReadableHistoryStoreImpl(states)));
+        newMap.put(ReadableHistoryStore.class, new StoreEntry(HistoryService.NAME, (states, entityCounters) -> new ReadableHistoryStoreImpl(states)));
         return Collections.unmodifiableMap(newMap);
     }
 
@@ -176,46 +138,22 @@ public class ReadableStoreFactoryImpl implements ReadableStoreFactory {
         this.state = requireNonNull(state, "The supplied argument 'state' cannot be null!");
     }
 
-    /**
-     * Create a new store given the store's interface. This gives read-only access to the store.
-     *
-     * @param storeInterface The store interface to find and create a store for
-     * @param <C>            Interface class for a Store
-     * @return An implementation of the provided store interface
-     * @throws IllegalArgumentException if the storeInterface class provided is unknown to the app
-     * @throws NullPointerException     if {@code storeInterface} is {@code null}
-     */
     @NonNull
     @Override
     public <C> C readableStore(@NonNull final Class<C> storeInterface) throws IllegalArgumentException {
-        requireNonNull(storeInterface, "The supplied argument 'storeInterface' cannot be null!");
-        final var entry = STORE_FACTORY.get(storeInterface);
-        if (entry != null) {
-            final var readableStates = state.getReadableStates(entry.name);
-            final var readableEntityIdStore =
-                    new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME));
-            final var store = entry.createFrom(readableStates, readableEntityIdStore);
-            if (!storeInterface.isInstance(store)) {
-                throw new IllegalArgumentException("No instance " + storeInterface
-                        + " is available"); // This needs to be ensured while stores are registered
-            }
-            return storeInterface.cast(store);
-        }
-        throw new IllegalArgumentException("No store of class " + storeInterface + " is available");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record StoreEntry(
-            @NonNull String name, @Nullable BiFunction<ReadableStates, ReadableEntityIdStore, ?> fromStates) {
+    private record StoreEntry(@NonNull String name, @Nullable BiFunction<ReadableStates, ReadableEntityIdStore, ?> fromStates) {
+
         private StoreEntry {
             requireNonNull(name);
             requireNonNull(fromStates);
         }
 
         @SuppressWarnings("unchecked")
-        public <T> T createFrom(
-                @NonNull final ReadableStates readableStates, @NonNull final ReadableEntityIdStore entityIdStore) {
-            requireNonNull(readableStates);
-            return (T) fromStates.apply(readableStates, entityIdStore);
+        public <T> T createFrom(@NonNull final ReadableStates readableStates, @NonNull final ReadableEntityIdStore entityIdStore) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

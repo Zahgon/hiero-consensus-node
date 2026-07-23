@@ -55,55 +55,28 @@ public class NotificationResult<N extends Notification> {
         if (notification == null) {
             throw new IllegalArgumentException("notification");
         }
-
         this.notification = notification;
         this.totalListeners = totalListeners;
         this.exceptions = (exceptions != null) ? exceptions : new ArrayList<>();
     }
 
-    /**
-     * Getter that returns the original notification that was sent to each listener.
-     *
-     * @return the original notification that was sent to each listener
-     */
     public N getNotification() {
-        return notification;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter that returns the total number of registered listeners at the time of dispatch.
-     *
-     * @return the total number of registered listeners
-     */
     public int getTotalListeners() {
-        return totalListeners;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter that returns a list of {@link Throwable} instances that were thrown during listener invocation.
-     *
-     * @return the list of exceptions, if any, thrown during listener invocation
-     */
     public List<Throwable> getExceptions() {
-        return exceptions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter that returns the total number of failed listener invocations.
-     *
-     * @return the total number of failed listener invocations
-     */
     public int getFailureCount() {
-        return exceptions.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an {@link Exception} to the internal {@link List} of exceptions.
-     *
-     * @param ex
-     * 		the exception to be added
-     */
     public void addException(final Throwable ex) {
-        exceptions.add(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

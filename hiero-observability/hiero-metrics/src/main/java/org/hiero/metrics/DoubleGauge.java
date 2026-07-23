@@ -22,55 +22,34 @@ public final class DoubleGauge extends SettableMetric<DoubleSupplier, DoubleGaug
         super(builder);
     }
 
-    /**
-     * Create a metric key for a {@link DoubleGauge} with the given name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the metric key
-     */
     @NonNull
     public static MetricKey<DoubleGauge> key(@NonNull String name) {
-        return MetricKey.of(name, DoubleGauge.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link DoubleGauge} with the given metric key.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull MetricKey<DoubleGauge> key) {
-        return new Builder(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link DoubleGauge} with the given metric name.<br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the metric name
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull String name) {
-        return builder(key(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Measurement createMeasurement(@NonNull DoubleSupplier initializer) {
-        return new Measurement(initializer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected MeasurementSnapshot createMeasurementSnapshot(
-            @NonNull Measurement measurement, @NonNull LabelValues labelValues) {
-        return new DoubleMeasurementSnapshot(labelValues, measurement::get);
+    protected MeasurementSnapshot createMeasurementSnapshot(@NonNull Measurement measurement, @NonNull LabelValues labelValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(Measurement measurement) {
-        measurement.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,26 +63,15 @@ public final class DoubleGauge extends SettableMetric<DoubleSupplier, DoubleGaug
             super(MetricType.GAUGE, key, MetricUtils.DOUBLE_ZERO_INIT);
         }
 
-        /**
-         * Set the initial value for the gauge and any measurement within this metric.
-         *
-         * @param defaultInitValue the initial value for any measurement within this metric
-         * @return this builder
-         */
         @NonNull
         public Builder setDefaultInitValue(double defaultInitValue) {
-            return setDefaultInitializer(MetricUtils.asSupplier(defaultInitValue));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link DoubleGauge} metric.
-         *
-         * @return the built metric
-         */
         @NonNull
         @Override
         protected DoubleGauge buildMetric() {
-            return new DoubleGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -114,6 +82,7 @@ public final class DoubleGauge extends SettableMetric<DoubleSupplier, DoubleGaug
     public static final class Measurement {
 
         private final DoubleSupplier initializer;
+
         private final AtomicLong container;
 
         private Measurement(@NonNull DoubleSupplier initializer) {
@@ -122,24 +91,16 @@ public final class DoubleGauge extends SettableMetric<DoubleSupplier, DoubleGaug
             reset();
         }
 
-        /**
-         * Set the value of this measurement.
-         *
-         * @param value the value to set
-         */
         public void set(double value) {
-            container.set(Double.doubleToRawLongBits(value));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the latest set value
-         */
         public double get() {
-            return Double.longBitsToDouble(container.get());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void reset() {
-            set(initializer.getAsDouble());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

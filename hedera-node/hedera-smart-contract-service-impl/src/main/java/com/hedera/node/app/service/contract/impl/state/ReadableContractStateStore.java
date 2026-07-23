@@ -5,7 +5,6 @@ import static com.hedera.node.app.hapi.utils.EntityType.CONTRACT_BYTECODE;
 import static com.hedera.node.app.hapi.utils.EntityType.CONTRACT_STORAGE;
 import static com.hedera.node.app.hapi.utils.EntityType.EVM_HOOK_STORAGE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.state.contract.Bytecode;
 import com.hedera.hapi.node.state.contract.SlotKey;
@@ -26,11 +25,12 @@ import java.util.Set;
 public class ReadableContractStateStore implements ContractStateStore {
 
     private final ReadableKVState<SlotKey, SlotValue> storage;
+
     private final ReadableKVState<ContractID, Bytecode> bytecode;
+
     private final ReadableEntityCounters entityCounters;
 
-    public ReadableContractStateStore(
-            @NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
+    public ReadableContractStateStore(@NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
         requireNonNull(states);
         this.entityCounters = requireNonNull(entityCounters);
         this.storage = states.get(V0490ContractSchema.STORAGE_STATE_ID);
@@ -39,85 +39,53 @@ public class ReadableContractStateStore implements ContractStateStore {
 
     @Override
     public Bytecode getBytecode(@NonNull ContractID contractId) {
-        return bytecode.get(contractId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to put bytecode.
-     *
-     * @param contractId the contract id to put the {@link Bytecode} for
-     * @param code the {@link Bytecode} to put
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void putBytecode(@NonNull final ContractID contractId, @NonNull final Bytecode code) {
-        throw new UnsupportedOperationException("Cannot put bytecode in a read-only store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to remove slots.
-     *
-     * @param key the {@link SlotKey} to remove
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void removeSlot(@NonNull final SlotKey key) {
-        throw new UnsupportedOperationException("Cannot remove slots from a read-only store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void adjustSlotCount(final long delta) {
-        throw new UnsupportedOperationException("Cannot adjust slot count in a read-only store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to put slots.
-     *
-     * @param key the {@link SlotKey} to put the {@link SlotValue} for
-     * @param value the {@link SlotValue} to put
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void putSlot(@NonNull final SlotKey key, @NonNull final SlotValue value) {
-        throw new UnsupportedOperationException("Cannot put slots in a read-only store");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns an empty set of modified slot keys.
-     *
-     * @return an empty set of modified slot keys
-     */
     @Override
     public Set<SlotKey> getModifiedSlotKeys() {
-        return Collections.emptySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable SlotValue getSlotValue(@NonNull final SlotKey key) {
-        return storage.get(key);
+    @Nullable
+    public SlotValue getSlotValue(@NonNull final SlotKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable SlotValue getOriginalSlotValue(@NonNull SlotKey key) {
-        return storage.get(key);
+    @Nullable
+    public SlotValue getOriginalSlotValue(@NonNull SlotKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getNumSlots() {
-        return entityCounters.getCounterFor(CONTRACT_STORAGE) + entityCounters.getCounterFor(EVM_HOOK_STORAGE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNumBytecodes() {
-        return entityCounters.getCounterFor(CONTRACT_BYTECODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

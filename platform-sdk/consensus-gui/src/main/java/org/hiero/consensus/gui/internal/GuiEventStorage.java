@@ -2,7 +2,6 @@
 package org.hiero.consensus.gui.internal;
 
 import static org.hiero.consensus.model.event.EventConstants.FIRST_GENERATION;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.platform.event.GossipEvent;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
@@ -33,13 +32,16 @@ public class GuiEventStorage {
 
     // A note on concurrency: although all input to this class is sequential and thread safe, access to this class
     // happens asynchronously. This requires all methods to be synchronized.
-
     private long maxGeneration = FIRST_GENERATION;
 
     private final Consensus consensus;
+
     private final ConsensusLinker linker;
+
     private final Configuration configuration;
+
     private ConsensusRound lastConsensusRound;
+
     private final GuiBranchDetector branchDetector = new GuiBranchDetector();
 
     /**
@@ -61,107 +63,42 @@ public class GuiEventStorage {
      * @param linker the linker object
      * @param configuration the configuration object
      */
-    public GuiEventStorage(
-            @NonNull final Consensus consensus,
-            @NonNull final ConsensusLinker linker,
-            @NonNull final Configuration configuration) {
+    public GuiEventStorage(@NonNull final Consensus consensus, @NonNull final ConsensusLinker linker, @NonNull final Configuration configuration) {
         this.consensus = consensus;
         this.linker = linker;
         this.configuration = configuration;
-        maxGeneration = linker.getNonAncientEvents().stream()
-                .mapToLong(EventImpl::getNGen)
-                .max()
-                .orElse(FIRST_GENERATION);
+        maxGeneration = linker.getNonAncientEvents().stream().mapToLong(EventImpl::getNGen).max().orElse(FIRST_GENERATION);
     }
 
-    /**
-     * Get the consensus object. This is a local copy, not one used by an active platform.
-     */
     @NonNull
     public Consensus getConsensus() {
-        return consensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handle a preconsensus event. Called after events are released from the orphan buffer.
-     *
-     * @param event the event to handle
-     */
     public synchronized void handlePreconsensusEvent(@NonNull final PlatformEvent event) {
-        maxGeneration = Math.max(maxGeneration, event.getNGen());
-
-        // Detect branches before linking
-        final NodeId creator = event.getCreatorId();
-        branchDetector.detectBranches(creator, event);
-
-        // since the gui will modify the event, we need to copy it
-        final EventImpl eventImpl = linker.linkEvent(event.copyGossipedData());
-        if (eventImpl == null) {
-            return;
-        }
-        eventImpl.getBaseEvent().setNGen(event.getNGen());
-        eventImpl.getBaseEvent().setSequenceNumber(event.getSequenceNumber());
-
-        final List<ConsensusRound> rounds = consensus.addEvent(eventImpl);
-
-        if (rounds.isEmpty()) {
-            return;
-        }
-        lastConsensusRound = rounds.getLast();
-
-        final EventWindow currentEventWindow = rounds.getLast().getEventWindow();
-        branchDetector.setEventWindow(currentEventWindow);
-        linker.setEventWindow(currentEventWindow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handle a consensus snapshot override (i.e. what happens when we start from a node state at restart/reconnect
-     * boundaries).
-     *
-     * @param snapshot the snapshot to handle
-     */
     public synchronized void handleSnapshotOverride(@NonNull final ConsensusSnapshot snapshot) {
-        consensus.loadSnapshot(snapshot);
-        linker.clear();
-        final EventWindow currentEventWindow = EventWindowUtils.createEventWindow(
-                snapshot, configuration.getConfigData(ConsensusConfig.class).roundsNonAncient());
-        linker.setEventWindow(currentEventWindow);
-        lastConsensusRound = null;
-        branchDetector.clear();
-        branchDetector.setEventWindow(currentEventWindow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the maximum generation of any event in the hashgraph.
-     *
-     * @return the maximum generation of any event in the hashgraph
-     */
     public synchronized long getMaxGeneration() {
-        return maxGeneration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a list of all non-ancient events in the hashgraph.
-     */
     @NonNull
     public synchronized List<EventImpl> getNonAncientEvents() {
-        return linker.getNonAncientEvents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the last round that reached consensus
-     */
-    public synchronized @Nullable ConsensusRound getLastConsensusRound() {
-        return lastConsensusRound;
+    @Nullable
+    public synchronized ConsensusRound getLastConsensusRound() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get map with a link between a branched event and its metadata
-     *
-     * @return the map
-     */
     @NonNull
     public Map<GossipEvent, BranchedEventMetadata> getBranchedEventsMetadata() {
-        return branchDetector.getBranchedEvents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

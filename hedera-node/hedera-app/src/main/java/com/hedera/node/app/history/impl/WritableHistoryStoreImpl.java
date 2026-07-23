@@ -15,7 +15,6 @@ import static com.hedera.node.app.service.roster.impl.ActiveRosters.Phase.BOOTST
 import static com.hedera.node.app.service.roster.impl.ActiveRosters.Phase.HANDOFF;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.roster.RosterUtils.isWeightRotation;
-
 import com.hedera.hapi.node.state.history.ConstructionNodeId;
 import com.hedera.hapi.node.state.history.HistoryProof;
 import com.hedera.hapi.node.state.history.HistoryProofConstruction;
@@ -56,11 +55,17 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
     private static final Logger log = LogManager.getLogger(WritableHistoryStoreImpl.class);
 
     private final WritableSingletonState<ProtoBytes> ledgerId;
+
     private final WritableSingletonState<ProtoBytes> wrapsProvingKeyHash;
+
     private final WritableSingletonState<HistoryProofConstruction> nextConstruction;
+
     private final WritableSingletonState<HistoryProofConstruction> activeConstruction;
+
     private final WritableKVState<NodeId, ProofKeySet> proofKeySets;
+
     private final WritableKVState<ConstructionNodeId, HistoryProofVote> votes;
+
     private final WritableKVState<ConstructionNodeId, WrapsMessageHistory> wrapsMessageHistories;
 
     public WritableHistoryStoreImpl(@NonNull final WritableStates states) {
@@ -75,152 +80,64 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
     }
 
     @Override
-    public @NonNull HistoryProofConstruction getOrCreateConstruction(
-            @NonNull final ActiveRosters activeRosters,
-            @NonNull final Instant now,
-            @NonNull final TssConfig tssConfig) {
-        requireNonNull(activeRosters);
-        requireNonNull(now);
-        requireNonNull(tssConfig);
-        final var phase = activeRosters.phase();
-        if (phase == HANDOFF) {
-            throw new IllegalArgumentException("Handoff phase has no construction");
-        }
-        var construction = getConstructionFor(activeRosters);
-        if (construction == null) {
-            final var gracePeriod = phase == BOOTSTRAP
-                    ? tssConfig.bootstrapProofKeyGracePeriod()
-                    : tssConfig.transitionProofKeyGracePeriod();
-            construction = updateForNewConstruction(
-                    activeRosters.sourceRosterHash(),
-                    activeRosters.targetRosterHash(),
-                    activeRosters::findRelatedRoster,
-                    now,
-                    gracePeriod);
-        }
-        return construction;
+    @NonNull
+    public HistoryProofConstruction getOrCreateConstruction(@NonNull final ActiveRosters activeRosters, @NonNull final Instant now, @NonNull final TssConfig tssConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean setProofKey(final long nodeId, @NonNull final Bytes proofKey, @NonNull final Instant now) {
-        requireNonNull(proofKey);
-        requireNonNull(now);
-        final var id = new NodeId(nodeId);
-        var keySet = proofKeySets.get(id);
-        boolean inUse = false;
-        if (keySet == null) {
-            inUse = true;
-            keySet = ProofKeySet.newBuilder()
-                    .key(proofKey)
-                    .adoptionTime(asTimestamp(now))
-                    .build();
-        } else {
-            keySet = keySet.copyBuilder().nextKey(proofKey).build();
-        }
-        proofKeySets.put(id, keySet);
-        return inUse;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HistoryProofConstruction setAssemblyTime(final long constructionId, @NonNull final Instant now) {
-        requireNonNull(now);
-        return updateOrThrow(constructionId, (c, b) -> b.assemblyStartTime(asTimestamp(now)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addProofVote(final long nodeId, final long constructionId, @NonNull final HistoryProofVote vote) {
-        requireNonNull(vote);
-        votes.put(new ConstructionNodeId(constructionId, nodeId), vote);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addWrapsMessage(final long constructionId, @NonNull final WrapsMessagePublication publication) {
-        requireNonNull(publication);
-        final var key = new ConstructionNodeId(constructionId, publication.nodeId());
-        final var history = wrapsMessageHistories.get(key);
-        if (history == null) {
-            wrapsMessageHistories.put(key, new WrapsMessageHistory(List.of(publication.asWrapsMessageDetails())));
-        } else {
-            wrapsMessageHistories.put(
-                    key,
-                    new WrapsMessageHistory(
-                            Stream.concat(history.messages().stream(), Stream.of(publication.asWrapsMessageDetails()))
-                                    .toList()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void updateWrapsSigningState(
-            final long constructionId, @NonNull final Consumer<WrapsSigningState.Builder> spec) {
-        requireNonNull(spec);
-        updateOrThrow(constructionId, (c, b) -> {
-            final var sb = c.wrapsSigningStateOrElse(WrapsSigningState.DEFAULT).copyBuilder();
-            spec.accept(sb);
-            return b.wrapsSigningState(sb.build());
-        });
+    public void updateWrapsSigningState(final long constructionId, @NonNull final Consumer<WrapsSigningState.Builder> spec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HistoryProofConstruction completeProof(final long constructionId, @NonNull final HistoryProof proof) {
-        requireNonNull(proof);
-        return updateOrThrow(constructionId, (c, b) -> b.targetProof(proof));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HistoryProofConstruction failForReason(final long constructionId, @NonNull final String reason) {
-        requireNonNull(reason);
-        return updateOrThrow(constructionId, (c, b) -> b.failureReason(reason));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public HistoryProofConstruction restartWrapsSigning(
-            final long constructionId, @NonNull final Set<Long> sourceNodeIds) {
-        requireNonNull(sourceNodeIds);
-        sourceNodeIds.forEach(nodeId -> wrapsMessageHistories.remove(new ConstructionNodeId(constructionId, nodeId)));
-        return updateOrThrow(constructionId, (c, b) -> b.wrapsSigningState(
-                        WrapsSigningState.newBuilder().phase(R1).build())
-                .wrapsRetryCount(c.wrapsRetryCount() + 1));
+    public HistoryProofConstruction restartWrapsSigning(final long constructionId, @NonNull final Set<Long> sourceNodeIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLedgerId(@NonNull final Bytes bytes) {
-        requireNonNull(bytes);
-        ledgerId.put(new ProtoBytes(bytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setWrapsProvingKeyHash(@NonNull final Bytes hash) {
-        requireNonNull(hash);
-        wrapsProvingKeyHash.put(new ProtoBytes(hash));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean handoff(
-            @NonNull final Roster fromRoster, @Nullable final Roster toRoster, @Nullable final Bytes toRosterHash) {
-        if (toRosterHash == null
-                || requireNonNull(nextConstruction.get()).targetRosterHash().equals(toRosterHash)) {
-            // The next construction is becoming the active one; so purge obsolete votes now
-            final var obsoleteConstruction = requireNonNull(activeConstruction.get());
-            purgePublications(obsoleteConstruction.constructionId(), fromRoster);
-            if (toRoster != null && fromRoster != toRoster && !isWeightRotation(fromRoster, toRoster)) {
-                final var survivingNodeIds = toRoster.rosterEntries().stream()
-                        .map(RosterEntry::nodeId)
-                        .collect(Collectors.toSet());
-                fromRoster.rosterEntries().forEach(entry -> {
-                    final long nodeId = entry.nodeId();
-                    if (!survivingNodeIds.contains(nodeId)) {
-                        proofKeySets.remove(new NodeId(nodeId));
-                    }
-                });
-            }
-            final var upcomingConstruction = requireNonNull(nextConstruction.get());
-            log.info("Handing off to upcoming construction #{}", upcomingConstruction.constructionId());
-            // And finally, make the next construction the active one
-            activeConstruction.put(upcomingConstruction);
-            nextConstruction.put(HistoryProofConstruction.DEFAULT);
-            return true;
-        }
-        return false;
+    public boolean handoff(@NonNull final Roster fromRoster, @Nullable final Roster toRoster, @Nullable final Bytes toRosterHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -229,23 +146,12 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
      * @param spec the spec
      * @return the updated construction
      */
-    private HistoryProofConstruction updateOrThrow(
-            final long constructionId,
-            @NonNull
-                    final BiFunction<
-                                    HistoryProofConstruction,
-                                    HistoryProofConstruction.Builder,
-                                    HistoryProofConstruction.Builder>
-                            spec) {
+    private HistoryProofConstruction updateOrThrow(final long constructionId, @NonNull final BiFunction<HistoryProofConstruction, HistoryProofConstruction.Builder, HistoryProofConstruction.Builder> spec) {
         HistoryProofConstruction construction;
         if (requireNonNull(construction = activeConstruction.get()).constructionId() == constructionId) {
-            activeConstruction.put(
-                    construction =
-                            spec.apply(construction, construction.copyBuilder()).build());
+            activeConstruction.put(construction = spec.apply(construction, construction.copyBuilder()).build());
         } else if (requireNonNull(construction = nextConstruction.get()).constructionId() == constructionId) {
-            nextConstruction.put(
-                    construction =
-                            spec.apply(construction, construction.copyBuilder()).build());
+            nextConstruction.put(construction = spec.apply(construction, construction.copyBuilder()).build());
         } else {
             throw new IllegalArgumentException("No construction with id " + constructionId);
         }
@@ -261,18 +167,8 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
      * @param gracePeriod the grace period
      * @return the new construction
      */
-    private HistoryProofConstruction updateForNewConstruction(
-            @NonNull final Bytes sourceRosterHash,
-            @NonNull final Bytes targetRosterHash,
-            @NonNull final Function<Bytes, Roster> lookup,
-            @NonNull final Instant now,
-            @NonNull final Duration gracePeriod) {
-        var construction = HistoryProofConstruction.newBuilder()
-                .constructionId(newConstructionId())
-                .sourceRosterHash(sourceRosterHash)
-                .targetRosterHash(targetRosterHash)
-                .gracePeriodEndTime(asTimestamp(now.plus(gracePeriod)))
-                .build();
+    private HistoryProofConstruction updateForNewConstruction(@NonNull final Bytes sourceRosterHash, @NonNull final Bytes targetRosterHash, @NonNull final Function<Bytes, Roster> lookup, @NonNull final Instant now, @NonNull final Duration gracePeriod) {
+        var construction = HistoryProofConstruction.newBuilder().constructionId(newConstructionId()).sourceRosterHash(sourceRosterHash).targetRosterHash(targetRosterHash).gracePeriodEndTime(asTimestamp(now.plus(gracePeriod))).build();
         if (requireNonNull(activeConstruction.get()).equals(HistoryProofConstruction.DEFAULT)) {
             activeConstruction.put(construction);
             logNewConstruction(construction, InSlot.ACTIVE, sourceRosterHash, targetRosterHash);
@@ -293,11 +189,7 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
             final var nodeId = new NodeId(entry.nodeId());
             final var keySet = proofKeySets.get(nodeId);
             if (keySet != null && keySet.nextKey().length() > 0) {
-                final var rotatedKeySet = keySet.copyBuilder()
-                        .key(keySet.nextKey())
-                        .adoptionTime(adoptionTime)
-                        .nextKey(Bytes.EMPTY)
-                        .build();
+                final var rotatedKeySet = keySet.copyBuilder().key(keySet.nextKey()).adoptionTime(adoptionTime).nextKey(Bytes.EMPTY).build();
                 proofKeySets.put(nodeId, rotatedKeySet);
             }
         });
@@ -305,25 +197,13 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
     }
 
     private enum InSlot {
-        ACTIVE,
-        NEXT
+
+        ACTIVE, NEXT
     }
 
-    private void logNewConstruction(
-            @NonNull final HistoryProofConstruction construction,
-            @NonNull final InSlot slot,
-            @NonNull final Bytes sourceRosterHash,
-            @NonNull final Bytes targetRosterHash) {
+    private void logNewConstruction(@NonNull final HistoryProofConstruction construction, @NonNull final InSlot slot, @NonNull final Bytes sourceRosterHash, @NonNull final Bytes targetRosterHash) {
         final var ac = requireNonNull(activeConstruction.get());
-        log.info(
-                "Created {} construction #{} for rosters (source={}, target={}) {} source proof",
-                slot,
-                construction.constructionId(),
-                sourceRosterHash,
-                targetRosterHash,
-                ac.hasTargetProof()
-                        ? ("WITH" + (isWrapsExtensible(ac.targetProofOrThrow()) ? " WRAPS-extensible" : ""))
-                        : "WITHOUT");
+        log.info("Created {} construction #{} for rosters (source={}, target={}) {} source proof", slot, construction.constructionId(), sourceRosterHash, targetRosterHash, ac.hasTargetProof() ? ("WITH" + (isWrapsExtensible(ac.targetProofOrThrow()) ? " WRAPS-extensible" : "")) : "WITHOUT");
     }
 
     /**
@@ -343,9 +223,6 @@ public class WritableHistoryStoreImpl extends ReadableHistoryStoreImpl implement
      * Returns a new construction ID.
      */
     private long newConstructionId() {
-        return Math.max(
-                        requireNonNull(activeConstruction.get()).constructionId(),
-                        requireNonNull(nextConstruction.get()).constructionId())
-                + 1;
+        return Math.max(requireNonNull(activeConstruction.get()).constructionId(), requireNonNull(nextConstruction.get()).constructionId()) + 1;
     }
 }

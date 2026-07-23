@@ -16,16 +16,16 @@ import org.hyperledger.besu.evm.code.CodeFactory;
  * the ongoing transaction.
  */
 public class HookEvmFrameStateFactory implements EvmFrameStateFactory {
+
     private final HederaOperations hederaOperations;
+
     private final HederaNativeOperations hederaNativeOperations;
+
     private final CodeFactory codeFactory;
+
     private final EvmHookState hook;
 
-    public HookEvmFrameStateFactory(
-            @NonNull final HederaOperations hederaOperations,
-            @NonNull final HederaNativeOperations hederaNativeOperations,
-            @NonNull final CodeFactory codeFactory,
-            @NonNull final EvmHookState hook) {
+    public HookEvmFrameStateFactory(@NonNull final HederaOperations hederaOperations, @NonNull final HederaNativeOperations hederaNativeOperations, @NonNull final CodeFactory codeFactory, @NonNull final EvmHookState hook) {
         this.hederaOperations = Objects.requireNonNull(hederaOperations);
         this.hederaNativeOperations = Objects.requireNonNull(hederaNativeOperations);
         this.codeFactory = Objects.requireNonNull(codeFactory);
@@ -34,16 +34,11 @@ public class HookEvmFrameStateFactory implements EvmFrameStateFactory {
 
     @Override
     public EvmFrameState get() {
-        return new HookEvmFrameState(
-                hederaNativeOperations,
-                hederaOperations.getStore(),
-                hederaNativeOperations.writableEvmHookStore(),
-                codeFactory,
-                hook);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID hookRentPayerId() {
-        return hook.hookIdOrThrow().entityIdOrThrow().accountIdOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

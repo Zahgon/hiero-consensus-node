@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.node.app.service.token.impl.schemas.V0490TokenSchema.STAKING_NETWORK_REWARDS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.token.NetworkStakingRewards;
 import com.hedera.node.app.service.token.ReadableNetworkStakingRewardsStore;
 import com.swirlds.state.spi.ReadableSingletonState;
@@ -15,7 +14,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class ReadableNetworkStakingRewardsStoreImpl implements ReadableNetworkStakingRewardsStore {
 
-    /** The underlying data storage class that holds staking reward data for all nodes. */
+    /**
+     * The underlying data storage class that holds staking reward data for all nodes.
+     */
     private final ReadableSingletonState<NetworkStakingRewards> stakingRewardsState;
 
     /**
@@ -27,32 +28,28 @@ public class ReadableNetworkStakingRewardsStoreImpl implements ReadableNetworkSt
         this.stakingRewardsState = requireNonNull(states).getSingleton(STAKING_NETWORK_REWARDS_STATE_ID);
     }
 
-    /** {@inheritDoc} */
     @Override
     public boolean isStakingRewardsActivated() {
-        return requireNonNull(stakingRewardsState.get()).stakingRewardsActivated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long totalStakeRewardStart() {
-        return requireNonNull(stakingRewardsState.get()).totalStakedRewardStart();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long totalStakedStart() {
-        return requireNonNull(stakingRewardsState.get()).totalStakedStart();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long pendingRewards() {
-        return requireNonNull(stakingRewardsState.get()).pendingRewards();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NetworkStakingRewards get() {
-        return requireNonNull(stakingRewardsState.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

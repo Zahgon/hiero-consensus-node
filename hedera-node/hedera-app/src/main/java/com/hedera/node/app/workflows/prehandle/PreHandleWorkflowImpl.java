@@ -13,7 +13,6 @@ import static com.hedera.node.app.workflows.prehandle.PreHandleResult.nodeDueDil
 import static com.hedera.node.app.workflows.prehandle.PreHandleResult.preHandleFailure;
 import static com.hedera.node.app.workflows.prehandle.PreHandleResult.unknownFailure;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -59,7 +58,9 @@ import org.hiero.consensus.model.transaction.Transaction;
  */
 @Singleton
 public class PreHandleWorkflowImpl implements PreHandleWorkflow {
+
     private static final Logger logger = LogManager.getLogger(PreHandleWorkflowImpl.class);
+
     /**
      * Used to verify basic syntactic and semantic validity of a transaction.
      *
@@ -69,22 +70,27 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
      * a misbehaving node, or a malicious node, will gossip a transaction that is invalid.
      */
     private final TransactionChecker transactionChecker;
+
     /**
      * Dispatches transactions to the appropriate {@link TransactionHandler} based on the type of transaction.
      */
     private final TransactionDispatcher dispatcher;
+
     /**
      * "Expands" {@link SignaturePair}s by converting prefixes into full keys.
      */
     private final SignatureExpander signatureExpander;
+
     /**
      * Verifies signatures
      */
     private final SignatureVerifier signatureVerifier;
+
     /**
      * Provides the latest versioned configuration
      */
     private final ConfigProvider configProvider;
+
     /**
      * Used for registering notice of transactionIDs seen by this node
      */
@@ -100,13 +106,7 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
      * @throws NullPointerException if any of the parameters is {@code null}
      */
     @Inject
-    public PreHandleWorkflowImpl(
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final SignatureVerifier signatureVerifier,
-            @NonNull final SignatureExpander signatureExpander,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final DeduplicationCache deduplicationCache) {
+    public PreHandleWorkflowImpl(@NonNull final TransactionDispatcher dispatcher, @NonNull final TransactionChecker transactionChecker, @NonNull final SignatureVerifier signatureVerifier, @NonNull final SignatureExpander signatureExpander, @NonNull final ConfigProvider configProvider, @NonNull final DeduplicationCache deduplicationCache) {
         this.dispatcher = requireNonNull(dispatcher);
         this.transactionChecker = requireNonNull(transactionChecker);
         this.signatureVerifier = requireNonNull(signatureVerifier);
@@ -115,40 +115,9 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
         this.deduplicationCache = requireNonNull(deduplicationCache);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void preHandle(
-            @NonNull final ReadableStoreFactory readableStoreFactory,
-            @Nullable final NodeInfo creatorInfo,
-            @NonNull final Stream<Transaction> transactions,
-            @NonNull final ShortCircuitCallback shortCircuitCallback) {
-        requireNonNull(readableStoreFactory);
-        requireNonNull(transactions);
-        requireNonNull(shortCircuitCallback);
-
-        // We always need at least an account store to look for a payer account
-        final var accountStore = readableStoreFactory.readableStore(ReadableAccountStore.class);
-        // In parallel, we will pre-handle each transaction.
-        transactions.parallel().forEach(tx -> {
-            try {
-                final var result = preHandleAllTransactions(
-                        creatorInfo,
-                        readableStoreFactory,
-                        accountStore,
-                        tx.getApplicationTransaction(),
-                        null,
-                        shortCircuitCallback);
-                tx.setMetadata(result);
-            } catch (final Exception e) {
-                // If some random exception happened, then we should not charge the node for it. Instead,
-                // we will just record the exception and try again during handle. Then if we fail again
-                // at handle, then we will throw away the transaction (hopefully, deterministically!)
-                logger.error("Unexpected exception while running the pre-handle workflow", e);
-                tx.setMetadata(unknownFailure());
-            }
-        });
+    public void preHandle(@NonNull final ReadableStoreFactory readableStoreFactory, @Nullable final NodeInfo creatorInfo, @NonNull final Stream<Transaction> transactions, @NonNull final ShortCircuitCallback shortCircuitCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // For each transaction, we will use a background thread to parse the transaction, validate it, lookup the
@@ -156,131 +125,8 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
     // pass the keys and signatures to the platform for verification.
     @Override
     @NonNull
-    public PreHandleResult preHandleTransaction(
-            @Nullable final NodeInfo creatorInfo,
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final Bytes serializedSignedTx,
-            @Nullable PreHandleResult previousResult,
-            @NonNull final ShortCircuitCallback shortCircuitCallback,
-            @NonNull final InnerTransaction innerTransaction) {
-        // 0. Ignore the previous result if it was computed using different node configuration
-        if (!wasComputedWithCurrentNodeConfiguration(previousResult)) {
-            previousResult = null;
-        }
-
-        // 1. Parse the Transaction and check the syntax
-        final TransactionInfo txInfo;
-        try {
-            // Transaction info is a pure function of the transaction, so we can
-            // always reuse it from a prior result
-            final int maxBytes = configProvider
-                    .getConfiguration()
-                    .getConfigData(HederaConfig.class)
-                    .nodeTransactionMaxBytes();
-            if (previousResult == null) {
-                txInfo = transactionChecker.parseSignedAndCheck(serializedSignedTx, maxBytes);
-            } else {
-                txInfo = previousResult.txInfo();
-            }
-            if (txInfo == null) {
-                // In particular, a null transaction info means we already know the transaction's final failure status
-                return previousResult;
-            }
-            final var isStateSig = txInfo.functionality() == STATE_SIGNATURE_TRANSACTION;
-            if (creatorInfo == null || isStateSig) {
-                // Although some internal workflows reuse the TransactionInfo with null serialized bytes,
-                // that cannot happen when it originates from a transaction gossiped in an event
-                final var bytes = txInfo.serializedSignedTxOrThrow();
-                if (isStateSig) {
-                    shortCircuitCallback.onShortCircuit(txInfo.txBody().stateSignatureTransaction(), bytes);
-                } else {
-                    shortCircuitCallback.onShortCircuit(null, bytes);
-                }
-                return PreHandleResult.shortCircuitingTransaction(txInfo);
-            }
-
-            // The transaction account ID MUST have matched the creator!
-            if (innerTransaction == InnerTransaction.NO
-                    && !creatorInfo.accountId().equals(txInfo.txBody().nodeAccountID())) {
-                throw new DueDiligenceException(INVALID_NODE_ACCOUNT, txInfo);
-            }
-
-        } catch (DueDiligenceException e) {
-            // The node SHOULD have verified the transaction before it was submitted to the network.
-            // Since it didn't, it has failed in its due diligence and will be charged accordingly.
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    e.responseCode(),
-                    e.txInfo(),
-                    configProvider.getConfiguration().getVersion());
-        } catch (PreCheckException e) {
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    e.responseCode(),
-                    null,
-                    configProvider.getConfiguration().getVersion());
-        }
-
-        try {
-            // But we still re-check for node diligence failures
-            transactionChecker.checkParsed(txInfo);
-
-            // Check the transaction size based on enabled features and functionalities
-            transactionChecker.checkTransactionSize(txInfo);
-        } catch (PreCheckException e) {
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    e.responseCode(),
-                    txInfo,
-                    configProvider.getConfiguration().getVersion());
-        }
-
-        // No reason to do this twice, since every transaction passed to handle is first given to pre-handle
-        if (previousResult == null) {
-            // Also register this txID as having been seen (we don't actually do deduplication in the
-            // pre-handle because deduplication needs to be done deterministically, but we will keep
-            // track of the fact that we have seen this transaction ID, so we can give proper results
-            // in the different receipt queries)
-            deduplicationCache.add(txInfo.transactionID());
-        }
-
-        // 2. Get Payer Account---we can never reuse a previous result here, as the payer account could have been
-        // deleted between the last time we looked it up and now
-        final var payer = txInfo.payerID();
-        final var payerAccount = accountStore.getAccountById(payer);
-        if (payerAccount == null) {
-            // If the payer account doesn't exist, then we cannot gather signatures for it, and will need to do
-            // so later during the handle phase. Technically, we could still try to gather and verify the other
-            // signatures, but that might be tricky and complicated with little gain. So just throw.
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    PAYER_ACCOUNT_NOT_FOUND,
-                    txInfo,
-                    configProvider.getConfiguration().getVersion());
-        } else if (payerAccount.deleted()) {
-            // this check is not guaranteed, it should be checked again in handle phase. If the payer account is
-            // deleted, we skip the signature verification.
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    PAYER_ACCOUNT_DELETED,
-                    txInfo,
-                    configProvider.getConfiguration().getVersion());
-        }
-
-        try {
-            transactionChecker.checkTransactionSizeLimitBasedOnPayer(txInfo, payer);
-        } catch (PreCheckException e) {
-            return nodeDueDiligenceFailure(
-                    creatorInfo.accountId(),
-                    e.responseCode(),
-                    txInfo,
-                    configProvider.getConfiguration().getVersion());
-        }
-
-        // 3. Expand and verify signatures
-        return expandAndVerifySignatures(
-                txInfo, payer, payerAccount, storeFactory, previousResult, innerTransaction, creatorInfo);
+    public PreHandleResult preHandleTransaction(@Nullable final NodeInfo creatorInfo, @NonNull final ReadableStoreFactory storeFactory, @NonNull final ReadableAccountStore accountStore, @NonNull final Bytes serializedSignedTx, @Nullable PreHandleResult previousResult, @NonNull final ShortCircuitCallback shortCircuitCallback, @NonNull final InnerTransaction innerTransaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -293,14 +139,7 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
      * @param previousResult the reusable result
      * @return the pre-handle result
      */
-    private PreHandleResult expandAndVerifySignatures(
-            final TransactionInfo txInfo,
-            final AccountID payer,
-            final Account payerAccount,
-            final ReadableStoreFactory storeFactory,
-            @Nullable final PreHandleResult previousResult,
-            @NonNull final InnerTransaction innerTransaction,
-            @NonNull final NodeInfo creatorInfo) {
+    private PreHandleResult expandAndVerifySignatures(final TransactionInfo txInfo, final AccountID payer, final Account payerAccount, final ReadableStoreFactory storeFactory, @Nullable final PreHandleResult previousResult, @NonNull final InnerTransaction innerTransaction, @NonNull final NodeInfo creatorInfo) {
         // 1a. Create the PreHandleContext. This will get reused across several calls to the transaction handlers
         final PreHandleContext context;
         final VersionedConfiguration configuration = configProvider.getConfiguration();
@@ -310,16 +149,13 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
             // implementation pair, with the implementation in `hedera-app`, then we will change the constructor,
             // so I can pass the payer account in directly, since I've already looked it up. But I don't really want
             // that as a public API in the SPI, so for now, we do a double lookup. Boo.
-            context = new PreHandleContextImpl(
-                    storeFactory, txBody, configuration, dispatcher, transactionChecker, creatorInfo);
+            context = new PreHandleContextImpl(storeFactory, txBody, configuration, dispatcher, transactionChecker, creatorInfo);
         } catch (PreCheckException preCheck) {
             // This should NEVER happen. The only way an exception is thrown from the PreHandleContext constructor
             // is if the payer account doesn't exist, but by the time we reach this line of code, we already know
             // that it does exist.
-            throw new RuntimeException(
-                    "Payer account disappeared between preHandle and preHandleContext creation!", preCheck);
+            throw new RuntimeException("Payer account disappeared between preHandle and preHandleContext creation!", preCheck);
         }
-
         // 2. Expand the Payer signature
         final Key payerKey;
         final var payerIsHollow = isHollow(payerAccount) ? PayerIsHollow.YES : PayerIsHollow.NO;
@@ -334,7 +170,6 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
             // add to the list of requiredHollowAccounts so that we can finalize the hollow accounts in handle workflow
             context.requireSignatureForHollowAccount(payerAccount);
         }
-
         // 2b. Call Pre-Transaction Handlers
         try {
             // Check batch key on non-inner transactions,
@@ -351,37 +186,17 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
             // In that case, the payer will end up paying for the transaction. So we still need to do the signature
             // verifications that we have determined so far.
             logger.debug("Transaction failed pre-check", preCheck);
-            final var results =
-                    verifySignatures(txInfo, context, VerifyOnlyPayerKey.YES, payerIsHollow, previousResult);
-            return preHandleFailure(
-                    payer, payerKey, preCheck.responseCode(), txInfo, Set.of(), Set.of(), Set.of(), results);
+            final var results = verifySignatures(txInfo, context, VerifyOnlyPayerKey.YES, payerIsHollow, previousResult);
+            return preHandleFailure(payer, payerKey, preCheck.responseCode(), txInfo, Set.of(), Set.of(), Set.of(), results);
         }
-
         // 3. Get the verification results
         final var results = verifySignatures(txInfo, context, VerifyOnlyPayerKey.NO, payerIsHollow, previousResult);
-
         // 4. Create and return TransactionMetadata
-        return new PreHandleResult(
-                payer,
-                payerKey,
-                SO_FAR_SO_GOOD,
-                OK,
-                txInfo,
-                context.requiredNonPayerKeys(),
-                context.optionalNonPayerKeys(),
-                context.requiredHollowAccounts(),
-                results,
-                isAtomicBatch(txInfo) ? new ArrayList<>() : null,
-                configuration.getVersion());
+        return new PreHandleResult(payer, payerKey, SO_FAR_SO_GOOD, OK, txInfo, context.requiredNonPayerKeys(), context.optionalNonPayerKeys(), context.requiredHollowAccounts(), results, isAtomicBatch(txInfo) ? new ArrayList<>() : null, configuration.getVersion());
     }
 
-    /**
-     * Checks if the transaction is an atomic batch transaction.
-     * @param txInfo the transaction info
-     * @return {@code true} if the transaction is an atomic batch transaction, {@code false} otherwise
-     */
     static boolean isAtomicBatch(final TransactionInfo txInfo) {
-        return txInfo.functionality().equals(HederaFunctionality.ATOMIC_BATCH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -390,8 +205,8 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
      * preliminary verification).
      */
     private enum VerifyOnlyPayerKey {
-        YES,
-        NO
+
+        YES, NO
     }
 
     /**
@@ -399,16 +214,11 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
      * the "full-prefix" signature set).
      */
     private enum PayerIsHollow {
-        YES,
-        NO
+
+        YES, NO
     }
 
-    private Map<Key, SignatureVerificationFuture> verifySignatures(
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final PreHandleContext context,
-            @NonNull final VerifyOnlyPayerKey onlyPayerKey,
-            @NonNull final PayerIsHollow payerIsHollow,
-            @Nullable final PreHandleResult previousResult) {
+    private Map<Key, SignatureVerificationFuture> verifySignatures(@NonNull final TransactionInfo txInfo, @NonNull final PreHandleContext context, @NonNull final VerifyOnlyPayerKey onlyPayerKey, @NonNull final PayerIsHollow payerIsHollow, @Nullable final PreHandleResult previousResult) {
         // Maybe we can reuse the previous result's verification results
         if (previousResult != null && previousResult.hasReusableVerificationResultsFor(context)) {
             return previousResult.verificationResults();
@@ -432,8 +242,6 @@ public class PreHandleWorkflowImpl implements PreHandleWorkflow {
 
     private boolean wasComputedWithCurrentNodeConfiguration(@Nullable PreHandleResult previousResult) {
         // Notice that preHandleTransaction() always re-checks the node account ID, as it is not part of configuration
-        return previousResult == null
-                || previousResult.configVersion()
-                        == configProvider.getConfiguration().getVersion();
+        return previousResult == null || previousResult.configVersion() == configProvider.getConfiguration().getVersion();
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.EnumSet;
@@ -15,44 +14,28 @@ import java.util.Objects;
  */
 public interface IntegerGauge extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.GAUGE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default Integer get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -99,7 +82,6 @@ public interface IntegerGauge extends Metric {
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
         public Config(@NonNull final String category, @NonNull final String name) {
-
             super(category, name, "%d");
             this.initialValue = 0;
         }
@@ -120,102 +102,52 @@ public interface IntegerGauge extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                final int initialValue) {
-
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, final int initialValue) {
             super(category, name, description, unit, format);
             this.initialValue = initialValue;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerGauge.Config withDescription(@NonNull final String description) {
-            return new IntegerGauge.Config(
-                    getCategory(), getName(), description, getUnit(), getFormat(), getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerGauge.Config withUnit(@NonNull final String unit) {
-            return new IntegerGauge.Config(
-                    getCategory(), getName(), getDescription(), unit, getFormat(), getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws NullPointerException     if {@code format} is {@code null}
-         * @throws IllegalArgumentException if {@code format} consists only of whitespaces
-         */
         @NonNull
         public IntegerGauge.Config withFormat(@NonNull final String format) {
-            return new IntegerGauge.Config(
-                    getCategory(), getName(), getDescription(), getUnit(), format, getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code initialValue}
-         *
-         * @return the {@code initialValue}
-         */
         public int getInitialValue() {
-            return initialValue;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         *
-         * @param initialValue
-         * 		the initial value
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public IntegerGauge.Config withInitialValue(final int initialValue) {
-            return new IntegerGauge.Config(
-                    getCategory(), getName(), getDescription(), getUnit(), getFormat(), initialValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<IntegerGauge> getResultClass() {
-            return IntegerGauge.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public IntegerGauge create(@NonNull final MetricsFactory factory) {
-            return factory.createIntegerGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("initialValue", initialValue)
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -10,7 +10,6 @@ import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -40,7 +39,9 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoGetAccountRecordsHandler extends PaidQueryHandler {
+
     private final RecordCache recordCache;
+
     private final CryptoFeeBuilder usageEstimator = new CryptoFeeBuilder();
 
     /**
@@ -55,75 +56,35 @@ public class CryptoGetAccountRecordsHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.cryptoGetAccountRecordsOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = CryptoGetAccountRecordsResponse.newBuilder().header(header);
-        return Response.newBuilder().cryptoGetAccountRecords(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var accountStore = context.createStore(ReadableAccountStore.class);
-        final var query = context.query();
-        final var op = query.cryptoGetAccountRecords();
-        validateTruePreCheck(op != null, INVALID_TRANSACTION_BODY);
-
-        final var account = accountStore.getAccountById(op.accountIDOrElse(AccountID.DEFAULT));
-        validateTruePreCheck(account != null, INVALID_ACCOUNT_ID);
-
-        validateFalsePreCheck(account.deleted(), ACCOUNT_DELETED);
-
-        validateFalsePreCheck(account.smartContract(), INVALID_ACCOUNT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-
-        final var op = context.query().cryptoGetAccountRecordsOrThrow();
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        final var accountId = op.accountIDOrElse(AccountID.DEFAULT);
-
-        // Initialize the response (with the given header)
-        final var response = CryptoGetAccountRecordsResponse.newBuilder().header(header);
-
-        if (header.nodeTransactionPrecheckCode() == OK) {
-            response.accountID(accountId);
-
-            if (responseType != COST_ANSWER) {
-                final var acctRecords = recordCache.getRecords(accountId);
-                response.records(acctRecords);
-            }
-        }
-
-        return Response.newBuilder().cryptoGetAccountRecords(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var accountStore = queryContext.createStore(ReadableAccountStore.class);
-        final var op = query.cryptoGetAccountRecordsOrThrow();
-        final var accountId = op.accountIDOrElse(AccountID.DEFAULT);
-        final var account = accountStore.getAccountById(accountId);
-        final var records = recordCache.getRecords(accountId);
-        return queryContext.feeCalculator().legacyCalculate(sigValueObj -> usageGivenFor(account, records));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGivenFor(final Account account, List<TransactionRecord> pbjRecords) {
         if (account == null) {
             return CONSTANT_FEE_DATA;
         }
-        final var records =
-                pbjRecords.stream().map(CommonPbjConverters::fromPbj).toList();
+        final var records = pbjRecords.stream().map(CommonPbjConverters::fromPbj).toList();
         return usageEstimator.getCryptoAccountRecordsQueryFeeMatrices(records, null);
     }
 }

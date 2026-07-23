@@ -19,13 +19,8 @@ import java.util.List;
  */
 public interface NodeInfo {
 
-    /**
-     * Convenience method to check if this node has zero weight.
-     *
-     * @return whether this node has zero weight
-     */
     default boolean zeroWeight() {
-        return weight() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -79,27 +74,12 @@ public interface NodeInfo {
      */
     boolean declineReward();
 
-    /**
-     * The gossip X.509 certificate of this node.
-     * @return the gossip X.509 certificate
-     * @throws IllegalStateException if the certificate could not be extracted
-     */
     default X509Certificate sigCert() {
-        try {
-            CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-            return (X509Certificate) certificateFactory.generateCertificate(
-                    new ByteArrayInputStream(sigCertBytes().toByteArray()));
-        } catch (CertificateException e) {
-            throw new IllegalStateException("Error extracting public key from certificate", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The gRPC certificate hash of this node, if known.
-     * @return the gRPC certificate hash, or null if not known
-     */
     @Nullable
     default Bytes grpcCertHash() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

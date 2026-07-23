@@ -19,36 +19,30 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TotalSupplyTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for totalSupply() method. */
-    public static final SystemContractMethod TOTAL_SUPPLY = SystemContractMethod.declare(
-                    "totalSupply()", ReturnTypes.INT)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.ERC20, Category.ERC721, Category.TOKEN_QUERY);
+
+    /**
+     * Selector for totalSupply() method.
+     */
+    public static final SystemContractMethod TOTAL_SUPPLY = SystemContractMethod.declare("totalSupply()", ReturnTypes.INT).withModifier(Modifier.VIEW).withCategories(Category.ERC20, Category.ERC721, Category.TOKEN_QUERY);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public TotalSupplyTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public TotalSupplyTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(TOTAL_SUPPLY);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        return attempt.isMethod(TOTAL_SUPPLY);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public TotalSupplyCall callFrom(@NonNull final HtsCallAttempt attempt) {
-        return new TotalSupplyCall(
-                attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.redirectToken());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

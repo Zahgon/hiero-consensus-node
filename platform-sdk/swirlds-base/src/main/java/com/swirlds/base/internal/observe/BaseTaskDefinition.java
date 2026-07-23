@@ -26,35 +26,13 @@ public record BaseTaskDefinition(@NonNull UUID id, @NonNull String type) {
         Objects.requireNonNull(type, "type must not be null");
     }
 
-    /**
-     * Constructs a new task for the given runnable.
-     *
-     * @param runnable the runnable
-     * @return the task definition
-     */
     @NonNull
     public static BaseTaskDefinition of(@NonNull final Runnable runnable) {
-        Objects.requireNonNull(runnable, "runnable must not be null");
-        final UUID id = UUID.randomUUID();
-        if (runnable instanceof BaseTask baseTask) {
-            return new BaseTaskDefinition(id, baseTask.getType());
-        }
-        return new BaseTaskDefinition(id, BaseTask.DEFAULT_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Constructs a new task for the given callable.
-     * @param callable the callable
-     * @return the task definition
-     * @param <V> the type of the callable
-     */
     @NonNull
     public static <V> BaseTaskDefinition of(@NonNull final Callable<V> callable) {
-        Objects.requireNonNull(callable, "callable must not be null");
-        final UUID id = UUID.randomUUID();
-        if (callable instanceof BaseTask baseTask) {
-            return new BaseTaskDefinition(id, baseTask.getType());
-        }
-        return new BaseTaskDefinition(id, BaseTask.DEFAULT_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

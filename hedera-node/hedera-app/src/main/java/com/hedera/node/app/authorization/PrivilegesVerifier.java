@@ -8,7 +8,6 @@ import static com.hedera.node.app.spi.authorization.SystemPrivilege.IMPERMISSIBL
 import static com.hedera.node.app.spi.authorization.SystemPrivilege.UNAUTHORIZED;
 import static com.hedera.node.app.spi.authorization.SystemPrivilege.UNNECESSARY;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -31,62 +30,28 @@ import javax.inject.Inject;
  * <p>The checks in this class do not require access to state, and thus can be performed at any time.
  */
 public class PrivilegesVerifier {
+
     private static final long FIRST_SYSTEM_FILE_ENTITY = 101L;
+
     private static final long FIRST_POST_SYSTEM_FILE_ENTITY = 200L;
 
     private final AccountsConfig accountsConfig;
+
     private final FilesConfig filesConfig;
+
     private final long numReservedSystemEntities;
 
     @Inject
     public PrivilegesVerifier(@NonNull final ConfigProvider configProvider) {
         requireNonNull(configProvider, "configProvider cannot be null");
-
         final var configuration = configProvider.getConfiguration();
         this.accountsConfig = configuration.getConfigData(AccountsConfig.class);
         this.filesConfig = configuration.getConfigData(FilesConfig.class);
-        this.numReservedSystemEntities =
-                configuration.getConfigData(LedgerConfig.class).numReservedSystemEntities();
+        this.numReservedSystemEntities = configuration.getConfigData(LedgerConfig.class).numReservedSystemEntities();
     }
 
-    /**
-     * Checks whether an account is exempt from paying fees.
-     *
-     * @param payerId the payer {@link AccountID} for the transaction
-     * @param functionality the {@link HederaFunctionality} of the transaction
-     * @param txBody the {@link TransactionBody} of the transaction
-     * @return {@code true} if the account is exempt from paying fees, otherwise {@code false}
-     */
-    public SystemPrivilege hasPrivileges(
-            @NonNull final AccountID payerId,
-            @NonNull final HederaFunctionality functionality,
-            @NonNull final TransactionBody txBody) {
-        return switch (functionality) {
-            // Authorization privileges for special transactions
-            case FREEZE -> checkFreeze(payerId);
-            case SYSTEM_DELETE -> checkSystemDelete(payerId, txBody.systemDeleteOrThrow());
-            case SYSTEM_UNDELETE -> checkSystemUndelete(payerId, txBody.systemUndeleteOrThrow());
-            case UNCHECKED_SUBMIT -> checkUncheckedSubmit(payerId);
-
-            // Authorization privileges for file updates and appends
-            case FILE_UPDATE ->
-                checkFileChange(
-                        payerId, txBody.fileUpdateOrThrow().fileIDOrThrow().fileNum());
-            case FILE_APPEND ->
-                checkFileChange(
-                        payerId, txBody.fileAppendOrThrow().fileIDOrThrow().fileNum());
-            // Authorization for crypto updates
-            case CRYPTO_UPDATE -> checkCryptoUpdate(payerId, txBody.cryptoUpdateAccountOrThrow());
-
-            // Authorization for deletes
-            case FILE_DELETE ->
-                checkEntityDelete(txBody.fileDeleteOrThrow().fileIDOrThrow().fileNum());
-            case CRYPTO_DELETE ->
-                checkCryptoDelete(
-                        effectiveNumber(txBody.cryptoDeleteOrThrow().deleteAccountIDOrElse(AccountID.DEFAULT)));
-            case NODE_CREATE -> checkNodeCreate(payerId);
-            default -> SystemPrivilege.UNNECESSARY;
-        };
+    public SystemPrivilege hasPrivileges(@NonNull final AccountID payerId, @NonNull final HederaFunctionality functionality, @NonNull final TransactionBody txBody) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isSuperUser(@NonNull final AccountID accountID) {
@@ -134,8 +99,7 @@ public class PrivilegesVerifier {
         return hasFreezePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
     }
 
-    private SystemPrivilege checkSystemDelete(
-            @NonNull final AccountID accountID, @NonNull final SystemDeleteTransactionBody op) {
+    private SystemPrivilege checkSystemDelete(@NonNull final AccountID accountID, @NonNull final SystemDeleteTransactionBody op) {
         final var entityNum = op.hasFileID() ? op.fileIDOrThrow().fileNum() : effectiveNumber(op.contractIDOrThrow());
         if (isSystemEntity(entityNum)) {
             return IMPERMISSIBLE;
@@ -143,8 +107,7 @@ public class PrivilegesVerifier {
         return hasSystemDeletePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
     }
 
-    private SystemPrivilege checkSystemUndelete(
-            @NonNull final AccountID accountID, @NonNull final SystemUndeleteTransactionBody op) {
+    private SystemPrivilege checkSystemUndelete(@NonNull final AccountID accountID, @NonNull final SystemUndeleteTransactionBody op) {
         final var entityNum = op.hasFileID() ? op.fileIDOrThrow().fileNum() : effectiveNumber(op.contractIDOrThrow());
         if (isSystemEntity(entityNum)) {
             return IMPERMISSIBLE;
@@ -163,28 +126,22 @@ public class PrivilegesVerifier {
         if (entityNum == filesConfig.addressBook() || entityNum == filesConfig.nodeDetails()) {
             return hasAddressBookPrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         } else if (entityNum == filesConfig.networkProperties() || entityNum == filesConfig.hapiPermissions()) {
-            return hasAddressBookPrivilege(accountID) || hasExchangeRatePrivilege(accountID)
-                    ? AUTHORIZED
-                    : UNAUTHORIZED;
+            return hasAddressBookPrivilege(accountID) || hasExchangeRatePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         } else if (entityNum == filesConfig.feeSchedules()) {
             return hasFeeSchedulePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         } else if (entityNum == filesConfig.simpleFeesSchedules()) {
             return hasFeeSchedulePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         } else if (entityNum == filesConfig.exchangeRates()) {
             return hasExchangeRatePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
-        } else if (filesConfig.softwareUpdateRange().left() <= entityNum
-                && entityNum <= filesConfig.softwareUpdateRange().right()) {
+        } else if (filesConfig.softwareUpdateRange().left() <= entityNum && entityNum <= filesConfig.softwareUpdateRange().right()) {
             return hasSoftwareUpdatePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         } else if (entityNum == filesConfig.throttleDefinitions()) {
-            return hasAddressBookPrivilege(accountID) || hasExchangeRatePrivilege(accountID)
-                    ? AUTHORIZED
-                    : UNAUTHORIZED;
+            return hasAddressBookPrivilege(accountID) || hasExchangeRatePrivilege(accountID) ? AUTHORIZED : UNAUTHORIZED;
         }
         return UNAUTHORIZED;
     }
 
-    private SystemPrivilege checkCryptoUpdate(
-            @NonNull final AccountID payerId, @NonNull final CryptoUpdateTransactionBody op) {
+    private SystemPrivilege checkCryptoUpdate(@NonNull final AccountID payerId, @NonNull final CryptoUpdateTransactionBody op) {
         // When dispatching a hollow account finalization, the target account id is set to DEFAULT
         final var targetId = op.accountIDToUpdateOrElse(AccountID.DEFAULT);
         final long targetNum = effectiveNumber(targetId);

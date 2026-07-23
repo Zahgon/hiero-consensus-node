@@ -3,7 +3,6 @@ package com.hedera.node.app.service.schedule.impl.handlers;
 
 import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbj;
 import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.KeyList;
@@ -40,6 +39,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ScheduleGetInfoHandler extends PaidQueryHandler {
+
     private final ScheduleOpsUsage legacyUsage;
 
     /**
@@ -56,78 +56,36 @@ public class ScheduleGetInfoHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        Objects.requireNonNull(query);
-        final ScheduleGetInfoQuery expectedQuery = query.scheduleGetInfo();
-        return expectedQuery != null ? expectedQuery.header() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        Objects.requireNonNull(header);
-        final var response = ScheduleGetInfoResponse.newBuilder().header(header);
-        return Response.newBuilder().scheduleGetInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext context) {
-        // Need to work out if this is correct, note we effectively (much) more than double total effort
-        // here just to calculate fees based on a single instance of that effort...
-        final Schedule found = findSchedule(context);
-        if (found != null) {
-            final ScheduleInfo.Builder builder = ScheduleInfo.newBuilder();
-            buildFromSchedule(builder, found, context.ledgerId());
-            return context.feeCalculator()
-                    .legacyCalculate(sigValueObj -> usageGiven(fromPbj(context.query()), fromPbj(builder.build())));
-        } else {
-            return context.feeCalculator().calculate();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        Objects.requireNonNull(context);
-        final ScheduleGetInfoQuery request = context.query().scheduleGetInfo();
-        if (request != null && request.hasHeader()) {
-            if (findSchedule(context) == null) {
-                throw new PreCheckException(ResponseCodeEnum.INVALID_SCHEDULE_ID);
-            }
-        } else {
-            throw new PreCheckException(ResponseCodeEnum.INVALID_TRANSACTION);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        Objects.requireNonNull(context);
-        Objects.requireNonNull(header);
-        final Builder infoBuilder = ScheduleGetInfoResponse.newBuilder();
-        infoBuilder.header(header);
-        if (shouldHandle(context, header)) {
-            final Schedule scheduleFound = findSchedule(context);
-            if (scheduleFound != null) {
-                final ScheduleInfo.Builder builder = ScheduleInfo.newBuilder();
-                buildFromSchedule(builder, scheduleFound, context.ledgerId());
-                infoBuilder.scheduleInfo(builder);
-            } else {
-                infoBuilder.header(
-                        header.copyBuilder().nodeTransactionPrecheckCode(ResponseCodeEnum.INVALID_SCHEDULE_ID));
-            }
-        }
-        return Response.newBuilder().scheduleGetInfo(infoBuilder).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean shouldHandle(final QueryContext context, final ResponseHeader header) {
         final ScheduleGetInfoQuery query = context.query().scheduleGetInfo();
-        return query != null
-                && query.header() != null
-                && query.hasScheduleID()
-                && query.header().responseType() != ResponseType.COST_ANSWER
-                && header.nodeTransactionPrecheckCode() == ResponseCodeEnum.OK;
+        return query != null && query.header() != null && query.hasScheduleID() && query.header().responseType() != ResponseType.COST_ANSWER && header.nodeTransactionPrecheckCode() == ResponseCodeEnum.OK;
     }
 
-    private void buildFromSchedule(
-            final ScheduleInfo.Builder builder, final Schedule scheduleFound, final Bytes ledgerId) {
+    private void buildFromSchedule(final ScheduleInfo.Builder builder, final Schedule scheduleFound, final Bytes ledgerId) {
         builder.adminKey(scheduleFound.adminKey());
         builder.creatorAccountID(scheduleFound.schedulerAccountId());
         builder.waitForExpiry(scheduleFound.waitForExpiry());
@@ -163,23 +121,7 @@ public class ScheduleGetInfoHandler extends PaidQueryHandler {
         return Timestamp.newBuilder().seconds(secondsSinceEpoch).nanos(0);
     }
 
-    public FeeData usageGiven(
-            final com.hederahashgraph.api.proto.java.Query query,
-            final com.hederahashgraph.api.proto.java.ScheduleInfo info) {
-        if (info != null) {
-            final var scheduleCtxBuilder = ExtantScheduleContext.newBuilder()
-                    .setScheduledTxn(info.getScheduledTransactionBody())
-                    .setMemo(info.getMemo())
-                    .setNumSigners(info.getSigners().getKeysCount())
-                    .setResolved(info.hasExecutionTime() || info.hasDeletionTime());
-            if (info.hasAdminKey()) {
-                scheduleCtxBuilder.setAdminKey(info.getAdminKey());
-            } else {
-                scheduleCtxBuilder.setNoAdminKey();
-            }
-            return legacyUsage.scheduleInfoUsage(query, scheduleCtxBuilder.build());
-        } else {
-            return CONSTANT_FEE_DATA;
-        }
+    public FeeData usageGiven(final com.hederahashgraph.api.proto.java.Query query, final com.hederahashgraph.api.proto.java.ScheduleInfo info) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

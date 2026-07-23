@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.transfer.Erc721TransferFromTranslator.ERC_721_TRANSFER_FROM;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.transfer.TransferEventLoggingUtils.logSuccessfulNftTransfer;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
@@ -34,13 +33,21 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * Implements the ERC-721 {@code transferFrom()} call of the HTS contract.
  */
 public class Erc721TransferFromCall extends AbstractCall {
+
     private final long serialNo;
+
     private final Address from;
+
     private final Address to;
+
     private final TokenID tokenId;
+
     private final VerificationStrategy verificationStrategy;
+
     private final AccountID senderId;
+
     private final AddressIdConverter addressIdConverter;
+
     private final SpecialRewardReceivers specialRewardReceivers;
 
     /**
@@ -57,17 +64,7 @@ public class Erc721TransferFromCall extends AbstractCall {
      */
     // too many parameters
     @SuppressWarnings("java:S107")
-    public Erc721TransferFromCall(
-            final long serialNo,
-            @NonNull final Address from,
-            @NonNull final Address to,
-            @NonNull final TokenID tokenId,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final AccountID senderId,
-            @NonNull final AddressIdConverter addressIdConverter,
-            @NonNull final SpecialRewardReceivers specialRewardReceivers) {
+    public Erc721TransferFromCall(final long serialNo, @NonNull final Address from, @NonNull final Address to, @NonNull final TokenID tokenId, @NonNull final VerificationStrategy verificationStrategy, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final AccountID senderId, @NonNull final AddressIdConverter addressIdConverter, @NonNull final SpecialRewardReceivers specialRewardReceivers) {
         super(gasCalculator, enhancement, false);
         this.from = requireNonNull(from);
         this.to = requireNonNull(to);
@@ -82,31 +79,7 @@ public class Erc721TransferFromCall extends AbstractCall {
     @NonNull
     @Override
     public PricedResult execute(final MessageFrame frame) {
-        // https://eips.ethereum.org/EIPS/eip-721
-        if (tokenId == null) {
-            return reversionWith(INVALID_TOKEN_ID, gasCalculator.canonicalGasRequirement(DispatchType.TRANSFER_NFT));
-        }
-        final var syntheticTransfer = syntheticTransfer(senderId);
-        final var gasRequirement = transferGasRequirement(syntheticTransfer, gasCalculator, enhancement, senderId);
-        final var recordBuilder = systemContractOperations()
-                .dispatch(syntheticTransfer, verificationStrategy, senderId, ContractCallStreamBuilder.class);
-        final var status = recordBuilder.status();
-        if (status != ResponseCodeEnum.SUCCESS) {
-            return gasOnly(revertResult(recordBuilder, gasRequirement), status, false);
-        } else {
-            final var nftTransfer = syntheticTransfer
-                    .cryptoTransferOrThrow()
-                    .tokenTransfers()
-                    .get(0)
-                    .nftTransfers()
-                    .get(0);
-            logSuccessfulNftTransfer(tokenId, nftTransfer, readableAccountStore(), frame);
-            return gasOnly(
-                    successResult(
-                            ERC_721_TRANSFER_FROM.getOutputs().encode(Tuple.EMPTY), gasRequirement, recordBuilder),
-                    status,
-                    false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody syntheticTransfer(@NonNull final AccountID spenderId) {
@@ -114,18 +87,7 @@ public class Erc721TransferFromCall extends AbstractCall {
         final var ownerId = getOwner();
         final var fromId = addressIdConverter.convert(from);
         final var receiverId = addressIdConverter.convertCredit(to);
-        return TransactionBody.newBuilder()
-                .cryptoTransfer(CryptoTransferTransactionBody.newBuilder()
-                        .tokenTransfers(TokenTransferList.newBuilder()
-                                .token(tokenId)
-                                .nftTransfers(NftTransfer.newBuilder()
-                                        .serialNumber(serialNo)
-                                        .senderAccountID(fromId)
-                                        .receiverAccountID(receiverId)
-                                        .isApproval(!spenderId.equals(ownerId))
-                                        .build())
-                                .build()))
-                .build();
+        return TransactionBody.newBuilder().cryptoTransfer(CryptoTransferTransactionBody.newBuilder().tokenTransfers(TokenTransferList.newBuilder().token(tokenId).nftTransfers(NftTransfer.newBuilder().serialNumber(serialNo).senderAccountID(fromId).receiverAccountID(receiverId).isApproval(!spenderId.equals(ownerId)).build()).build())).build();
     }
 
     @Nullable

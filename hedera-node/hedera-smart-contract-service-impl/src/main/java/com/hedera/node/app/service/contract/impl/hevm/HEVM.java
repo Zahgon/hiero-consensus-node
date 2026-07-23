@@ -10,19 +10,16 @@ import org.hyperledger.besu.evm.internal.EvmConfiguration;
 import org.hyperledger.besu.evm.operation.OperationRegistry;
 
 public class HEVM extends EVM {
+
     public PublicMessageCallProcessor _call;
+
     public PublicContractCreationProcessor _create;
 
-    public HEVM(
-            OperationRegistry operations,
-            GasCalculator gasCalculator,
-            EvmConfiguration evmConfiguration,
-            EvmSpecVersion evmSpecVersion) {
+    public HEVM(OperationRegistry operations, GasCalculator gasCalculator, EvmConfiguration evmConfiguration, EvmSpecVersion evmSpecVersion) {
         super(operations, gasCalculator, evmConfiguration, evmSpecVersion);
     }
 
     public void setProcessors(PublicMessageCallProcessor call, PublicContractCreationProcessor create) {
-        _call = call;
-        _create = create;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

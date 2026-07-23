@@ -16,6 +16,7 @@ import org.hiero.consensus.model.event.PlatformEvent;
 public class DefaultInternalEventValidator implements InternalEventValidator {
 
     private final EventFieldValidator eventFieldValidator;
+
     private final IntakeEventCounter intakeEventCounter;
 
     /**
@@ -24,24 +25,14 @@ public class DefaultInternalEventValidator implements InternalEventValidator {
      * @param eventFieldValidator validates internal event fields
      * @param intakeEventCounter  keeps track of the number of events in the intake pipeline from each peer
      */
-    public DefaultInternalEventValidator(
-            @NonNull final EventFieldValidator eventFieldValidator,
-            @NonNull final IntakeEventCounter intakeEventCounter) {
+    public DefaultInternalEventValidator(@NonNull final EventFieldValidator eventFieldValidator, @NonNull final IntakeEventCounter intakeEventCounter) {
         this.eventFieldValidator = Objects.requireNonNull(eventFieldValidator);
         this.intakeEventCounter = Objects.requireNonNull(intakeEventCounter);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public PlatformEvent validateEvent(@NonNull final PlatformEvent event) {
-        if (eventFieldValidator.isValid(event)) {
-            return event;
-        } else {
-            intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

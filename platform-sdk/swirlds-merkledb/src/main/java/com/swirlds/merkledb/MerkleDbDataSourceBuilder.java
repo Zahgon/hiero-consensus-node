@@ -3,7 +3,6 @@ package com.swirlds.merkledb;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.file.FileUtils.hardLinkTree;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.virtualmap.datasource.VirtualDataSource;
 import com.swirlds.virtualmap.datasource.VirtualDataSourceBuilder;
@@ -30,7 +29,9 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
 
     public static final String FOLDER_SUFFIX = "merkledb-";
 
-    /** Platform configuration */
+    /**
+     * Platform configuration
+     */
     private final Configuration configuration;
 
     private final FileSystemManager fileSystemManager;
@@ -42,8 +43,7 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
      * @param configuration configuration to use
      * @param fileSystemManager file system manager to use
      */
-    public MerkleDbDataSourceBuilder(
-            @NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager) {
+    public MerkleDbDataSourceBuilder(@NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager) {
         this.configuration = requireNonNull(configuration);
         this.fileSystemManager = requireNonNull(fileSystemManager);
     }
@@ -54,10 +54,7 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
      * @param initialCapacity initial capacity of the map
      * @param configuration platform configuration
      */
-    public MerkleDbDataSourceBuilder(
-            @NonNull final Configuration configuration,
-            @NonNull final FileSystemManager fileSystemManager,
-            final long initialCapacity) {
+    public MerkleDbDataSourceBuilder(@NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager, final long initialCapacity) {
         this.configuration = requireNonNull(configuration);
         this.fileSystemManager = requireNonNull(fileSystemManager);
         this.initialCapacity = initialCapacity;
@@ -71,46 +68,20 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
         return snapshotDir.resolve("data").resolve(label);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>If the source directory is provided, this builder assumes the directory is a base
-     * snapshot dir. Data source dir is either baseDir/data/label (new naming schema) or
-     * baseDir/tables/label-ID (legacy naming).
-     *
-     * <p>If the source directory is null, a new empty data source is created in a temp
-     * directory.
-     */
     @NonNull
     @Override
-    public VirtualDataSource build(
-            final String label,
-            @Nullable final Path sourceDir,
-            final boolean compactionEnabled,
-            final boolean offlineUse) {
-        if (sourceDir == null) {
-            return buildNewDataSource(label, compactionEnabled, offlineUse);
-        } else {
-            return restoreDataSource(label, sourceDir, compactionEnabled, offlineUse);
-        }
+    public VirtualDataSource build(final String label, @Nullable final Path sourceDir, final boolean compactionEnabled, final boolean offlineUse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private MerkleDbDataSource buildNewDataSource(
-            final String label, final boolean compactionEnabled, final boolean offlineUse) {
+    private MerkleDbDataSource buildNewDataSource(final String label, final boolean compactionEnabled, final boolean offlineUse) {
         if (initialCapacity <= 0) {
             throw new IllegalArgumentException("Initial map capacity not set");
         }
         try {
             final Path dataSourceDir = newDataSourceDir(label);
-            return new MerkleDbDataSource(
-                    dataSourceDir,
-                    configuration,
-                    fileSystemManager,
-                    label,
-                    initialCapacity,
-                    compactionEnabled,
-                    offlineUse);
+            return new MerkleDbDataSource(dataSourceDir, configuration, fileSystemManager, label, initialCapacity, compactionEnabled, offlineUse);
         } catch (final IOException ex) {
             throw new UncheckedIOException(ex);
         }
@@ -124,25 +95,10 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Data source snapshot is placed under "data/label" sub-folder in the provided
-     * {@code snapshotDir}.
-     */
     @NonNull
     @Override
     public Path snapshot(@Nullable Path snapshotDir, @NonNull final VirtualDataSource dataSource) {
-        if (!(dataSource instanceof MerkleDbDataSource merkleDbDataSource)) {
-            throw new IllegalArgumentException("The data source must be compatible with the MerkleDb");
-        }
-        final String label = merkleDbDataSource.getTableName();
-        if (snapshotDir == null) {
-            snapshotDir = newDataSourceDir(label);
-        }
-        final Path snapshotDataSourceDir = snapshotDataDir(snapshotDir, label);
-        snapshotDataSource(merkleDbDataSource, snapshotDataSourceDir);
-        return snapshotDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -153,21 +109,15 @@ public class MerkleDbDataSourceBuilder implements VirtualDataSourceBuilder {
      * this method throws an IO exception.
      */
     @NonNull
-    private MerkleDbDataSource restoreDataSource(
-            final String label,
-            @NonNull final Path snapshotDir,
-            final boolean compactionEnabled,
-            final boolean offlineUse) {
+    private MerkleDbDataSource restoreDataSource(final String label, @NonNull final Path snapshotDir, final boolean compactionEnabled, final boolean offlineUse) {
         try {
             final Path dataSourceDir = newDataSourceDir(label);
             final Path snapshotDataSourceDir = snapshotDataDir(snapshotDir, label);
             if (Files.isDirectory(snapshotDataSourceDir)) {
                 hardLinkTree(snapshotDataSourceDir, dataSourceDir);
-                return new MerkleDbDataSource(
-                        dataSourceDir, configuration, fileSystemManager, label, compactionEnabled, offlineUse);
+                return new MerkleDbDataSource(dataSourceDir, configuration, fileSystemManager, label, compactionEnabled, offlineUse);
             }
-            throw new IOException(
-                    "Cannot restore MerkleDb data source: label=" + label + " snapshotDir=" + snapshotDir);
+            throw new IOException("Cannot restore MerkleDb data source: label=" + label + " snapshotDir=" + snapshotDir);
         } catch (final IOException z) {
             throw new UncheckedIOException(z);
         }

@@ -14,7 +14,9 @@ import java.util.Objects;
 public final class NanoClock extends Clock {
 
     private final Clock clock;
+
     private final long initialNanos;
+
     private final Instant initialInstant;
 
     /**
@@ -36,33 +38,22 @@ public final class NanoClock extends Clock {
         this.initialNanos = getSystemNanos();
     }
 
-    /**
-     * @return the time-zone being used to interpret instants, not null
-     */
     @Override
     @NonNull
     public ZoneId getZone() {
-        return this.clock.getZone();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the current instant from this clock, not null
-     */
     @Override
     @NonNull
     public Instant instant() {
-        return this.initialInstant.plusNanos(getSystemNanos() - this.initialNanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param zone the time-zone to change to, not null
-     * @return Returns a copy of this clock with a different time-zone
-     * @throws NullPointerException if {@code zone} is {@code null}
-     */
     @Override
     @NonNull
     public Clock withZone(@NonNull final ZoneId zone) {
-        return new NanoClock(this.clock.withZone(Objects.requireNonNull(zone, "zone must not be null")));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static long getSystemNanos() {

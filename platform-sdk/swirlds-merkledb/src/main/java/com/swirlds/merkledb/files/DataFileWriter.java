@@ -5,7 +5,6 @@ import static com.swirlds.base.units.UnitConstants.KIBIBYTES_TO_BYTES;
 import static com.swirlds.merkledb.files.DataFileCommon.FIELD_DATAFILE_ITEMS;
 import static com.swirlds.merkledb.files.DataFileCommon.PAGE_SIZE;
 import static com.swirlds.merkledb.files.DataFileCommon.createDataFilePath;
-
 import com.hedera.pbj.runtime.ProtoWriterTools;
 import com.hedera.pbj.runtime.io.WritableSequentialData;
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
@@ -76,17 +75,24 @@ public final class DataFileWriter {
     // file writers will write directly into MemoryData (wrapped over mapped memory segments).
     // See https://github.com/hashgraph/pbj/issues/790 for details
     private static final ThreadLocal<MemorySegment> SEGMENT_CACHE = new ThreadLocal<>();
+
     private static final ThreadLocal<MemoryData> WRITE_CACHE = new ThreadLocal<>();
 
-    /** The path to the data file we are writing */
+    /**
+     * The path to the data file we are writing
+     */
     private final Path path;
 
     private final FileChannel fileChannel;
 
-    /** File metadata */
+    /**
+     * File metadata
+     */
     private DataFileMetadata metadata;
 
-    /** Total number of items written to this file */
+    /**
+     * Total number of items written to this file
+     */
     private final AtomicLong itemsCount = new AtomicLong(0);
 
     /**
@@ -118,13 +124,7 @@ public final class DataFileWriter {
     /**
      * Create a new data file with moving mapped byte buffer of 256Mb size.
      */
-    public DataFileWriter(
-            final String filePrefix,
-            final Path dataFileDir,
-            final int index,
-            final Instant creationTime,
-            final int compactionLevel)
-            throws IOException {
+    public DataFileWriter(final String filePrefix, final Path dataFileDir, final int index, final Instant creationTime, final int compactionLevel) throws IOException {
         this(filePrefix, dataFileDir, index, creationTime, compactionLevel, DEFAULT_BUF_SIZE, DEFAULT_MAX_FILE_SIZE);
     }
 
@@ -140,31 +140,18 @@ public final class DataFileWriter {
      * @param compactionLevel the compaction level for this file
      * @param dataBufferSize the size of the memory mapped data buffer to use for writing data items
      */
-    public DataFileWriter(
-            final String filePrefix,
-            final Path dataFileDir,
-            final int index,
-            final Instant creationTime,
-            final int compactionLevel,
-            final int dataBufferSize,
-            final long maxFileSize)
-            throws IOException {
+    public DataFileWriter(final String filePrefix, final Path dataFileDir, final int index, final Instant creationTime, final int compactionLevel, final int dataBufferSize, final long maxFileSize) throws IOException {
         this.dataBufferSize = dataBufferSize;
-
         final long maxNumWritingWindows = maxFileSize / dataBufferSize;
         if (maxNumWritingWindows > 1L << 24) {
-            throw new IllegalArgumentException("Data buffer size " + dataBufferSize + " is too small"
-                    + " or max file size " + maxFileSize + " is too large");
+            throw new IllegalArgumentException("Data buffer size " + dataBufferSize + " is too small" + " or max file size " + maxFileSize + " is too large");
         }
         this.writingWindows = new AtomicReferenceArray<>((int) maxNumWritingWindows);
-
-        path = createDataFilePath(
-                filePrefix, dataFileDir, index, creationTime, compactionLevel, DataFileCommon.FILE_EXTENSION);
+        path = createDataFilePath(filePrefix, dataFileDir, index, creationTime, compactionLevel, DataFileCommon.FILE_EXTENSION);
         Files.createFile(path);
         fileChannel = FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE);
         // Items count will be updated after the file is completely written
         metadata = new DataFileMetadata(index, creationTime, compactionLevel, 0);
-
         final int headerSize = writeHeader();
         currentWriteOffset.set(headerSize);
         getWritingWindow(0).bytesWritten(headerSize);
@@ -180,22 +167,12 @@ public final class DataFileWriter {
         return metadataSize;
     }
 
-    /**
-     * Get the path for the file being written. Useful when needing to get a reader to the file.
-     *
-     * @return file path
-     */
     public Path getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get file metadata for the written file.
-     *
-     * @return data file metadata
-     */
     public DataFileMetadata getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -263,75 +240,35 @@ public final class DataFileWriter {
         }
     }
 
-    /**
-     * Store a data item in file returning location it was stored at. The data item is written
-     * with the {@link DataFileCommon#FIELD_DATAFILE_ITEMS} tag.
-     *
-     * @param dataItem the data item to write
-     * @return the data location of written data in bytes
-     * @throws IOException if there was a problem appending data to file
-     */
     public long storeDataItem(final BufferedData dataItem) throws IOException {
-        return storeDataItem(o -> o.writeBytes(dataItem), Math.toIntExact(dataItem.remaining()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Store a data item in file returning location it was stored at. The data item is written
-     * with the {@link DataFileCommon#FIELD_DATAFILE_ITEMS} tag.
-     *
-     * @param dataItemWriter the data item to write
-     * @param dataItemSize the data item size, in bytes
-     * @return the data location of written data in bytes
-     * @throws IOException if there was a problem appending data to the file
-     */
-    public long storeDataItem(final Consumer<WritableSequentialData> dataItemWriter, final int dataItemSize)
-            throws IOException {
-        final int sizeToWrite = ProtoWriterTools.sizeOfDelimited(FIELD_DATAFILE_ITEMS, dataItemSize);
-        return store(
-                out -> ProtoWriterTools.writeDelimited(out, FIELD_DATAFILE_ITEMS, dataItemSize, dataItemWriter),
-                sizeToWrite);
+    public long storeDataItem(final Consumer<WritableSequentialData> dataItemWriter, final int dataItemSize) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Store a data item in file returning location it was stored at. The data item is written
-     * as is, assuming the provided data item buffer already has the {@link
-     * DataFileCommon#FIELD_DATAFILE_ITEMS} tag and the item length.
-     *
-     * <p>This method is very similar to {@link #storeDataItem(Consumer, int)}. They are not
-     * refactored to a single method to avoid lambda / method handle performance overhead.
-     *
-     * @param dataItemWithTag the data item to write
-     * @return the data location of written data in bytes
-     * @throws IOException if there was a problem appending data to the file
-     */
     public long storeDataItemWithTag(final BufferedData dataItemWithTag) throws IOException {
-        final int sizeToWrite = Math.toIntExact(dataItemWithTag.remaining());
-        return store(out -> out.writeBytes(dataItemWithTag), sizeToWrite);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long store(final Consumer<MemoryData> writer, final int sizeToWrite) throws IOException {
         if (closed.get()) {
             throw new IOException("Data file is already closed");
         }
-
         if (sizeToWrite > dataBufferSize) {
-            throw new IOException(
-                    ERROR_DATA_ITEM_TOO_LARGE + " dataSize=" + sizeToWrite + ", bufferSize=" + dataBufferSize);
+            throw new IOException(ERROR_DATA_ITEM_TOO_LARGE + " dataSize=" + sizeToWrite + ", bufferSize=" + dataBufferSize);
         }
-
         final long fileOffset = currentWriteOffset.getAndAdd(sizeToWrite);
         final int writingWindowIndex = Math.toIntExact(fileOffset / dataBufferSize);
         final WritingWindow writingWindow = getWritingWindow(writingWindowIndex);
-
         try {
             final MemoryData out = getTempLocalWriteBuffer(sizeToWrite);
             writer.accept(out);
             // double check that we wrote the expected number of bytes
             if (out.remaining() != 0) {
-                throw new IOException("Estimated size / written bytes mismatch: expected=" + sizeToWrite + " written="
-                        + (sizeToWrite - out.remaining()));
+                throw new IOException("Estimated size / written bytes mismatch: expected=" + sizeToWrite + " written=" + (sizeToWrite - out.remaining()));
             }
-
             // The segment contains the same data as out above
             final MemorySegment segment = SEGMENT_CACHE.get();
             final long writingOffset = fileOffset % dataBufferSize;
@@ -339,40 +276,13 @@ public final class DataFileWriter {
         } finally {
             bytesWritten(fileOffset, sizeToWrite);
         }
-
         itemsCount.incrementAndGet();
         // return the offset where we wrote the data
         return DataFileCommon.dataLocation(metadata.getIndex(), fileOffset);
     }
 
-    /**
-     * Release all the resources like mapped buffer and file channel.
-     */
     public void close() throws IOException {
-        if (!closed.compareAndSet(false, true)) {
-            return;
-        }
-
-        // total file size is where the current writing pos is
-        final long totalFileSize = currentWriteOffset.get();
-
-        // Cleanup the last writing window
-        if (totalFileSize % dataBufferSize != 0) {
-            getWritingWindow((int) ((totalFileSize - 1) / dataBufferSize)).close();
-        }
-
-        // Update metadata with the final items count and rewrite the header.
-        // The header size is identical to the original because FIELD_ITEMS_COUNT
-        // is FIXED64 (always 8 bytes regardless of value), so this cannot
-        // overwrite data items.
-        metadata = new DataFileMetadata(
-                metadata.getIndex(), metadata.getCreationDate(), metadata.getCompactionLevel(), itemsCount.get());
-        writeHeader();
-
-        // Truncate after header rewrite
-        fileChannel.truncate(totalFileSize);
-
-        fileChannel.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class WritingWindow {
@@ -394,19 +304,11 @@ public final class DataFileWriter {
         }
 
         public void bytesWritten(final int bytes) {
-            final int left = bytesLeftToWrite.addAndGet(-bytes);
-            assert left >= 0;
-            if (left == 0) {
-                close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void close() {
-            if (!closed.compareAndSet(false, true)) {
-                throw new RuntimeException("Double close");
-            }
-            assert bytesLeftToWrite.get() >= 0;
-            arena.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

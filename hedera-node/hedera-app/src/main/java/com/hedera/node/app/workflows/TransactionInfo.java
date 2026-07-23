@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SignatureMap;
@@ -33,38 +32,14 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * @param signedBytes the bytes to use for signature verification
  * @param functionality the {@link HederaFunctionality} representing the transaction.
  */
-public record TransactionInfo(
-        @NonNull SignedTransaction signedTx,
-        @NonNull TransactionBody txBody,
-        @NonNull TransactionID transactionID,
-        @NonNull AccountID payerID,
-        @NonNull SignatureMap signatureMap,
-        @NonNull Bytes signedBytes,
-        @NonNull HederaFunctionality functionality,
-        @Nullable Bytes serializedSignedTx) {
+public record TransactionInfo(@NonNull SignedTransaction signedTx, @NonNull TransactionBody txBody, @NonNull TransactionID transactionID, @NonNull AccountID payerID, @NonNull SignatureMap signatureMap, @NonNull Bytes signedBytes, @NonNull HederaFunctionality functionality, @Nullable Bytes serializedSignedTx) {
 
-    public TransactionInfo(
-            @NonNull SignedTransaction signedTx,
-            @NonNull TransactionBody txBody,
-            @NonNull SignatureMap signatureMap,
-            @NonNull Bytes signedBytes,
-            @NonNull HederaFunctionality functionality,
-            @Nullable Bytes serializedSignedTx) {
-        this(
-                signedTx,
-                txBody,
-                txBody.transactionIDOrThrow(),
-                txBody.transactionIDOrThrow().accountIDOrThrow(),
-                signatureMap,
-                signedBytes,
-                functionality,
-                serializedSignedTx);
+    public TransactionInfo(@NonNull SignedTransaction signedTx, @NonNull TransactionBody txBody, @NonNull SignatureMap signatureMap, @NonNull Bytes signedBytes, @NonNull HederaFunctionality functionality, @Nullable Bytes serializedSignedTx) {
+        this(signedTx, txBody, txBody.transactionIDOrThrow(), txBody.transactionIDOrThrow().accountIDOrThrow(), signatureMap, signedBytes, functionality, serializedSignedTx);
     }
 
-    /**
-     * Returns the serialized signed transaction, or throws a {@link NullPointerException} if it is null.
-     */
-    public @NonNull Bytes serializedSignedTxOrThrow() {
-        return requireNonNull(serializedSignedTx);
+    @NonNull
+    public Bytes serializedSignedTxOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

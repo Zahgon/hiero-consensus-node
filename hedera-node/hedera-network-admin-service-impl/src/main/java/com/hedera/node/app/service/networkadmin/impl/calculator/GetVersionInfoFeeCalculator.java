@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.networkadmin.impl.calculator;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.spi.fees.QueryFeeCalculator;
@@ -16,18 +15,14 @@ import org.hiero.hapi.support.fees.ServiceFeeDefinition;
  * Fee calculator for {@link HederaFunctionality#GET_VERSION_INFO} queries.
  */
 public class GetVersionInfoFeeCalculator implements QueryFeeCalculator {
+
     @Override
-    public void accumulateNodePayment(
-            @NonNull Query query,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule) {
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.GET_VERSION_INFO);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
+    public void accumulateNodePayment(@NonNull Query query, @NonNull SimpleFeeContext simpleFeeContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Query.QueryOneOfType getQueryType() {
-        return Query.QueryOneOfType.NETWORK_GET_VERSION_INFO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

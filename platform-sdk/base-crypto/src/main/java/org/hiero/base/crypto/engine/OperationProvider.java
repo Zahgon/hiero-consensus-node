@@ -29,39 +29,12 @@ import java.security.NoSuchAlgorithmException;
  */
 public abstract class OperationProvider<Element, OptionalData, Result, Alg, AlgType extends Enum<AlgType>> {
 
-    /**
-     * Computes the result of the cryptographic transformation using the provided item and algorithm.
-     * This method calls the {@link #loadAlgorithm(Enum)} method and then delegates to the {@link #handleItem(Object,
-     * Enum, Object, Object)} method to perform the actual cryptographic transformation.
-     *
-     * @param item
-     * 		the input to be transformed by the given algorithm
-     * @param optionalData
-     * 		Additional data to be transformed by the given algorithm.
-     * @param algorithmType
-     * 		the algorithm to be used when performing the cryptographic transformation
-     * @return the result of the cryptographic transformation
-     * @throws NoSuchAlgorithmException
-     * 		if an implementation of the required algorithm cannot be located or loaded
-     */
-    public Result compute(final Element item, final OptionalData optionalData, final AlgType algorithmType)
-            throws NoSuchAlgorithmException {
-        return handleItem(loadAlgorithm(algorithmType), algorithmType, item, optionalData);
+    public Result compute(final Element item, final OptionalData optionalData, final AlgType algorithmType) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Same as {@link OperationProvider#compute(Object, Object, Enum)}, but the optional data is set to Null.
-     *
-     * @param item
-     * 		the input to be transformed by the given algorithm
-     * @param algorithmType
-     * 		the algorithm to be used when performing the cryptographic transformation
-     * @return the result of the cryptographic transformation
-     * @throws NoSuchAlgorithmException
-     * 		if an implementation of the required algorithm cannot be located or loaded
-     */
     public Result compute(final Element item, final AlgType algorithmType) throws NoSuchAlgorithmException {
-        return compute(item, null, algorithmType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,7 +65,5 @@ public abstract class OperationProvider<Element, OptionalData, Result, Alg, AlgT
      * @throws NoSuchAlgorithmException
      * 		if an implementation of the required algorithm cannot be located or loaded
      */
-    protected abstract Result handleItem(
-            final Alg algorithm, final AlgType algorithmType, final Element item, final OptionalData optionalData)
-            throws NoSuchAlgorithmException;
+    protected abstract Result handleItem(final Alg algorithm, final AlgType algorithmType, final Element item, final OptionalData optionalData) throws NoSuchAlgorithmException;
 }

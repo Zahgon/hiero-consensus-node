@@ -2,7 +2,6 @@
 package com.hedera.node.app.services;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.state.lifecycle.SchemaRegistry;
 import com.swirlds.state.lifecycle.Service;
@@ -15,12 +14,13 @@ import org.hiero.base.constructable.ConstructableRegistry;
  * A registry providing access to all services registered with the application.
  */
 public interface ServicesRegistry {
+
     /**
      * A factory for creating a {@link ServicesRegistry}.
      */
     interface Factory {
-        ServicesRegistry create(
-                @NonNull ConstructableRegistry constructableRegistry, @NonNull Configuration bootstrapConfig);
+
+        ServicesRegistry create(@NonNull ConstructableRegistry constructableRegistry, @NonNull Configuration bootstrapConfig);
     }
 
     /**
@@ -29,11 +29,9 @@ public interface ServicesRegistry {
      * @param service The service that was registered
      * @param registry The schema registry for the service
      */
-    record Registration(@NonNull Service service, @NonNull SchemaRegistry registry)
-            implements Comparable<Registration> {
-        private static final Comparator<Registration> COMPARATOR = Comparator.<Registration>comparingInt(
-                        r -> r.service().migrationOrder())
-                .thenComparing(r -> r.service().getServiceName());
+    record Registration(@NonNull Service service, @NonNull SchemaRegistry registry) implements Comparable<Registration> {
+
+        private static final Comparator<Registration> COMPARATOR = Comparator.<Registration>comparingInt(r -> r.service().migrationOrder()).thenComparing(r -> r.service().getServiceName());
 
         public Registration {
             requireNonNull(service);
@@ -41,12 +39,12 @@ public interface ServicesRegistry {
         }
 
         public String serviceName() {
-            return service.getServiceName();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(@NonNull final Registration that) {
-            return COMPARATOR.compare(this, that);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

@@ -85,244 +85,142 @@ public class PlatformStateValueAccumulator implements PlatformStateModifier {
     @NonNull
     @Override
     public SemanticVersion getCreationSoftwareVersion() {
-        return creationSoftwareVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCreationSoftwareVersion(@NonNull final SemanticVersion creationVersion) {
-        this.creationSoftwareVersion = Objects.requireNonNull(creationVersion);
-        creationSoftwareVersionUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the round when this state was generated.
-     *
-     * @return a round number
-     */
     @Override
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the round when this state was generated.
-     *
-     * @param round a round number
-     */
     @Override
     public void setRound(final long round) {
-        this.round = round;
-        roundUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the legacy running event hash. Used by the consensus event stream.
-     *
-     * @return a running hash of events
-     */
     @Override
     @Nullable
     public Hash getLegacyRunningEventHash() {
-        return legacyRunningEventHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the legacy running event hash. Used by the consensus event stream.
-     *
-     * @param legacyRunningEventHash a running hash of events
-     */
     @Override
     public void setLegacyRunningEventHash(@Nullable final Hash legacyRunningEventHash) {
-        this.legacyRunningEventHash = legacyRunningEventHash;
-        legacyRunningEventHashUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus timestamp for this state, defined as the timestamp of the first transaction that was applied in
-     * the round that created the state.
-     *
-     * @return a consensus timestamp
-     */
     @Override
     @Nullable
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the consensus timestamp for this state, defined as the timestamp of the first transaction that was applied in
-     * the round that created the state.
-     *
-     * @param consensusTimestamp a consensus timestamp
-     */
     @Override
     public void setConsensusTimestamp(@NonNull final Instant consensusTimestamp) {
-        this.consensusTimestamp = Objects.requireNonNull(consensusTimestamp);
-        consensusTimestampUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * For the oldest non-ancient round, get the lowest ancient indicator out of all of those round's judges. This is
-     * the ancient threshold at the moment after this state's round reached consensus. All events with an ancient
-     * indicator that is greater than or equal to this value are non-ancient. All events with an ancient indicator less
-     * than this value are ancient.
-     *
-     * <p>
-     * This value is the minimum birth round non-ancient.
-     * </p>
-     *
-     * @return the ancient threshold after this round has reached consensus
-     */
     @Override
     public long getAncientThreshold() {
-        if (snapshot == null) {
-            throw new IllegalStateException(
-                    "No minimum judge info found in state for round " + round + ", snapshot is null");
-        }
-
-        final List<MinimumJudgeInfo> minimumJudgeInfo = snapshot.minimumJudgeInfoList();
-        if (minimumJudgeInfo.isEmpty()) {
-            throw new IllegalStateException(
-                    "No minimum judge info found in state for round " + round + ", list is empty");
-        }
-
-        return minimumJudgeInfo.getFirst().minimumJudgeBirthRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the number of non-ancient rounds.
-     *
-     * @param roundsNonAncient the number of non-ancient rounds
-     */
     @Override
     public void setRoundsNonAncient(final int roundsNonAncient) {
-        this.roundsNonAncient = roundsNonAncient;
-        roundsNonAncientUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the number of non-ancient rounds.
-     *
-     * @return the number of non-ancient rounds
-     */
     @Override
     public int getRoundsNonAncient() {
-        return roundsNonAncient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the consensus snapshot for this round
-     */
     @Override
     @Nullable
     public ConsensusSnapshot getSnapshot() {
-        return snapshot;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param snapshot the consensus snapshot for this round
-     */
     @Override
     public void setSnapshot(@NonNull final ConsensusSnapshot snapshot) {
-        this.snapshot = Objects.requireNonNull(snapshot);
-        snapshotUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the time when the next freeze is scheduled to start. If null then there is no freeze scheduled.
-     *
-     * @return the time when the freeze starts
-     */
     @Override
     @Nullable
     public Instant getFreezeTime() {
-        return freezeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the instant after which the platform will enter FREEZING status. When consensus timestamp of a signed state
-     * is after this instant, the platform will stop creating events and accepting transactions. This is used to safely
-     * shut down the platform for maintenance.
-     *
-     * @param freezeTime an Instant in UTC
-     */
     @Override
     public void setFreezeTime(@Nullable final Instant freezeTime) {
-        this.freezeTime = freezeTime;
-        freezeTimeUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the last freezeTime based on which the nodes were frozen. If null then there has never been a freeze.
-     *
-     * @return the last freezeTime based on which the nodes were frozen
-     */
     @Override
     @Nullable
     public Instant getLastFrozenTime() {
-        return lastFrozenTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getLatestFreezeRound() {
-        return latestFreezeRound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the last freezeTime based on which the nodes were frozen.
-     *
-     * @param lastFrozenTime the last freezeTime based on which the nodes were frozen
-     */
     @Override
     public void setLastFrozenTime(@Nullable final Instant lastFrozenTime) {
-        this.lastFrozenTime = lastFrozenTime;
-        lastFrozenTimeUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLatestFreezeRound(final long latestFreezeRound) {
-        this.latestFreezeRound = latestFreezeRound;
-        latestFreezeRoundUpdated = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isRoundUpdated() {
-        return roundUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isLegacyRunningEventHashUpdated() {
-        return legacyRunningEventHashUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isConsensusTimestampUpdated() {
-        return consensusTimestampUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isCreationSoftwareVersionUpdated() {
-        return creationSoftwareVersionUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isRoundsNonAncientUpdated() {
-        return roundsNonAncientUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSnapshotUpdated() {
-        return snapshotUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isFreezeTimeUpdated() {
-        return freezeTimeUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isLastFrozenTimeUpdated() {
-        return lastFrozenTimeUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isLatestFreezeRoundUpdated() {
-        return latestFreezeRoundUpdated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void bulkUpdate(@NonNull Consumer<PlatformStateModifier> updater) {
-        updater.accept(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

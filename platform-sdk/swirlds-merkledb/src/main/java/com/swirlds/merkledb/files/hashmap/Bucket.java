@@ -4,7 +4,6 @@ package com.swirlds.merkledb.files.hashmap;
 import static com.hedera.pbj.runtime.ProtoParserTools.TAG_FIELD_OFFSET;
 import static com.swirlds.logging.legacy.LogMarker.MERKLE_DB;
 import static com.swirlds.merkledb.files.hashmap.HalfDiskHashMap.INVALID_VALUE;
-
 import com.hedera.pbj.runtime.FieldDefinition;
 import com.hedera.pbj.runtime.FieldType;
 import com.hedera.pbj.runtime.ProtoConstants;
@@ -57,24 +56,25 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
 
     private static final Logger logger = LogManager.getLogger(Bucket.class);
 
-    /** Keep track of the bucket with most keys we have ever created for logging */
+    /**
+     * Keep track of the bucket with most keys we have ever created for logging
+     */
     private static final AtomicInteger LARGEST_BUCKET_CREATED = new AtomicInteger(0);
 
-    protected static final FieldDefinition FIELD_BUCKET_INDEX =
-            new FieldDefinition("index", FieldType.FIXED32, false, false, false, 1);
-    protected static final FieldDefinition FIELD_BUCKET_ENTRIES =
-            new FieldDefinition("entries", FieldType.MESSAGE, true, true, false, 11);
+    protected static final FieldDefinition FIELD_BUCKET_INDEX = new FieldDefinition("index", FieldType.FIXED32, false, false, false, 1);
 
-    protected static final FieldDefinition FIELD_BUCKETENTRY_HASHCODE =
-            new FieldDefinition("hashCode", FieldType.FIXED32, false, false, false, 1);
-    protected static final FieldDefinition FIELD_BUCKETENTRY_VALUE =
-            new FieldDefinition("value", FieldType.FIXED64, false, false, false, 2);
-    protected static final FieldDefinition FIELD_BUCKETENTRY_KEYBYTES =
-            new FieldDefinition("keyBytes", FieldType.BYTES, false, false, false, 3);
+    protected static final FieldDefinition FIELD_BUCKET_ENTRIES = new FieldDefinition("entries", FieldType.MESSAGE, true, true, false, 11);
 
-    /** Size of FIELD_BUCKET_INDEX, in bytes. */
-    private static final int METADATA_SIZE =
-            ProtoWriterTools.sizeOfTag(FIELD_BUCKET_INDEX, ProtoConstants.WIRE_TYPE_FIXED_32_BIT) + Integer.BYTES;
+    protected static final FieldDefinition FIELD_BUCKETENTRY_HASHCODE = new FieldDefinition("hashCode", FieldType.FIXED32, false, false, false, 1);
+
+    protected static final FieldDefinition FIELD_BUCKETENTRY_VALUE = new FieldDefinition("value", FieldType.FIXED64, false, false, false, 2);
+
+    protected static final FieldDefinition FIELD_BUCKETENTRY_KEYBYTES = new FieldDefinition("keyBytes", FieldType.BYTES, false, false, false, 3);
+
+    /**
+     * Size of FIELD_BUCKET_INDEX, in bytes.
+     */
+    private static final int METADATA_SIZE = ProtoWriterTools.sizeOfTag(FIELD_BUCKET_INDEX, ProtoConstants.WIRE_TYPE_FIXED_32_BIT) + Integer.BYTES;
 
     /**
      * Bucket pool this bucket is managed by, optional. If not null, the bucket is
@@ -115,202 +115,59 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
         bucketData.limit(size);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws IOException {
-        if (bucketPool != null) {
-            bucketPool.releaseBucket(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reset for next use.
-     */
     public void clear() {
-        setSize(METADATA_SIZE, false);
-        bucketIndexFieldOffset = 0;
-        setBucketIndex(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Get the index for this bucket */
     public int getBucketIndex() {
-        final long bucketIndexValueOffset = bucketIndexFieldOffset
-                + ProtoWriterTools.sizeOfTag(FIELD_BUCKET_INDEX, ProtoConstants.WIRE_TYPE_FIXED_32_BIT);
-        return bucketData.getInt(bucketIndexValueOffset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Set the index for this bucket */
     public void setBucketIndex(final int index) {
-        bucketData.position(bucketIndexFieldOffset);
-        ProtoWriterTools.writeTag(bucketData, FIELD_BUCKET_INDEX);
-        bucketData.writeInt(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEmpty() {
-        return bucketData.length() == METADATA_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of entries stored in this bucket. For testing purposes only.
-     */
     int getBucketEntryCount() {
-        bucketData.resetPosition();
-        int entryCount = 0;
-        while (bucketData.hasRemaining()) {
-            final long fieldOffset = bucketData.position();
-            final int tag = bucketData.readVarInt(false);
-            final int fieldNum = tag >> TAG_FIELD_OFFSET;
-            if (fieldNum == FIELD_BUCKET_INDEX.number()) {
-                bucketIndexFieldOffset = fieldOffset;
-                bucketData.skip(Integer.BYTES);
-            } else if (fieldNum == FIELD_BUCKET_ENTRIES.number()) {
-                final int entryBytesSize = bucketData.readVarInt(false);
-                bucketData.skip(entryBytesSize);
-                entryCount++;
-            } else {
-                logger.error(MERKLE_DB.getMarker(), "Unknown bucket field: {}", tag);
-                throw new IllegalArgumentException("Unknown bucket field: " + fieldNum);
-            }
-        }
-        return entryCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void checkLargestBucket() {
-        if (!logger.isDebugEnabled(MERKLE_DB.getMarker())) {
-            return;
-        }
-        final int count = getBucketEntryCount();
-        if (count > LARGEST_BUCKET_CREATED.get()) {
-            LARGEST_BUCKET_CREATED.set(count);
-            logger.debug(MERKLE_DB.getMarker(), "New largest bucket, now = {} entries", count);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Get the size of this bucket in bytes, including header */
     public int sizeInBytes() {
-        return Math.toIntExact(bucketData.length());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Find a value for given key
-     *
-     * @param keyHashCode the int hash for the key
-     * @param key the key object
-     * @param notFoundValue the long to return if the key is not found
-     * @return the stored value for given key or notFoundValue if nothing is stored for the key
-     * @throws IOException If there was a problem reading the value from file
-     */
     public long findValue(final int keyHashCode, final Bytes key, final long notFoundValue) throws IOException {
-        final FindResult result = findEntry(keyHashCode, key);
-        if (result.found()) {
-            // yay! we found it
-            return result.entryValue();
-        } else {
-            return notFoundValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Put a key/value entry into this bucket.
-     *
-     * @param key the entry key
-     * @param value the entry value, this can also be special
-     *     HalfDiskHashMap.INVALID_VALUE to mean delete
-     */
     public final void putValue(final Bytes key, final int keyHashCode, final long value) {
-        putValue(key, keyHashCode, INVALID_VALUE, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Optionally check the current value, and if it matches the given value, then put a
-     * key/value entry into this bucket. If the existing value check is requested, but there
-     * is no existing value for the key, the value is not added.
-     *
-     * <p>This method returns a boolean value that indicates there were some changes to the
-     * bucket, that is the new value is different from the existing value. If the existing
-     * value check is requested, but failed, this method returns {@code false}, since no
-     * updates are performed.
-     *
-     * @param key the entry key
-     * @param keyHashCode the key hash code
-     * @param oldValue the value to check the existing value against, if {@code checkOldValue} is true. If
-     *                 {@code checkOldValue} is false, this old value is ignored
-     * @param value the entry value, this can also be special
-     *     HalfDiskHashMap.INVALID_VALUE to mean delete
-     * @return {@code true} if the bucket was changed or not
-     */
     public boolean putValue(final Bytes key, final int keyHashCode, final long oldValue, final long value) {
-        final boolean needCheckOldValue = oldValue != INVALID_VALUE;
-        final FindResult result = findEntry(keyHashCode, key);
-        if (value == INVALID_VALUE) {
-            if (result.found()) {
-                if (needCheckOldValue && (oldValue != result.entryValue)) {
-                    return false;
-                }
-                final long nextEntryOffset = result.entryOffset() + result.entrySize();
-                final long remainderSize = bucketData.length() - nextEntryOffset;
-                if (remainderSize > 0) {
-                    final BufferedData remainder = bucketData.slice(nextEntryOffset, remainderSize);
-                    bucketData.position(result.entryOffset());
-                    bucketData.writeBytes(remainder);
-                }
-                if (bucketIndexFieldOffset > result.entryOffset()) {
-                    // It should not happen with default implementation, but if buckets are serialized
-                    // using 3rd-party tools, field order may be arbitrary, and "bucket index" field
-                    // may be after the deleted entry
-                    bucketIndexFieldOffset -= result.entrySize();
-                }
-                bucketData.position(0); // limit() doesn't work if the new limit is less than the current pos
-                bucketData.limit(result.entryOffset() + remainderSize);
-                // entry removed -> bucket is updated
-                return true;
-            } else {
-                // entry not found, nothing to delete -> bucket is not updated
-                return false;
-            }
-        }
-        if (result.found()) {
-            // yay! we found it, so update value
-            if (needCheckOldValue && (oldValue != result.entryValue)) {
-                return false;
-            }
-            bucketData.position(result.entryValueOffset());
-            bucketData.writeLong(value);
-            return value != result.entryValue;
-        } else {
-            if (needCheckOldValue) {
-                // no existing value, but a check is requested
-                return false;
-            }
-            // add a new entry
-            writeNewEntry(keyHashCode, value, key);
-            checkLargestBucket();
-            // entry added -> bucket updated
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is similar to {@link #putValue(Bytes, int, long)}, but doesn't check if the
-     * key is in the bucket, just adds a new bucket entry. It can be useful to put values to
-     * empty (new) buckets.
-     */
     public void addValue(final Bytes key, final int keyHashCode, final long value) {
-        writeNewEntry(keyHashCode, value, key);
-        checkLargestBucket();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void writeNewEntry(final int hashCode, final long value, final Bytes key) {
         final long entryOffset = bucketData.limit();
         final int keySize = Math.toIntExact(key.length());
-        final int entrySize =
-                ProtoWriterTools.sizeOfTag(FIELD_BUCKETENTRY_HASHCODE, ProtoConstants.WIRE_TYPE_FIXED_32_BIT)
-                        + Integer.BYTES
-                        + ProtoWriterTools.sizeOfTag(FIELD_BUCKETENTRY_VALUE, ProtoConstants.WIRE_TYPE_FIXED_64_BIT)
-                        + Long.BYTES
-                        + ProtoWriterTools.sizeOfDelimited(FIELD_BUCKETENTRY_KEYBYTES, keySize);
+        final int entrySize = ProtoWriterTools.sizeOfTag(FIELD_BUCKETENTRY_HASHCODE, ProtoConstants.WIRE_TYPE_FIXED_32_BIT) + Integer.BYTES + ProtoWriterTools.sizeOfTag(FIELD_BUCKETENTRY_VALUE, ProtoConstants.WIRE_TYPE_FIXED_64_BIT) + Long.BYTES + ProtoWriterTools.sizeOfDelimited(FIELD_BUCKETENTRY_KEYBYTES, keySize);
         final int totalSize = ProtoWriterTools.sizeOfDelimited(FIELD_BUCKET_ENTRIES, entrySize);
         setSize(Math.toIntExact(entryOffset + totalSize), true);
         bucketData.position(entryOffset);
@@ -324,37 +181,7 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
     }
 
     public void readFrom(final ReadableSequentialData in) {
-        final int size = Math.toIntExact(in.remaining());
-        setSize(size, false);
-        in.readBytes(bucketData);
-        bucketData.flip();
-
-        bucketIndexFieldOffset = 0;
-        while (bucketData.hasRemaining()) {
-            final long fieldOffset = bucketData.position();
-            final int tag = bucketData.readVarInt(false);
-            final int fieldNum = tag >> TAG_FIELD_OFFSET;
-            if (fieldNum == FIELD_BUCKET_INDEX.number()) {
-                bucketIndexFieldOffset = fieldOffset;
-                break;
-            } else if (fieldNum == FIELD_BUCKET_ENTRIES.number()) {
-                final int entryBytesSize = bucketData.readVarInt(false);
-                bucketData.skip(entryBytesSize);
-            } else {
-                logger.error(
-                        MERKLE_DB.getMarker(),
-                        "Cannot read bucket: in={} in.pos={} off={} bd.pos={} bd.lim={} bd.data={}",
-                        in,
-                        in.position(),
-                        fieldOffset,
-                        bucketData.position(),
-                        bucketData.limit(),
-                        bucketData);
-                throw new IllegalArgumentException("Unknown bucket field: " + fieldNum);
-            }
-        }
-
-        checkLargestBucket();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static int readBucketEntryHashCode(final ReadableSequentialData in) {
@@ -376,63 +203,11 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
     }
 
     public void writeTo(final WritableSequentialData out) {
-        bucketData.resetPosition();
-        out.writeBytes(bucketData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * First, this method updates bucket index of the current bucket to the given value. Second,
-     * it iterates over all bucket entries and runs a check against entry hash codes. If the lower
-     * specified number of bits of entry hash code are equal to the bucket index, the entry is
-     * retained in the bucket, otherwise it's removed.
-     *
-     * <p>This method is used by {@link HalfDiskHashMap} after resize. During resize, no bucket
-     * data is copied anywhere, but only bucket index entries are updated. It leads to some buckets
-     * to have wrong numbers (some lower bits match, but higher bits are different). Besides that,
-     * some bucket entries may not be valid. For example, an entry may be valid for a bucket with
-     * mask 0b0111, but when the mask becomes 0b1111 as a result of map resize, the entry may now
-     * belong to a bucket with a different number. This method removes all such entries.
-     *
-     * @param expectedIndex Bucket index to set to this bucket
-     * @param expectedMaskBits Bucket mask bits to validate all bucket entries against
-     * @return if the bucket was changed by this method
-     */
     public boolean sanitize(final int expectedIndex, final int expectedMaskBits) {
-        final int expectedMask = (1 << expectedMaskBits) - 1;
-        bucketData.resetPosition();
-        long srcIndex = 0;
-        long dstIndex = 0;
-        boolean updated = false;
-        while (bucketData.hasRemaining()) {
-            final long fieldOffset = bucketData.position();
-            final int tag = bucketData.readVarInt(false);
-            final int fieldNum = tag >> TAG_FIELD_OFFSET;
-            if (fieldNum == FIELD_BUCKET_INDEX.number()) {
-                bucketData.writeInt(expectedIndex);
-                final long fieldLenWithTag = bucketData.position() - fieldOffset;
-                srcIndex += fieldLenWithTag;
-                dstIndex += fieldLenWithTag;
-            } else if (fieldNum == FIELD_BUCKET_ENTRIES.number()) {
-                final int entrySize = bucketData.readVarInt(false);
-                final long nextEntryOffset = bucketData.position() + entrySize;
-                final long entryLenWithTag = nextEntryOffset - fieldOffset;
-                final long oldLimit = bucketData.limit();
-                bucketData.limit(nextEntryOffset);
-                final int entryHashCode = readBucketEntryHashCode(bucketData);
-                bucketData.limit(oldLimit);
-                if ((entryHashCode & expectedMask) == expectedIndex) {
-                    copyBucketDataBytes(srcIndex, dstIndex, entryLenWithTag);
-                    dstIndex += entryLenWithTag;
-                } else {
-                    updated = true;
-                }
-                srcIndex += entryLenWithTag;
-                bucketData.position(nextEntryOffset);
-            }
-        }
-        bucketData.position(0);
-        bucketData.limit(dstIndex);
-        return updated;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -461,7 +236,6 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
 
     // =================================================================================================================
     // Private API
-
     private FindResult findEntry(final int keyHashCode, final Bytes key) {
         bucketData.resetPosition();
         while (bucketData.hasRemaining()) {
@@ -508,12 +282,7 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
                             logger.warn(MERKLE_DB.getMarker(), "Broken bucket entry");
                         } else {
                             if (keyEquals(entryKeyBytesOffset, key)) {
-                                return new FindResult(
-                                        true,
-                                        fieldOffset,
-                                        Math.toIntExact(nextEntryOffset - fieldOffset),
-                                        entryValueOffset,
-                                        entryValue);
+                                return new FindResult(true, fieldOffset, Math.toIntExact(nextEntryOffset - fieldOffset), entryValueOffset, entryValue);
                             }
                         }
                     }
@@ -538,12 +307,9 @@ public sealed class Bucket implements Closeable permits ParsedBucket {
         return true;
     }
 
-    /** toString for debugging */
     @Override
     public String toString() {
-        final int entryCount = getBucketEntryCount();
-        final int size = sizeInBytes();
-        return "Bucket{bucketIndex=" + getBucketIndex() + ", entryCount=" + entryCount + ", size=" + size + "}";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

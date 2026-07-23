@@ -2,7 +2,6 @@
 package com.hedera.node.app.hints.handlers;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hints.WritableHintsStore;
 import com.hedera.node.app.hints.impl.HintsControllers;
 import com.hedera.node.app.spi.workflows.HandleContext;
@@ -17,6 +16,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public class CrsPublicationHandler implements TransactionHandler {
+
     private final HintsControllers controllers;
 
     @Inject
@@ -26,27 +26,16 @@ public class CrsPublicationHandler implements TransactionHandler {
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var op = context.body().crsPublicationOrThrow();
-        final var hintsStore = context.storeFactory().writableStore(WritableHintsStore.class);
-
-        final var creatorId = context.creatorInfo().nodeId();
-        controllers.getAnyInProgress().ifPresent(controller -> {
-            if (hintsStore.getCrsState().hasNextContributingNodeId()
-                    && creatorId == hintsStore.getCrsState().nextContributingNodeIdOrThrow()) {
-                hintsStore.addCrsPublication(creatorId, op);
-                controller.addCrsPublication(op, context.consensusNow(), hintsStore, creatorId);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,42 +13,23 @@ public class GenerationCoordinates {
 
     // the X coordinates of all branched events with the same generation
     private Map<GossipEvent, Integer> xCoordinates;
+
     // the X coordinate of the most right branched event for a given generation
     private Integer rightMostX = 0;
 
-    /**
-     * Return the X coordinates of all branched events with the same generation.
-     *
-     * @return the coordinates
-     */
     public Map<GossipEvent, Integer> getXCoordinates() {
-        return xCoordinates;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set updated X coordinates of all branched events with the same generation.
-     *
-     * @param xCoordinates the coordinates to set
-     */
     public void setXCoordinates(@NonNull final Map<GossipEvent, Integer> xCoordinates) {
-        this.xCoordinates = xCoordinates;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the X coordinate of the most right branched event for a given generation.
-     *
-     * @return the coordinate
-     */
     public Integer getRightMostX() {
-        return rightMostX;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the X coordinate of the most right branched event for a given generation.
-     *
-     * @param rightMostX the coordinate to set
-     */
     public void setRightMostX(@NonNull final Integer rightMostX) {
-        this.rightMostX = rightMostX;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

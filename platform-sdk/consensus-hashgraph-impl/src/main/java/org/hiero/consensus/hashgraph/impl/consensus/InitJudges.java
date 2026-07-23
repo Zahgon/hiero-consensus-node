@@ -14,6 +14,7 @@ import org.hiero.consensus.hashgraph.impl.EventImpl;
  * is set and its hash is removed from the list.
  */
 public final class InitJudges {
+
     /**
      * the roundCreated to set for a new event, if its hash is here (used during restart and
      * reconnect)
@@ -21,6 +22,7 @@ public final class InitJudges {
     private final long round;
 
     private final Set<Hash> judgeHashes;
+
     /**
      * all judges in round hashRound that have been added so far (still need numInitJudgesMissing
      * more)
@@ -39,56 +41,28 @@ public final class InitJudges {
         this.judges = new ArrayList<>();
     }
 
-    /**
-     * @return the round created of the init judges
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if this hash matches one of the init judges
-     *
-     * @param hash the hash to check
-     * @return true if this hash belongs to one of the init judges
-     */
     public boolean isInitJudge(@NonNull final Hash hash) {
-        return judgeHashes.contains(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Process an init judge. This should only be called if {@link #isInitJudge(Hash)} returns true
-     *
-     * @param judge the judge
-     */
     public void judgeFound(@NonNull final EventImpl judge) {
-        judges.add(judge);
-        judgeHashes.remove(judge.getBaseHash());
-        judge.setRoundCreated(getRound());
-        judge.setWitness(true);
-        judge.setFamous(true);
-        judge.setFameDecided(true);
-        judge.setJudgeTrue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return true if we have not yet found all the init judges
-     */
     public boolean initJudgesMissing() {
-        return !judgeHashes.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of init judges still not found
-     */
     public int numMissingJudges() {
-        return judgeHashes.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a list of all init judges that have been found
-     */
-    public @NonNull List<EventImpl> getJudges() {
-        return judges;
+    @NonNull
+    public List<EventImpl> getJudges() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

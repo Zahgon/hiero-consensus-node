@@ -9,7 +9,6 @@ import static org.hiero.consensus.gossip.impl.network.protocol.rpc.RpcMessageId.
 import static org.hiero.consensus.gossip.impl.network.protocol.rpc.RpcMessageId.PING;
 import static org.hiero.consensus.gossip.impl.network.protocol.rpc.RpcMessageId.PING_REPLY;
 import static org.hiero.consensus.gossip.impl.network.protocol.rpc.RpcMessageId.SYNC_DATA;
-
 import com.hedera.hapi.platform.event.GossipEvent;
 import com.hedera.hapi.platform.message.GossipKnownTips;
 import com.hedera.hapi.platform.message.GossipPing;
@@ -86,7 +85,9 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
      */
     private final RpcPingHandler pingHandler;
 
-    /** A duration between reporting full stack traces for socket exceptions. */
+    /**
+     * A duration between reporting full stack traces for socket exceptions.
+     */
     private static final Duration SOCKET_EXCEPTION_DURATION = Duration.ofMinutes(1);
 
     /**
@@ -167,8 +168,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
     /**
      * Special marker to indicate that dispatch thread should exit its loop
      */
-    private static final Runnable POISON_PILL =
-            () -> logger.error(EXCEPTION.getMarker(), "Poison pill should never be executed");
+    private static final Runnable POISON_PILL = () -> logger.error(EXCEPTION.getMarker(), "Poison pill should never be executed");
 
     /**
      * Helper class for checking if rpc communication is overloaded (ping or output queue) and informs to disable
@@ -192,18 +192,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
      * @param broadcastConfig  broadcast configuration
      * @param exceptionHandler handler for errors which happens when managing the connection/dispatch loop
      */
-    public RpcPeerProtocol(
-            @NonNull final NodeId peerId,
-            @NonNull final ParallelExecutor executor,
-            @NonNull final Supplier<Boolean> gossipHalted,
-            @NonNull final Supplier<PlatformStatus> platformStatus,
-            @NonNull final SyncPermitProvider permitProvider,
-            @NonNull final NetworkMetrics networkMetrics,
-            @NonNull final Time time,
-            @NonNull final SyncMetrics syncMetrics,
-            @NonNull final SyncConfig syncConfig,
-            @NonNull final BroadcastConfig broadcastConfig,
-            @NonNull final RpcInternalExceptionHandler exceptionHandler) {
+    public RpcPeerProtocol(@NonNull final NodeId peerId, @NonNull final ParallelExecutor executor, @NonNull final Supplier<Boolean> gossipHalted, @NonNull final Supplier<PlatformStatus> platformStatus, @NonNull final SyncPermitProvider permitProvider, @NonNull final NetworkMetrics networkMetrics, @NonNull final Time time, @NonNull final SyncMetrics syncMetrics, @NonNull final SyncConfig syncConfig, @NonNull final BroadcastConfig broadcastConfig, @NonNull final RpcInternalExceptionHandler exceptionHandler) {
         this.executor = Objects.requireNonNull(executor);
         this.remotePeerId = Objects.requireNonNull(peerId);
         this.gossipHalted = Objects.requireNonNull(gossipHalted);
@@ -213,32 +202,21 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
         this.syncMetrics = Objects.requireNonNull(syncMetrics);
         this.syncConfig = syncConfig;
         this.pingHandler = new RpcPingHandler(time, networkMetrics, remotePeerId, this, syncConfig.pingPeriod());
-
         this.exceptionRateLimiter = new RateLimiter(time, SOCKET_EXCEPTION_DURATION);
         this.exceptionHandler = exceptionHandler;
-
-        this.inputQueue =
-                syncMetrics.createMeasuredQueue("rpc_input_%02d".formatted(peerId.id()), new LinkedBlockingQueue<>());
-        this.outputQueue =
-                syncMetrics.createMeasuredQueue("rpc_output_%02d".formatted(peerId.id()), new LinkedBlockingQueue<>());
-        this.overloadMonitor = new RpcOverloadMonitor(
-                broadcastConfig, syncMetrics, time, (overload) -> rpcPeerHandler.setCommunicationOverloaded(overload));
+        this.inputQueue = syncMetrics.createMeasuredQueue("rpc_input_%02d".formatted(peerId.id()), new LinkedBlockingQueue<>());
+        this.outputQueue = syncMetrics.createMeasuredQueue("rpc_output_%02d".formatted(peerId.id()), new LinkedBlockingQueue<>());
+        this.overloadMonitor = new RpcOverloadMonitor(broadcastConfig, syncMetrics, time, (overload) -> rpcPeerHandler.setCommunicationOverloaded(overload));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean shouldInitiate() {
-        return shouldSwitchToRpc();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean shouldAccept() {
-        return shouldSwitchToRpc();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean shouldSwitchToRpc() {
@@ -247,74 +225,37 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
             syncMetrics.reportSyncPhase(remotePeerId, SyncPhase.GOSSIP_HALTED);
             return false;
         }
-
         if (!SyncStatusChecker.doesStatusPermitSync(platformStatus.get())) {
             syncMetrics.doNotSyncPlatformStatus();
             syncMetrics.reportSyncPhase(remotePeerId, SyncPhase.PLATFORM_STATUS_PREVENTING_SYNC);
             return false;
         }
-
         if (!permitProvider.acquire()) {
             syncMetrics.reportSyncPhase(remotePeerId, SyncPhase.NO_PERMIT);
             syncMetrics.doNotSyncNoPermits();
             return false;
         }
-
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void acceptFailed() {
-        permitProvider.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void initiateFailed() {
-        permitProvider.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean acceptOnSimultaneousInitiate() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void runProtocol(@NonNull final Connection connection)
-            throws NetworkProtocolException, IOException, InterruptedException {
-
-        Objects.requireNonNull(connection);
-
-        processMessages = true;
-        conversationFinishPending = -1L;
-        syncMetrics.reportSyncPhase(remotePeerId, previousPhase);
-        try {
-            executor.doParallelWithHandler(
-                    connection::disconnect,
-                    (ThrowingRunnable) this::dispatchInputMessages,
-                    () -> readMessages(connection),
-                    () -> writeMessages(connection));
-        } catch (final ParallelExecutionException e) {
-            exceptionHandler.handleNetworkException(e, connection, exceptionRateLimiter);
-        } finally {
-            inputQueue.clear();
-            outputQueue.clear();
-            rpcPeerHandler.cleanup();
-            permitProvider.release();
-            previousPhase = syncMetrics.reportSyncPhase(remotePeerId, SyncPhase.OUTSIDE_OF_RPC);
-        }
-        // later we will loop here, for now just exit the protocol
+    public void runProtocol(@NonNull final Connection connection) throws NetworkProtocolException, IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -327,8 +268,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
         syncMetrics.rpcDispatchThreadRunning(+1);
         try {
             while (true) {
-                final Runnable message =
-                        inputQueue.poll(syncConfig.rpcIdleDispatchPollTimeout().toMillis(), TimeUnit.MILLISECONDS);
+                final Runnable message = inputQueue.poll(syncConfig.rpcIdleDispatchPollTimeout().toMillis(), TimeUnit.MILLISECONDS);
                 if (message != null) {
                     if (message == POISON_PILL) {
                         break;
@@ -337,8 +277,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
                 }
                 // permitProvider health indicates that system is overloaded, and we are getting backpressure; we need
                 // to give up on spamming network and/or reading new messages and let things settle down
-                final boolean wantToExit = gossipHalted.get()
-                        || (!permitProvider.isHealthy() && !syncConfig.keepSendingEventsWhenUnhealthy());
+                final boolean wantToExit = gossipHalted.get() || (!permitProvider.isHealthy() && !syncConfig.keepSendingEventsWhenUnhealthy());
                 if (!rpcPeerHandler.checkForPeriodicActions(wantToExit, !permitProvider.isHealthy())) {
                     // handler told us we are ok to stop processing messages right now due to platform not being healthy
                     processMessages = false;
@@ -361,19 +300,15 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
      * @param connection connection over which data should be sent
      */
     private void writeMessages(@NonNull final Connection connection) throws IOException {
-
         Objects.requireNonNull(connection);
-
         final SyncOutputStream output = connection.getDos();
-
         syncMetrics.rpcWriteThreadRunning(+1);
         try {
             while (shouldContinueProcessingMessages()) {
                 final StreamWriter message;
                 try {
                     final long startNanos = time.nanoTime();
-                    message = outputQueue.poll(
-                            syncConfig.rpcIdleWritePollTimeout().toMillis(), TimeUnit.MILLISECONDS);
+                    message = outputQueue.poll(syncConfig.rpcIdleWritePollTimeout().toMillis(), TimeUnit.MILLISECONDS);
                     syncMetrics.outputQueuePollTime(time.nanoTime() - startNanos);
                 } catch (final InterruptedException e) {
                     processMessages = false;
@@ -383,13 +318,11 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
                 if (message != null) {
                     message.write(output);
                 }
-
                 final GossipPing ping = pingHandler.possiblyInitiatePing();
                 if (ping != null) {
                     sendPingSameThread(ping.correlationId(), output);
                     output.flush();
                 }
-
                 if (outputQueue.isEmpty()) {
                     // otherwise we will keep pushing messages to output, and they will get autoflushed, or we will
                     // reach the end of the queue and do explicit flush
@@ -426,34 +359,25 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
      * @throws SyncTimeoutException if conversation finish has not happened in the allotted time
      */
     private void readMessages(@NonNull final Connection connection) throws IOException, SyncTimeoutException {
-
         final SyncInputStream input = connection.getDis();
         syncMetrics.rpcReadThreadRunning(+1);
         try {
             while (true) {
                 // check if other side should be already sending us end of conversation marker; if it is the case
                 // and they haven't for long enough, break the connection, they might be malicious
-                if (conversationFinishPending > 0
-                        && time.currentTimeMillis() - conversationFinishPending
-                                > syncConfig.maxSyncTime().toMillis()) {
+                if (conversationFinishPending > 0 && time.currentTimeMillis() - conversationFinishPending > syncConfig.maxSyncTime().toMillis()) {
                     inputQueue.clear();
-                    throw new SyncTimeoutException(
-                            Duration.ofMillis(time.currentTimeMillis() - conversationFinishPending),
-                            syncConfig.maxSyncTime());
+                    throw new SyncTimeoutException(Duration.ofMillis(time.currentTimeMillis() - conversationFinishPending), syncConfig.maxSyncTime());
                 }
-
                 final short incomingBatchSize = input.readShort();
-
                 // if remote side said to us it is end of conversation, we need to honor that, as very next byte will
                 // be already part of new protocol negotiation
                 if (incomingBatchSize == END_OF_CONVERSATION) {
                     break;
                 }
-
                 for (int i = 0; i < incomingBatchSize; i++) {
-
                     final int messageType = input.read();
-                    switch (messageType) {
+                    switch(messageType) {
                         case SYNC_DATA:
                             final GossipSyncData gossipSyncData = input.readPbjRecord(GossipSyncData.PROTOBUF);
                             inputQueue.add(() -> receiver.receiveSyncData(SyncData.fromProtobuf(gossipSyncData)));
@@ -463,8 +387,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
                             inputQueue.add(() -> receiver.receiveTips(knownTips.knownTips()));
                             break;
                         case EVENT:
-                            final List<GossipEvent> events =
-                                    Collections.singletonList(input.readPbjRecord(GossipEvent.PROTOBUF));
+                            final List<GossipEvent> events = Collections.singletonList(input.readPbjRecord(GossipEvent.PROTOBUF));
                             inputQueue.add(() -> receiver.receiveEvents(events));
                             break;
                         case BROADCAST_EVENT:
@@ -479,8 +402,7 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
                             break;
                         case PING_REPLY:
                             final long correlationId = input.readLong();
-                            final long pingMillis =
-                                    TimeUnit.NANOSECONDS.toMillis(pingHandler.handleIncomingPingReply(correlationId));
+                            final long pingMillis = TimeUnit.NANOSECONDS.toMillis(pingHandler.handleIncomingPingReply(correlationId));
                             overloadMonitor.reportPing(pingMillis);
                             break;
                     }
@@ -493,99 +415,49 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendSyncData(@NonNull final SyncData syncMessage) {
-        outputQueue.add(out -> {
-            out.writeShort(1); // single message
-            out.write(SYNC_DATA);
-            out.writePbjRecord(syncMessage.toProtobuf(), GossipSyncData.PROTOBUF);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendTips(@NonNull final List<Boolean> tips) {
-        outputQueue.add(out -> {
-            out.writeShort(1); // single message
-            out.write(KNOWN_TIPS);
-            out.writePbjRecord(GossipKnownTips.newBuilder().knownTips(tips).build(), GossipKnownTips.PROTOBUF);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendEvents(@NonNull final List<GossipEvent> gossipEvents) {
-        outputQueue.add(out -> {
-            for (int i = 0; i < gossipEvents.size(); i += EVENT_BATCH_SIZE) {
-                final List<GossipEvent> batch =
-                        gossipEvents.subList(i, Math.min(i + EVENT_BATCH_SIZE, gossipEvents.size()));
-                if (!batch.isEmpty()) {
-                    out.writeShort(batch.size());
-                    for (final GossipEvent gossipEvent : batch) {
-                        out.write(EVENT);
-                        out.writePbjRecord(gossipEvent, GossipEvent.PROTOBUF);
-                    }
-                }
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendBroadcastEvent(@NonNull final GossipEvent gossipEvent) {
-        outputQueue.add(out -> {
-            out.writeShort(1); // single message
-            out.write(BROADCAST_EVENT);
-            out.writePbjRecord(gossipEvent, GossipEvent.PROTOBUF);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendEndOfEvents() {
-        outputQueue.add(out -> {
-            out.writeShort(1); // single message
-            out.write(EVENTS_FINISHED);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void sendPingReply(final long correlationId) {
-        outputQueue.add(out -> {
-            out.writeShort(1); // single message
-            out.write(PING_REPLY);
-            out.writeLong(correlationId);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void sendPingSameThread(final long correlationId, final SyncOutputStream output) throws IOException {
-        output.writeShort(1); // single message
+        // single message
+        output.writeShort(1);
         output.write(PING);
         output.writeLong(correlationId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void breakConversation() {
-        this.conversationFinishPending = time.currentTimeMillis();
-        this.processMessages = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRpcPeerHandler(final GossipRpcReceiverHandler rpcPeerHandler) {
-        this.rpcPeerHandler = rpcPeerHandler;
-        this.receiver = rpcPeerHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
 
@@ -594,5 +466,6 @@ public class RpcPeerProtocol implements PeerProtocol, GossipRpcSender {
  */
 @FunctionalInterface
 interface StreamWriter {
+
     void write(SyncOutputStream syncOutputStream) throws IOException;
 }

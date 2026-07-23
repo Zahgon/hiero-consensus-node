@@ -13,6 +13,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * <p>This class is not exported from the module. It is an internal implementation detail.
  */
 public interface ReadableTokenRelationStore {
+
     /**
      * Returns the {@link TokenRelation} with the given IDs. If no such token relation exists,
      * returns {@code null}
@@ -30,13 +31,7 @@ public interface ReadableTokenRelationStore {
      */
     long sizeOfState();
 
-    /**
-     * Warms the system by preloading a token relationship into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param accountID the account id
-     * @param tokenId the token id
-     */
-    default void warm(@NonNull final AccountID accountID, @NonNull final TokenID tokenId) {}
+    default void warm(@NonNull final AccountID accountID, @NonNull final TokenID tokenId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

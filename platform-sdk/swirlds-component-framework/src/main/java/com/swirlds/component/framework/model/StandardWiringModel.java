@@ -4,7 +4,6 @@ package com.swirlds.component.framework.model;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.NO_OP;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.SEQUENTIAL;
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.SEQUENTIAL_THREAD;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.component.framework.model.diagram.HyperlinkBuilder;
 import com.swirlds.component.framework.model.internal.monitor.HealthMonitor;
@@ -36,6 +35,7 @@ import java.util.concurrent.ForkJoinPool;
 public class StandardWiringModel extends TraceableWiringModel {
 
     private final Metrics metrics;
+
     private final Time time;
 
     /**
@@ -100,91 +100,57 @@ public class StandardWiringModel extends TraceableWiringModel {
      */
     StandardWiringModel(@NonNull final WiringModelBuilder builder) {
         super(builder.isHardBackpressureEnabled());
-
         this.metrics = Objects.requireNonNull(builder.getMetrics());
         this.time = Objects.requireNonNull(builder.getTime());
         this.defaultPool = Objects.requireNonNull(builder.getDefaultPool());
-
         final TaskSchedulerBuilder<Duration> healthMonitorSchedulerBuilder = this.schedulerBuilder("HealthMonitor");
         healthMonitorSchedulerBuilder.withHyperlink(HyperlinkBuilder.platformCoreHyperlink(HealthMonitor.class));
         if (builder.isHealthMonitorEnabled()) {
-            healthMonitorSchedulerBuilder
-                    .withType(SEQUENTIAL)
-                    .withUnhandledTaskMetricEnabled(true)
-                    .withUnhandledTaskCapacity(builder.getHealthMonitorCapacity());
+            healthMonitorSchedulerBuilder.withType(SEQUENTIAL).withUnhandledTaskMetricEnabled(true).withUnhandledTaskCapacity(builder.getHealthMonitorCapacity());
         } else {
             healthMonitorSchedulerBuilder.withType(NO_OP);
         }
-
         healthLogThreshold = builder.getHealthLogThreshold();
         healthLogPeriod = builder.getHealthLogPeriod();
         healthyReportThreshold = builder.getHealthyReportThreshold();
         healthMonitorScheduler = healthMonitorSchedulerBuilder.build();
         healthMonitorInputWire = healthMonitorScheduler.buildInputWire("check system health");
         buildHeartbeatWire(builder.getHealthMonitorPeriod()).solderTo(healthMonitorInputWire);
-
         if (builder.isJvmAnchorEnabled()) {
             anchor = new JvmAnchor();
         } else {
             anchor = null;
         }
-
         taskSchedulerExceptionHandler = builder.getTaskSchedulerExceptionHandler();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public final <O> TaskSchedulerBuilder<O> schedulerBuilder(@NonNull final String name) {
-        throwIfStarted();
-        final StandardTaskSchedulerBuilder<O> builder =
-                new StandardTaskSchedulerBuilder<>(this.time, this.metrics, this, name, defaultPool);
-        if (taskSchedulerExceptionHandler != null) {
-            builder.withUncaughtExceptionHandler(taskSchedulerExceptionHandler);
-        }
-        return builder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public OutputWire<Instant> buildHeartbeatWire(@NonNull final Duration period) {
-        throwIfStarted();
-        return getHeartbeatScheduler().buildHeartbeatWire(period, getHeartbeatExceptionHandler());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<Duration> getHealthMonitorWire() {
-        return healthMonitorScheduler.getOutputWire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Duration getUnhealthyDuration() {
-        throwIfNotStarted();
-        return healthMonitor.getUnhealthyDuration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerScheduler(@NonNull final TaskScheduler<?> scheduler, @Nullable final String hyperlink) {
-        super.registerScheduler(scheduler, hyperlink);
-        if (scheduler.getType() == SEQUENTIAL_THREAD) {
-            threadSchedulers.add((SequentialThreadTaskScheduler<?>) scheduler);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -194,60 +160,17 @@ public class StandardWiringModel extends TraceableWiringModel {
      */
     @NonNull
     private UncaughtExceptionHandler getHeartbeatExceptionHandler() {
-        return Optional.ofNullable(taskSchedulerExceptionHandler)
-                .orElse(ExceptionHandlers.defaultExceptionHandler(AbstractHeartbeatScheduler.HEARTBEAT_SCHEDULER_NAME));
+        return Optional.ofNullable(taskSchedulerExceptionHandler).orElse(ExceptionHandlers.defaultExceptionHandler(AbstractHeartbeatScheduler.HEARTBEAT_SCHEDULER_NAME));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        throwIfStarted();
-
-        if (anchor != null) {
-            anchor.start();
-        }
-
-        healthMonitor = new HealthMonitor(
-                metrics, time, schedulers, healthLogThreshold, healthLogPeriod, healthyReportThreshold);
-        healthMonitorInputWire.bind(healthMonitor::checkSystemHealth);
-
-        markAsStarted();
-
-        // We don't have to do anything with the output of these sanity checks.
-        // The methods below will log errors if they find problems.
-        checkForCyclicalBackpressure();
-        checkForIllegalDirectSchedulerUsage();
-        checkForUnboundInputWires();
-
-        if (heartbeatScheduler != null) {
-            heartbeatScheduler.start();
-        }
-
-        for (final SequentialThreadTaskScheduler<?> threadScheduler : threadSchedulers) {
-            threadScheduler.start();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        throwIfNotStarted();
-
-        if (heartbeatScheduler != null) {
-            heartbeatScheduler.stop();
-        }
-
-        for (final SequentialThreadTaskScheduler<?> threadScheduler : threadSchedulers) {
-            threadScheduler.stop();
-        }
-
-        if (anchor != null) {
-            anchor.stop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

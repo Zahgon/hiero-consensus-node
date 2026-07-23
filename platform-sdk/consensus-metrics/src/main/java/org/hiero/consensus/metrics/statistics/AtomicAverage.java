@@ -7,19 +7,35 @@ import java.util.concurrent.atomic.AtomicLong;
  * An average value that is updated atomically and is thread safe
  */
 public class AtomicAverage {
-    /** value used to indicate that the average is uninitialized */
+
+    /**
+     * value used to indicate that the average is uninitialized
+     */
     private static final long UNINITIALIZED_BITS = Double.doubleToLongBits(Long.MIN_VALUE);
-    /** default weight if none is provided */
+
+    /**
+     * default weight if none is provided
+     */
     private static final double DEFAULT_WEIGHT = 0.5;
-    /** default value to return if average is not initialized */
+
+    /**
+     * default value to return if average is not initialized
+     */
     private static final double DEFAULT_UNINITIALIZED = 0;
 
-    /** the weight that the latest value has on the average. 0 &lt; weight &lt; 1 */
+    /**
+     * the weight that the latest value has on the average. 0 &lt; weight &lt; 1
+     */
     private final double weight;
-    /** the value to return before any values are added to the average */
+
+    /**
+     * the value to return before any values are added to the average
+     */
     private final double uninitializedValue;
 
-    /** atomic variable that stores the average */
+    /**
+     * atomic variable that stores the average
+     */
     private final AtomicLong average;
 
     /**
@@ -36,7 +52,6 @@ public class AtomicAverage {
         }
         this.weight = weight;
         this.uninitializedValue = uninitializedValue;
-
         this.average = new AtomicLong(UNINITIALIZED_BITS);
     }
 
@@ -54,35 +69,16 @@ public class AtomicAverage {
         this(DEFAULT_WEIGHT);
     }
 
-    /**
-     * Returns the average stored. If no values were provided, it will return the uninitializedValue provided in the
-     * constructor. If the average is updated only once, it will return the value it was updated with.
-     *
-     * @return the latest average value
-     */
     public double get() {
-        final long bits = average.get();
-        if (bits == UNINITIALIZED_BITS) {
-            return uninitializedValue;
-        }
-        return Double.longBitsToDouble(bits);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reset to the initial value supplied in the constructor
-     */
     public void reset() {
-        average.set(UNINITIALIZED_BITS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the average
-     *
-     * @param value
-     * 		the value to update the average with
-     */
     public void update(final long value) {
-        average.accumulateAndGet(value, this::updater);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long updater(final long bits, final long value) {

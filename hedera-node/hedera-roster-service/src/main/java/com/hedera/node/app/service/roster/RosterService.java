@@ -19,16 +19,11 @@ public interface RosterService extends Service {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static RosterService getInstance() {
-        return ServiceFactory.loadService(RosterService.class, ServiceLoader.load(RosterService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

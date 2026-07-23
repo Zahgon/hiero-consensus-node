@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.utils;
 
 import static com.hedera.node.app.hapi.utils.ValidationUtils.validateTrue;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Fraction;
 import com.hedera.hapi.node.base.Key;
@@ -17,37 +16,40 @@ import com.hederahashgraph.api.proto.java.ResponseCodeEnum;
 import java.util.List;
 
 public class TokenCreateWrapper {
+
     private final boolean isFungible;
+
     private final String name;
+
     private final String symbol;
+
     private final AccountID treasury;
+
     private final boolean isSupplyTypeFinite;
+
     private final long initSupply;
+
     private final int decimals;
+
     private final long maxSupply;
+
     private final String memo;
+
     private final boolean isFreezeDefault;
+
     private final List<TokenKeyWrapper> tokenKeys;
+
     private final TokenExpiryWrapper expiry;
 
     private List<FixedFeeWrapper> fixedFees;
+
     private List<FractionalFeeWrapper> fractionalFees;
+
     private List<RoyaltyFeeWrapper> royaltyFees;
+
     private Bytes metadata;
 
-    public TokenCreateWrapper(
-            final boolean isFungible,
-            final String tokenName,
-            final String tokenSymbol,
-            final AccountID tokenTreasury,
-            final String memo,
-            final Boolean isSupplyTypeFinite,
-            final long initSupply,
-            final int decimals,
-            final long maxSupply,
-            final Boolean isFreezeDefault,
-            final List<TokenKeyWrapper> tokenKeys,
-            final TokenExpiryWrapper tokenExpiry) {
+    public TokenCreateWrapper(final boolean isFungible, final String tokenName, final String tokenSymbol, final AccountID tokenTreasury, final String memo, final Boolean isSupplyTypeFinite, final long initSupply, final int decimals, final long maxSupply, final Boolean isFreezeDefault, final List<TokenKeyWrapper> tokenKeys, final TokenExpiryWrapper tokenExpiry) {
         this.isFungible = isFungible;
         this.name = tokenName;
         this.symbol = tokenSymbol;
@@ -67,115 +69,109 @@ public class TokenCreateWrapper {
     }
 
     public boolean isFungible() {
-        return isFungible;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getSymbol() {
-        return symbol;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AccountID getTreasury() {
-        return treasury;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isSupplyTypeFinite() {
-        return isSupplyTypeFinite;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getInitSupply() {
-        return initSupply;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getDecimals() {
-        return decimals;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMaxSupply() {
-        return maxSupply;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getMemo() {
-        return memo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isFreezeDefault() {
-        return isFreezeDefault;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<TokenKeyWrapper> getTokenKeys() {
-        return tokenKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenExpiryWrapper getExpiry() {
-        return expiry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Bytes getMetadata() {
-        return metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<FixedFeeWrapper> getFixedFees() {
-        return fixedFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<FractionalFeeWrapper> getFractionalFees() {
-        return fractionalFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<RoyaltyFeeWrapper> getRoyaltyFees() {
-        return royaltyFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMetadata(final Bytes metadata) {
-        this.metadata = metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFixedFees(final List<FixedFeeWrapper> fixedFees) {
-        this.fixedFees = fixedFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFractionalFees(final List<FractionalFeeWrapper> fractionalFees) {
-        this.fractionalFees = fractionalFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRoyaltyFees(final List<RoyaltyFeeWrapper> royaltyFees) {
-        this.royaltyFees = royaltyFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setAllInheritedKeysTo(final Key senderKey) {
-        for (final var tokenKey : tokenKeys) {
-            if (tokenKey.key().isShouldInheritAccountKeySet()) {
-                tokenKey.key().setInheritedKey(senderKey);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static final class FixedFeeWrapper {
+
         public enum FixedFeePayment {
-            INVALID_PAYMENT,
-            USE_HBAR,
-            USE_CURRENTLY_CREATED_TOKEN,
-            USE_EXISTING_FUNGIBLE_TOKEN
+
+            INVALID_PAYMENT, USE_HBAR, USE_CURRENTLY_CREATED_TOKEN, USE_EXISTING_FUNGIBLE_TOKEN
         }
 
         private final long amount;
+
         private final TokenID tokenID;
+
         private final boolean useHbarsForPayment;
+
         private final boolean useCurrentTokenForPayment;
+
         private final AccountID feeCollector;
 
         private final FixedFeeWrapper.FixedFeePayment fixedFeePayment;
 
-        public FixedFeeWrapper(
-                final long amount,
-                final TokenID tokenID,
-                final boolean useHbarsForPayment,
-                final boolean useCurrentTokenForPayment,
-                final AccountID feeCollector) {
+        public FixedFeeWrapper(final long amount, final TokenID tokenID, final boolean useHbarsForPayment, final boolean useCurrentTokenForPayment, final AccountID feeCollector) {
             this.amount = amount;
             this.tokenID = tokenID;
             this.useHbarsForPayment = useHbarsForPayment;
@@ -186,95 +182,47 @@ public class TokenCreateWrapper {
 
         private FixedFeeWrapper.FixedFeePayment setFixedFeePaymentType() {
             if (tokenID != null) {
-                return !useHbarsForPayment && !useCurrentTokenForPayment
-                        ? FixedFeeWrapper.FixedFeePayment.USE_EXISTING_FUNGIBLE_TOKEN
-                        : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
+                return !useHbarsForPayment && !useCurrentTokenForPayment ? FixedFeeWrapper.FixedFeePayment.USE_EXISTING_FUNGIBLE_TOKEN : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
             } else if (useCurrentTokenForPayment) {
-                return !useHbarsForPayment
-                        ? FixedFeeWrapper.FixedFeePayment.USE_CURRENTLY_CREATED_TOKEN
-                        : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
+                return !useHbarsForPayment ? FixedFeeWrapper.FixedFeePayment.USE_CURRENTLY_CREATED_TOKEN : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
             } else {
-                return useHbarsForPayment
-                        ? FixedFeeWrapper.FixedFeePayment.USE_HBAR
-                        : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
+                return useHbarsForPayment ? FixedFeeWrapper.FixedFeePayment.USE_HBAR : FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT;
             }
         }
 
         private FixedFee.Builder asBuilder() {
-            return switch (fixedFeePayment) {
-                case USE_HBAR -> FixedFee.newBuilder().amount(amount);
-                case USE_EXISTING_FUNGIBLE_TOKEN -> FixedFee.newBuilder()
-                        .amount(amount)
-                        .denominatingTokenId(tokenID);
-                case USE_CURRENTLY_CREATED_TOKEN -> FixedFee.newBuilder()
-                        .amount(amount)
-                        .denominatingTokenId(TokenID.newBuilder()
-                                .shardNum(0L)
-                                .realmNum(0L)
-                                .tokenNum(0L)
-                                .build());
-                default -> throw new InvalidTransactionException(ResponseCodeEnum.FAIL_INVALID);
+            return switch(fixedFeePayment) {
+                case USE_HBAR ->
+                    FixedFee.newBuilder().amount(amount);
+                case USE_EXISTING_FUNGIBLE_TOKEN ->
+                    FixedFee.newBuilder().amount(amount).denominatingTokenId(tokenID);
+                case USE_CURRENTLY_CREATED_TOKEN ->
+                    FixedFee.newBuilder().amount(amount).denominatingTokenId(TokenID.newBuilder().shardNum(0L).realmNum(0L).tokenNum(0L).build());
+                default ->
+                    throw new InvalidTransactionException(ResponseCodeEnum.FAIL_INVALID);
             };
         }
 
         public FixedFeeWrapper.FixedFeePayment getFixedFeePayment() {
-            return this.fixedFeePayment;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CustomFee asGrpc() {
-            final var feeBuilder = CustomFee.newBuilder().fixedFee(asBuilder().build());
-            if (feeCollector != null) {
-                feeBuilder.feeCollectorAccountId(feeCollector);
-            }
-            return feeBuilder.build();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public record FractionalFeeWrapper(
-            long numerator,
-            long denominator,
-            long minimumAmount,
-            long maximumAmount,
-            boolean netOfTransfers,
-            AccountID feeCollector) {
+    public record FractionalFeeWrapper(long numerator, long denominator, long minimumAmount, long maximumAmount, boolean netOfTransfers, AccountID feeCollector) {
+
         public CustomFee asGrpc() {
-            final var feeBuilder = CustomFee.newBuilder()
-                    .fractionalFee(FractionalFee.newBuilder()
-                            .fractionalAmount(Fraction.newBuilder()
-                                    .numerator(numerator)
-                                    .denominator(denominator)
-                                    .build())
-                            .minimumAmount(minimumAmount)
-                            .maximumAmount(maximumAmount)
-                            .netOfTransfers(netOfTransfers)
-                            .build());
-            if (feeCollector != null) {
-                feeBuilder.feeCollectorAccountId(feeCollector);
-            }
-            return feeBuilder.build();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public record RoyaltyFeeWrapper(
-            long numerator, long denominator, FixedFeeWrapper fallbackFixedFee, AccountID feeCollector) {
-        public CustomFee asGrpc() {
-            final var royaltyFeeBuilder = RoyaltyFee.newBuilder()
-                    .exchangeValueFraction(Fraction.newBuilder()
-                            .numerator(numerator)
-                            .denominator(denominator)
-                            .build());
-            if (fallbackFixedFee != null) {
-                validateTrue(
-                        fallbackFixedFee.getFixedFeePayment() != FixedFeeWrapper.FixedFeePayment.INVALID_PAYMENT,
-                        ResponseCodeEnum.FAIL_INVALID);
-                royaltyFeeBuilder.fallbackFee(fallbackFixedFee.asBuilder().build());
-            }
+    public record RoyaltyFeeWrapper(long numerator, long denominator, FixedFeeWrapper fallbackFixedFee, AccountID feeCollector) {
 
-            final var customFeeBuilder = CustomFee.newBuilder().royaltyFee(royaltyFeeBuilder.build());
-            if (feeCollector != null) {
-                customFeeBuilder.feeCollectorAccountId(feeCollector);
-            }
-            return customFeeBuilder.build();
+        public CustomFee asGrpc() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

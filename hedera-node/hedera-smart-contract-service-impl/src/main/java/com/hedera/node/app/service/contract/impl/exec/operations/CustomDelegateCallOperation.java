@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.operations;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.AddressChecks;
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
 import com.hedera.node.app.service.contract.impl.exec.processors.CustomMessageCallProcessor;
@@ -22,7 +21,9 @@ import org.hyperledger.besu.evm.operation.DelegateCallOperation;
  * is determined by the {@link CustomMessageCallProcessor}.
  */
 public class CustomDelegateCallOperation extends DelegateCallOperation implements BasicCustomCallOperation {
+
     private final AddressChecks addressChecks;
+
     private final FeatureFlags featureFlags;
 
     /**
@@ -32,10 +33,7 @@ public class CustomDelegateCallOperation extends DelegateCallOperation implement
      * @param addressChecks checks against addresses reserved for Hedera
      * @param featureFlags current evm module feature flags
      */
-    public CustomDelegateCallOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final AddressChecks addressChecks,
-            @NonNull final FeatureFlags featureFlags) {
+    public CustomDelegateCallOperation(@NonNull final GasCalculator gasCalculator, @NonNull final AddressChecks addressChecks, @NonNull final FeatureFlags featureFlags) {
         super(requireNonNull(gasCalculator));
         this.addressChecks = requireNonNull(addressChecks);
         this.featureFlags = featureFlags;
@@ -43,31 +41,27 @@ public class CustomDelegateCallOperation extends DelegateCallOperation implement
 
     @Override
     public AddressChecks addressChecks() {
-        return addressChecks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FeatureFlags featureFlags() {
-        return featureFlags;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address to(@NonNull MessageFrame frame) {
-        return super.to(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult executeUnchecked(@NonNull MessageFrame frame, @NonNull EVM evm) {
-        return super.execute(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult execute(@NonNull final MessageFrame frame, @NonNull final EVM evm) {
-        // Prevent delegate calls during hook execution. The only exception is calls to system contracts.
-        if (FrameUtils.isHookExecution(frame) && !isRedirectFromNativeEntity(frame)) {
-            return new OperationResult(0, ExceptionalHaltReason.INVALID_OPERATION);
-        }
-        return BasicCustomCallOperation.super.executeChecked(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

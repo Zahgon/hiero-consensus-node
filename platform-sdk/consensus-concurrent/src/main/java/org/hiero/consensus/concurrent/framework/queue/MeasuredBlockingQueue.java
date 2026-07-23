@@ -19,9 +19,11 @@ import java.util.concurrent.TimeUnit;
 public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
 
     public static final String QUEUE_MAX_SIZE_SUFFIX = "_queueMaxSize";
+
     public static final String QUEUE_MIN_SIZE_SUFFIX = "_queueMinSize";
 
     private final IntegerAccumulator maxSizeMetric;
+
     private final IntegerAccumulator minSizeMetric;
 
     /**
@@ -40,33 +42,20 @@ public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
         super(queue);
         Objects.requireNonNull(queue, "queue must not be null");
         Objects.requireNonNull(config, "config must not be null");
-
         if (!config.isMetricEnabled()) {
             throw new IllegalStateException("No metrics have been enabled for the queue '" + config.queueName + "'");
         }
-
         if (config.maxSizeMetricEnabled) {
             final String name = config.queueName + QUEUE_MAX_SIZE_SUFFIX;
-            final String description =
-                    String.format("the maximum size during a sampling period of the queue %s", config.queueName);
-            maxSizeMetric = config.metrics.getOrCreate(new IntegerAccumulator.Config(config.category, name)
-                    .withDescription(description)
-                    .withFormat("%d")
-                    .withAccumulator(Math::max)
-                    .withInitializer(queue::size));
+            final String description = String.format("the maximum size during a sampling period of the queue %s", config.queueName);
+            maxSizeMetric = config.metrics.getOrCreate(new IntegerAccumulator.Config(config.category, name).withDescription(description).withFormat("%d").withAccumulator(Math::max).withInitializer(queue::size));
         } else {
             maxSizeMetric = null;
         }
-
         if (config.minSizeMetricEnabled) {
             final String name = config.queueName + QUEUE_MIN_SIZE_SUFFIX;
-            final String description =
-                    String.format("the minimum size during a sampling period of the queue %s", config.queueName);
-            minSizeMetric = config.metrics.getOrCreate(new IntegerAccumulator.Config(config.category, name)
-                    .withDescription(description)
-                    .withFormat("%d")
-                    .withAccumulator(Math::min)
-                    .withInitializer(queue::size));
+            final String description = String.format("the minimum size during a sampling period of the queue %s", config.queueName);
+            minSizeMetric = config.metrics.getOrCreate(new IntegerAccumulator.Config(config.category, name).withDescription(description).withFormat("%d").withAccumulator(Math::min).withInitializer(queue::size));
         } else {
             minSizeMetric = null;
         }
@@ -81,166 +70,79 @@ public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean add(final T t) {
-        final boolean changed = super.add(t);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean addAll(final Collection<? extends T> c) {
-        final boolean changed = super.addAll(c);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean offer(final T t) {
-        final boolean changed = super.offer(t);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean offer(final T t, final long timeout, final TimeUnit unit) throws InterruptedException {
-        final boolean changed = super.offer(t, timeout, unit);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void put(final T t) throws InterruptedException {
-        super.put(t);
-        updateMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T poll() {
-        final T t = super.poll();
-        updateMetrics();
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T poll(final long timeout, final TimeUnit unit) throws InterruptedException {
-        final T t = super.poll(timeout, unit);
-        updateMetrics();
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T remove() {
-        final T t = super.remove();
-        updateMetrics();
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean remove(final Object o) {
-        final boolean changed = super.remove(o);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean removeAll(final Collection<?> c) {
-        final boolean changed = super.removeAll(c);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T take() throws InterruptedException {
-        final T t = super.take();
-        updateMetrics();
-        return t;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int drainTo(final Collection<? super T> c) {
-        final int num = super.drainTo(c);
-        updateMetrics();
-        return num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int drainTo(final Collection<? super T> c, final int maxElements) {
-        final int num = super.drainTo(c, maxElements);
-        updateMetrics();
-        return num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean retainAll(final Collection<?> c) {
-        final boolean changed = super.retainAll(c);
-        if (changed) {
-            updateMetrics();
-        }
-        return changed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        super.clear();
-        updateMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -249,9 +151,13 @@ public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
     public static final class Config {
 
         private final Metrics metrics;
+
         private final String category;
+
         private final String queueName;
+
         private final boolean maxSizeMetricEnabled;
+
         private final boolean minSizeMetricEnabled;
 
         /**
@@ -270,12 +176,7 @@ public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
             this(metrics, category, queueName, false, false);
         }
 
-        private Config(
-                @NonNull final Metrics metrics,
-                @NonNull final String category,
-                @NonNull final String queueName,
-                final boolean maxSizeMetricEnabled,
-                final boolean minSizeMetricEnabled) {
+        private Config(@NonNull final Metrics metrics, @NonNull final String category, @NonNull final String queueName, final boolean maxSizeMetricEnabled, final boolean minSizeMetricEnabled) {
             Objects.requireNonNull(metrics, "metrics must not be null");
             Objects.requireNonNull(category, "category must not be null");
             Objects.requireNonNull(queueName, "queueName must not be null");
@@ -286,80 +187,36 @@ public class MeasuredBlockingQueue<T> extends AbstractBlockingQueue<T> {
             this.minSizeMetricEnabled = minSizeMetricEnabled;
         }
 
-        /**
-         * Fluent-style setter of {@code maxSizeMetricEnabled}
-         *
-         * @param enabled
-         *         if true, the Max Size Metric will be enabled.
-         * @return a new queue configuration
-         */
         public Config withMaxSizeMetricEnabled(final boolean enabled) {
-            return new Config(getMetrics(), getCategory(), getQueueName(), enabled, isMinSizeMetricEnabled());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code minSizeMetricEnabled}
-         *
-         * @param enabled
-         *         if true, the Min Size Metric will be enabled.
-         * @return a new queue configuration
-         */
         public Config withMinSizeMetricEnabled(final boolean enabled) {
-            return new Config(getMetrics(), getCategory(), getQueueName(), isMaxSizeMetricEnabled(), enabled);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code metrics}
-         *
-         * @return the metrics
-         */
         public Metrics getMetrics() {
-            return metrics;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code category}
-         *
-         * @return the category
-         */
         public String getCategory() {
-            return category;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code queueName}
-         *
-         * @return the queue name
-         */
         public String getQueueName() {
-            return queueName;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code maxSizeMetricEnabled}
-         *
-         * @return {@code true} if the Max Size Metric is enabled, {@code false} otherwise
-         */
         public boolean isMaxSizeMetricEnabled() {
-            return maxSizeMetricEnabled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code minSizeMetricEnabled}
-         *
-         * @return {@code true} if the Min Size Metric is enabled, {@code false} otherwise
-         */
         public boolean isMinSizeMetricEnabled() {
-            return minSizeMetricEnabled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Checks if any of queue metrics is enabled.
-         *
-         * @return {@code true} if any metric is enabled, {@code false} otherwise
-         */
         public boolean isMetricEnabled() {
-            return maxSizeMetricEnabled || minSizeMetricEnabled;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

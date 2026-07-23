@@ -23,55 +23,34 @@ public final class LongCounter extends SettableMetric<LongSupplier, LongCounter.
         super(builder);
     }
 
-    /**
-     * Create a metric key for a {@link LongCounter} with the given name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the metric key
-     */
     @NonNull
     public static MetricKey<LongCounter> key(@NonNull String name) {
-        return MetricKey.of(name, LongCounter.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongCounter} with the given metric key.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull MetricKey<LongCounter> key) {
-        return new Builder(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongCounter} with the given metric name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull String name) {
-        return builder(key(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Measurement createMeasurement(@NonNull LongSupplier initializer) {
-        return new Measurement(initializer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected MeasurementSnapshot createMeasurementSnapshot(
-            @NonNull Measurement measurement, @NonNull LabelValues labelValues) {
-        return new LongMeasurementSnapshot(labelValues, measurement::get);
+    protected MeasurementSnapshot createMeasurementSnapshot(@NonNull Measurement measurement, @NonNull LabelValues labelValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(Measurement measurement) {
-        measurement.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -85,31 +64,15 @@ public final class LongCounter extends SettableMetric<LongSupplier, LongCounter.
             super(MetricType.COUNTER, key, MetricUtils.LONG_ZERO_INIT);
         }
 
-        /**
-         * Sets the default initial value for the counter measurements created by this metric.
-         *
-         * @param defaultInitValue the initial value
-         * @throws IllegalArgumentException if the given value is negative
-         * @return this builder
-         */
         @NonNull
         public Builder setDefaultInitValue(long defaultInitValue) {
-            if (defaultInitValue < 0L) {
-                throw new IllegalArgumentException(
-                        "Default initial value for counter must be non-negative, but was: " + defaultInitValue);
-            }
-            return setDefaultInitializer(MetricUtils.asSupplier(defaultInitValue));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link LongCounter} metric.
-         *
-         * @return this builder
-         */
         @NonNull
         @Override
         protected LongCounter buildMetric() {
-            return new LongCounter(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -120,6 +83,7 @@ public final class LongCounter extends SettableMetric<LongSupplier, LongCounter.
     public static final class Measurement {
 
         private final LongSupplier initializer;
+
         private final LongAdder container = new LongAdder();
 
         private Measurement(@NonNull LongSupplier initializer) {
@@ -127,38 +91,20 @@ public final class LongCounter extends SettableMetric<LongSupplier, LongCounter.
             reset();
         }
 
-        /**
-         * Increments the counter by the given non-negative value.
-         *
-         * @param value the value to increment by
-         * @throws IllegalArgumentException if the given value is negative
-         */
         public void increment(long value) {
-            if (value < 0L) {
-                throw new IllegalArgumentException("Increment value must be non-negative, but was: " + value);
-            }
-            if (value != 0L) {
-                container.add(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Increments the counter by {@code 1}.
-         */
         public void increment() {
-            container.add(1L);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the current value
-         */
         public long get() {
-            return container.sum();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void reset() {
-            container.reset();
-            increment(initializer.getAsLong());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

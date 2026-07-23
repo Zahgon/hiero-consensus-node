@@ -9,7 +9,6 @@ import static com.swirlds.base.units.UnitConstants.MINUTES_TO_SECONDS;
 import static com.swirlds.base.units.UnitConstants.NANOSECONDS_TO_SECONDS;
 import static com.swirlds.base.units.UnitConstants.SECONDS_TO_NANOSECONDS;
 import static com.swirlds.base.units.UnitConstants.WEEKS_TO_DAYS;
-
 import com.swirlds.config.api.converter.ConfigConverter;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.time.Duration;
@@ -33,12 +32,9 @@ public final class DurationConverter implements ConfigConverter<Duration> {
      */
     private static final Pattern NUMBER_REGEX = Pattern.compile("\\d+");
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Duration convert(@NonNull final String value) throws IllegalArgumentException {
-        return parseDuration(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -58,17 +54,12 @@ public final class DurationConverter implements ConfigConverter<Duration> {
      * @throws IllegalArgumentException if there is a problem parsing the string
      */
     private static Duration parseDuration(final String str) {
-
         final Matcher matcher = DURATION_REGEX.matcher(str);
-
         if (matcher.find()) {
-
             final double magnitude = Double.parseDouble(matcher.group(1));
             final String unit = matcher.group(2).trim().toLowerCase();
-
             final long toNanoseconds;
-
-            switch (unit) {
+            switch(unit) {
                 case "ns":
                 case "nano":
                 case "nanos":
@@ -78,7 +69,6 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 case "nanosecs":
                     toNanoseconds = 1;
                     break;
-
                 case "us":
                 case "micro":
                 case "micros":
@@ -88,7 +78,6 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 case "microsecs":
                     toNanoseconds = MICROSECONDS_TO_NANOSECONDS;
                     break;
-
                 case "ms":
                 case "milli":
                 case "millis":
@@ -98,7 +87,6 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 case "millisecs":
                     toNanoseconds = MILLISECONDS_TO_NANOSECONDS;
                     break;
-
                 case "s":
                 case "second":
                 case "seconds":
@@ -106,7 +94,6 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 case "secs":
                     toNanoseconds = SECONDS_TO_NANOSECONDS;
                     break;
-
                 case "m":
                 case "minute":
                 case "minutes":
@@ -114,39 +101,28 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 case "mins":
                     toNanoseconds = (long) MINUTES_TO_SECONDS * SECONDS_TO_NANOSECONDS;
                     break;
-
                 case "h":
                 case "hour":
                 case "hours":
                     toNanoseconds = (long) HOURS_TO_MINUTES * MINUTES_TO_SECONDS * SECONDS_TO_NANOSECONDS;
                     break;
-
                 case "d":
                 case "day":
                 case "days":
-                    toNanoseconds =
-                            (long) DAYS_TO_HOURS * HOURS_TO_MINUTES * MINUTES_TO_SECONDS * SECONDS_TO_NANOSECONDS;
+                    toNanoseconds = (long) DAYS_TO_HOURS * HOURS_TO_MINUTES * MINUTES_TO_SECONDS * SECONDS_TO_NANOSECONDS;
                     break;
-
                 case "w":
                 case "week":
                 case "weeks":
-                    toNanoseconds = (long) WEEKS_TO_DAYS
-                            * DAYS_TO_HOURS
-                            * HOURS_TO_MINUTES
-                            * MINUTES_TO_SECONDS
-                            * SECONDS_TO_NANOSECONDS;
+                    toNanoseconds = (long) WEEKS_TO_DAYS * DAYS_TO_HOURS * HOURS_TO_MINUTES * MINUTES_TO_SECONDS * SECONDS_TO_NANOSECONDS;
                     break;
-
                 default:
                     final Duration duration = attemptDefaultDurationDeserialization(str);
                     if (duration == null) {
-                        throw new IllegalArgumentException(
-                                "Invalid duration format, unrecognized unit \"" + unit + "\"");
+                        throw new IllegalArgumentException("Invalid duration format, unrecognized unit \"" + unit + "\"");
                     }
                     return duration;
             }
-
             final double totalNanoseconds = magnitude * toNanoseconds;
             if (totalNanoseconds > Long.MAX_VALUE) {
                 // If a long is unable to hold the required nanoseconds then lower returned resolution to seconds.
@@ -154,15 +130,12 @@ public final class DurationConverter implements ConfigConverter<Duration> {
                 final long seconds = (long) (magnitude * toSeconds);
                 return Duration.ofSeconds(seconds);
             }
-
             return Duration.ofNanos((long) totalNanoseconds);
-
         } else {
             final Matcher integerMatcher = NUMBER_REGEX.matcher(str);
             if (integerMatcher.matches()) {
                 return Duration.ofMillis(Long.parseLong(str));
             }
-
             final Duration duration = attemptDefaultDurationDeserialization(str);
             if (duration == null) {
                 throw new IllegalArgumentException("Invalid duration format, unable to parse \"" + str + "\"");

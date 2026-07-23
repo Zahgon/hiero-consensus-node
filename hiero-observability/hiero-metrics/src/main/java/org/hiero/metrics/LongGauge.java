@@ -22,55 +22,34 @@ public final class LongGauge extends SettableMetric<LongSupplier, LongGauge.Meas
         super(builder);
     }
 
-    /**
-     * Create a metric key for a {@link LongGauge} with the given name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the metric key
-     */
     @NonNull
     public static MetricKey<LongGauge> key(@NonNull String name) {
-        return MetricKey.of(name, LongGauge.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongGauge} with the given metric key.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull MetricKey<LongGauge> key) {
-        return new Builder(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongGauge} with the given metric name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the metric name
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull String name) {
-        return builder(key(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Measurement createMeasurement(@NonNull LongSupplier initializer) {
-        return new Measurement(initializer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected MeasurementSnapshot createMeasurementSnapshot(
-            @NonNull Measurement measurement, @NonNull LabelValues labelValues) {
-        return new LongMeasurementSnapshot(labelValues, measurement::get);
+    protected MeasurementSnapshot createMeasurementSnapshot(@NonNull Measurement measurement, @NonNull LabelValues labelValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(Measurement measurement) {
-        measurement.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,26 +63,15 @@ public final class LongGauge extends SettableMetric<LongSupplier, LongGauge.Meas
             super(MetricType.GAUGE, key, MetricUtils.LONG_ZERO_INIT);
         }
 
-        /**
-         * Set the initial value for the gauge and any measurement within this metric.
-         *
-         * @param defaultInitValue the initial value for any measurement within this metric
-         * @return this builder
-         */
         @NonNull
         public Builder setDefaultInitValue(long defaultInitValue) {
-            return setDefaultInitializer(MetricUtils.asSupplier(defaultInitValue));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link LongGauge} instance.
-         *
-         * @return the built metric
-         */
         @NonNull
         @Override
         protected LongGauge buildMetric() {
-            return new LongGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -114,6 +82,7 @@ public final class LongGauge extends SettableMetric<LongSupplier, LongGauge.Meas
     public static final class Measurement {
 
         private final LongSupplier initializer;
+
         private final AtomicLong container;
 
         private Measurement(@NonNull LongSupplier initializer) {
@@ -121,24 +90,16 @@ public final class LongGauge extends SettableMetric<LongSupplier, LongGauge.Meas
             container = new AtomicLong(initializer.getAsLong());
         }
 
-        /**
-         * Set the value of this measurement.
-         *
-         * @param value the value to set
-         */
         public void set(long value) {
-            container.set(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the latest set value
-         */
         public long get() {
-            return container.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void reset() {
-            container.set(initializer.getAsLong());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

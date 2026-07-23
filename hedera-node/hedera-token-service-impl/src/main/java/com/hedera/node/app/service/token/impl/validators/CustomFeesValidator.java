@@ -16,7 +16,6 @@ import static com.hedera.node.app.service.token.impl.util.TokenHandlerHelper.Tok
 import static com.hedera.node.app.service.token.impl.util.TokenHandlerHelper.getIfUsable;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenID;
 import com.hedera.hapi.node.base.TokenType;
@@ -42,13 +41,14 @@ import javax.inject.Inject;
  * to validate custom fees for token creation and fee schedule updates.
  */
 public class CustomFeesValidator {
+
     /**
      * Sentinel token id used to denote that the fee is denominated in the same token as the token being created.
      */
-    public static final TokenID SENTINEL_TOKEN_ID =
-            TokenID.newBuilder().shardNum(0L).realmNum(0L).tokenNum(0L).build();
+    public static final TokenID SENTINEL_TOKEN_ID = TokenID.newBuilder().shardNum(0L).realmNum(0L).tokenNum(0L).build();
 
     private final EntityIdFactory entityIdFactory;
+
     private final Configuration configuration;
 
     /**
@@ -61,132 +61,12 @@ public class CustomFeesValidator {
         this.configuration = configProvider.getConfiguration();
     }
 
-    /**
-     * Validates custom fees for {@code TokenCreate} operation.This returns list of custom
-     * fees that need to be auto associated with the collector account. This is required
-     * for fixed fees with denominating token id set to sentinel value of 0.0.0.
-     * NOTE: This logic is subject to change in future PR for TokenCreate
-     *
-     * @param createdToken       The token being created.
-     * @param accountStore       The account store.
-     * @param tokenRelationStore The token relation store.
-     * @param tokenStore         The token store.
-     * @param customFees         The custom fees to validate.
-     * @param expiryValidator    The expiry validator to use (for fee collector accounts)
-     * @return The set of custom fees that need to auto associate collector accounts
-     */
-    public List<CustomFee> validateForCreation(
-            @NonNull final Token createdToken,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final List<CustomFee> customFees,
-            @NonNull final ExpiryValidator expiryValidator) {
-        requireNonNull(createdToken);
-        requireNonNull(accountStore);
-        requireNonNull(tokenRelationStore);
-        requireNonNull(tokenStore);
-        requireNonNull(customFees);
-        requireNonNull(expiryValidator);
-
-        // It is possible that denominating tokenId is set to sentinel value of 0.0.0.
-        // In that scenario, the created token should be used as the denominating token.
-        // This is a valid scenario for fungible common tokens.
-        // For these custom fees we need to associate the collector with the token.
-        final List<CustomFee> fees = new ArrayList<>();
-        final var tokenType = createdToken.tokenType();
-        final var createdTokenId = createdToken.tokenId();
-        final var feeCollectionAccount = entityIdFactory.newAccountId(
-                configuration.getConfigData(AccountsConfig.class).feeCollectionAccount());
-        for (final var fee : customFees) {
-            final var collectorId = fee.feeCollectorAccountIdOrElse(AccountID.DEFAULT);
-            validateTrue(!collectorId.equals(feeCollectionAccount), INVALID_CUSTOM_FEE_COLLECTOR);
-            // Validate the fee collector account is in a usable state
-            getIfUsable(
-                    collectorId,
-                    accountStore,
-                    expiryValidator,
-                    INVALID_CUSTOM_FEE_COLLECTOR,
-                    INVALID_CUSTOM_FEE_COLLECTOR,
-                    TokenHandlerHelper.AccountIDType.NOT_ALIASED_ID);
-
-            final var isSpecified = fee.hasFixedFee() || fee.hasFractionalFee() || fee.hasRoyaltyFee();
-            validateTrue(isSpecified, CUSTOM_FEE_NOT_FULLY_SPECIFIED);
-
-            switch (fee.fee().kind()) {
-                case FIXED_FEE ->
-                    validateFixedFeeForCreation(tokenType, fee, createdTokenId, tokenRelationStore, tokenStore, fees);
-                case FRACTIONAL_FEE -> validateFractionalFeeForCreation(tokenType, fee, fees);
-                case ROYALTY_FEE -> validateRoyaltyFee(tokenType, fee, tokenRelationStore, tokenStore);
-                default ->
-                    throw new IllegalArgumentException(
-                            "Unexpected value for custom fee type: " + fee.fee().kind());
-            }
-        }
-        return fees;
+    public List<CustomFee> validateForCreation(@NonNull final Token createdToken, @NonNull final ReadableAccountStore accountStore, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final WritableTokenStore tokenStore, @NonNull final List<CustomFee> customFees, @NonNull final ExpiryValidator expiryValidator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates custom fees for {@code TokenFeeScheduleUpdate} operation.
-     * This method validates the following:
-     * 1. Fixed fee with denominating token id set to sentinel value of 0.0.0 is not allowed.
-     * 2. Fractional fee can be only applied to fungible common tokens.
-     * 3. Royalty fee can be only applied to non-fungible unique tokens.
-     * 4. The token must be associated to the fee collector account and fee collector account must exist.
-     * 5. The token denomination must be a valid token
-     *
-     * @param token  The token being updated.
-     * @param accountStore The account store.
-     * @param tokenRelationStore The token relation store.
-     * @param tokenStore The token store.
-     * @param customFees The custom fees to validate.
-     */
-    public void validateForFeeScheduleUpdate(
-            @NonNull final Token token,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final List<CustomFee> customFees,
-            @NonNull final ExpiryValidator expiryValidator) {
-        requireNonNull(token);
-        requireNonNull(accountStore);
-        requireNonNull(tokenRelationStore);
-        requireNonNull(tokenStore);
-        requireNonNull(customFees);
-
-        final var tokenType = token.tokenType();
-        final var feeCollectionAccount = entityIdFactory.newAccountId(
-                configuration.getConfigData(AccountsConfig.class).feeCollectionAccount());
-        for (final var fee : customFees) {
-            final var collectorId = fee.feeCollectorAccountIdOrElse(AccountID.DEFAULT);
-            validateTrue(!collectorId.equals(feeCollectionAccount), INVALID_CUSTOM_FEE_COLLECTOR);
-            // check if collector is usable
-            getIfUsable(
-                    collectorId,
-                    accountStore,
-                    expiryValidator,
-                    INVALID_CUSTOM_FEE_COLLECTOR,
-                    INVALID_CUSTOM_FEE_COLLECTOR,
-                    TokenHandlerHelper.AccountIDType.NOT_ALIASED_ID);
-
-            switch (fee.fee().kind()) {
-                case FIXED_FEE -> {
-                    final var fixedFee = fee.fixedFeeOrThrow();
-                    // validate any explicit token denomination set
-                    final var fixedFeeAmount = fee.fixedFee().amount();
-                    validateTrue(fixedFeeAmount > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
-                    if (fixedFee.hasDenominatingTokenId()) {
-                        validateExplicitTokenDenomination(
-                                collectorId, fixedFee.denominatingTokenId(), tokenRelationStore, tokenStore);
-                    }
-                }
-                case FRACTIONAL_FEE -> // fractional fee can be only applied to fungible common tokens
-                    validateFractionalFeeForFeeScheduleUpdate(token, tokenRelationStore, collectorId, fee);
-                case ROYALTY_FEE -> // royalty fee can be only applied to non-fungible unique tokens
-                    validateRoyaltyFee(tokenType, fee, tokenRelationStore, tokenStore);
-                default -> throw new HandleException(CUSTOM_FEE_NOT_FULLY_SPECIFIED);
-            }
-        }
+    public void validateForFeeScheduleUpdate(@NonNull final Token token, @NonNull final ReadableAccountStore accountStore, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final WritableTokenStore tokenStore, @NonNull final List<CustomFee> customFees, @NonNull final ExpiryValidator expiryValidator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -196,11 +76,7 @@ public class CustomFeesValidator {
      * @param tokenRelationStore The token relation store.
      * @param tokenStore The token store.
      */
-    private void validateExplicitTokenDenomination(
-            @NonNull final AccountID feeCollectorNum,
-            @NonNull final TokenID tokenNum,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final WritableTokenStore tokenStore) {
+    private void validateExplicitTokenDenomination(@NonNull final AccountID feeCollectorNum, @NonNull final TokenID tokenNum, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final WritableTokenStore tokenStore) {
         final var denomToken = getIfUsable(tokenNum, tokenStore, REQUIRE_NOT_PAUSED, INVALID_TOKEN_ID_IN_CUSTOM_FEES);
         validateTrue(isFungibleCommon(denomToken.tokenType()), CUSTOM_FEE_DENOMINATION_MUST_BE_FUNGIBLE_COMMON);
         validateTrue(tokenRelationStore.get(feeCollectorNum, tokenNum) != null, TOKEN_NOT_ASSOCIATED_TO_FEE_COLLECTOR);
@@ -224,17 +100,9 @@ public class CustomFeesValidator {
         return tokenType.equals(TokenType.NON_FUNGIBLE_UNIQUE);
     }
 
-    private void validateFixedFeeForCreation(
-            @NonNull final TokenType tokenType,
-            @NonNull final CustomFee fee,
-            @NonNull final TokenID createdTokenId,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final List<CustomFee> feesWithCollectorsToAutoAssociate) {
+    private void validateFixedFeeForCreation(@NonNull final TokenType tokenType, @NonNull final CustomFee fee, @NonNull final TokenID createdTokenId, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final WritableTokenStore tokenStore, @NonNull final List<CustomFee> feesWithCollectorsToAutoAssociate) {
         final var fixedFee = fee.fixedFeeOrThrow();
-
         validateTrue(fixedFee.amount() > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
-
         if (fixedFee.hasDenominatingTokenId()) {
             // If the denominating token id is set to sentinel value 0.0.0, then the fee is
             // denominated in the same token as the token being created.
@@ -246,8 +114,7 @@ public class CustomFeesValidator {
                 copy.fixedFee(fixedFeeCopy.denominatingTokenId(createdTokenId).build());
                 feesWithCollectorsToAutoAssociate.add(copy.build());
             } else {
-                validateExplicitTokenDenomination(
-                        fee.feeCollectorAccountId(), fixedFee.denominatingTokenId(), tokenRelationStore, tokenStore);
+                validateExplicitTokenDenomination(fee.feeCollectorAccountId(), fixedFee.denominatingTokenId(), tokenRelationStore, tokenStore);
             }
         }
     }
@@ -258,37 +125,26 @@ public class CustomFeesValidator {
         fees.add(fee);
     }
 
-    private void validateRoyaltyFee(
-            @NonNull final TokenType tokenType,
-            @NonNull final CustomFee fee,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final WritableTokenStore tokenStore) {
+    private void validateRoyaltyFee(@NonNull final TokenType tokenType, @NonNull final CustomFee fee, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final WritableTokenStore tokenStore) {
         validateTrue(isNonFungibleUnique(tokenType), CUSTOM_ROYALTY_FEE_ONLY_ALLOWED_FOR_NON_FUNGIBLE_UNIQUE);
         final var royaltyFee = fee.royaltyFeeOrThrow();
-
         final var numerator = royaltyFee.exchangeValueFraction().numerator();
         final var denominator = royaltyFee.exchangeValueFraction().denominator();
         validateTrue(denominator != 0, FRACTION_DIVIDES_BY_ZERO);
         validateTrue(numerator > 0 && denominator > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
         validateTrue(numerator <= denominator, ROYALTY_FRACTION_CANNOT_EXCEED_ONE);
-
         if (royaltyFee.hasFallbackFee()) {
             validateTrue(royaltyFee.fallbackFee().amount() > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
             final var fallbackFee = royaltyFee.fallbackFeeOrThrow();
             if (fallbackFee.hasDenominatingTokenId()) {
                 final var denominatingTokenId = fallbackFee.denominatingTokenIdOrThrow();
                 validateTrue(denominatingTokenId.tokenNum() != 0, CUSTOM_FEE_DENOMINATION_MUST_BE_FUNGIBLE_COMMON);
-                validateExplicitTokenDenomination(
-                        fee.feeCollectorAccountId(), denominatingTokenId, tokenRelationStore, tokenStore);
+                validateExplicitTokenDenomination(fee.feeCollectorAccountId(), denominatingTokenId, tokenRelationStore, tokenStore);
             }
         }
     }
 
-    private void validateFractionalFeeForFeeScheduleUpdate(
-            @NonNull final Token token,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final AccountID collectorId,
-            @NonNull final CustomFee fee) {
+    private void validateFractionalFeeForFeeScheduleUpdate(@NonNull final Token token, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final AccountID collectorId, @NonNull final CustomFee fee) {
         final var tokenType = token.tokenType();
         // fractional fee can be only applied to fungible common tokens
         validateTrue(isFungibleCommon(tokenType), CUSTOM_FRACTIONAL_FEE_ONLY_ALLOWED_FOR_FUNGIBLE_COMMON);
@@ -305,7 +161,6 @@ public class CustomFeesValidator {
         final var minimumUnitsToCollect = fractionalFee.minimumAmount();
         final var nominalMax = fractionalFee.maximumAmount();
         final var maximumUnitsToCollect = nominalMax == 0 ? Long.MAX_VALUE : nominalMax;
-
         validateTrue(denominator != 0, FRACTION_DIVIDES_BY_ZERO);
         validateTrue(numerator > 0 && denominator > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
         validateTrue(minimumUnitsToCollect >= 0 && maximumUnitsToCollect >= 0, CUSTOM_FEE_MUST_BE_POSITIVE);

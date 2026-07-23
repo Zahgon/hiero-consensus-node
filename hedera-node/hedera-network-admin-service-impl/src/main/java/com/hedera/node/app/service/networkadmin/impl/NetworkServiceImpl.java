@@ -17,17 +17,14 @@ import java.util.Set;
  * Standard implementation of the {@link NetworkService} {@link RpcService}.
  */
 public final class NetworkServiceImpl implements NetworkService {
+
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        registry.register(new V0490NetworkSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<QueryFeeCalculator> queryFeeCalculators() {
-        return Set.of(
-                new GetVersionInfoFeeCalculator(),
-                new TransactionGetRecordFeeCalculator(),
-                new TransactionGetReceiptFeeCalculator(),
-                new GetByKeyFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

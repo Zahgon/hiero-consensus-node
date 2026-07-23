@@ -17,33 +17,20 @@ public interface FreezeService extends RpcService {
 
     String NAME = "FreezeService";
 
-    /**
-     * Returns the service name.
-     * @return the service name
-     */
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the RPC definitions for the service.
-     * @return the RPC definitions
-     */
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(FreezeServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static FreezeService getInstance() {
-        return ServiceFactory.loadService(FreezeService.class, ServiceLoader.load(FreezeService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -14,6 +14,7 @@ import java.util.Set;
  * Service</a>.
  */
 public interface ConsensusService extends RpcService {
+
     /**
      * The name of the service
      */
@@ -22,22 +23,17 @@ public interface ConsensusService extends RpcService {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(ConsensusServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static ConsensusService getInstance() {
-        return ServiceFactory.loadService(ConsensusService.class, ServiceLoader.load(ConsensusService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

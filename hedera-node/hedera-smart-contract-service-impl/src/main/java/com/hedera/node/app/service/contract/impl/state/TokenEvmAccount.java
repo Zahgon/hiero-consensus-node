@@ -28,31 +28,29 @@ public class TokenEvmAccount extends AbstractEvmEntityAccount {
         super(address, state);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isTokenFacade() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Bytes getCode() {
-        return state.getTokenRedirectCode(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ() {
-        return state.getTokenRedirectCodePBJ(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
-        return codeFactory.createCode(getCode(), false);
+    @NonNull
+    public Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Hash getCodeHash() {
-        return state.getTokenRedirectCodeHash(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

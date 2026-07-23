@@ -2,7 +2,6 @@
 package org.hiero.consensus.reconnect.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.metrics.api.Metrics;
@@ -27,32 +26,30 @@ import org.hiero.consensus.state.signed.ReservedSignedState;
 public class ReconnectStateSyncProtocol implements Protocol {
 
     private final ReconnectStateTeacherThrottle reconnectStateTeacherThrottle;
+
     private final Supplier<ReservedSignedState> lastCompleteSignedState;
+
     private final Duration reconnectSocketTimeout;
+
     private final ReconnectMetrics reconnectMetrics;
+
     private final ThreadManager threadManager;
+
     private final FallenBehindMonitor fallenBehindManager;
 
     private final Configuration configuration;
+
     private final Metrics metrics;
+
     private final Time time;
+
     private final AtomicReference<PlatformStatus> platformStatus = new AtomicReference<>(PlatformStatus.STARTING_UP);
+
     private final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise;
+
     private final StateLifecycleManager stateLifecycleManager;
 
-    public ReconnectStateSyncProtocol(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final ThreadManager threadManager,
-            @NonNull final ReconnectStateTeacherThrottle reconnectStateTeacherThrottle,
-            @NonNull final Supplier<ReservedSignedState> lastCompleteSignedState,
-            @NonNull final Duration reconnectSocketTimeout,
-            @NonNull final ReconnectMetrics reconnectMetrics,
-            @NonNull final FallenBehindMonitor fallenBehindManager,
-            @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise,
-            @NonNull final StateLifecycleManager stateLifecycleManager) {
-
+    public ReconnectStateSyncProtocol(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final ThreadManager threadManager, @NonNull final ReconnectStateTeacherThrottle reconnectStateTeacherThrottle, @NonNull final Supplier<ReservedSignedState> lastCompleteSignedState, @NonNull final Duration reconnectSocketTimeout, @NonNull final ReconnectMetrics reconnectMetrics, @NonNull final FallenBehindMonitor fallenBehindManager, @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise, @NonNull final StateLifecycleManager stateLifecycleManager) {
         this.configuration = requireNonNull(configuration);
         this.metrics = requireNonNull(metrics);
         this.time = requireNonNull(time);
@@ -69,24 +66,11 @@ public class ReconnectStateSyncProtocol implements Protocol {
     @NonNull
     @Override
     public ReconnectStatePeerProtocol createPeerInstance(@NonNull final NodeId peerId) {
-        return new ReconnectStatePeerProtocol(
-                configuration,
-                metrics,
-                time,
-                threadManager,
-                requireNonNull(peerId),
-                reconnectStateTeacherThrottle,
-                lastCompleteSignedState,
-                reconnectSocketTimeout,
-                reconnectMetrics,
-                fallenBehindManager,
-                platformStatus::get,
-                reservedSignedStateResultPromise,
-                stateLifecycleManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updatePlatformStatus(@NonNull final PlatformStatus status) {
-        platformStatus.set(status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

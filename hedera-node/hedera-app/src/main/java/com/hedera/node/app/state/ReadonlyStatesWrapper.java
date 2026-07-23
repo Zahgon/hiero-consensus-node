@@ -29,29 +29,29 @@ public class ReadonlyStatesWrapper implements ReadableStates {
     @NonNull
     @Override
     public <K, V> ReadableKVState<K, V> get(final int stateId) {
-        return new ReadonlyKVStateWrapper<>(delegate.get(stateId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T> ReadableSingletonState<T> getSingleton(final int stateId) {
-        return new ReadonlySingletonStateWrapper<>(delegate.getSingleton(stateId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <E> ReadableQueueState<E> getQueue(final int stateId) {
-        return new ReadonlyQueueStateWrapper<>(delegate.getQueue(stateId));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean contains(final int stateId) {
-        return delegate.contains(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Set<Integer> stateIds() {
-        return delegate.stateIds();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

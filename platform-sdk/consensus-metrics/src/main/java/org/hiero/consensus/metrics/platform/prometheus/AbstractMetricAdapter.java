@@ -11,9 +11,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class AbstractMetricAdapter implements MetricAdapter {
+
     private static final Logger logger = LogManager.getLogger(AbstractMetricAdapter.class);
+
     protected final PrometheusEndpoint.AdapterType adapterType;
-    private final @NonNull AdaptedMetricCommonValues values;
+
+    @NonNull
+    private final AdaptedMetricCommonValues values;
 
     private final AtomicInteger referenceCount = new AtomicInteger();
 
@@ -22,8 +26,7 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
      * @throws NullPointerException in case {@code adapterType} parameter is {@code null}
      * @throws NullPointerException in case {@code metric} parameter is {@code null}
      */
-    protected AbstractMetricAdapter(
-            @NonNull final PrometheusEndpoint.AdapterType adapterType, @NonNull final Metric metric) {
+    protected AbstractMetricAdapter(@NonNull final PrometheusEndpoint.AdapterType adapterType, @NonNull final Metric metric) {
         this(adapterType, metric, true);
     }
 
@@ -34,34 +37,24 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
      * @throws NullPointerException in case {@code adapterType} parameter is {@code null}
      * @throws NullPointerException in case {@code metric} parameter is {@code null}
      */
-    protected AbstractMetricAdapter(
-            @NonNull final PrometheusEndpoint.AdapterType adapterType,
-            @NonNull final Metric metric,
-            final boolean supportsUnit) {
+    protected AbstractMetricAdapter(@NonNull final PrometheusEndpoint.AdapterType adapterType, @NonNull final Metric metric, final boolean supportsUnit) {
         this.adapterType = Objects.requireNonNull(adapterType, "adapterType must not be null");
         this.values = new AdaptedMetricCommonValues(metric, supportsUnit);
     }
 
-    /**
-     * Depending on the configuration for this adapter, sets adapted values from {@code values} to
-     * {@code collectorBuilder}
-     *
-     * @param collectorBuilder builder to set the values to
-     * @return same instance of {@code collectorBuilder} with values set.
-     */
-    protected final <C extends SimpleCollector<?>, T extends SimpleCollector.Builder<T, C>> @NonNull
-            T assignCommonValues(final @NonNull SimpleCollector.Builder<T, C> collectorBuilder) {
-        return values.assignTo(collectorBuilder);
+    @NonNull
+    protected final <C extends SimpleCollector<?>, T extends SimpleCollector.Builder<T, C>> T assignCommonValues(@NonNull final SimpleCollector.Builder<T, C> collectorBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int incAndGetReferenceCount() {
-        return referenceCount.incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int decAndGetReferenceCount() {
-        return referenceCount.decrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -72,6 +65,7 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
      * category, name, unit, and help fields.
      */
     private static class AdaptedMetricCommonValues {
+
         private final boolean supportsUnit;
 
         @NonNull
@@ -92,7 +86,7 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
          *                     in case of setting a unit to an invalid metric type.
          * @throws NullPointerException in case {@code metric} parameter is {@code null}
          */
-        private AdaptedMetricCommonValues(final @NonNull Metric metric, final boolean supportsUnit) {
+        private AdaptedMetricCommonValues(@NonNull final Metric metric, final boolean supportsUnit) {
             Objects.requireNonNull(metric, "metric must not be null");
             this.supportsUnit = supportsUnit;
             this.subSystem = NameConverter.fix(metric.getCategory());
@@ -102,10 +96,9 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
             verifyMetricNamingComponents(metric);
         }
 
-        <C extends SimpleCollector<?>, T extends SimpleCollector.Builder<T, C>> @NonNull T assignTo(
-                final @NonNull SimpleCollector.Builder<T, C> collectorBuilder) {
-            final T builder = collectorBuilder.subsystem(subSystem).name(name).help(help);
-            return supportsUnit ? builder.unit(unit) : builder;
+        @NonNull
+        <C extends SimpleCollector<?>, T extends SimpleCollector.Builder<T, C>> T assignTo(@NonNull final SimpleCollector.Builder<T, C> collectorBuilder) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -120,28 +113,13 @@ public abstract class AbstractMetricAdapter implements MetricAdapter {
          */
         private void verifyMetricNamingComponents(@NonNull final Metric metric) {
             if (!Objects.equals(this.subSystem, metric.getCategory())) {
-                logger.error(
-                        LogMarker.EXCEPTION.getMarker(),
-                        "category field changed for metric:{} from:{} to:{}",
-                        metric,
-                        metric.getCategory(),
-                        this.subSystem);
+                logger.error(LogMarker.EXCEPTION.getMarker(), "category field changed for metric:{} from:{} to:{}", metric, metric.getCategory(), this.subSystem);
             }
             if (!Objects.equals(this.name, metric.getName())) {
-                logger.error(
-                        LogMarker.EXCEPTION.getMarker(),
-                        "name field changed for metric:{} from:{} to:{}",
-                        metric,
-                        metric.getName(),
-                        this.name);
+                logger.error(LogMarker.EXCEPTION.getMarker(), "name field changed for metric:{} from:{} to:{}", metric, metric.getName(), this.name);
             }
             if (supportsUnit && !Objects.equals(this.unit, metric.getUnit())) {
-                logger.error(
-                        LogMarker.EXCEPTION.getMarker(),
-                        "unit field changed for metric:{} from:{} to:{}",
-                        metric,
-                        metric.getUnit(),
-                        this.unit);
+                logger.error(LogMarker.EXCEPTION.getMarker(), "unit field changed for metric:{} from:{} to:{}", metric, metric.getUnit(), this.unit);
             }
         }
     }

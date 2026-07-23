@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.stream;
 
 import static com.swirlds.logging.legacy.LogMarker.OBJECT_STREAM;
-
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +16,10 @@ import org.hiero.base.crypto.RunningHashable;
  * 		type of the objects
  */
 public class MultiStream<T extends RunningHashable> implements LinkedObjectStream<T> {
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(MultiStream.class);
 
     /**
@@ -33,8 +35,7 @@ public class MultiStream<T extends RunningHashable> implements LinkedObjectStrea
     /**
      * message of the exception thrown when nextStreams has less than two elements
      */
-    public static final String NOT_ENOUGH_NEXT_STREAMS =
-            String.format("MultiStream should have at least %d " + "nextStreams", NEXT_STREAMS_MIN_SIZE);
+    public static final String NOT_ENOUGH_NEXT_STREAMS = String.format("MultiStream should have at least %d " + "nextStreams", NEXT_STREAMS_MIN_SIZE);
 
     /**
      * a list of LinkedObjectStreams which receives objects from this multiStream
@@ -45,7 +46,6 @@ public class MultiStream<T extends RunningHashable> implements LinkedObjectStrea
         if (nextStreams == null || nextStreams.size() < NEXT_STREAMS_MIN_SIZE) {
             throw new IllegalArgumentException(NOT_ENOUGH_NEXT_STREAMS);
         }
-
         for (LinkedObjectStream<T> nextStream : nextStreams) {
             if (nextStream == null) {
                 throw new IllegalArgumentException(NEXT_STREAM_NULL);
@@ -54,44 +54,23 @@ public class MultiStream<T extends RunningHashable> implements LinkedObjectStrea
         this.nextStreams = nextStreams;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRunningHash(final Hash hash) {
-        for (LinkedObjectStream<T> nextStream : nextStreams) {
-            nextStream.setRunningHash(hash);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addObject(T t) {
-        for (LinkedObjectStream<T> nextStream : nextStreams) {
-            nextStream.addObject(t);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        for (LinkedObjectStream<T> nextStream : nextStreams) {
-            nextStream.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        for (LinkedObjectStream<T> nextStream : nextStreams) {
-            nextStream.close();
-        }
-        logger.info(OBJECT_STREAM.getMarker(), "MultiStream is closed");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

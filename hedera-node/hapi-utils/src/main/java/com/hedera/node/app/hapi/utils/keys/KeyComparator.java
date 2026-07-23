@@ -21,52 +21,36 @@ import java.util.List;
  * byte-by-byte for the entire tree.
  */
 public class KeyComparator implements Comparator<Key> {
+
     @Override
     public int compare(final Key first, final Key second) {
-        if (first == second) return 0;
-        else if (first == null) return -1;
-        else if (second == null) return 1;
-        // Note, record defines equals, but it uses reference equality for reference type members.
-        //       We must not use reference equality here, so we cannot use that.
-        else if (first.key() == null) return second.key() == null ? 0 : -1;
-        else if (second.key() == null) return 1;
-
-        final KeyOneOfType firstKeyType = first.key().kind();
-        final KeyOneOfType secondKeyType = second.key().kind();
-        if (firstKeyType != secondKeyType) return compareCrossType(firstKeyType, secondKeyType);
-        else {
-            // both keys are the same type; so compare the details.
-            return switch (firstKeyType) {
-                case UNSET -> 0; // both unset compares equal.
-                case CONTRACT_ID -> compareContractId(first, second);
-                case DELEGATABLE_CONTRACT_ID -> compareDelegateable(first, second);
-                case ED25519 -> compareEdwards(first, second);
-                case ECDSA_SECP256K1 -> compareSecp256k(first, second);
-                case THRESHOLD_KEY -> compareThreshold(first, second);
-                case KEY_LIST -> compareKeyList(first, second);
-                    // The next two are not currently supported key types.
-                case RSA_3072 -> compareRsa(first, second);
-                case ECDSA_384 -> compareEcdsa(first, second);
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int compareContractId(final Key first, final Key second) {
         final ContractID lhs = first.contractID();
         final ContractID rhs = second.contractID();
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
-        else return compareId(lhs, rhs);
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
+        else
+            return compareId(lhs, rhs);
     }
 
     private int compareDelegateable(final Key first, final Key second) {
         final ContractID lhs = first.delegatableContractId();
         final ContractID rhs = second.delegatableContractId();
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
-        else return compareId(lhs, rhs);
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
+        else
+            return compareId(lhs, rhs);
     }
 
     private int compareId(final ContractID leftId, final ContractID rightId) {
@@ -111,28 +95,37 @@ public class KeyComparator implements Comparator<Key> {
     private int compareThreshold(final Key first, final Key second) {
         final ThresholdKey lhs = first.thresholdKey();
         final ThresholdKey rhs = second.thresholdKey();
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
-
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
         final int leftThreshold = lhs.threshold();
         final int rightThreshold = rhs.threshold();
-        if (leftThreshold != rightThreshold) return leftThreshold > rightThreshold ? 1 : -1;
-
+        if (leftThreshold != rightThreshold)
+            return leftThreshold > rightThreshold ? 1 : -1;
         final KeyList leftList = lhs.keys();
         final KeyList rightList = rhs.keys();
-        if (leftList == rightList) return 0;
-        else if (leftList == null) return -1;
-        else if (rightList == null) return 1;
-        else return compareListOfKeys(leftList.keys(), rightList.keys());
+        if (leftList == rightList)
+            return 0;
+        else if (leftList == null)
+            return -1;
+        else if (rightList == null)
+            return 1;
+        else
+            return compareListOfKeys(leftList.keys(), rightList.keys());
     }
 
     private int compareKeyList(final Key first, final Key second) {
         final KeyList lhs = first.keyList();
         final KeyList rhs = second.keyList();
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
         return compareListOfKeys(lhs.keys(), rhs.keys());
     }
 
@@ -149,36 +142,44 @@ public class KeyComparator implements Comparator<Key> {
     //     if it ever changes, then this method must change to perform an exhaustive comparison
     //     (nested loops) of the two lists (making order within the lists not need to match).
     private int compareListOfKeys(final List<Key> lhs, final List<Key> rhs) {
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
-
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
         final int leftLength = lhs.size();
         final int rightLength = rhs.size();
-        if (leftLength != rightLength) return leftLength - rightLength;
+        if (leftLength != rightLength)
+            return leftLength - rightLength;
         else
             for (int i = 0; i < leftLength; i++) {
                 final int comparison = compare(lhs.get(i), rhs.get(i));
-                if (comparison != 0) return comparison;
+                if (comparison != 0)
+                    return comparison;
             }
         // nothing differed between the two lists; they are equal.
         return 0;
     }
 
     private int compareBytes(final Bytes lhs, final Bytes rhs) {
-        if (lhs == rhs) return 0;
-        else if (lhs == null) return -1;
-        else if (rhs == null) return 1;
-
+        if (lhs == rhs)
+            return 0;
+        else if (lhs == null)
+            return -1;
+        else if (rhs == null)
+            return 1;
         final long leftLength = lhs.length();
         final long rightLength = rhs.length();
-        if (leftLength != rightLength) return leftLength > rightLength ? -1 : 1;
+        if (leftLength != rightLength)
+            return leftLength > rightLength ? -1 : 1;
         else {
             // left and right length are equal.
             for (long offset = 0L; offset < leftLength; offset++) {
                 final byte left = lhs.getByte(offset);
                 final byte right = rhs.getByte(offset);
-                if (left != right) return Byte.compareUnsigned(left, right) > 0 ? 1 : -1;
+                if (left != right)
+                    return Byte.compareUnsigned(left, right) > 0 ? 1 : -1;
             }
         }
         // nothing differed, so these are equal.

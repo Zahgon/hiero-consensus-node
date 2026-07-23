@@ -26,7 +26,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -69,6 +68,7 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class ConsensusUpdateTopicHandler implements TransactionHandler {
+
     private static final Logger log = LogManager.getLogger(ConsensusUpdateTopicHandler.class);
 
     private final ConsensusCustomFeesValidator customFeesValidator;
@@ -77,11 +77,8 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
      * The possible types of updates to a topic.
      */
     private enum UpdateType {
-        NOOP,
-        EXPIRY_ONLY,
-        ADMIN_MANAGED_ONLY,
-        FEE_SCHEDULE_MANAGED_ONLY,
-        ADMIN_AND_FEE_SCHEDULE_MANAGED,
+
+        NOOP, EXPIRY_ONLY, ADMIN_MANAGED_ONLY, FEE_SCHEDULE_MANAGED_ONLY, ADMIN_AND_FEE_SCHEDULE_MANAGED
     }
 
     /**
@@ -96,121 +93,26 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final ConsensusUpdateTopicTransactionBody op = txn.consensusUpdateTopicOrThrow();
-        validateTruePreCheck(op.hasTopicID(), INVALID_TOPIC_ID);
-
-        if (op.hasFeeExemptKeyList()) {
-            final var uniqueKeysCount =
-                    op.feeExemptKeyList().keys().stream().distinct().count();
-            validateTruePreCheck(
-                    uniqueKeysCount == op.feeExemptKeyList().keys().size(),
-                    FEE_EXEMPT_KEY_LIST_CONTAINS_DUPLICATED_KEYS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().consensusUpdateTopicOrThrow();
-        final var topicStore = context.createStore(ReadableTopicStore.class);
-
-        // The topic ID must be present on the transaction and the topic must exist.
-        final var topic = topicStore.getTopic(op.topicIDOrElse(TopicID.DEFAULT));
-        mustExist(topic, INVALID_TOPIC_ID);
-        validateFalsePreCheck(topic.deleted(), INVALID_TOPIC_ID);
-
-        final var updateType = classifyUpdate(op);
-        switch (updateType) {
-            case NOOP, EXPIRY_ONLY -> {
-                return;
-            }
-            case ADMIN_MANAGED_ONLY -> context.requireKeyOrThrow(topic.adminKey(), UNAUTHORIZED);
-            case FEE_SCHEDULE_MANAGED_ONLY -> {
-                validateTruePreCheck(topic.hasFeeScheduleKey(), FEE_SCHEDULE_KEY_NOT_SET);
-                context.requireKey(topic.feeScheduleKeyOrThrow());
-            }
-            case ADMIN_AND_FEE_SCHEDULE_MANAGED -> {
-                context.requireKeyOrThrow(topic.adminKey(), UNAUTHORIZED);
-                validateTruePreCheck(topic.hasFeeScheduleKey(), FEE_SCHEDULE_KEY_NOT_SET);
-                context.requireKey(topic.feeScheduleKeyOrThrow());
-            }
-        }
-        // If the transaction is setting a new admin key, then the transaction must also be signed by that new key
-        if (op.hasAdminKey()) {
-            context.requireKey(op.adminKeyOrThrow());
-        }
-        // New auto-renew accounts must also sign
-        if (op.hasAutoRenewAccount()) {
-            final var autoRenewAccountID = op.autoRenewAccountOrThrow();
-            if (!designatesAccountRemoval(autoRenewAccountID)) {
-                context.requireKeyOrThrow(autoRenewAccountID, INVALID_AUTORENEW_ACCOUNT);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given the appropriate context, updates a topic.
-     *
-     * @param handleContext the {@link HandleContext} for the active transaction
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
     @Override
     public void handle(@NonNull final HandleContext handleContext) {
-        requireNonNull(handleContext);
-
-        final var txn = handleContext.body();
-        final var op = txn.consensusUpdateTopicOrThrow();
-
-        final var topicStore = handleContext.storeFactory().writableStore(WritableTopicStore.class);
-        final var topic = requireNonNull(topicStore.getTopic(op.topicIDOrElse(TopicID.DEFAULT)));
-        // preHandle already checks for topic existence, so topic should never be null.
-
-        // For backward compatibility, don't allow removing the admin key if the topic will still have an auto-renew
-        // account (this is nonstandard relative to other entities, but must be preserved now)
-        final boolean removesAdminKey = op.hasAdminKey() && isEmpty(op.adminKey());
-        if (removesAdminKey) {
-            final boolean addsAutoRenewAccount =
-                    op.hasAutoRenewAccount() && !designatesAccountRemoval(op.autoRenewAccountOrThrow());
-            final boolean removesAutoRenewAccount =
-                    op.hasAutoRenewAccount() && designatesAccountRemoval(op.autoRenewAccountOrThrow());
-            final boolean endsWithAutoRenewAccount =
-                    addsAutoRenewAccount || (topic.hasAutoRenewAccountId() && !removesAutoRenewAccount);
-            validateFalse(endsWithAutoRenewAccount, AUTORENEW_ACCOUNT_NOT_ALLOWED);
-        }
-
-        validateMaybeNewAttributes(handleContext, op, topic);
-
-        // Now we apply the mutations to a builder
-        final var builder = topic.copyBuilder();
-        final var currentMeta =
-                new ExpiryMeta(topic.expirationSecond(), topic.autoRenewPeriod(), topic.autoRenewAccountId());
-        resolveMutableBuilderAttributes(handleContext, op, builder, currentMeta);
-        topicStore.put(builder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var op = feeContext.body();
-        final var topicUpdate = op.consensusUpdateTopicOrElse(ConsensusUpdateTopicTransactionBody.DEFAULT);
-        final var topicId = topicUpdate.topicIDOrElse(TopicID.DEFAULT);
-        final var topic = feeContext.readableStore(ReadableTopicStore.class).getTopic(topicId);
-
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> usageGivenExplicit(op, sigValueObj, topic));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void resolveMutableBuilderAttributes(
-            @NonNull final HandleContext handleContext,
-            @NonNull final ConsensusUpdateTopicTransactionBody op,
-            @NonNull final Topic.Builder builder,
-            @NonNull final ExpiryMeta currentExpiryMeta) {
-
+    private void resolveMutableBuilderAttributes(@NonNull final HandleContext handleContext, @NonNull final ConsensusUpdateTopicTransactionBody op, @NonNull final Topic.Builder builder, @NonNull final ExpiryMeta currentExpiryMeta) {
         if (op.hasAdminKey()) {
             var key = op.adminKey();
             // Empty key list is allowed and is used for immutable entities (e.g. system accounts)
@@ -255,10 +157,7 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         }
     }
 
-    private void validateMaybeNewAttributes(
-            @NonNull final HandleContext handleContext,
-            @NonNull final ConsensusUpdateTopicTransactionBody op,
-            @NonNull final Topic topic) {
+    private void validateMaybeNewAttributes(@NonNull final HandleContext handleContext, @NonNull final ConsensusUpdateTopicTransactionBody op, @NonNull final Topic topic) {
         final var attributeValidator = handleContext.attributeValidator();
         validateMaybeNewAdminKey(attributeValidator, op);
         validateMaybeNewSubmitKey(attributeValidator, op);
@@ -268,10 +167,7 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         validateMaybeCustomFees(handleContext, op);
     }
 
-    private ExpiryMeta resolvedUpdateMetaFrom(
-            @NonNull final ExpiryValidator expiryValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op,
-            @NonNull final ExpiryMeta currentMeta) {
+    private ExpiryMeta resolvedUpdateMetaFrom(@NonNull final ExpiryValidator expiryValidator, @NonNull final ConsensusUpdateTopicTransactionBody op, @NonNull final ExpiryMeta currentMeta) {
         if (updatesExpiryMeta(op)) {
             final var updateMeta = new ExpiryMeta(effExpiryOf(op), effAutoRenewPeriodOf(op), op.autoRenewAccount());
             try {
@@ -302,26 +198,20 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         return op.expirationTime() != null || op.autoRenewPeriod() != null || op.autoRenewAccount() != null;
     }
 
-    private void validateMaybeNewMemo(
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op) {
+    private void validateMaybeNewMemo(@NonNull final AttributeValidator attributeValidator, @NonNull final ConsensusUpdateTopicTransactionBody op) {
         if (op.hasMemo()) {
             attributeValidator.validateMemo(op.memo());
         }
     }
 
-    private void validateMaybeNewAdminKey(
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op) {
+    private void validateMaybeNewAdminKey(@NonNull final AttributeValidator attributeValidator, @NonNull final ConsensusUpdateTopicTransactionBody op) {
         // Empty key list is allowed and is used for immutable entities (e.g. system accounts)
         if (op.hasAdminKey() && !isImmutableKey(op.adminKey())) {
             attributeValidator.validateKey(op.adminKey());
         }
     }
 
-    private void validateMaybeNewSubmitKey(
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op) {
+    private void validateMaybeNewSubmitKey(@NonNull final AttributeValidator attributeValidator, @NonNull final ConsensusUpdateTopicTransactionBody op) {
         if (op.hasSubmitKey()) {
             final var newSubmitKey = op.submitKeyOrThrow();
             // Backward compatibility, mono-service allowed setting an empty submit key
@@ -331,10 +221,7 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         }
     }
 
-    private void validateMaybeNewFeeScheduleKey(
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op,
-            @NonNull final Topic topic) {
+    private void validateMaybeNewFeeScheduleKey(@NonNull final AttributeValidator attributeValidator, @NonNull final ConsensusUpdateTopicTransactionBody op, @NonNull final Topic topic) {
         if (op.hasFeeScheduleKey()) {
             validateTrue(topic.hasFeeScheduleKey(), FEE_SCHEDULE_KEY_CANNOT_BE_UPDATED);
             if (!isEmpty(op.feeScheduleKey())) {
@@ -343,62 +230,41 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         }
     }
 
-    private void validateMaybeFeeExemptKeyList(
-            @NonNull final HandleContext handleContext,
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull final ConsensusUpdateTopicTransactionBody op) {
+    private void validateMaybeFeeExemptKeyList(@NonNull final HandleContext handleContext, @NonNull final AttributeValidator attributeValidator, @NonNull final ConsensusUpdateTopicTransactionBody op) {
         if (!op.hasFeeExemptKeyList()) {
             return;
         }
-
         final var configuration = handleContext.configuration();
         final var topicConfig = configuration.getConfigData(TopicsConfig.class);
-
         final var keys = op.feeExemptKeyListOrThrow().keys();
-        validateTrue(
-                keys.size() <= topicConfig.maxEntriesForFeeExemptKeyList(),
-                MAX_ENTRIES_FOR_FEE_EXEMPT_KEY_LIST_EXCEEDED);
+        validateTrue(keys.size() <= topicConfig.maxEntriesForFeeExemptKeyList(), MAX_ENTRIES_FOR_FEE_EXEMPT_KEY_LIST_EXCEEDED);
         keys.forEach(key -> attributeValidator.validateKey(key, INVALID_KEY_IN_FEE_EXEMPT_KEY_LIST));
     }
 
-    private void validateMaybeCustomFees(
-            @NonNull final HandleContext handleContext, @NonNull final ConsensusUpdateTopicTransactionBody op) {
+    private void validateMaybeCustomFees(@NonNull final HandleContext handleContext, @NonNull final ConsensusUpdateTopicTransactionBody op) {
         if (!op.hasCustomFees()) {
             return;
         }
-
         final var configuration = handleContext.configuration();
         final var topicConfig = configuration.getConfigData(TopicsConfig.class);
         final var accountStore = handleContext.storeFactory().readableStore(ReadableAccountStore.class);
         final var tokenStore = handleContext.storeFactory().readableStore(ReadableTokenStore.class);
         final var tokenRelStore = handleContext.storeFactory().readableStore(ReadableTokenRelationStore.class);
-
-        validateTrue(
-                op.customFees().fees().size() <= topicConfig.maxCustomFeeEntriesForTopics(), CUSTOM_FEES_LIST_TOO_LONG);
-        customFeesValidator.validate(
-                accountStore, tokenRelStore, tokenStore, op.customFees().fees(), handleContext.expiryValidator());
+        validateTrue(op.customFees().fees().size() <= topicConfig.maxCustomFeeEntriesForTopics(), CUSTOM_FEES_LIST_TOO_LONG);
+        customFeesValidator.validate(accountStore, tokenRelStore, tokenStore, op.customFees().fees(), handleContext.expiryValidator());
     }
 
     private boolean designatesAccountRemoval(AccountID id) {
         return id.hasAccountNum() && id.accountNum() == 0 && id.alias() == null;
     }
 
-    private FeeData usageGivenExplicit(
-            @NonNull final TransactionBody txnBody, @NonNull final SigValueObj sigUsage, @Nullable final Topic topic) {
+    private FeeData usageGivenExplicit(@NonNull final TransactionBody txnBody, @NonNull final SigValueObj sigUsage, @Nullable final Topic topic) {
         long rbsIncrease = 0;
         final var protoTxnBody = CommonPbjConverters.fromPbj(txnBody);
         if (topic != null && topic.hasAdminKey()) {
-            final var expiry =
-                    Timestamp.newBuilder().setSeconds(topic.expirationSecond()).build();
+            final var expiry = Timestamp.newBuilder().setSeconds(topic.expirationSecond()).build();
             try {
-                rbsIncrease = getUpdateTopicRbsIncrease(
-                        protoTxnBody.getTransactionID().getTransactionValidStart(),
-                        CommonPbjConverters.fromPbj(topic.adminKeyOrElse(Key.DEFAULT)),
-                        CommonPbjConverters.fromPbj(topic.submitKeyOrElse(Key.DEFAULT)),
-                        topic.memo(),
-                        topic.hasAutoRenewAccountId(),
-                        expiry,
-                        protoTxnBody.getConsensusUpdateTopic());
+                rbsIncrease = getUpdateTopicRbsIncrease(protoTxnBody.getTransactionID().getTransactionValidStart(), CommonPbjConverters.fromPbj(topic.adminKeyOrElse(Key.DEFAULT)), CommonPbjConverters.fromPbj(topic.submitKeyOrElse(Key.DEFAULT)), topic.memo(), topic.hasAutoRenewAccountId(), expiry, protoTxnBody.getConsensusUpdateTopic());
             } catch (Exception e) {
                 log.warn("Usage estimation unexpectedly failed for {}!", txnBody, e);
             }
@@ -417,11 +283,7 @@ public class ConsensusUpdateTopicHandler implements TransactionHandler {
         // No matter new fields are added in ConsensusUpdateTopicTransactionBody, we *default* to requiring
         // admin key signature to authorize their updates...only expiration time (no sig required) and custom
         // fees (fee schedule key required) are exceptions to the rule
-        final boolean hasAdminManaged = !op.equals(ConsensusUpdateTopicTransactionBody.newBuilder()
-                .topicID(op.topicID())
-                .expirationTime(op.expirationTime())
-                .customFees(op.customFees())
-                .build());
+        final boolean hasAdminManaged = !op.equals(ConsensusUpdateTopicTransactionBody.newBuilder().topicID(op.topicID()).expirationTime(op.expirationTime()).customFees(op.customFees()).build());
         if (hasFeeScheduleManaged || hasAdminManaged) {
             if (hasFeeScheduleManaged && hasAdminManaged) {
                 return UpdateType.ADMIN_AND_FEE_SCHEDULE_MANAGED;

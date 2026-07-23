@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.defaultkycstatus.DefaultKycStatusTranslator.DEFAULT_KYC_STATUS;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Token;
@@ -22,6 +21,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * Implements the token redirect {@code getTokenDefaultKycStatus()} call of the HTS system contract.
  */
 public class DefaultKycStatusCall extends AbstractNonRevertibleTokenViewCall {
+
     private final boolean isStaticCall;
 
     /**
@@ -30,38 +30,29 @@ public class DefaultKycStatusCall extends AbstractNonRevertibleTokenViewCall {
      * @param isStaticCall whether this is a static call
      * @param token the token against the call is executed
      */
-    public DefaultKycStatusCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final boolean isStaticCall,
-            @Nullable final Token token) {
+    public DefaultKycStatusCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final boolean isStaticCall, @Nullable final Token token) {
         super(gasCalculator, enhancement, token);
         this.isStaticCall = isStaticCall;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull PricedResult resultOfViewingToken(@Nullable final Token token) {
-        requireNonNull(token);
-        final boolean kycStatus = !token.hasKycKey() || token.accountsKycGrantedByDefault();
-        return gasOnly(fullResultsFor(SUCCESS, gasCalculator.viewGasRequirement(), kycStatus), SUCCESS, true);
+    @NonNull
+    protected PricedResult resultOfViewingToken(@Nullable final Token token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @NonNull FullResult viewCallResultWith(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return fullResultsFor(status, gasRequirement, false);
+    @NonNull
+    protected FullResult viewCallResultWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean kycStatus) {
+    @NonNull
+    private FullResult fullResultsFor(@NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean kycStatus) {
         // For backwards compatibility, we need to revert here per issue #8746.
         if (isStaticCall && status != SUCCESS) {
             return revertResult(status, 0);
         }
-        return successResult(
-                DEFAULT_KYC_STATUS.getOutputs().encode(Tuple.of(status.protoOrdinal(), kycStatus)), gasRequirement);
+        return successResult(DEFAULT_KYC_STATUS.getOutputs().encode(Tuple.of(status.protoOrdinal(), kycStatus)), gasRequirement);
     }
 }

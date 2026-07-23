@@ -3,7 +3,6 @@ package com.hedera.node.app.spi.fees;
 
 import static com.hedera.node.app.hapi.fees.calc.OverflowCheckingCalc.tinycentsToTinybars;
 import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbj;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.ExchangeRate;
@@ -15,6 +14,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 public interface FeeContext {
+
     /**
      * Gets the payer {@link AccountID} whose expiration time will be "inherited"
      * by account-scoped properties like allowances.
@@ -117,14 +117,8 @@ public interface FeeContext {
 
     HederaFunctionality functionality();
 
-    /**
-     * Gets the number of tinybars equivalent to the given number of tinycents.
-     *
-     * @param amount the amount in tinycents
-     * @return the amount in tinybars
-     */
     default long tinybarsFromTinycents(final long amount) {
-        return tinycentsToTinybars(amount, fromPbj(activeRate()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

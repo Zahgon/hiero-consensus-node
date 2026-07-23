@@ -27,17 +27,9 @@ public class DefaultStateHasher implements StateHasher {
         metrics = new StateHasherMetrics(platformContext.getMetrics());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public ReservedSignedState hashState(@NonNull final StateWithHashComplexity stateWithHashComplexity) {
-        final ReservedSignedState reservedSignedState = stateWithHashComplexity.reservedSignedState();
-        final Instant start = Instant.now();
-        reservedSignedState.get().getState().getHash();
-        metrics.reportHashingTime(Duration.between(start, Instant.now()));
-
-        return reservedSignedState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

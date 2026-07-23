@@ -3,7 +3,6 @@ package org.hiero.metrics.openmetrics;
 
 import static java.lang.System.Logger.Level.INFO;
 import static java.lang.System.Logger.Level.WARNING;
-
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -41,9 +40,11 @@ class OpenMetricsHttpServer implements MetricsExporter {
     public static final String CONTENT_TYPE = "application/openmetrics-text; version=1.0.0; charset=utf-8";
 
     private final OpenMetricsWriter writer;
+
     private final ExecutorService executorService;
 
     private final HttpServer server;
+
     private final int bufferSize;
 
     // This flag is used to prohibit concurrent GET requests to scrape metrics.
@@ -54,37 +55,29 @@ class OpenMetricsHttpServer implements MetricsExporter {
 
     public OpenMetricsHttpServer(@NonNull OpenMetricsHttpServerConfig config) throws IOException {
         Objects.requireNonNull(config, "OpenMetrics HTTP endpoint config must not be null");
-
         bufferSize = config.bufferSize();
         writer = new OpenMetricsWriter(config.decimalFormat());
         // Use virtual threads to handle each request, but reject concurrent GET requests using the boolean flag
         executorService = Executors.newVirtualThreadPerTaskExecutor();
-
         final InetSocketAddress address;
         if (config.hostname() != null && !config.hostname().isBlank()) {
             address = new InetSocketAddress(config.hostname(), config.port());
         } else {
             address = new InetSocketAddress(config.port());
         }
-
         // Use a small accept backlog to absorb short TCP connection bursts so clients can receive an HTTP
         // response (e.g., 429) instead of failing at the TCP layer. GET concurrency is limited separately.
         server = HttpServerProvider.provider().createHttpServer(address, 3);
         server.setExecutor(executorService);
-        server.createContext(config.path(), this::handleMetricsPath); // main metrics endpoint
+        // main metrics endpoint
+        server.createContext(config.path(), this::handleMetricsPath);
         server.start();
-
-        logger.log(
-                INFO,
-                "OpenMetrics HTTP server started. hostname={0}, port={1,number,#}, path={2}",
-                config.hostname(),
-                config.port(),
-                config.path());
+        logger.log(INFO, "OpenMetrics HTTP server started. hostname={0}, port={1,number,#}, path={2}", config.hostname(), config.port(), config.path());
     }
 
     @Override
     public void setSnapshotSupplier(@NonNull Supplier<MetricRegistrySnapshot> snapshotSupplier) {
-        this.snapshotSupplier = snapshotSupplier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleMetricsPath(HttpExchange exchange) throws IOException {
@@ -123,28 +116,24 @@ class OpenMetricsHttpServer implements MetricsExporter {
 
     private void handleGetRequest(HttpExchange exchange) throws IOException {
         final Supplier<MetricRegistrySnapshot> snapshotSupplierRef = this.snapshotSupplier;
-
         if (snapshotSupplierRef == null) {
             handleNoSnapshotSupplier(exchange);
             return;
         }
-
         if (!isHandlingRequest.compareAndSet(false, true)) {
             logger.log(WARNING, "Another request is being processed, rejecting this one");
-            exchange.getResponseHeaders().set("Retry-After", "3"); // Suggest retry after 3 seconds
+            // Suggest retry after 3 seconds
+            exchange.getResponseHeaders().set("Retry-After", "3");
             exchange.getResponseHeaders().set("Cache-Control", "no-store");
-            exchange.sendResponseHeaders(429, -1); // Too Many Requests
+            // Too Many Requests
+            exchange.sendResponseHeaders(429, -1);
             return;
         }
-
         try {
             MetricRegistrySnapshot registrySnapshot = snapshotSupplierRef.get();
-
             setCommonOkResponseHeaders(exchange.getResponseHeaders());
             boolean useGzip = handleGzipHeaders(exchange);
-
             exchange.sendResponseHeaders(200, 0);
-
             // Choose output stream based on compression and buffer size and send body
             OutputStream outputStream = exchange.getResponseBody();
             if (useGzip) {
@@ -164,7 +153,8 @@ class OpenMetricsHttpServer implements MetricsExporter {
     private void handleNoSnapshotSupplier(HttpExchange exchange) throws IOException {
         logger.log(INFO, "No snapshot supplier configured yet. method={0}", exchange.getRequestMethod());
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
-        exchange.sendResponseHeaders(204, -1); // No Content
+        // No Content
+        exchange.sendResponseHeaders(204, -1);
     }
 
     private void setCommonOkResponseHeaders(Headers responseHeaders) {
@@ -192,8 +182,6 @@ class OpenMetricsHttpServer implements MetricsExporter {
 
     @Override
     public void close() {
-        logger.log(INFO, "Stopping OpenMetrics HttpServer...");
-        server.stop(1);
-        executorService.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

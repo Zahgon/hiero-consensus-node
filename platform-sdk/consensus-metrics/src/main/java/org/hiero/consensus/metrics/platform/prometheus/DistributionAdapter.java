@@ -5,7 +5,6 @@ import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.PLATFORM;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.NODE_LABEL;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.TYPE_LABEL;
-
 import com.swirlds.metrics.api.Metric;
 import com.swirlds.metrics.api.snapshot.Snapshot;
 import io.prometheus.client.Collector;
@@ -53,34 +52,13 @@ public class DistributionAdapter extends AbstractMetricAdapter {
         this.gauge = builder.register(registry);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final Snapshot snapshot, final NodeId nodeId) {
-        Objects.requireNonNull(snapshot, "snapshot must not be null");
-        if (adapterType != GLOBAL) {
-            Objects.requireNonNull(nodeId, "nodeId must not be null");
-        }
-        for (final Snapshot.SnapshotEntry entry : snapshot.entries()) {
-            final String valueType =
-                    switch (entry.valueType()) {
-                        case MIN -> "min";
-                        case MAX -> "max";
-                        case STD_DEV -> "stddev";
-                        default -> "mean";
-                    };
-            final Gauge.Child child =
-                    adapterType == GLOBAL ? gauge.labels(valueType) : gauge.labels(nodeId.toString(), valueType);
-            child.set(((Number) entry.value()).doubleValue());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unregister(final CollectorRegistry registry) {
-        registry.unregister(gauge);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

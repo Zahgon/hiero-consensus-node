@@ -10,27 +10,22 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class NoOpDoubleGauge extends AbstractNoOpMetric implements DoubleGauge {
 
-    public NoOpDoubleGauge(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpDoubleGauge(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void set(final double newValue) {}
+    public void set(final double newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void add(final double change) {}
+    public void add(final double change) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

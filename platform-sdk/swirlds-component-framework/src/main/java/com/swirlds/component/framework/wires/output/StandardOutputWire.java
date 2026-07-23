@@ -16,6 +16,7 @@ import java.util.function.Consumer;
  * @param <OUT> the type of data passed to the forwarding method
  */
 public class StandardOutputWire<OUT> extends ForwardingOutputWire<OUT, OUT> {
+
     private final List<Consumer<OUT>> forwardingDestinations = new ArrayList<>();
 
     /**
@@ -26,33 +27,17 @@ public class StandardOutputWire<OUT> extends ForwardingOutputWire<OUT, OUT> {
      * @param uncaughtExceptionHandler handler for uncaught exceptions that occur while processing data on this output
      *                                 wire
      */
-    public StandardOutputWire(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler) {
+    public StandardOutputWire(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler) {
         super(model, name, uncaughtExceptionHandler);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void addForwardingDestination(@NonNull final Consumer<OUT> destination) {
-        Objects.requireNonNull(destination);
-        forwardingDestinations.add(destination);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forward(@NonNull final OUT data) {
-        for (final Consumer<OUT> destination : forwardingDestinations) {
-            try {
-                destination.accept(data);
-            } catch (final Exception e) {
-                getUncaughtExceptionHandler().uncaughtException(Thread.currentThread(), e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

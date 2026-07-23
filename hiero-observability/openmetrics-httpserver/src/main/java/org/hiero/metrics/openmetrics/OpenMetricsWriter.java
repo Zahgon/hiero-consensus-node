@@ -2,7 +2,6 @@
 package org.hiero.metrics.openmetrics;
 
 import static java.lang.System.Logger.Level.WARNING;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +29,7 @@ class OpenMetricsWriter {
     private static final System.Logger logger = System.getLogger(OpenMetricsWriter.class.getName());
 
     private static final EnumMap<MetricType, byte[]> METRIC_TYPES = new EnumMap<>(MetricType.class);
+
     private static final byte[] UNKNOWN_TYPE = "unknown".getBytes(StandardCharsets.UTF_8);
 
     static {
@@ -38,22 +38,33 @@ class OpenMetricsWriter {
     }
 
     private static final byte COMMA = ',';
+
     private static final byte QUOTE = '"';
+
     private static final byte SPACE = ' ';
+
     private static final byte NEW_LINE = '\n';
+
     private static final byte OPEN_BRACKET = '{';
+
     private static final byte CLOSE_BRACKET = '}';
+
     private static final byte[] EQUALS_QUOTE = "=\"".getBytes(StandardCharsets.UTF_8);
 
     private static final byte[] COUNTER_SUFFIX = "_total".getBytes(StandardCharsets.UTF_8);
 
     private static final byte[] TYPE = "# TYPE ".getBytes(StandardCharsets.UTF_8);
+
     private static final byte[] UNIT = "# UNIT ".getBytes(StandardCharsets.UTF_8);
+
     private static final byte[] HELP = "# HELP ".getBytes(StandardCharsets.UTF_8);
 
     private static final byte[] END = "# EOF\n".getBytes(StandardCharsets.UTF_8);
+
     private static final byte[] POSITIVE_INF = "+Inf".getBytes(StandardCharsets.UTF_8);
+
     private static final byte[] NEGATIVE_INF = "-Inf".getBytes(StandardCharsets.UTF_8);
+
     private static final byte[] NAN = "NaN".getBytes(StandardCharsets.UTF_8);
 
     private final DecimalFormat formatter;
@@ -63,17 +74,11 @@ class OpenMetricsWriter {
     }
 
     public final void write(MetricRegistrySnapshot registrySnapshot, OutputStream output) throws IOException {
-        for (MetricSnapshot metricSnapshot : registrySnapshot) {
-            writeMetric(metricSnapshot, output);
-        }
-
-        output.write(END);
-        output.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void writeMetric(MetricSnapshot metricSnapshot, OutputStream output) throws IOException {
         byte[] metricNameBytes = writeMetricMetadata(metricSnapshot, output);
-
         for (MeasurementSnapshot measurementSnapshot : metricSnapshot) {
             if (measurementSnapshot instanceof LongMeasurementSnapshot longSnapshot) {
                 writeSingleValueMeasurementMetadata(metricNameBytes, metricSnapshot, measurementSnapshot, output);
@@ -84,10 +89,7 @@ class OpenMetricsWriter {
                 output.write(convertValue(doubleSnapshot.get()));
                 output.write(NEW_LINE);
             } else {
-                logger.log(
-                        WARNING,
-                        "Skipping unsupported measurement snapshot type: {0}",
-                        measurementSnapshot.getClass().getName());
+                logger.log(WARNING, "Skipping unsupported measurement snapshot type: {0}", measurementSnapshot.getClass().getName());
             }
         }
     }
@@ -96,19 +98,15 @@ class OpenMetricsWriter {
         String metricName = metricSnapshot.name();
         final String metricUnit = metricSnapshot.unit();
         final boolean metricUnitAvailable = metricUnit != null && !metricUnit.isBlank();
-
         if (metricUnitAvailable) {
             metricName += '_' + metricUnit;
         }
-
         byte[] metricNameBytes = metricName.getBytes(StandardCharsets.UTF_8);
-
         output.write(TYPE);
         output.write(metricNameBytes);
         output.write(SPACE);
         output.write(METRIC_TYPES.getOrDefault(metricSnapshot.type(), UNKNOWN_TYPE));
         output.write(NEW_LINE);
-
         if (metricUnitAvailable) {
             output.write(UNIT);
             output.write(metricNameBytes);
@@ -116,7 +114,6 @@ class OpenMetricsWriter {
             output.write(metricUnit.getBytes(StandardCharsets.UTF_8));
             output.write(NEW_LINE);
         }
-
         String description = metricSnapshot.description();
         if (description != null && !description.isBlank()) {
             output.write(HELP);
@@ -125,29 +122,20 @@ class OpenMetricsWriter {
             output.write(escape(description).getBytes(StandardCharsets.UTF_8));
             output.write(NEW_LINE);
         }
-
         return metricNameBytes;
     }
 
-    private void writeSingleValueMeasurementMetadata(
-            byte[] metricNameBytes,
-            MetricSnapshot metricSnapshot,
-            MeasurementSnapshot measurementSnapshot,
-            OutputStream output)
-            throws IOException {
+    private void writeSingleValueMeasurementMetadata(byte[] metricNameBytes, MetricSnapshot metricSnapshot, MeasurementSnapshot measurementSnapshot, OutputStream output) throws IOException {
         output.write(metricNameBytes);
         if (metricSnapshot.type() == MetricType.COUNTER) {
             output.write(COUNTER_SUFFIX);
         }
-
-        if (!metricSnapshot.staticLabels().isEmpty()
-                || !metricSnapshot.dynamicLabelNames().isEmpty()) {
+        if (!metricSnapshot.staticLabels().isEmpty() || !metricSnapshot.dynamicLabelNames().isEmpty()) {
             output.write(OPEN_BRACKET);
             boolean firstLabel = appendStaticLabels(metricSnapshot, output);
             appendDynamicLabels(metricSnapshot, measurementSnapshot, output, firstLabel);
             output.write(CLOSE_BRACKET);
         }
-
         output.write(SPACE);
     }
 
@@ -156,7 +144,8 @@ class OpenMetricsWriter {
             return POSITIVE_INF;
         } else if (value == Long.MIN_VALUE) {
             return NEGATIVE_INF;
-        } else return formatter.format(value).getBytes(StandardCharsets.UTF_8);
+        } else
+            return formatter.format(value).getBytes(StandardCharsets.UTF_8);
     }
 
     private byte[] convertValue(double value) {
@@ -186,15 +175,9 @@ class OpenMetricsWriter {
         return first;
     }
 
-    private void appendDynamicLabels(
-            MetricSnapshot metricSnapshot,
-            MeasurementSnapshot measurementSnapshot,
-            OutputStream output,
-            boolean firstLabel)
-            throws IOException {
+    private void appendDynamicLabels(MetricSnapshot metricSnapshot, MeasurementSnapshot measurementSnapshot, OutputStream output, boolean firstLabel) throws IOException {
         List<String> labelNames = metricSnapshot.dynamicLabelNames();
         LabelValues dynamicLabelValues = measurementSnapshot.getDynamicLabelValues();
-
         for (int i = 0; i < labelNames.size(); i++) {
             String labelValue = dynamicLabelValues.get(i);
             if (!firstLabel) {

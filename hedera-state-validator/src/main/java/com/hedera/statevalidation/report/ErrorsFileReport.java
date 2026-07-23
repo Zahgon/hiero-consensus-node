@@ -17,26 +17,10 @@ public final class ErrorsFileReport {
 
     private static final String REPORT_FILE = "validation_errors.txt";
 
-    private ErrorsFileReport() {}
+    private ErrorsFileReport() {
+    }
 
-    /**
-     * Writes validation exceptions into file, if passed exceptions list is not empty.
-     * Each exception is written into file in a format {validatorName}:{errorMessage}.
-     *
-     * @param exceptions list of validation exception to be written, could be empty but not {@code null}
-     */
     public static void writeErrorsToFile(final Collection<ValidationException> exceptions) {
-        if (exceptions.isEmpty()) {
-            return;
-        }
-
-        try (final var writer = new FileWriter(REPORT_FILE)) {
-            for (final var exception : exceptions) {
-                writer.write(exception.getValidatorName() + ':' + exception.getMessage());
-            }
-        } catch (final IOException e) {
-            // do not propagate the exception, just log it since the main validation process is already completed.
-            log.error("Failed to write validation errors into file {}", REPORT_FILE, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

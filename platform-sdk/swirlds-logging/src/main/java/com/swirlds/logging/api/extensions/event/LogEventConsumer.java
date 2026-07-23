@@ -11,15 +11,8 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  */
 public interface LogEventConsumer {
 
-    /**
-     * Checks if the consumer is enabled for the given name and level.
-     *
-     * @param name  the name
-     * @param level the level
-     * @return true if the consumer is enabled, false otherwise
-     */
     default boolean isEnabled(@NonNull String name, @NonNull Level level, @Nullable Marker marker) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void accept(@NonNull LogEvent event);

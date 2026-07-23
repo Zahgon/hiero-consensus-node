@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl.handlers.staking;
 
 import static com.hedera.node.app.service.token.impl.handlers.staking.StakingUtilities.NOT_REWARDED_SINCE_LAST_STAKING_META_CHANGE;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.token.Account;
 import com.hedera.node.app.service.token.records.FinalizeContext;
@@ -19,9 +18,9 @@ import java.util.Set;
  * 2. The account's stakedId changes
  * 3. The account's declineReward field changes
  * 4. If stakedToMe field of the node to which the account is staked changes
- *
  */
 public interface StakingRewardsHandler {
+
     /**
      * Goes through all the modified accounts and pays out the staking rewards if any and returns the map of account id
      * to the amount of rewards paid out.
@@ -37,17 +36,9 @@ public interface StakingRewardsHandler {
      * @param prePaidRewards a set of accounts that have already been paid rewards in the current transaction
      * @return a map of account id to the amount of rewards paid out
      */
-    Map<AccountID, Long> applyStakingRewards(
-            FinalizeContext context,
-            @NonNull Set<AccountID> explicitRewardReceivers,
-            @NonNull Map<AccountID, Long> prePaidRewards);
+    Map<AccountID, Long> applyStakingRewards(FinalizeContext context, @NonNull Set<AccountID> explicitRewardReceivers, @NonNull Map<AccountID, Long> prePaidRewards);
 
-    /**
-     * Checks if the account has been rewarded since the last staking metadata change.
-     * @param account the account to check
-     * @return true if the account has been rewarded since the last staking metadata change, false otherwise
-     */
     default boolean isRewardedSinceLastStakeMetaChange(Account account) {
-        return account.stakeAtStartOfLastRewardedPeriod() != NOT_REWARDED_SINCE_LAST_STAKING_META_CHANGE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -16,13 +16,6 @@ public class LongPairConverter implements ConfigConverter<LongPair> {
 
     @Override
     public LongPair convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        Objects.requireNonNull(value, "Parameter 'value' cannot be null");
-        final String[] split = value.split(PATTERN, 2);
-        if (split.length <= 1) {
-            throw new IllegalArgumentException("Invalid long pair: " + value);
-        }
-        final String left = split[0];
-        final String right = split[1];
-        return new LongPair(Long.valueOf(left), Long.valueOf(right));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

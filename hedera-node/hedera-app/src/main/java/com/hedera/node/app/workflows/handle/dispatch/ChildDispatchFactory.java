@@ -17,7 +17,6 @@ import static java.util.Collections.emptyMap;
 import static java.util.Collections.unmodifiableSortedSet;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.HighVolumePricingCalculator.HIGH_VOLUME_PRICING_FUNCTIONS;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -99,36 +98,37 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ChildDispatchFactory {
+
     private static final KeyComparator KEY_COMPARATOR = new KeyComparator();
+
     public static final NoOpKeyVerifier NO_OP_KEY_VERIFIER = new NoOpKeyVerifier();
-    private static final Set<HederaFunctionality> RECURSIVE_FUNCTIONS =
-            EnumSet.of(CONTRACT_CALL, CONTRACT_CREATE, ETHEREUM_TRANSACTION);
+
+    private static final Set<HederaFunctionality> RECURSIVE_FUNCTIONS = EnumSet.of(CONTRACT_CALL, CONTRACT_CREATE, ETHEREUM_TRANSACTION);
 
     private final TransactionDispatcher dispatcher;
+
     private final Authorizer authorizer;
+
     private final NetworkInfo networkInfo;
+
     private final FeeManager feeManager;
+
     private final AppFeeCharging appFeeCharging;
+
     private final DispatchProcessor dispatchProcessor;
+
     private final ServiceScopeLookup serviceScopeLookup;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final TransactionChecker transactionChecker;
+
     private final Map<Class<?>, ServiceApiProvider<?>> apiProviders;
+
     private final NodeFeeAccumulator nodeFeeAccumulator;
 
     @Inject
-    public ChildDispatchFactory(
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final Authorizer authorizer,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final FeeManager feeManager,
-            @NonNull final AppFeeCharging appFeeCharging,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final ServiceScopeLookup serviceScopeLookup,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders,
-            @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
+    public ChildDispatchFactory(@NonNull final TransactionDispatcher dispatcher, @NonNull final Authorizer authorizer, @NonNull final NetworkInfo networkInfo, @NonNull final FeeManager feeManager, @NonNull final AppFeeCharging appFeeCharging, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final ServiceScopeLookup serviceScopeLookup, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final TransactionChecker transactionChecker, @NonNull final Map<Class<?>, ServiceApiProvider<?>> apiProviders, @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
         this.dispatcher = requireNonNull(dispatcher);
         this.authorizer = requireNonNull(authorizer);
         this.networkInfo = requireNonNull(networkInfo);
@@ -142,175 +142,26 @@ public class ChildDispatchFactory {
         this.nodeFeeAccumulator = requireNonNull(nodeFeeAccumulator);
     }
 
-    /**
-     * Creates a child dispatch. This method computes the transaction info and initializes record builder for the child
-     * transaction. This method also computes a pre-handle result for the child transaction.
-     *
-     * @param config the configuration
-     * @param stack the savepoint stack
-     * @param readableStoreFactory the readable store factory
-     * @param creatorInfo the node info of the creator
-     * @param topLevelFunction the top level functionality
-     * @param consensusNow the consensus time
-     * @param blockRecordInfo the block record info
-     * @param options the dispatch options
-     * @param overridePreHandleResult the override pre-handle result for the inner transaction from atomic batch
-     * @return the child dispatch
-     * @throws HandleException if the child stack base builder cannot be created
-     */
-    public Dispatch createChildDispatch(
-            @NonNull final Configuration config,
-            @NonNull final SavepointStackImpl stack,
-            @NonNull final ReadableStoreFactory readableStoreFactory,
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final HederaFunctionality topLevelFunction,
-            @NonNull final ThrottleAdviser throttleAdviser,
-            @NonNull final Instant consensusNow,
-            @NonNull final BlockRecordInfo blockRecordInfo,
-            @NonNull final DispatchOptions<?> options,
-            @Nullable final PreHandleResult overridePreHandleResult) {
-        requireNonNull(config);
-        requireNonNull(stack);
-        requireNonNull(readableStoreFactory);
-        requireNonNull(creatorInfo);
-        requireNonNull(topLevelFunction);
-        requireNonNull(throttleAdviser);
-        requireNonNull(consensusNow);
-        requireNonNull(blockRecordInfo);
-        requireNonNull(options);
-        // If there is an override pre-handle result, then this is an atomic batch inner transaction.
-        // If there is an override pre-handle result, we re-use it, and this dispatch will check signatures using the
-        // results from the override pre-handle result
-        final var preHandleResult = overridePreHandleResult != null
-                ? overridePreHandleResult
-                : preHandleChild(options.body(), options.payerId(), config, readableStoreFactory, creatorInfo);
-        final var childVerifier = overridePreHandleResult != null
-                ? new DefaultKeyVerifier(
-                        config.getConfigData(HederaConfig.class), overridePreHandleResult.getVerificationResults())
-                : getKeyVerifier(options.effectiveKeyVerifier(), config, options.authorizingKeys());
-        boolean isLastAllowedPreset = false;
-        if (options.body().hasScheduleCreate()) {
-            final var scheduledFunction = functionalityForType(options.body()
-                    .scheduleCreateOrThrow()
-                    .scheduledTransactionBodyOrElse(SchedulableTransactionBody.DEFAULT)
-                    .data()
-                    .kind());
-            isLastAllowedPreset = RECURSIVE_FUNCTIONS.contains(scheduledFunction);
-        }
-        final var body = options.usePresetTxnId() == NO
-                ? options.body()
-                : options.body()
-                        .copyBuilder()
-                        .transactionID(stack.nextPresetTxnId(isLastAllowedPreset))
-                        .build();
-        final var childTxnInfo = overridePreHandleResult != null
-                ? overridePreHandleResult.txInfo()
-                : getTxnInfoFrom(options.payerId(), body);
-        final var streamMode = config.getConfigData(BlockStreamConfig.class).streamMode();
-        final var childStack = SavepointStackImpl.newChildStack(
-                stack, options.reversingBehavior(), options.category(), options.signedTxCustomizer(), streamMode);
-        final var streamBuilder =
-                initializedForChild(childStack.getBaseBuilder(StreamBuilder.class), requireNonNull(childTxnInfo));
-        return newChildDispatch(
-                streamBuilder,
-                childTxnInfo,
-                options.payerId(),
-                options.category(),
-                childStack,
-                preHandleResult,
-                childVerifier,
-                consensusNow,
-                options.dispatchMetadata(),
-                options.throttling(),
-                options.customFeeCharging(),
-                creatorInfo,
-                config,
-                topLevelFunction,
-                throttleAdviser,
-                authorizer,
-                networkInfo,
-                feeManager,
-                dispatchProcessor,
-                blockRecordInfo,
-                serviceScopeLookup,
-                exchangeRateManager,
-                dispatcher);
+    public Dispatch createChildDispatch(@NonNull final Configuration config, @NonNull final SavepointStackImpl stack, @NonNull final ReadableStoreFactory readableStoreFactory, @NonNull final NodeInfo creatorInfo, @NonNull final HederaFunctionality topLevelFunction, @NonNull final ThrottleAdviser throttleAdviser, @NonNull final Instant consensusNow, @NonNull final BlockRecordInfo blockRecordInfo, @NonNull final DispatchOptions<?> options, @Nullable final PreHandleResult overridePreHandleResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private RecordDispatch newChildDispatch(
-            // @ChildDispatchScope
-            @NonNull final StreamBuilder builder,
-            @NonNull final TransactionInfo txnInfo,
-            @NonNull final AccountID payerId,
-            @NonNull final HandleContext.TransactionCategory category,
-            @NonNull final SavepointStackImpl childStack,
-            @NonNull final PreHandleResult preHandleResult,
-            @NonNull final AppKeyVerifier keyVerifier,
-            @NonNull final Instant consensusNow,
-            @NonNull final DispatchMetadata dispatchMetadata,
-            @NonNull final ConsensusThrottling consensusThrottling,
-            @Nullable final FeeCharging customFeeCharging,
-            // @UserTxnScope
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final Configuration config,
-            @NonNull final HederaFunctionality topLevelFunction,
-            @NonNull final ThrottleAdviser throttleAdviser,
-            // @Singleton
-            @NonNull final Authorizer authorizer,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final FeeManager feeManager,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final BlockRecordInfo blockRecordInfo,
-            @NonNull final ServiceScopeLookup serviceScopeLookup,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final TransactionDispatcher dispatcher) {
+    private RecordDispatch newChildDispatch(// @ChildDispatchScope
+    @NonNull final StreamBuilder builder, @NonNull final TransactionInfo txnInfo, @NonNull final AccountID payerId, @NonNull final HandleContext.TransactionCategory category, @NonNull final SavepointStackImpl childStack, @NonNull final PreHandleResult preHandleResult, @NonNull final AppKeyVerifier keyVerifier, @NonNull final Instant consensusNow, @NonNull final DispatchMetadata dispatchMetadata, @NonNull final ConsensusThrottling consensusThrottling, @Nullable final FeeCharging customFeeCharging, // @UserTxnScope
+    @NonNull final NodeInfo creatorInfo, @NonNull final Configuration config, @NonNull final HederaFunctionality topLevelFunction, @NonNull final ThrottleAdviser throttleAdviser, // @Singleton
+    @NonNull final Authorizer authorizer, @NonNull final NetworkInfo networkInfo, @NonNull final FeeManager feeManager, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final BlockRecordInfo blockRecordInfo, @NonNull final ServiceScopeLookup serviceScopeLookup, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final TransactionDispatcher dispatcher) {
         final var readableStoreFactory = new ReadableStoreFactoryImpl(childStack);
-        final var writableEntityIdStore =
-                new WritableEntityIdStoreImpl(childStack.getWritableStates(EntityIdService.NAME));
+        final var writableEntityIdStore = new WritableEntityIdStoreImpl(childStack.getWritableStates(EntityIdService.NAME));
         final var entityNumGenerator = new EntityNumGeneratorImpl(writableEntityIdStore);
-        final var writableStoreFactory = new WritableStoreFactory(
-                childStack, serviceScopeLookup.getServiceName(txnInfo.txBody()), writableEntityIdStore);
+        final var writableStoreFactory = new WritableStoreFactory(childStack, serviceScopeLookup.getServiceName(txnInfo.txBody()), writableEntityIdStore);
         final var serviceApiFactory = new ServiceApiFactory(childStack, config, apiProviders, nodeFeeAccumulator);
-        final var priceCalculator =
-                new ResourcePriceCalculatorImpl(consensusNow, txnInfo, feeManager, readableStoreFactory);
+        final var priceCalculator = new ResourcePriceCalculatorImpl(consensusNow, txnInfo, feeManager, readableStoreFactory);
         final var storeFactory = new StoreFactoryImpl(readableStoreFactory, writableStoreFactory, serviceApiFactory);
-        final var childFeeAccumulator = new FeeAccumulator(
-                serviceApiFactory.getApi(TokenServiceApi.class), (FeeStreamBuilder) builder, childStack);
+        final var childFeeAccumulator = new FeeAccumulator(serviceApiFactory.getApi(TokenServiceApi.class), (FeeStreamBuilder) builder, childStack);
         final var feeCharging = customFeeCharging != null ? customFeeCharging : appFeeCharging;
-        final var dispatchHandleContext = new DispatchHandleContext(
-                consensusNow,
-                creatorInfo,
-                txnInfo,
-                config,
-                authorizer,
-                blockRecordInfo,
-                priceCalculator,
-                feeManager,
-                feeCharging,
-                storeFactory,
-                payerId,
-                keyVerifier,
-                topLevelFunction,
-                Key.DEFAULT,
-                exchangeRateManager,
-                childStack,
-                entityNumGenerator,
-                dispatcher,
-                networkInfo,
-                this,
-                dispatchProcessor,
-                throttleAdviser,
-                childFeeAccumulator,
-                dispatchMetadata,
-                transactionChecker,
-                null,
-                null,
-                category);
+        final var dispatchHandleContext = new DispatchHandleContext(consensusNow, creatorInfo, txnInfo, config, authorizer, blockRecordInfo, priceCalculator, feeManager, feeCharging, storeFactory, payerId, keyVerifier, topLevelFunction, Key.DEFAULT, exchangeRateManager, childStack, entityNumGenerator, dispatcher, networkInfo, this, dispatchProcessor, throttleAdviser, childFeeAccumulator, dispatchMetadata, transactionChecker, null, null, category);
         // Charge as top-level transactions if the category is BATCH_INNER.
-        final var childFees = category == BATCH_INNER
-                ? dispatchHandleContext.dispatchComputeFees(txnInfo.txBody(), payerId, YES)
-                : dispatchHandleContext.dispatchComputeFees(txnInfo.txBody(), payerId);
-
+        final var childFees = category == BATCH_INNER ? dispatchHandleContext.dispatchComputeFees(txnInfo.txBody(), payerId, YES) : dispatchHandleContext.dispatchComputeFees(txnInfo.txBody(), payerId);
         // Child transactions can inherit highVolume from a parent synthetic dispatch.
         final var isHighVolume = txnInfo.txBody().highVolume();
         if (isHighVolume && HIGH_VOLUME_PRICING_FUNCTIONS.contains(txnInfo.functionality())) {
@@ -318,33 +169,13 @@ public class ChildDispatchFactory {
             // one that was actually applied to the fee so the block stream is not misleading.
             builder.highVolumePricingMultiplier(childFees.highVolumeMultiplier());
         } else {
-            final var congestionMultiplier = feeManager.congestionMultiplierFor(
-                    txnInfo.txBody(), txnInfo.functionality(), storeFactory.asReadOnly());
+            final var congestionMultiplier = feeManager.congestionMultiplierFor(txnInfo.txBody(), txnInfo.functionality(), storeFactory.asReadOnly());
             if (congestionMultiplier > 1) {
                 builder.congestionMultiplier(congestionMultiplier);
             }
         }
         final var childTokenContext = new TokenContextImpl(config, childStack, consensusNow, writableEntityIdStore);
-        return new RecordDispatch(
-                builder,
-                config,
-                childFees,
-                txnInfo,
-                payerId,
-                readableStoreFactory,
-                childFeeAccumulator,
-                keyVerifier,
-                creatorInfo,
-                consensusNow,
-                preHandleResult.getRequiredKeys(),
-                preHandleResult.getHollowAccounts(),
-                dispatchHandleContext,
-                childStack,
-                category,
-                childTokenContext,
-                preHandleResult,
-                consensusThrottling,
-                customFeeCharging);
+        return new RecordDispatch(builder, config, childFees, txnInfo, payerId, readableStoreFactory, childFeeAccumulator, keyVerifier, creatorInfo, consensusNow, preHandleResult.getRequiredKeys(), preHandleResult.getHollowAccounts(), dispatchHandleContext, childStack, category, childTokenContext, preHandleResult, consensusThrottling, customFeeCharging);
     }
 
     /**
@@ -358,49 +189,15 @@ public class ChildDispatchFactory {
      * @param creatorInfo the creator info
      * @return the pre-handle result
      */
-    private PreHandleResult preHandleChild(
-            @NonNull final TransactionBody txBody,
-            @NonNull final AccountID syntheticPayerId,
-            @NonNull final Configuration config,
-            @NonNull final ReadableStoreFactory readableStoreFactory,
-            @NonNull final NodeInfo creatorInfo) {
+    private PreHandleResult preHandleChild(@NonNull final TransactionBody txBody, @NonNull final AccountID syntheticPayerId, @NonNull final Configuration config, @NonNull final ReadableStoreFactory readableStoreFactory, @NonNull final NodeInfo creatorInfo) {
         try {
             final var pureChecksContext = new PureChecksContextImpl(txBody, dispatcher);
             dispatcher.dispatchPureChecks(pureChecksContext);
-            final var preHandleContext = new PreHandleContextImpl(
-                    readableStoreFactory,
-                    txBody,
-                    syntheticPayerId,
-                    config,
-                    dispatcher,
-                    transactionChecker,
-                    creatorInfo);
+            final var preHandleContext = new PreHandleContextImpl(readableStoreFactory, txBody, syntheticPayerId, config, dispatcher, transactionChecker, creatorInfo);
             dispatcher.dispatchPreHandle(preHandleContext);
-            return new PreHandleResult(
-                    null,
-                    null,
-                    SO_FAR_SO_GOOD,
-                    OK,
-                    null,
-                    preHandleContext.requiredNonPayerKeys(),
-                    null,
-                    preHandleContext.requiredHollowAccounts(),
-                    null,
-                    null,
-                    0);
+            return new PreHandleResult(null, null, SO_FAR_SO_GOOD, OK, null, preHandleContext.requiredNonPayerKeys(), null, preHandleContext.requiredHollowAccounts(), null, null, 0);
         } catch (final PreCheckException e) {
-            return new PreHandleResult(
-                    null,
-                    null,
-                    PRE_HANDLE_FAILURE,
-                    e.responseCode(),
-                    null,
-                    Collections.emptySet(),
-                    null,
-                    Collections.emptySet(),
-                    null,
-                    null,
-                    0);
+            return new PreHandleResult(null, null, PRE_HANDLE_FAILURE, e.responseCode(), null, Collections.emptySet(), null, Collections.emptySet(), null, null, 0);
         }
     }
 
@@ -409,137 +206,43 @@ public class ChildDispatchFactory {
      * passed verification.
      */
     public static class NoOpKeyVerifier implements AppKeyVerifier {
-        private static final SignatureVerification PASSED_VERIFICATION =
-                new SignatureVerificationImpl(Key.DEFAULT, Bytes.EMPTY, true);
+
+        private static final SignatureVerification PASSED_VERIFICATION = new SignatureVerificationImpl(Key.DEFAULT, Bytes.EMPTY, true);
 
         @NonNull
         @Override
         public SignatureVerification verificationFor(@NonNull final Key key) {
-            return PASSED_VERIFICATION;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
-        public SignatureVerification verificationFor(
-                @NonNull final Key key, @NonNull final VerificationAssistant callback) {
-            return PASSED_VERIFICATION;
+        public SignatureVerification verificationFor(@NonNull final Key key, @NonNull final VerificationAssistant callback) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public SignatureVerification verificationFor(@NonNull final Bytes evmAlias) {
-            return PASSED_VERIFICATION;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int numSignaturesVerified() {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Returns a {@link AppKeyVerifier} based on the callback. If the callback is null, then it returns a
-     * {@link NoOpKeyVerifier}. Otherwise, it returns a verifier that forwards calls to
-     * {@link AppKeyVerifier#verificationFor(Key)} to a
-     * {@link DefaultKeyVerifier#verificationFor(Key, VerificationAssistant)} with a verification assistant
-     * returns true exactly when the callback returns true for its key.
-     * <p>
-     * A null callback is useful for internal dispatches that do not need further signature verifications;
-     * for example, hollow account completion and auto account creation.
-     *
-     * @param callback the callback
-     * @param config the configuration
-     * @param authorizingKeys any simple keys that authorized this verifier
-     * @return the key verifier
-     */
-    public static AppKeyVerifier getKeyVerifier(
-            @Nullable final Predicate<Key> callback,
-            @NonNull final Configuration config,
-            @NonNull final Set<Key> authorizingKeys) {
-        final var keys = asSortedSet(authorizingKeys);
-        return callback == null
-                ? authorizingKeys.isEmpty()
-                        ? NO_OP_KEY_VERIFIER
-                        : new NoOpKeyVerifier() {
-                            @Override
-                            public SortedSet<Key> authorizingSimpleKeys() {
-                                return keys;
-                            }
-                        }
-                : new AppKeyVerifier() {
-                    private final AppKeyVerifier verifier =
-                            new DefaultKeyVerifier(config.getConfigData(HederaConfig.class), emptyMap());
-
-                    @NonNull
-                    @Override
-                    public SignatureVerification verificationFor(@NonNull final Key key) {
-                        // Within the child HandleContext, a key structure has a valid signature ONLY if
-                        // the given callback returns true for enough primitive keys in the structure
-                        return verifier.verificationFor(key, (k, v) -> callback.test(k));
-                    }
-
-                    @NonNull
-                    @Override
-                    public SignatureVerification verificationFor(
-                            @NonNull final Key key, @NonNull final VerificationAssistant callback) {
-                        return verifier.verificationFor(key, callback);
-                    }
-
-                    @NonNull
-                    @Override
-                    public SignatureVerification verificationFor(@NonNull final Bytes evmAlias) {
-                        // We do not yet support completing hollow accounts from an internal dispatch
-                        throw new UnsupportedOperationException();
-                    }
-
-                    @Override
-                    public int numSignaturesVerified() {
-                        return 0;
-                    }
-
-                    @Override
-                    public SortedSet<Key> authorizingSimpleKeys() {
-                        return keys;
-                    }
-                };
+    public static AppKeyVerifier getKeyVerifier(@Nullable final Predicate<Key> callback, @NonNull final Configuration config, @NonNull final Set<Key> authorizingKeys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Provides the transaction information for the given dispatched transaction body.
-     *
-     * @param payerId the payer id
-     * @param txBody the transaction body
-     * @return the transaction information
-     */
-    public static TransactionInfo getTxnInfoFrom(
-            @NonNull final AccountID payerId, @NonNull final TransactionBody txBody) {
-        requireNonNull(payerId);
-        requireNonNull(txBody);
-        final var bodyBytes = TransactionBody.PROTOBUF.toBytes(txBody);
-        final var signedTx = SignedTransaction.newBuilder().bodyBytes(bodyBytes).build();
-        return new TransactionInfo(
-                signedTx,
-                txBody,
-                txBody.transactionIDOrElse(TransactionID.DEFAULT),
-                payerId,
-                SignatureMap.DEFAULT,
-                bodyBytes,
-                functionOfTxn(txBody),
-                null);
+    public static TransactionInfo getTxnInfoFrom(@NonNull final AccountID payerId, @NonNull final TransactionBody txBody) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Provides the functionality of the transaction body.
-     *
-     * @param txBody the transaction body
-     * @return the functionality
-     */
     public static HederaFunctionality functionOfTxn(final TransactionBody txBody) {
-        try {
-            return functionOf(txBody);
-        } catch (final UnknownHederaFunctionality e) {
-            throw new IllegalArgumentException("Unknown Hedera Functionality", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -548,11 +251,8 @@ public class ChildDispatchFactory {
      * @param builder the stream item builder
      * @param txnInfo the transaction info
      */
-    private StreamBuilder initializedForChild(
-            @NonNull final StreamBuilder builder, @NonNull final TransactionInfo txnInfo) {
-        builder.signedTx(txnInfo.signedTx())
-                .functionality(txnInfo.functionality())
-                .memo(txnInfo.txBody().memo());
+    private StreamBuilder initializedForChild(@NonNull final StreamBuilder builder, @NonNull final TransactionInfo txnInfo) {
+        builder.signedTx(txnInfo.signedTx()).functionality(txnInfo.functionality()).memo(txnInfo.txBody().memo());
         final var transactionID = txnInfo.txBody().transactionID();
         if (transactionID != null) {
             builder.transactionID(transactionID);
@@ -567,12 +267,11 @@ public class ChildDispatchFactory {
      * @return the sorted set
      */
     private static SortedSet<Key> asSortedSet(@NonNull final Set<Key> keys) {
-        return keys.isEmpty()
-                ? NO_AUTHORIZING_KEYS
-                : unmodifiableSortedSet(new TreeSet<>(KEY_COMPARATOR) {
-                    {
-                        addAll(keys);
-                    }
-                });
+        return keys.isEmpty() ? NO_AUTHORIZING_KEYS : unmodifiableSortedSet(new TreeSet<>(KEY_COMPARATOR) {
+
+            {
+                addAll(keys);
+            }
+        });
     }
 }

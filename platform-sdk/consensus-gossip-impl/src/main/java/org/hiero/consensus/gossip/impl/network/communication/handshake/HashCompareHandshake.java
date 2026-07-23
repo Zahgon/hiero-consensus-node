@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network.communication.handshake;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.io.IOException;
@@ -20,6 +19,7 @@ import org.hiero.consensus.gossip.impl.network.protocol.ProtocolRunnable;
  * do not match
  */
 public class HashCompareHandshake implements ProtocolRunnable {
+
     private static final Logger logger = LogManager.getLogger(HashCompareHandshake.class);
 
     /**
@@ -44,29 +44,8 @@ public class HashCompareHandshake implements ProtocolRunnable {
         this.throwOnMismatch = throwOnMismatch;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void runProtocol(@NonNull final Connection connection)
-            throws NetworkProtocolException, IOException, InterruptedException {
-
-        connection.getDos().writeSerializable(hash, false);
-        connection.getDos().flush();
-
-        final SelfSerializable readSerializable = connection.getDis().readSerializable(false, Hash::new);
-
-        if (Objects.equals(hash, readSerializable)) {
-            return;
-        }
-
-        final String message =
-                String.format("Incompatible hash. Self hash is '%s', peer hash is '%s'", hash, readSerializable);
-
-        if (throwOnMismatch) {
-            throw new HandshakeException(message);
-        } else {
-            logger.error(EXCEPTION.getMarker(), message);
-        }
+    public void runProtocol(@NonNull final Connection connection) throws NetworkProtocolException, IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -5,7 +5,9 @@ import com.hedera.node.app.hapi.fees.usage.contract.entities.ContractEntitySizes
 import com.hedera.node.app.hapi.fees.usage.crypto.ExtantCryptoContext;
 
 public class ExtantContractContext {
+
     private final int currentNumKvPairs;
+
     private final ExtantCryptoContext currentCryptoContext;
 
     public ExtantContractContext(final int currentNumKvPairs, final ExtantCryptoContext currentCryptoContext) {
@@ -14,11 +16,10 @@ public class ExtantContractContext {
     }
 
     public long currentRb() {
-        return ContractEntitySizes.CONTRACT_ENTITY_SIZES.fixedBytesInContractRepr()
-                + currentCryptoContext.currentNonBaseRb();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long currentNumKvPairs() {
-        return currentNumKvPairs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

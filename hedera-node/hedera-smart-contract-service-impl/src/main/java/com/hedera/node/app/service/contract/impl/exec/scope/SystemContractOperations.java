@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.scope;
 
 import static java.util.Collections.emptySet;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -23,32 +22,10 @@ import java.util.function.Predicate;
 import org.apache.tuweni.bytes.Bytes;
 
 public interface SystemContractOperations {
-    /**
-     * Attempts to dispatch the given {@code syntheticTransaction} in the context of the current
-     * {@link HandleHederaOperations}, performing signature verification with priority given to the included
-     * {@code VerificationStrategy}.
-     *
-     * <p>If the result is {@code SUCCESS}, but this scope or any of its parents revert, the record
-     * of this dispatch should have its stateful side effects cleared and its result set to {@code REVERTED_SUCCESS}.
-     *
-     * <p><b>Note:</b> As of release 0.57, all system contracts used this overload, hence forwarding an empty set of
-     * authorizing keys with the dispatch. However, <a href="https://hips.hedera.com/hip/hip-755">HIP-755</a>
-     * will soon make use the overload below so the HRC-755 system contracts can forward non-empty sets of authorizing
-     * keys to the {@link HederaFunctionality#SCHEDULE_SIGN} handler.
-     *
-     * @param syntheticBody the synthetic transaction to dispatch
-     * @param strategy             the non-cryptographic signature verification to use
-     * @param syntheticPayerId     the payer of the synthetic transaction
-     * @param streamBuilderType  the class of the stream builder to use
-     * @return the result of the dispatch
-     */
+
     @NonNull
-    default <T extends StreamBuilder> T dispatch(
-            @NonNull TransactionBody syntheticBody,
-            @NonNull VerificationStrategy strategy,
-            @NonNull AccountID syntheticPayerId,
-            @NonNull Class<T> streamBuilderType) {
-        return dispatch(syntheticBody, strategy, syntheticPayerId, streamBuilderType, emptySet(), UsePresetTxnId.NO);
+    default <T extends StreamBuilder> T dispatch(@NonNull TransactionBody syntheticBody, @NonNull VerificationStrategy strategy, @NonNull AccountID syntheticPayerId, @NonNull Class<T> streamBuilderType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,13 +46,7 @@ public interface SystemContractOperations {
      * @return the result of the dispatch
      */
     @NonNull
-    <T extends StreamBuilder> T dispatch(
-            @NonNull TransactionBody syntheticBody,
-            @NonNull VerificationStrategy strategy,
-            @NonNull AccountID syntheticPayerId,
-            @NonNull Class<T> streamBuilderType,
-            @NonNull Set<Key> authorizingKeys,
-            @NonNull UsePresetTxnId usePresetTxnId);
+    <T extends StreamBuilder> T dispatch(@NonNull TransactionBody syntheticBody, @NonNull VerificationStrategy strategy, @NonNull AccountID syntheticPayerId, @NonNull Class<T> streamBuilderType, @NonNull Set<Key> authorizingKeys, @NonNull UsePresetTxnId usePresetTxnId);
 
     /**
      * Externalizes the preemption of the given {@code syntheticTransaction} hat would have otherwise been
@@ -86,10 +57,7 @@ public interface SystemContractOperations {
      * @param functionality the functionality of the preemption
      * @return the record of the preemption
      */
-    ContractCallStreamBuilder externalizePreemptedDispatch(
-            @NonNull TransactionBody syntheticBody,
-            @NonNull ResponseCodeEnum preemptingStatus,
-            @NonNull HederaFunctionality functionality);
+    ContractCallStreamBuilder externalizePreemptedDispatch(@NonNull TransactionBody syntheticBody, @NonNull ResponseCodeEnum preemptingStatus, @NonNull HederaFunctionality functionality);
 
     /**
      * Returns a {@link Predicate} that tests whether a primitive {@link Key} has signed
@@ -122,11 +90,7 @@ public interface SystemContractOperations {
      * @param signedTx transaction
      * @param txResult the concise EVM transaction result
      */
-    void externalizeResult(
-            @Deprecated @NonNull ContractFunctionResult result,
-            @NonNull ResponseCodeEnum responseStatus,
-            @NonNull SignedTransaction signedTx,
-            @NonNull EvmTransactionResult txResult);
+    void externalizeResult(@Deprecated @NonNull ContractFunctionResult result, @NonNull ResponseCodeEnum responseStatus, @NonNull SignedTransaction signedTx, @NonNull EvmTransactionResult txResult);
 
     /**
      * Generate synthetic transaction for child hts call
@@ -136,8 +100,7 @@ public interface SystemContractOperations {
      * @param isViewCall if the call is a view call
      * @return the synthetic transaction
      */
-    SignedTransaction syntheticSignedTxForNativeCall(
-            @NonNull Bytes input, @NonNull ContractID contractID, boolean isViewCall);
+    SignedTransaction syntheticSignedTxForNativeCall(@NonNull Bytes input, @NonNull ContractID contractID, boolean isViewCall);
 
     /**
      * Returns the {@link ExchangeRate} for the current consensus time.  This will enable the translation from hbars

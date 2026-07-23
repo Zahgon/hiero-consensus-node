@@ -2,7 +2,6 @@
 package com.swirlds.common.merkle.synchronization;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.swirlds.common.merkle.synchronization.streams.AsyncInputStream;
 import com.swirlds.common.merkle.synchronization.streams.AsyncOutputStream;
 import com.swirlds.common.merkle.synchronization.utility.MerkleSynchronizationException;
@@ -44,7 +43,9 @@ public class LearningSynchronizer {
     private final LearnerTreeView view;
 
     private final ReconnectConfig reconnectConfig;
+
     private final StandardWorkGroup workGroup;
+
     private final AtomicReference<Throwable> firstReconnectException = new AtomicReference<>();
 
     /**
@@ -57,19 +58,11 @@ public class LearningSynchronizer {
      * @param breakConnection a callback to disconnect the connection on failure
      * @param reconnectConfig the reconnect configuration
      */
-    public LearningSynchronizer(
-            @NonNull final ThreadManager threadManager,
-            @NonNull final DataInputStream in,
-            @NonNull final DataOutputStream out,
-            @NonNull final LearnerTreeView view,
-            @NonNull final Runnable breakConnection,
-            @NonNull final ReconnectConfig reconnectConfig) {
+    public LearningSynchronizer(@NonNull final ThreadManager threadManager, @NonNull final DataInputStream in, @NonNull final DataOutputStream out, @NonNull final LearnerTreeView view, @NonNull final Runnable breakConnection, @NonNull final ReconnectConfig reconnectConfig) {
         inputStream = Objects.requireNonNull(in, "inputStream is null");
         outputStream = Objects.requireNonNull(out, "outputStream is null");
         this.reconnectConfig = Objects.requireNonNull(reconnectConfig, "reconnectConfig is null");
-
         this.view = Objects.requireNonNull(view, "view is null");
-
         final Function<Throwable, Boolean> reconnectExceptionListener = ex -> {
             firstReconnectException.compareAndSet(null, ex);
             return false;
@@ -77,13 +70,8 @@ public class LearningSynchronizer {
         workGroup = createStandardWorkGroup(threadManager, breakConnection, reconnectExceptionListener);
     }
 
-    /**
-     * Perform synchronization in the role of the learner.
-     */
     public void synchronize() throws InterruptedException {
-        logger.info(RECONNECT.getMarker(), "learner calls receiveTree()");
-        receiveTree();
-        logger.info(RECONNECT.getMarker(), "learner is done synchronizing");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -97,47 +85,35 @@ public class LearningSynchronizer {
         in.start();
         final AsyncOutputStream out = buildOutputStream(workGroup, outputStream, reconnectConfig);
         out.start();
-
         InterruptedException interruptException = null;
         try {
             view.startLearnerTasks(workGroup, in, out);
             workGroup.waitForTermination();
-        } catch (final InterruptedException e) { // NOSONAR: Exception is rethrown below after cleanup.
+        } catch (final InterruptedException e) {
+            // NOSONAR: Exception is rethrown below after cleanup.
             interruptException = e;
             logger.warn(RECONNECT.getMarker(), "Interrupted while waiting for work group termination");
         } catch (final Throwable t) {
             logger.info(RECONNECT.getMarker(), "Caught exception while receiving tree", t);
             throw new RuntimeException(t);
         }
-
         if (interruptException != null || workGroup.hasExceptions()) {
             in.abort();
             if (interruptException != null) {
                 throw interruptException;
             }
-            throw new MerkleSynchronizationException(
-                    "Synchronization failed with exceptions", firstReconnectException.get());
+            throw new MerkleSynchronizationException("Synchronization failed with exceptions", firstReconnectException.get());
         } else {
             view.onSuccessfulComplete();
         }
-
         logger.info(RECONNECT.getMarker(), "Finished receiving tree");
     }
 
-    protected StandardWorkGroup createStandardWorkGroup(
-            ThreadManager threadManager,
-            Runnable breakConnection,
-            Function<Throwable, Boolean> reconnectExceptionListener) {
-        return new StandardWorkGroup(threadManager, WORK_GROUP_NAME, breakConnection, reconnectExceptionListener);
+    protected StandardWorkGroup createStandardWorkGroup(ThreadManager threadManager, Runnable breakConnection, Function<Throwable, Boolean> reconnectExceptionListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build the output stream. Exposed to allow unit tests to override implementation to simulate latency.
-     */
-    protected AsyncOutputStream buildOutputStream(
-            @NonNull final StandardWorkGroup workGroup,
-            @NonNull final DataOutputStream out,
-            @NonNull final ReconnectConfig reconnectConfig) {
-        return new AsyncOutputStream(out, workGroup, reconnectConfig);
+    protected AsyncOutputStream buildOutputStream(@NonNull final StandardWorkGroup workGroup, @NonNull final DataOutputStream out, @NonNull final ReconnectConfig reconnectConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

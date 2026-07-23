@@ -11,7 +11,6 @@ import static com.hedera.node.app.hapi.fees.usage.token.TokenOpsUsage.LONG_BASIC
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
@@ -48,6 +47,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenFeeScheduleUpdateHandler implements TransactionHandler {
+
     private final CustomFeesValidator customFeesValidator;
 
     /**
@@ -62,80 +62,17 @@ public class TokenFeeScheduleUpdateHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        requireNonNull(txn);
-        final var op = txn.tokenFeeScheduleUpdateOrThrow();
-        if (!op.hasTokenId()) {
-            throw new PreCheckException(INVALID_TOKEN_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-
-        final var op = context.body().tokenFeeScheduleUpdateOrThrow();
-        final var tokenId = op.tokenIdOrElse(TokenID.DEFAULT);
-
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var tokenMetadata = tokenStore.getTokenMeta(tokenId);
-        if (tokenMetadata == null) throw new PreCheckException(INVALID_TOKEN_ID);
-        if (tokenMetadata.hasFeeScheduleKey()) {
-            context.requireKey(tokenMetadata.feeScheduleKey());
-            for (final var customFee : op.customFees()) {
-                final var collector = customFee.feeCollectorAccountIdOrElse(AccountID.DEFAULT);
-                context.requireKeyIfReceiverSigRequired(collector, INVALID_CUSTOM_FEE_COLLECTOR);
-            }
-        }
-        // we do not set a failure status if a fee schedule key is not present for the token,
-        // we choose to fail with TOKEN_HAS_NO_FEE_SCHEDULE_KEY in the handle() method
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handles a transaction with {@link HederaFunctionality#TOKEN_FEE_SCHEDULE_UPDATE}.
-     * @param context the context of the transaction
-     */
     @Override
     public void handle(@NonNull final HandleContext context) {
-        requireNonNull(context);
-
-        final var txn = context.body();
-
-        // get the latest configuration
-        final var config = context.configuration().getConfigData(TokensConfig.class);
-        final var op = txn.tokenFeeScheduleUpdateOrThrow();
-
-        // validate checks in handle
-        final var storeFactory = context.storeFactory();
-        final var tokenStore = storeFactory.writableStore(WritableTokenStore.class);
-        final var token = validateSemantics(op, tokenStore, config);
-
-        // create readable stores from the context
-        final var readableAccountStore = storeFactory.readableStore(ReadableAccountStore.class);
-        final var readableTokenRelsStore = storeFactory.readableStore(ReadableTokenRelationStore.class);
-
-        if (token.customFees().isEmpty() && op.customFees().isEmpty()) {
-            throw new HandleException(CUSTOM_SCHEDULE_ALREADY_HAS_NO_FEES);
-        }
-        // validate custom fees before committing
-        customFeesValidator.validateForFeeScheduleUpdate(
-                token,
-                readableAccountStore,
-                readableTokenRelsStore,
-                tokenStore,
-                op.customFees(),
-                context.expiryValidator());
-        // set the custom fees on token
-        final var copy = token.copyBuilder().customFees(op.customFees());
-        // add token to the modifications map
-        tokenStore.put(copy.build());
-
-        final var tokenBaseStreamBuilder = context.savepointStack().getBaseBuilder(TokenBaseStreamBuilder.class);
-        tokenBaseStreamBuilder.tokenType(token.tokenType());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,10 +83,7 @@ public class TokenFeeScheduleUpdateHandler implements TransactionHandler {
      * @param config the token service config
      * @return the token
      */
-    private Token validateSemantics(
-            @NonNull final TokenFeeScheduleUpdateTransactionBody op,
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final TokensConfig config) {
+    private Token validateSemantics(@NonNull final TokenFeeScheduleUpdateTransactionBody op, @NonNull final WritableTokenStore tokenStore, @NonNull final TokensConfig config) {
         var token = TokenHandlerHelper.getIfUsable(op.tokenIdOrElse(TokenID.DEFAULT), tokenStore);
         validateTrue(token.hasFeeScheduleKey(), TOKEN_HAS_NO_FEE_SCHEDULE_KEY);
         validateTrue(op.customFees().size() <= config.maxCustomFeesAllowed(), CUSTOM_FEES_LIST_TOO_LONG);
@@ -159,42 +93,7 @@ public class TokenFeeScheduleUpdateHandler implements TransactionHandler {
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        final var body = feeContext.body();
-        final var op = body.tokenFeeScheduleUpdateOrThrow();
-        final var token = feeContext.readableStore(ReadableTokenStore.class).get(op.tokenIdOrThrow());
-        final var tokenOpsUsage = new TokenOpsUsage();
-        var newFees = op.customFees();
-
-        // Ensure no null values for denominatingTokenId
-        newFees = newFees.stream()
-                .map(fee -> {
-                    if (fee.hasFixedFee() && fee.fixedFee().denominatingTokenId() == null) {
-                        return fee.copyBuilder()
-                                .fixedFee(fee.fixedFee()
-                                        .copyBuilder()
-                                        .denominatingTokenId(TokenID.DEFAULT)
-                                        .build())
-                                .build();
-                    }
-                    return fee;
-                })
-                .toList();
-
-        final var newReprBytes = tokenOpsUsage.bytesNeededToRepr(
-                newFees.stream().map(CommonPbjConverters::fromPbj).toList());
-        final var effConsTime =
-                body.transactionIDOrThrow().transactionValidStartOrThrow().seconds();
-        final var lifetime = Math.max(0, token == null ? 0 : token.expirationSecond() - effConsTime);
-        final List<CustomFee> customFees = token == null ? emptyList() : token.customFees();
-
-        final var existingFeeReprBytes = currentFeeScheduleSize(customFees, tokenOpsUsage);
-        final var rbsDelta = ESTIMATOR_UTILS.changeInBsUsage(existingFeeReprBytes, lifetime, newReprBytes, lifetime);
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .addBytesPerTransaction(LONG_BASIC_ENTITY_ID_SIZE + newReprBytes)
-                .addRamByteSeconds(rbsDelta)
-                .calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int currentFeeScheduleSize(List<CustomFee> feeSchedule, final TokenOpsUsage tokenOpsUsage) {
@@ -227,12 +126,6 @@ public class TokenFeeScheduleUpdateHandler implements TransactionHandler {
                 }
             }
         }
-        return tokenOpsUsage.bytesNeededToRepr(
-                numFixedHbarFees,
-                numFixedHtsFees,
-                numFractionalFees,
-                numRoyaltyNoFallbackFees,
-                numRoyaltyHtsFallbackFees,
-                numRoyaltyHbarFallbackFees);
+        return tokenOpsUsage.bytesNeededToRepr(numFixedHbarFees, numFixedHtsFees, numFractionalFees, numRoyaltyNoFallbackFees, numRoyaltyHtsFallbackFees, numRoyaltyHbarFallbackFees);
     }
 }

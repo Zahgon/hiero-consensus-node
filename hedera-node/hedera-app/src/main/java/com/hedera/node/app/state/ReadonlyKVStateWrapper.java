@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.ReadableKVState;
 import com.swirlds.state.spi.WritableKVState;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -29,30 +28,21 @@ public class ReadonlyKVStateWrapper<K, V> implements ReadableKVState<K, V> {
         this.delegate = requireNonNull(delegate, "delegate must not be null");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getStateId() {
-        return delegate.getStateId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public V get(@NonNull K key) {
-        return delegate.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Set<K> readKeys() {
-        return delegate.readKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

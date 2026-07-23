@@ -12,7 +12,9 @@ import org.hiero.consensus.model.event.CesEvent;
  * that computes a running hash of the iterated events.
  */
 public class MultiFileRunningHashIterator implements IOIterator<CesEvent> {
+
     private final EventStreamMultiFileIterator iterator;
+
     private final RunningHashCalculatorForStream<CesEvent> runningHashCalculator;
 
     /**
@@ -23,7 +25,6 @@ public class MultiFileRunningHashIterator implements IOIterator<CesEvent> {
     public MultiFileRunningHashIterator(final EventStreamMultiFileIterator iterator) {
         this.iterator = Objects.requireNonNull(iterator, "iterator must not be null");
         this.runningHashCalculator = new RunningHashCalculatorForStream<>();
-
         runningHashCalculator.setRunningHash(iterator.getStartHash());
         for (final CesEvent skippedEvent : iterator.getSkippedEvents()) {
             runningHashCalculator.addObject(skippedEvent);
@@ -32,37 +33,29 @@ public class MultiFileRunningHashIterator implements IOIterator<CesEvent> {
 
     @Override
     public boolean hasNext() throws IOException {
-        return iterator.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CesEvent next() throws IOException {
-        final CesEvent next = iterator.next();
-        runningHashCalculator.addObject(next);
-        return next;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public CesEvent peek() throws IOException {
-        return iterator.peek();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        iterator.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of bytes read from the disk.
-     */
     public long getBytesRead() {
-        return iterator.getBytesRead();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of files that are damaged.
-     */
     public long getDamagedFileCount() {
-        return iterator.getDamagedFileCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

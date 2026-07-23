@@ -2,7 +2,6 @@
 package com.hedera.node.config.sources;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.source.ConfigSource;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -50,8 +49,7 @@ public class PropertyConfigSource implements ConfigSource {
         // be part of another module.
         try (final var in = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName)) {
             if (in == null) {
-                throw new UncheckedIOException(
-                        "Property file " + resourceName + " could not be found", new IOException());
+                throw new UncheckedIOException("Property file " + resourceName + " could not be found", new IOException());
             }
             final var props = new Properties();
             props.load(in);
@@ -64,29 +62,28 @@ public class PropertyConfigSource implements ConfigSource {
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        return properties.stringPropertyNames();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public String getValue(@NonNull String key) throws NoSuchElementException {
-        requireNonNull(key, "key must not be null");
-        return properties.getProperty(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getOrdinal() {
-        return ordinal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

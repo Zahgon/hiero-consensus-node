@@ -12,26 +12,16 @@ import org.hiero.consensus.metrics.extensions.BaseExecutorFactoryMetrics;
 
 public class BaseExecutorHandlerFactory implements HttpHandlerRegistry {
 
-    record TaskDefinition(int count, long durationInMs, boolean fail) {}
+    record TaskDefinition(int count, long durationInMs, boolean fail) {
+    }
 
     @Override
     public Set<HttpHandlerDefinition> handlers(BaseContext context) {
-        final BaseExecutorFactoryMetrics metricsInstaller = new BaseExecutorFactoryMetrics(context.metrics());
-
-        final Consumer<TaskDefinition> addTasksHandler = createTaskExecutionHandler();
-
-        final Consumer<Void> resetHandler = v -> {
-            metricsInstaller.reset();
-        };
-
-        return Set.of(
-                new PostTriggerHandler<>("/executor/call", context, TaskDefinition.class, addTasksHandler),
-                new PostTriggerHandler<>("/executor/reset", context, Void.class, resetHandler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Consumer<TaskDefinition> createTaskExecutionHandler() {
         final BaseExecutorFactory baseExecutorFactory = BaseExecutorFactory.getInstance();
-
         final Consumer<TaskDefinition> addTasksHandler = d -> {
             for (int i = 0; i < d.count; i++) {
                 baseExecutorFactory.submit(() -> {

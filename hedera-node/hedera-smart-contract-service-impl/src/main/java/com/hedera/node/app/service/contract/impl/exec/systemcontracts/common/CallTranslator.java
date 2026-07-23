@@ -12,6 +12,7 @@ import java.util.Optional;
  * @param <T> the type of the call translator
  */
 public interface CallTranslator<T> {
+
     /**
      * Tries to translate the given {@code attempt} into a {@link Call}, returning null if the call
      * doesn't match the target type of this translator.
@@ -38,15 +39,7 @@ public interface CallTranslator<T> {
      */
     Call callFrom(@NonNull T attempt);
 
-    /** Returns a call from the given attempt
-     *
-     * @param attempt the attempt to get the call from
-     * @param systemContractMethod system contract method the attempt is calling
-     * @return a call from the given attempt
-     */
     default Call callFrom(@NonNull final T attempt, @NonNull final SystemContractMethod systemContractMethod) {
-        final var call = callFrom(attempt);
-        call.setSystemContractMethod(systemContractMethod);
-        return call;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

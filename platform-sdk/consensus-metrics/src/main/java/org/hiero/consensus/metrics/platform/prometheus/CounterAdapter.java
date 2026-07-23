@@ -4,7 +4,6 @@ package org.hiero.consensus.metrics.platform.prometheus;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.GLOBAL;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.PLATFORM;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.NODE_LABEL;
-
 import com.swirlds.metrics.api.Metric;
 import com.swirlds.metrics.api.snapshot.Snapshot;
 import io.prometheus.client.Collector;
@@ -42,38 +41,20 @@ public class CounterAdapter extends AbstractMetricAdapter {
         super(adapterType, metric);
         Objects.requireNonNull(registry, "registry must not be null");
         Objects.requireNonNull(metric, "metric must not be null");
-
-        final Counter.Builder builder =
-                super.assignCommonValues(new Counter.Builder()).withoutExemplars();
+        final Counter.Builder builder = super.assignCommonValues(new Counter.Builder()).withoutExemplars();
         if (adapterType == PLATFORM) {
             builder.labelNames(NODE_LABEL);
         }
         this.counter = builder.register(registry);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final Snapshot snapshot, final NodeId nodeId) {
-        Objects.requireNonNull(snapshot, "snapshot must not be null");
-        final double newValue = ((Number) snapshot.getValue()).doubleValue();
-        if (adapterType == GLOBAL) {
-            final double oldValue = counter.get();
-            counter.inc(newValue - oldValue);
-        } else {
-            Objects.requireNonNull(nodeId, "nodeId must not be null");
-            final Counter.Child child = counter.labels(nodeId.toString());
-            final double oldValue = child.get();
-            child.inc(newValue - oldValue);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unregister(final CollectorRegistry registry) {
-        registry.unregister(counter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

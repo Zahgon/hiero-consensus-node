@@ -2,7 +2,6 @@
 package org.hiero.consensus.io.counting;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,6 +16,7 @@ import org.hiero.consensus.io.counting.internal.ThreadSafeByteCounter;
 public class CountingInputStream extends InputStream {
 
     private final InputStream inputStream;
+
     private final ModifiableByteCounter countingResult;
 
     /**
@@ -27,119 +27,67 @@ public class CountingInputStream extends InputStream {
      */
     public CountingInputStream(@NonNull final InputStream inputStream, @NonNull final CounterType counterType) {
         this.inputStream = requireNonNull(inputStream);
-        this.countingResult =
-                counterType == CounterType.THREAD_SAFE ? new ThreadSafeByteCounter() : new FastByteCounter();
+        this.countingResult = counterType == CounterType.THREAD_SAFE ? new ThreadSafeByteCounter() : new FastByteCounter();
     }
 
-    /**
-     * Get the counting result. This method can be called at any time to get the current count of bytes read from the stream.
-     *
-     * @return the counting result
-     */
     @NonNull
     public ByteCounter byteCounter() {
-        return countingResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int read() throws IOException {
-        final int aByte = inputStream.read();
-        if (aByte != -1) {
-            countingResult.addToCount(1L);
-        }
-        return aByte;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int read(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
-
-        final int count = inputStream.read(bytes, offset, length);
-        if (count != -1) {
-            countingResult.addToCount(count);
-        }
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public byte[] readNBytes(final int length) throws IOException {
-        final byte[] bytes = inputStream.readNBytes(length);
-        countingResult.addToCount(bytes.length);
-        return bytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int readNBytes(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
-        final int count = inputStream.readNBytes(bytes, offset, length);
-        countingResult.addToCount(count);
-        return count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long skip(final long n) throws IOException {
-        return inputStream.skip(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void skipNBytes(final long n) throws IOException {
-        inputStream.skipNBytes(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int available() throws IOException {
-        return inputStream.available();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws IOException {
-        inputStream.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void mark(final int readLimit) {
-        inputStream.mark(readLimit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean markSupported() {
-        return inputStream.markSupported();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() throws IOException {
-        inputStream.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

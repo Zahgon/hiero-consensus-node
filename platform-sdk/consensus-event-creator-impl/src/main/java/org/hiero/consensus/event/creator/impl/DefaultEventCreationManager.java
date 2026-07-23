@@ -4,7 +4,6 @@ package org.hiero.consensus.event.creator.impl;
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.ATTEMPTING_CREATION;
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.IDLE;
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.NO_ELIGIBLE_PARENTS;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
@@ -43,10 +42,8 @@ import org.hiero.consensus.model.transaction.SignatureTransactionCheck;
  */
 public class DefaultEventCreationManager implements EventCreationManager {
 
-    private static final DoubleGauge.Config SYNC_ROUND_LAG_METRIC_CONFIG = new DoubleGauge.Config(
-                    Metrics.PLATFORM_CATEGORY, "syncRoundLag")
-            .withDescription("How many rounds on average are we lagging behind peers")
-            .withFormat(FloatFormats.FORMAT_DECIMAL_3);
+    private static final DoubleGauge.Config SYNC_ROUND_LAG_METRIC_CONFIG = new DoubleGauge.Config(Metrics.PLATFORM_CATEGORY, "syncRoundLag").withDescription("How many rounds on average are we lagging behind peers").withFormat(FloatFormats.FORMAT_DECIMAL_3);
+
     /**
      * Creates events.
      */
@@ -91,18 +88,10 @@ public class DefaultEventCreationManager implements EventCreationManager {
      * @param roster current roster
      * @param selfId id of current node
      */
-    public DefaultEventCreationManager(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final SignatureTransactionCheck signatureTransactionCheck,
-            @NonNull final EventCreator eventCreator,
-            @NonNull final Roster roster,
-            @NonNull final NodeId selfId) {
+    public DefaultEventCreationManager(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final SignatureTransactionCheck signatureTransactionCheck, @NonNull final EventCreator eventCreator, @NonNull final Roster roster, @NonNull final NodeId selfId) {
         this.creator = Objects.requireNonNull(eventCreator);
         this.syncLagCalculator = new SyncLagCalculator(selfId, roster);
         final EventCreationConfig config = configuration.getConfigData(EventCreationConfig.class);
-
         platformStatusRule = new PlatformStatusRule(signatureTransactionCheck);
         quiescenceRule = new QuiescenceRule();
         final List<EventCreationRule> rules = new ArrayList<>();
@@ -111,114 +100,51 @@ public class DefaultEventCreationManager implements EventCreationManager {
         rules.add(new PlatformHealthRule(config.maximumPermissibleUnhealthyDuration(), this::getUnhealthyDuration));
         rules.add(new SyncLagRule(config.maxAllowedSyncLag(), this::getSyncRoundLag));
         rules.add(quiescenceRule);
-
         eventCreationRules = AggregateEventCreationRules.of(rules);
-        futureEventBuffer =
-                new FutureEventBuffer(metrics, FutureEventBufferingOption.EVENT_BIRTH_ROUND, "eventCreator");
-
-        phase = new PhaseTimerBuilder<>(metrics, time, "platform", EventCreationStatus.class)
-                .enableFractionalMetrics()
-                .setInitialPhase(IDLE)
-                .setMetricsNamePrefix("eventCreation")
-                .build();
-
+        futureEventBuffer = new FutureEventBuffer(metrics, FutureEventBufferingOption.EVENT_BIRTH_ROUND, "eventCreator");
+        phase = new PhaseTimerBuilder<>(metrics, time, "platform", EventCreationStatus.class).enableFractionalMetrics().setInitialPhase(IDLE).setMetricsNamePrefix("eventCreation").build();
         syncLagBehind = metrics.getOrCreate(SYNC_ROUND_LAG_METRIC_CONFIG);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public PlatformEvent maybeCreateEvent() {
-        if (!eventCreationRules.isEventCreationPermitted()) {
-            phase.activatePhase(eventCreationRules.getEventCreationStatus());
-            return null;
-        }
-
-        phase.activatePhase(ATTEMPTING_CREATION);
-
-        final PlatformEvent newEvent = creator.maybeCreateEvent();
-        if (newEvent == null) {
-            // The only reason why the event creator may choose not to create an event
-            // is if there are no eligible parents.
-            phase.activatePhase(NO_ELIGIBLE_PARENTS);
-        } else {
-            eventCreationRules.eventWasCreated();
-            // After an event was created we check the status to update the right phase
-            if (!eventCreationRules.isEventCreationPermitted()) {
-                phase.activatePhase(eventCreationRules.getEventCreationStatus());
-            } else {
-                phase.activatePhase(IDLE);
-            }
-        }
-
-        return newEvent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerEvent(@NonNull final PlatformEvent event) {
-        final PlatformEvent nonFutureEvent = futureEventBuffer.addEvent(event);
-        if (nonFutureEvent != null) {
-            creator.registerEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setEventWindow(@NonNull final EventWindow eventWindow) {
-        creator.setEventWindow(eventWindow);
-        futureEventBuffer.updateEventWindow(eventWindow).forEach(creator::registerEvent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void quiescenceCommand(@NonNull final QuiescenceCommand quiescenceCommand) {
-        Objects.requireNonNull(quiescenceCommand);
-        quiescenceRule.quiescenceCommand(quiescenceCommand);
-        creator.quiescenceCommand(quiescenceCommand);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        creator.clear();
-        phase.activatePhase(IDLE);
-        futureEventBuffer.clear();
-        final EventWindow eventWindow = EventWindow.getGenesisEventWindow();
-        futureEventBuffer.updateEventWindow(eventWindow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updatePlatformStatus(@NonNull final PlatformStatus platformStatus) {
-        this.platformStatusRule.setPlatformStatus(Objects.requireNonNull(platformStatus));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reportUnhealthyDuration(@NonNull final Duration duration) {
-        unhealthyDuration = Objects.requireNonNull(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reportSyncProgress(@NonNull final SyncProgress syncProgress) {
-        final long diff = syncProgress.peerWindow().getPendingConsensusRound()
-                - syncProgress.localWindow().getPendingConsensusRound();
-        syncLagCalculator.reportSyncLag(syncProgress.peerId(), diff);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -230,15 +156,7 @@ public class DefaultEventCreationManager implements EventCreationManager {
         return unhealthyDuration;
     }
 
-    /**
-     * Get the lag behind the median of the network latest consensus round
-     *
-     * @return how many rounds are we behind the median of the network when comparing latest consensus round reported by
-     * syncs
-     */
     public double getSyncRoundLag() {
-        final double clampedMedianLag = syncLagCalculator.getSyncRoundLag();
-        syncLagBehind.set(clampedMedianLag);
-        return clampedMedianLag;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.output;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.services.bdd.spec.queries.QueryUtils;
 import com.hedera.services.yahcli.config.ConfigManager;
 import com.hedera.services.yahcli.suites.Utils;
@@ -21,13 +20,15 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
 public final class FileYahcliOutput implements YahcliOutput, Closeable {
+
     private final PrintWriter out;
 
     /**
      * Create a FileOutput that overwrites the file.
      */
     public FileYahcliOutput(@NonNull final Path file) throws IOException {
-        this(file, /* append = */ false, StandardCharsets.UTF_8);
+        this(file, /* append = */
+        false, StandardCharsets.UTF_8);
     }
 
     /**
@@ -39,93 +40,59 @@ public final class FileYahcliOutput implements YahcliOutput, Closeable {
         if (file.getParent() != null) {
             Files.createDirectories(file.getParent());
         }
-        final OpenOption[] opts = append
-                ? new OpenOption[] {StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND}
-                : new OpenOption[] {
-                    StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING
-                };
+        final OpenOption[] opts = append ? new OpenOption[] { StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND } : new OpenOption[] { StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING };
         final var bw = Files.newBufferedWriter(file, charset, opts);
-        this.out = new PrintWriter(bw, /* autoFlush = */ true);
+        this.out = new PrintWriter(bw, /* autoFlush = */
+        true);
     }
 
     @Override
     public synchronized void warn(@NonNull final String notice) {
-        requireNonNull(notice);
-        out.println(".!. " + notice);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void info(@NonNull final String notice) {
-        requireNonNull(notice);
-        out.println(".i. " + notice);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void printGlobalInfo(@NonNull final ConfigManager config) {
-        requireNonNull(config);
-        final var payer = config.getDefaultPayer();
-        final var msg = String.format(
-                "Targeting %s, paying with %d.%d.%d",
-                config.getTargetName(), payer.getShardNum(), payer.getRealmNum(), payer.getAccountNum());
-        out.println(msg);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void appendBeginning(@NonNull final FileID target) {
-        requireNonNull(target);
-        final var msg = "Appending to the uploaded " + Utils.nameOf(target) + "...";
-        out.print(msg);
-        out.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void appendEnding(@NonNull final ResponseCodeEnum resolvedStatus, final int appendsRemaining) {
-        requireNonNull(resolvedStatus);
-        if (resolvedStatus == ResponseCodeEnum.SUCCESS) {
-            out.println(resolvedStatus + " (" + (appendsRemaining - 1) + " appends left)");
-        } else {
-            out.println(resolvedStatus);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void uploadBeginning(@NonNull final FileID target) {
-        requireNonNull(target);
-        final var msg = "Uploading the " + Utils.nameOf(target) + "...";
-        out.print(msg);
-        out.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void uploadEnding(@NonNull final ResponseCodeEnum resolvedStatus) {
-        requireNonNull(resolvedStatus);
-        out.println(resolvedStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void downloadBeginning(@NonNull final FileID target) {
-        requireNonNull(target);
-        final var msg = "Downloading the " + Utils.nameOf(target) + "...";
-        out.print(msg);
-        out.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void downloadEnding(@NonNull final Response response) {
-        requireNonNull(response);
-        try {
-            final var precheck = QueryUtils.reflectForPrecheck(response);
-            out.println(precheck.toString());
-        } catch (Throwable t) {
-            // Mirror StdoutOutput's behavior but keep it in the same file
-            t.printStackTrace(out);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void close() {
-        // Ensure any buffered content is flushed and the writer is closed
-        out.flush();
-        out.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

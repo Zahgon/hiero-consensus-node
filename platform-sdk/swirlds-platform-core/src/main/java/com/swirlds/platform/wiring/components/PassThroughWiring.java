@@ -34,7 +34,9 @@ import java.util.function.Function;
 public class PassThroughWiring<DATA_TYPE> {
 
     private final BindableInputWire<DATA_TYPE, DATA_TYPE> input;
+
     private final OutputWire<DATA_TYPE> output;
+
     private final TaskScheduler<DATA_TYPE> scheduler;
 
     /**
@@ -45,17 +47,8 @@ public class PassThroughWiring<DATA_TYPE> {
      * @param componentName the name of the component
      * @param schedulerType the type of scheduler to use
      */
-    public PassThroughWiring(
-            @NonNull final WiringModel model,
-            @NonNull final String inputLabel,
-            @NonNull final String componentName,
-            @NonNull final TaskSchedulerType schedulerType) {
-        this(
-                model,
-                inputLabel,
-                model.<DATA_TYPE>schedulerBuilder(Objects.requireNonNull(componentName))
-                        .withType(Objects.requireNonNull(schedulerType))
-                        .build());
+    public PassThroughWiring(@NonNull final WiringModel model, @NonNull final String inputLabel, @NonNull final String componentName, @NonNull final TaskSchedulerType schedulerType) {
+        this(model, inputLabel, model.<DATA_TYPE>schedulerBuilder(Objects.requireNonNull(componentName)).withType(Objects.requireNonNull(schedulerType)).build());
     }
 
     /**
@@ -65,46 +58,27 @@ public class PassThroughWiring<DATA_TYPE> {
      * @param inputLabel the label for the input wire
      * @param scheduler  the scheduler to use
      */
-    public PassThroughWiring(
-            @NonNull final WiringModel model,
-            @NonNull final String inputLabel,
-            @NonNull final TaskScheduler<DATA_TYPE> scheduler) {
+    public PassThroughWiring(@NonNull final WiringModel model, @NonNull final String inputLabel, @NonNull final TaskScheduler<DATA_TYPE> scheduler) {
         Objects.requireNonNull(model);
         Objects.requireNonNull(inputLabel);
         this.scheduler = Objects.requireNonNull(scheduler);
-
         input = scheduler.buildInputWire(inputLabel);
         input.bind(Function.identity());
         output = scheduler.getOutputWire();
     }
 
-    /**
-     * Get the scheduler for this component.
-     *
-     * @return the scheduler
-     */
     @NonNull
     public TaskScheduler<DATA_TYPE> getScheduler() {
-        return scheduler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire for this component.
-     *
-     * @return the input wire
-     */
     @NonNull
     public InputWire<DATA_TYPE> getInputWire() {
-        return input;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for this component.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<DATA_TYPE> getOutputWire() {
-        return output;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

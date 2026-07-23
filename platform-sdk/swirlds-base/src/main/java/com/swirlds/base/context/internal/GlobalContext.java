@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GlobalContext implements Context {
 
     private static final class InstanceHolder {
+
         private static final GlobalContext INSTANCE = new GlobalContext();
     }
 
@@ -32,43 +33,25 @@ public final class GlobalContext implements Context {
 
     @Override
     public AutoCloseable add(@NonNull String key, @NonNull String value) {
-        Objects.requireNonNull(key, "key must not be null");
-        Objects.requireNonNull(value, "value must not be null");
-
-        contextMap.put(key, value);
-        return () -> remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(@NonNull String key) {
-        Objects.requireNonNull(key, "key must not be null");
-        contextMap.remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the context.
-     */
     public void clear() {
-        contextMap.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the singleton instance of the {@link GlobalContext}.
-     *
-     * @return the singleton instance of the {@link GlobalContext}
-     */
     @NonNull
     public static GlobalContext getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * returns the content of the context as an immutable map. This method should only be used by the base apis.
-     *
-     * @return the content of the context as an immutable map
-     */
     @NonNull
     public static Map<String, String> getContextMap() {
-        return Collections.unmodifiableMap(InstanceHolder.INSTANCE.contextMap);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

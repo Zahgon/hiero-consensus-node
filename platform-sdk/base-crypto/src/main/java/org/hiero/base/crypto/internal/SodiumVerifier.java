@@ -11,6 +11,7 @@ import org.hiero.base.crypto.BytesSignatureVerifier;
  * algorithm.
  */
 public class SodiumVerifier implements BytesSignatureVerifier {
+
     private final byte[] publicKey;
 
     /**
@@ -27,7 +28,6 @@ public class SodiumVerifier implements BytesSignatureVerifier {
 
     @Override
     public boolean verify(@NonNull final Bytes data, @NonNull final Bytes signature) {
-        return SodiumJni.SODIUM.cryptoSignVerifyDetached(
-                signature.toByteArray(), data.toByteArray(), Math.toIntExact(data.length()), publicKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

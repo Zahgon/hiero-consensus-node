@@ -8,7 +8,9 @@ import org.hiero.consensus.gossip.impl.network.communication.NegotiationExceptio
  * Sleep and end the negotiation
  */
 public class Sleep implements NegotiationState {
+
     private final int sleepMillis;
+
     private final String description;
 
     public Sleep(final int sleepMillis) {
@@ -16,17 +18,13 @@ public class Sleep implements NegotiationState {
         this.description = "slept for " + sleepMillis + " ms";
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NegotiationState transition() throws NegotiationException, NetworkProtocolException, InterruptedException {
-        Thread.sleep(sleepMillis);
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLastTransitionDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

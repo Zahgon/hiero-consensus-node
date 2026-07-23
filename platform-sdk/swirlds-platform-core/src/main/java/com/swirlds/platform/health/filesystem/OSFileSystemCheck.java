@@ -2,7 +2,6 @@
 package com.swirlds.platform.health.filesystem;
 
 import static com.swirlds.platform.health.OSHealthCheckUtils.timeSupplier;
-
 import com.swirlds.platform.health.OSHealthCheckUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,77 +23,15 @@ public final class OSFileSystemCheck {
      */
     private static final long DEFAULT_READ_TIMEOUT_MILLIS = 20;
 
-    private OSFileSystemCheck() {}
-
-    /**
-     * Checks that the first byte of a file can be read in a certain amount of time.
-     *
-     * @param fileToRead
-     * 		the file to read. Must contain at least 1 byte of data.
-     * @return the file system check report
-     * @throws InterruptedException
-     * 		if this thread is interrupted while waiting for the file read to complete
-     */
-    public static Report execute(final Path fileToRead) throws InterruptedException {
-        return execute(fileToRead, DEFAULT_READ_TIMEOUT_MILLIS);
+    private OSFileSystemCheck() {
     }
 
-    /**
-     * Checks that the first byte of a file can be read in a certain amount of time.
-     *
-     * @param fileToRead
-     * 		the file to read. Must contain at least 1 byte of data.
-     * @param timeoutMillis
-     * 		the maximum number of milliseconds to wait for the first byte of a file to be read
-     * @return the file system check report
-     * @throws InterruptedException
-     * 		if this thread is interrupted while waiting for the file read to complete
-     */
+    public static Report execute(final Path fileToRead) throws InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public static Report execute(final Path fileToRead, final long timeoutMillis) throws InterruptedException {
-        if (!Files.exists(fileToRead)) {
-            return Report.failure(TestResultCode.FILE_DOES_NOT_EXIST);
-        }
-
-        if (Files.isDirectory(fileToRead)) {
-            return Report.failure(TestResultCode.FILE_IS_DIRECTORY);
-        }
-
-        if (!Files.isReadable(fileToRead)) {
-            return Report.failure(TestResultCode.FILE_NOT_READABLE);
-        }
-
-        final AtomicReference<Report> failureReport = new AtomicReference<>();
-
-        // Open and read the first byte of the file
-        final Supplier<Byte> randomRequester = () -> {
-            try (final InputStream in = Files.newInputStream(fileToRead);
-                    final CountingInputStream cis = new CountingInputStream(in, CounterType.THREAD_SAFE)) {
-                final byte byteRead = (byte) cis.read();
-
-                if (cis.byteCounter().getCount() < 1) {
-                    failureReport.set(Report.failure(TestResultCode.FILE_EMPTY));
-                }
-                return byteRead;
-            } catch (final IOException e) {
-                failureReport.set(Report.failure(TestResultCode.EXCEPTION, e));
-            }
-            return null;
-        };
-
-        final OSHealthCheckUtils.SupplierResult<Byte> result = timeSupplier(randomRequester, timeoutMillis);
-
-        // If the report is non-null, the test failed. Return that report.
-        if (failureReport.get() != null) {
-            return failureReport.get();
-        }
-
-        if (result == null) {
-            return Report.failure(TestResultCode.TIMED_OUT);
-        }
-
-        final long elapsedNanos = result.duration().toNanos();
-        final Byte byteRead = result.result();
-        return Report.success(elapsedNanos, byteRead);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,39 +52,51 @@ public final class OSFileSystemCheck {
         private static final String NAME = "File System Check";
 
         public static Report failure(final TestResultCode code) {
-            return new Report(code, null, null, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static Report failure(final TestResultCode code, final Exception e) {
-            return new Report(code, null, null, e);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static Report success(final long readNanos, int byteRead) {
-            return new Report(TestResultCode.SUCCESS, readNanos, byteRead, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the name of the check this report applies to
-         */
         public static String name() {
-            return NAME;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public enum TestResultCode {
-        /** The test succeeded */
+
+        /**
+         * The test succeeded
+         */
         SUCCESS,
-        /** The file to read does not exist */
+        /**
+         * The file to read does not exist
+         */
         FILE_DOES_NOT_EXIST,
-        /** The file provided is a directory */
+        /**
+         * The file provided is a directory
+         */
         FILE_IS_DIRECTORY,
-        /** The file provided is not readable */
+        /**
+         * The file provided is not readable
+         */
         FILE_NOT_READABLE,
-        /** The read timed out */
+        /**
+         * The read timed out
+         */
         TIMED_OUT,
-        /** The file provided was empty */
+        /**
+         * The file provided was empty
+         */
         FILE_EMPTY,
-        /** An exception was thrown while reading */
+        /**
+         * An exception was thrown while reading
+         */
         EXCEPTION
     }
 }

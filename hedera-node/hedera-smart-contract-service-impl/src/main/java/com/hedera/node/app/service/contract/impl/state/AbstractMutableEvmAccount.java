@@ -28,80 +28,37 @@ import org.hyperledger.besu.evm.account.MutableAccount;
  *  </ul>
  */
 public abstract class AbstractMutableEvmAccount implements HederaEvmAccount {
-    /**
-     * Unlike in Besu, we don't store the address hash in state (c.f. {@link Account#getAddressHash()} javadoc);
-     * and also don't support {@link org.hyperledger.besu.evm.worldstate.WorldState#streamAccounts(Bytes32, int)}. So
-     * there is actually no reason to implement this method in Hedera.
-     *
-     * @throws UnsupportedOperationException always
-     */
+
     @Override
     public Hash getAddressHash() {
-        throw new UnsupportedOperationException("getAddressHash");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Besu uses this method for storage validation in test, but we don't have a practical way to implement it
-     * at the moment, since this would require iterating through the storage linked list.
-     *
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public NavigableMap<Bytes32, AccountStorageEntry> storageEntriesFrom(Bytes32 startKeyHash, int limit) {
-        throw new UnsupportedOperationException("storageEntriesFrom");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Besu uses this method to do zero-sum balance changes, but since the {@link ContractService} neither
-     * owns account state nor is aware of receiver signature requirements, it's more sensible to require
-     * message call processors to use {@link HandleHederaNativeOperations#transferWithReceiverSigCheck(long, AccountID, AccountID, VerificationStrategy)}.
-     *
-     * @param value the amount to set
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void setBalance(@NonNull final Wei value) {
-        throw new UnsupportedOperationException("Balance changes should be done via dispatch");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Besu uses this method to clear storage when re-using a {@code CREATE2} address after the contract
-     * at that address has called {@code selfdestruct}. But in our system, a re-used {@code CREATE2}
-     * address will refer to a different account with a different number, so this method is not needed;
-     * and in fact should not be implemented, since the expiration "system task" is already responsible
-     * for purging storage from deleted contracts.
-     *
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void clearStorage() {
-        throw new UnsupportedOperationException("Storage is purged by the expiration system task");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Besu uses this method to propagate storage changes across a {@code commit()} boundary; but we
-     * don't need to do that in this module, since the {@link EvmFrameState} manages transaction
-     * boundaries already.
-     *
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public Map<UInt256, UInt256> getUpdatedStorage() {
-        throw new UnsupportedOperationException("Storage changes are managed by the EvmFrameState");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *  The default implementation clones the code bytes, making getting the
-     *  length very expensive.
-     */
     public int getCodeSize() {
-        return getCode().size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *  The default getCode clones the code bytes; this one avoids the copy
-     */
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ() {
-        throw new UnsupportedOperationException("must override");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

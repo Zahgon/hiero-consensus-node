@@ -15,44 +15,33 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class StockDao {
 
     private static class InstanceHolder {
+
         private static final StockDao INSTANCE = new StockDao();
     }
 
-    public static @NonNull StockDao getInstance() {
-        return InstanceHolder.INSTANCE;
+    @NonNull
+    public static StockDao getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Map<String, ConcurrentLinkedQueue<Stock>> STOCKS = new ConcurrentHashMap<>();
 
-    public @NonNull Stock save(final @NonNull Stock operation) {
-        STOCKS.computeIfPresent(operation.itemId(), (k, s) -> {
-            s.add(operation);
-            return s;
-        });
-        STOCKS.putIfAbsent(operation.itemId(), new ConcurrentLinkedQueue<>(List.of(operation)));
-        return operation;
+    @NonNull
+    public Stock save(@NonNull final Stock operation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull List<Stock> getAll(final @NonNull String itemId) {
-        final ConcurrentLinkedQueue<Stock> stocks = STOCKS.get(itemId);
-        if (stocks == null) {
-            return List.of();
-        }
-        return stocks.stream().sorted(Comparator.comparing(Stock::timestamp)).toList();
+    @NonNull
+    public List<Stock> getAll(@NonNull final String itemId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull List<Stock> getAllWithRemaining(final @NonNull String itemId) {
-        final ConcurrentLinkedQueue<Stock> stocks = STOCKS.get(itemId);
-        if (stocks == null) {
-            return List.of();
-        }
-        return stocks.stream()
-                .filter(s -> s.remaining().get() > 0)
-                .sorted(Comparator.comparing(Stock::timestamp))
-                .toList();
+    @NonNull
+    public List<Stock> getAllWithRemaining(@NonNull final String itemId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteByItemId(final String itemId) {
-        STOCKS.remove(itemId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

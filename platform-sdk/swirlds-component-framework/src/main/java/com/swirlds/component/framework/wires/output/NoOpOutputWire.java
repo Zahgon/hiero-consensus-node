@@ -29,82 +29,47 @@ public class NoOpOutputWire<OUT> extends StandardOutputWire<OUT> {
         super(model, name, ExceptionHandlers.NOOP_UNCAUGHT_EXCEPTION);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void addForwardingDestination(@NonNull final Consumer<OUT> destination) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forward(@NonNull final OUT data) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void solderTo(@NonNull final InputWire<OUT> inputWire, @NonNull final SolderType solderType) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void solderTo(
-            @NonNull final String handlerName,
-            @NonNull final String inputWireLabel,
-            final @NonNull Consumer<OUT> handler) {
-        // intentional no-op
+    public void solderTo(@NonNull final String handlerName, @NonNull final String inputWireLabel, @NonNull final Consumer<OUT> handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public OutputWire<OUT> buildFilter(
-            @NonNull final String filterName,
-            @NonNull final String filterInputName,
-            @NonNull final Predicate<OUT> predicate) {
-        return new NoOpOutputWire<>(getModel(), filterName);
+    public OutputWire<OUT> buildFilter(@NonNull final String filterName, @NonNull final String filterInputName, @NonNull final Predicate<OUT> predicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public <ELEMENT> OutputWire<ELEMENT> buildSplitter(
-            @NonNull final String splitterName, @NonNull final String splitterInputName) {
-        return new NoOpOutputWire<>(getModel(), splitterName);
+    public <ELEMENT> OutputWire<ELEMENT> buildSplitter(@NonNull final String splitterName, @NonNull final String splitterInputName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public <NEW_OUT> OutputWire<NEW_OUT> buildTransformer(
-            @NonNull final String transformerName,
-            @NonNull final String transformerInputName,
-            @NonNull final Function<OUT, NEW_OUT> transformer) {
-        return new NoOpOutputWire<>(getModel(), transformerName);
+    public <NEW_OUT> OutputWire<NEW_OUT> buildTransformer(@NonNull final String transformerName, @NonNull final String transformerInputName, @NonNull final Function<OUT, NEW_OUT> transformer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public <NEW_OUT> OutputWire<NEW_OUT> buildAdvancedTransformer(
-            @NonNull final AdvancedTransformation<OUT, NEW_OUT> transformer) {
-        return new NoOpOutputWire<>(getModel(), transformer.getTransformerName());
+    public <NEW_OUT> OutputWire<NEW_OUT> buildAdvancedTransformer(@NonNull final AdvancedTransformation<OUT, NEW_OUT> transformer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

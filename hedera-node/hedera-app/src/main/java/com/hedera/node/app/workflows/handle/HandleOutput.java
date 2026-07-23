@@ -8,7 +8,6 @@ import static com.hedera.node.app.spi.workflows.record.StreamBuilder.SignedTxCus
 import static com.hedera.node.config.types.StreamMode.BLOCKS;
 import static com.hedera.node.config.types.StreamMode.RECORDS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.transaction.ExchangeRateSet;
 import com.hedera.node.app.blocks.impl.BlockStreamBuilder;
@@ -33,10 +32,8 @@ import java.util.List;
  * @param recordSource maybe record source derived from the V6 record stream items
  * @param lastAssignedConsensusTime the last consensus time assigned to a transaction in the output
  */
-public record HandleOutput(
-        @Nullable BlockRecordSource blockRecordSource,
-        @Nullable RecordSource recordSource,
-        @NonNull Instant lastAssignedConsensusTime) {
+public record HandleOutput(@Nullable BlockRecordSource blockRecordSource, @Nullable RecordSource recordSource, @NonNull Instant lastAssignedConsensusTime) {
+
     public HandleOutput {
         if (blockRecordSource == null) {
             requireNonNull(recordSource);
@@ -44,74 +41,22 @@ public record HandleOutput(
         requireNonNull(lastAssignedConsensusTime);
     }
 
-    /**
-     * Returns a stream of a single {@link ResponseCodeEnum#FAIL_INVALID} record
-     * for the given user transaction.
-     *
-     * @param parentTxn the user transaction to fail
-     * @param exchangeRates the active exchange rate set
-     * @param streamMode the stream mode
-     * @param recordCache the cache to track the generated records in
-     * @return the failure record
-     */
-    public static HandleOutput failInvalidStreamItems(
-            @NonNull final ParentTxn parentTxn,
-            @NonNull final ExchangeRateSet exchangeRates,
-            @NonNull final StreamMode streamMode,
-            @NonNull final HederaRecordCache recordCache) {
-        requireNonNull(parentTxn);
-        requireNonNull(exchangeRates);
-        requireNonNull(streamMode);
-
-        // The stack for the user txn should never be committed
-        parentTxn.stack().rollbackFullStack();
-
-        RecordSource cacheableRecordSource = null;
-        final RecordSource recordSource;
-        if (streamMode != BLOCKS) {
-            final var failInvalidBuilder = new RecordStreamBuilder(REVERSIBLE, NOOP_SIGNED_TX_CUSTOMIZER, USER);
-            HandleWorkflow.initializeBuilderInfo(failInvalidBuilder, parentTxn.txnInfo(), exchangeRates)
-                    .status(FAIL_INVALID)
-                    .consensusTimestamp(parentTxn.consensusNow());
-            final var failInvalidRecord = failInvalidBuilder.build();
-            cacheableRecordSource = recordSource = new LegacyListRecordSource(
-                    List.of(failInvalidRecord),
-                    List.of(new RecordSource.IdentifiedReceipt(
-                            failInvalidRecord.transactionRecord().transactionIDOrThrow(),
-                            failInvalidRecord.transactionRecord().receiptOrThrow())));
-        } else {
-            recordSource = null;
-        }
-        final BlockRecordSource blockRecordSource;
-        if (streamMode != RECORDS) {
-            final List<BlockStreamBuilder.Output> outputs = new LinkedList<>();
-            final var failInvalidBuilder = new BlockStreamBuilder(REVERSIBLE, NOOP_SIGNED_TX_CUSTOMIZER, USER);
-            HandleWorkflow.initializeBuilderInfo(failInvalidBuilder, parentTxn.txnInfo(), exchangeRates)
-                    .status(FAIL_INVALID)
-                    .consensusTimestamp(parentTxn.consensusNow());
-            outputs.add(failInvalidBuilder.build(true, null));
-            cacheableRecordSource = blockRecordSource = new BlockRecordSource(outputs);
-        } else {
-            blockRecordSource = null;
-        }
-
-        recordCache.addRecordSource(
-                parentTxn.creatorInfo().nodeId(),
-                requireNonNull(parentTxn.txnInfo().transactionID()),
-                HederaRecordCache.DueDiligenceFailure.NO,
-                requireNonNull(cacheableRecordSource));
-        return new HandleOutput(blockRecordSource, recordSource, parentTxn.consensusNow());
+    public static HandleOutput failInvalidStreamItems(@NonNull final ParentTxn parentTxn, @NonNull final ExchangeRateSet exchangeRates, @NonNull final StreamMode streamMode, @NonNull final HederaRecordCache recordCache) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull RecordSource recordSourceOrThrow() {
-        return requireNonNull(recordSource);
+    @NonNull
+    public RecordSource recordSourceOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull BlockRecordSource blockRecordSourceOrThrow() {
-        return requireNonNull(blockRecordSource);
+    @NonNull
+    public BlockRecordSource blockRecordSourceOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull RecordSource preferringBlockRecordSource() {
-        return blockRecordSource != null ? blockRecordSource : requireNonNull(recordSource);
+    @NonNull
+    public RecordSource preferringBlockRecordSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

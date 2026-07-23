@@ -59,7 +59,8 @@ import org.hiero.consensus.state.config.StateConfig;
  */
 public final class ConfigUtils {
 
-    private ConfigUtils() {}
+    private ConfigUtils() {
+    }
 
     public static String STATE_DIR;
 
@@ -67,14 +68,11 @@ public final class ConfigUtils {
 
     public static String NODE_NAME = System.getProperty("node.name");
 
-    public static int PARALLELISM = Integer.parseInt(
-            System.getProperty("thread.num", "" + Runtime.getRuntime().availableProcessors()));
+    public static int PARALLELISM = Integer.parseInt(System.getProperty("thread.num", "" + Runtime.getRuntime().availableProcessors()));
 
-    public static int FILE_CHANNELS = Integer.parseInt(
-            System.getProperty("file.channels", "" + (Runtime.getRuntime().availableProcessors() / 2)));
+    public static int FILE_CHANNELS = Integer.parseInt(System.getProperty("file.channels", "" + (Runtime.getRuntime().availableProcessors() / 2)));
 
-    public static Boolean VALIDATE_FILE_LAYOUT =
-            Boolean.parseBoolean(System.getProperty("validate.file.layout", "true"));
+    public static Boolean VALIDATE_FILE_LAYOUT = Boolean.parseBoolean(System.getProperty("validate.file.layout", "true"));
 
     public static Integer COLLECTED_INFO_THRESHOLD = Integer.parseInt(System.getProperty("hdhm.collected.infos", "20"));
 
@@ -99,68 +97,22 @@ public final class ConfigUtils {
     private static void initConfiguration() {
         STATE_DIR = System.getProperty("state.dir");
         TMP_DIR = System.getProperty("tmp.dir", "");
-        final ConfigurationBuilder configurationBuilder = ConfigurationBuilder.create()
-                .withConfigDataType(HederaConfig.class)
-                .withConfigDataType(VirtualMapConfig.class)
-                .withConfigDataType(MerkleDbConfig.class)
-                .withConfigDataType(CryptoConfig.class)
-                .withConfigDataType(StateCommonConfig.class)
-                .withConfigDataType(StateConfig.class)
-                .withConfigDataType(TemporaryFileConfig.class)
-                .withConfigDataType(FilesConfig.class)
-                .withConfigDataType(ApiPermissionConfig.class)
-                .withConfigDataType(BootstrapConfig.class)
-                .withConfigDataType(VersionConfig.class)
-                .withConfigDataType(LedgerConfig.class)
-                .withConfigDataType(TokensConfig.class)
-                .withConfigDataType(BlockStreamConfig.class)
-                .withConfigDataType(AccountsConfig.class)
-                .withConfigDataType(TssConfig.class)
-                .withConfigDataType(PcesConfig.class)
-                .withConfigDataType(BasicConfig.class)
-                .withConfigDataType(MetricsConfig.class)
-                .withConfigDataType(BlockRecordStreamConfig.class)
-                .withConfigDataType(BlockStreamJumpstartConfig.class)
-                .withConfigDataType(ModulesConfig.class)
-                .withConfigDataType(PathsConfig.class)
-                .withSource(new SimpleConfigSource().withValue("merkleDb.usePbj", false))
-                .withSource(new SimpleConfigSource().withValue("merkleDb.minNumberOfFilesInCompaction", 2))
-                .withSource(new SimpleConfigSource().withValue("merkleDb.maxFileChannelsPerFileReader", FILE_CHANNELS))
-                .withSource(new SimpleConfigSource().withValue("merkleDb.maxThreadsPerFileChannel", 1))
-                .withSource(
-                        new SimpleConfigSource().withValue("virtualMap.fullRehashTimeoutMs", FULL_REHASH_TIMEOUT_MS))
-                .withConverter(CongestionMultipliers.class, new CongestionMultipliersConverter())
-                .withConverter(EntityScaleFactors.class, new EntityScaleFactorsConverter())
-                .withConverter(KnownBlockValues.class, new KnownBlockValuesConverter())
-                .withConverter(ScaleFactor.class, new ScaleFactorConverter())
-                .withConverter(AccountID.class, new AccountIDConverter())
-                .withConverter(ContractID.class, new ContractIDConverter())
-                .withConverter(FileID.class, new FileIDConverter())
-                .withConverter(PermissionedAccountsRange.class, new PermissionedAccountsRangeConverter())
-                .withConverter(SemanticVersion.class, new SemanticVersionConverter())
-                .withConverter(LongPair.class, new LongPairConverter())
-                .withConverter(KeyValuePair.class, new KeyValuePairConverter())
-                .withConverter(HederaFunctionalitySet.class, new FunctionalitySetConverter())
-                .withConverter(Bytes.class, new BytesConverter());
+        final ConfigurationBuilder configurationBuilder = ConfigurationBuilder.create().withConfigDataType(HederaConfig.class).withConfigDataType(VirtualMapConfig.class).withConfigDataType(MerkleDbConfig.class).withConfigDataType(CryptoConfig.class).withConfigDataType(StateCommonConfig.class).withConfigDataType(StateConfig.class).withConfigDataType(TemporaryFileConfig.class).withConfigDataType(FilesConfig.class).withConfigDataType(ApiPermissionConfig.class).withConfigDataType(BootstrapConfig.class).withConfigDataType(VersionConfig.class).withConfigDataType(LedgerConfig.class).withConfigDataType(TokensConfig.class).withConfigDataType(BlockStreamConfig.class).withConfigDataType(AccountsConfig.class).withConfigDataType(TssConfig.class).withConfigDataType(PcesConfig.class).withConfigDataType(BasicConfig.class).withConfigDataType(MetricsConfig.class).withConfigDataType(BlockRecordStreamConfig.class).withConfigDataType(BlockStreamJumpstartConfig.class).withConfigDataType(ModulesConfig.class).withConfigDataType(PathsConfig.class).withSource(new SimpleConfigSource().withValue("merkleDb.usePbj", false)).withSource(new SimpleConfigSource().withValue("merkleDb.minNumberOfFilesInCompaction", 2)).withSource(new SimpleConfigSource().withValue("merkleDb.maxFileChannelsPerFileReader", FILE_CHANNELS)).withSource(new SimpleConfigSource().withValue("merkleDb.maxThreadsPerFileChannel", 1)).withSource(new SimpleConfigSource().withValue("virtualMap.fullRehashTimeoutMs", FULL_REHASH_TIMEOUT_MS)).withConverter(CongestionMultipliers.class, new CongestionMultipliersConverter()).withConverter(EntityScaleFactors.class, new EntityScaleFactorsConverter()).withConverter(KnownBlockValues.class, new KnownBlockValuesConverter()).withConverter(ScaleFactor.class, new ScaleFactorConverter()).withConverter(AccountID.class, new AccountIDConverter()).withConverter(ContractID.class, new ContractIDConverter()).withConverter(FileID.class, new FileIDConverter()).withConverter(PermissionedAccountsRange.class, new PermissionedAccountsRangeConverter()).withConverter(SemanticVersion.class, new SemanticVersionConverter()).withConverter(LongPair.class, new LongPairConverter()).withConverter(KeyValuePair.class, new KeyValuePairConverter()).withConverter(HederaFunctionalitySet.class, new FunctionalitySetConverter()).withConverter(Bytes.class, new BytesConverter());
         if (!TMP_DIR.isEmpty()) {
-            configurationBuilder.withSource(
-                    new SimpleConfigSource().withValue("temporaryFiles.temporaryFilePath", TMP_DIR));
+            configurationBuilder.withSource(new SimpleConfigSource().withValue("temporaryFiles.temporaryFilePath", TMP_DIR));
         }
         configuration = configurationBuilder.build();
     }
 
     public static void resetConfiguration() {
-        configuration = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Configuration getConfiguration() {
-        if (configuration == null) {
-            initConfiguration();
-        }
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static int getVirtualMapValueParseMaxSizeBytes() {
-        return getConfiguration().getConfigData(VirtualMapConfig.class).valueParseMaxSizeBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

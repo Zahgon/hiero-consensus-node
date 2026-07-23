@@ -19,9 +19,13 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public class ParameterizedLogMessage implements LogMessage {
 
     private static final char DELIM_START = '{';
+
     private static final String DELIM_STR = "{}";
+
     private static final char ESCAPE_CHAR = '\\';
+
     private static final String BROKEN_MESSAGE = "BROKEN-MESSAGE";
+
     private final String messagePattern;
 
     private final Object[] args;
@@ -32,7 +36,7 @@ public class ParameterizedLogMessage implements LogMessage {
      * @param messagePattern the message pattern
      * @param args           the arguments
      */
-    public ParameterizedLogMessage(final @NonNull String messagePattern, final @Nullable Object... args) {
+    public ParameterizedLogMessage(@NonNull final String messagePattern, @Nullable final Object... args) {
         this.messagePattern = messagePattern;
         this.args = args;
     }
@@ -40,37 +44,32 @@ public class ParameterizedLogMessage implements LogMessage {
     @NonNull
     @Override
     public String getMessage() {
-        if (message == null) {
-            message = createMessage();
-        }
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull String createMessage() {
+    @NonNull
+    private String createMessage() {
         try {
             if (messagePattern == null) {
                 return "";
             }
-
             if (args == null) {
                 return messagePattern;
             }
-
             int i = 0;
             int j;
             // use string builder for better multicore performance
             final StringBuilder sbuf = new StringBuilder(messagePattern.length() + 50);
-
             int L;
             for (L = 0; L < args.length; L++) {
-
                 j = messagePattern.indexOf(DELIM_STR, i);
-
                 if (j == -1) {
                     // no more variables
-                    if (i == 0) { // this is a simple string
+                    if (i == 0) {
+                        // this is a simple string
                         return messagePattern;
-                    } else { // add the tail string which contains no variables and return
+                    } else {
+                        // add the tail string which contains no variables and return
                         // the result.
                         sbuf.append(messagePattern, i, messagePattern.length());
                         return sbuf.toString();
@@ -78,7 +77,8 @@ public class ParameterizedLogMessage implements LogMessage {
                 } else {
                     if (isEscapedDelimiter(messagePattern, j)) {
                         if (!isDoubleEscaped(messagePattern, j)) {
-                            L--; // DELIM_START was escaped, thus should not be incremented
+                            // DELIM_START was escaped, thus should not be incremented
+                            L--;
                             sbuf.append(messagePattern, i, j - 1);
                             sbuf.append(DELIM_START);
                             i = j + 1;
@@ -108,7 +108,6 @@ public class ParameterizedLogMessage implements LogMessage {
     }
 
     private static boolean isEscapedDelimiter(@NonNull final String messagePattern, final int delimiterStartIndex) {
-
         if (delimiterStartIndex == 0) {
             return false;
         }

@@ -4,7 +4,6 @@ package com.hedera.node.app.service.addressbook;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.spi.fees.FeeContext;
 import com.hedera.node.config.data.NodesConfig;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -34,96 +33,31 @@ public class AddressBookHelper {
         throw new IllegalStateException("Utility class");
     }
 
-    /**
-     * Write the Certificate to a pem file.
-     * @param pemFile to write
-     * @param x509Encoding Certificate encoded byte[]
-     * @throws IOException if an I/O error occurs while writing the file
-     */
-    public static void writeCertificatePemFile(@NonNull final Path pemFile, @NonNull final byte[] x509Encoding)
-            throws IOException {
-        writeCertificatePemFile(x509Encoding, new FileOutputStream(pemFile.toFile()));
+    public static void writeCertificatePemFile(@NonNull final Path pemFile, @NonNull final byte[] x509Encoding) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given an X509 encoded certificate, writes it as a PEM to the given output stream.
-     *
-     * @param x509Encoding the X509 encoded certificate
-     * @param out the output stream to write to
-     * @throws IOException if an I/O error occurs while writing the PEM
-     */
-    public static void writeCertificatePemFile(@NonNull final byte[] x509Encoding, @NonNull final OutputStream out)
-            throws IOException {
-        requireNonNull(x509Encoding);
-        requireNonNull(out);
-        try (final var writer = new OutputStreamWriter(out);
-                final PemWriter pemWriter = new PemWriter(writer)) {
-            pemWriter.writeObject(new PemObject("CERTIFICATE", x509Encoding));
-        }
+    public static void writeCertificatePemFile(@NonNull final byte[] x509Encoding, @NonNull final OutputStream out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read from a Certificate pem file.
-     * @param pemFile the file to read from
-     * @return the X509Certificate
-     * @throws IOException if an I/O error occurs while reading the file
-     * @throws CertificateException if the file does not contain a valid X509Certificate
-     */
-    public static X509Certificate readCertificatePemFile(@NonNull final Path pemFile)
-            throws IOException, CertificateException {
-        return readCertificatePemFile(Files.newInputStream(pemFile));
+    public static X509Certificate readCertificatePemFile(@NonNull final Path pemFile) throws IOException, CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reads a PEM-encoded X509 certificate from the given input stream.
-     * @param in the input stream to read from
-     * @return the X509Certificate
-     * @throws IOException if an I/O error occurs while reading the certificate
-     * @throws CertificateException if the file does not contain a valid X509Certificate
-     */
-    public static X509Certificate readCertificatePemFile(@NonNull final InputStream in)
-            throws IOException, CertificateException {
-        requireNonNull(in);
-        Object entry;
-        try (final var parser = new PEMParser(new InputStreamReader(in))) {
-            while ((entry = parser.readObject()) != null) {
-                if (entry instanceof X509CertificateHolder ch) {
-                    return new JcaX509CertificateConverter().getCertificate(ch);
-                } else {
-                    throw new CertificateException(
-                            "Not X509 Certificate, it is " + entry.getClass().getSimpleName());
-                }
-            }
-        }
-        throw new CertificateException("No X509 Certificate found in the PEM file");
+    public static X509Certificate readCertificatePemFile(@NonNull final InputStream in) throws IOException, CertificateException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get Path of a resources file.
-     * @param resourceFileName the file name
-     * @return the Path
-     */
     public static Path loadResourceFile(String resourceFileName) {
-        return Path.of(
-                Objects.requireNonNull(AddressBookHelper.class.getClassLoader().getResource(resourceFileName))
-                        .getPath());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check DAB enable flag.
-     * @param feeContext the Fee context
-     */
     public static void checkDABEnabled(@NonNull final FeeContext feeContext) {
-        final var nodeConfig = requireNonNull(feeContext.configuration()).getConfigData(NodesConfig.class);
-        validateTrue(nodeConfig.enableDAB(), NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check registered nodes enable flag.
-     * @param feeContext the Fee context
-     */
     public static void checkRegisteredNodesEnabled(@NonNull final FeeContext feeContext) {
-        final var nodeConfig = requireNonNull(feeContext.configuration()).getConfigData(NodesConfig.class);
-        validateTrue(nodeConfig.registeredNodesEnabled(), NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

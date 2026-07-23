@@ -15,72 +15,42 @@ import org.hiero.consensus.io.SimpleRecycleBin;
 import org.hiero.consensus.metrics.noop.NoOpMetrics;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "transplant",
-        mixinStandardHelpOptions = true,
-        description = "Prepare a state for transplanting to another network")
+@CommandLine.Command(name = "transplant", mixinStandardHelpOptions = true, description = "Prepare a state for transplanting to another network")
 @SubcommandOf(StateCommand.class)
 public class PrepareForTransplantCommand extends AbstractCommand {
-    /** The return code for a successful operation. */
+
+    /**
+     * The return code for a successful operation.
+     */
     private static final int RETURN_CODE_SUCCESS = 0;
-    /** The return code when the user does not confirm the prompt */
+
+    /**
+     * The return code when the user does not confirm the prompt
+     */
     private static final int RETURN_CODE_PROMPT_NO = 1;
 
-    /** The path to the state to prepare for transplant. */
+    /**
+     * The path to the state to prepare for transplant.
+     */
     private Path statePath;
 
-    @CommandLine.Option(
-            names = {"-ac", "--auto-confirm"},
-            description = "Automatically confirm the operation without prompting")
-    @SuppressWarnings("unused") // used by picocli
+    @CommandLine.Option(names = { "-ac", "--auto-confirm" }, description = "Automatically confirm the operation without prompting")
+    // used by picocli
+    @SuppressWarnings("unused")
     private boolean autoConfirm;
 
     /**
      * Set the path to state to prepare for transplant.
      */
     @CommandLine.Parameters(description = "The path to the state to prepare for transplant")
-    @SuppressWarnings("unused") // used by picocli
+    // used by picocli
+    @SuppressWarnings("unused")
     private void setStatePath(final Path statePath) {
         this.statePath = pathMustExist(statePath.toAbsolutePath());
     }
 
-    /**
-     * This method is called after command line input is parsed.
-     *
-     * @return return code of the program
-     */
     @Override
     public Integer call() throws IOException {
-        if (!autoConfirm) {
-            System.out.println(
-                    "Warning: This will overwrite the contents of the state directory, this is not reversible.");
-            System.out.println("Do you want to continue? (Y/N): ");
-
-            final String response;
-            try (final Scanner reader = new Scanner(System.in)) {
-                response = reader.nextLine();
-            }
-            if (!response.toUpperCase().startsWith("Y")) {
-                System.out.println("Operation aborted.");
-                return RETURN_CODE_PROMPT_NO;
-            }
-        }
-
-        final Configuration configuration =
-                ConfigurationBuilder.create().autoDiscoverExtensions().build();
-        final PathsConfig pathsConfig = configuration.getConfigData(PathsConfig.class);
-        final FileSystemManager fileSystemManager =
-                new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
-
-        final PlatformContext platformContext = PlatformContext.create(
-                configuration, Time.getCurrent(), new NoOpMetrics(), fileSystemManager, new SimpleRecycleBin());
-
-        System.out.println("Transplanting state from: " + statePath);
-        final int discardedEventCount = SavedStateUtils.prepareStateForTransplant(statePath, platformContext);
-        System.out.printf(
-                "Transplant complete. %d events were discarded due to being from a future round.%n",
-                discardedEventCount);
-
-        return RETURN_CODE_SUCCESS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

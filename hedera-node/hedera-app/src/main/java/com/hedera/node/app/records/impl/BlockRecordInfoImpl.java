@@ -2,7 +2,6 @@
 package com.hedera.node.app.records.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.blockrecords.BlockInfo;
 import com.hedera.hapi.node.state.blockrecords.RunningHashes;
@@ -21,21 +20,11 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public final class BlockRecordInfoImpl implements BlockRecordInfo {
 
     private final BlockInfo blockInfo;
+
     private final RunningHashes runningHashes;
 
-    /**
-     * Creates a {@code BlockRecordInfoImpl} from the given {@link State}.
-     * @param state the state
-     * @return the created {@code BlockRecordInfoImpl}
-     */
     public static BlockRecordInfoImpl from(@NonNull final State state) {
-        final var states = state.getReadableStates(BlockRecordService.NAME);
-        final var blockInfoState = requireNonNull(states.<BlockInfo>getSingleton(V0490BlockRecordSchema.BLOCKS_STATE_ID)
-                .get());
-        final var runningHashState =
-                requireNonNull(states.<RunningHashes>getSingleton(V0490BlockRecordSchema.RUNNING_HASHES_STATE_ID)
-                        .get());
-        return new BlockRecordInfoImpl(blockInfoState, runningHashState);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -49,28 +38,25 @@ public final class BlockRecordInfoImpl implements BlockRecordInfo {
         this.runningHashes = requireNonNull(runningHashes);
     }
 
-    /** {@inheritDoc} */
     @Override
     public Bytes prngSeed() {
-        return runningHashes.nMinus3RunningHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long blockNo() {
-        return blockInfo.lastBlockNumber() + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Timestamp blockTimestamp() {
-        // There should always be a current block and a first consensus time within it
-        return blockInfo.firstConsTimeOfCurrentBlockOrThrow();
+    @NonNull
+    public Timestamp blockTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Nullable
     @Override
     public Bytes blockHashByBlockNumber(final long blockNo) {
-        return BlockRecordInfoUtils.blockHashByBlockNumber(blockInfo, blockNo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

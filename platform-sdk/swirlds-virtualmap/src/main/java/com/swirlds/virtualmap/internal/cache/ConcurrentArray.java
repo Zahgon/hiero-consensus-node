@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.cache;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Spliterator;
@@ -127,7 +126,6 @@ final class ConcurrentArray<T> {
         if (capacity <= 0) {
             throw new IllegalArgumentException("The capacity must be > 0");
         }
-
         // Add the first array, so we are primed and ready to go. This also saves on a check later for an empty
         // linked list (we always know there is at least one sub-array).
         this.subarrayCapacity = capacity;
@@ -154,122 +152,28 @@ final class ConcurrentArray<T> {
         seal();
     }
 
-    /**
-     * Effectively adds all {@link SubArray}s from another {@link ConcurrentArray}.
-     * @param other
-     *      {@link ConcurrentArray} to be merged.
-     */
     void merge(final ConcurrentArray<T> other) {
-        Objects.requireNonNull(other);
-
-        // We don't allow either to be mutable
-        if (!(this.isImmutable() && other.isImmutable())) {
-            throw new IllegalArgumentException("Both arrays *must* be immutable");
-        }
-
-        if (other == this) {
-            throw new IllegalArgumentException("Can not merge with itself");
-        }
-
-        if (elementCount.get() == 0) {
-            head = other.head;
-            tail = other.tail;
-        } else if (other.elementCount.get() > 0) {
-            tail.next = other.head;
-            tail = other.tail;
-        }
-        elementCount.addAndGet(other.size());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Make this class immutable.
-     *
-     * @return A self-reference. Useful for chaining.
-     */
     ConcurrentArray<T> seal() {
-        immutable.set(true);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether this instance is immutable.
-     *
-     * @return true if this instance is immutable
-     */
     boolean isImmutable() {
-        return immutable.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the number of elements in this data structure. This size is accurate at the time of
-     * the call, but may not reflect the size at a subsequent time due to the multi-threaded
-     * nature of this API. The size can only grow larger, <strong>never</strong> become smaller.
-     *
-     * @return A non-negative number of elements.
-     */
     public int size() {
-        return elementCount.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value at the given index. Used for debugging.
-     *
-     * @param index
-     * 		The index from which to get data.
-     * @return
-     * 		The data.
-     */
     T get(final int index) {
-        final int size = size();
-        if (index < 0 || index >= size) {
-            throw new IndexOutOfBoundsException("index " + index + " is out of bounds (0, " + size + "]");
-        }
-
-        int count = 0;
-        for (SubArray<T> cur = head; cur != null; cur = cur.next) {
-            final int arrSize = cur.size.get();
-            if (index >= count + arrSize) {
-                count += arrSize;
-            } else {
-                return cur.get(index - count);
-            }
-        }
-
-        throw new NoSuchElementException("Not able to find an element by that index");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the given element to the end of the array. Sets the sorted state to false if it had been true.
-     *
-     * @param element
-     * 		The element to add. Cannot be null.
-     * @throws IllegalStateException
-     * 		If this instance is immutable
-     */
     void add(T element) {
-        Objects.requireNonNull(element); // Or use assert here? It really should be validated by VirtualNodeCache...
-        if (immutable.get()) {
-            throw new IllegalStateException("You can not call add on a immutable ConcurrentArray");
-        }
-
-        // The sub-arrays in the list are all considered full except for the very last one. If the very last one is
-        // also full, then add a new sub-array. We want to avoid locking for normal operations, and only
-        // do so if the sub-array is full. So we will get the last sub-array, try to add to it, and if we fail
-        // to do so, then we will acquire the lock to create a new sub-array.
-        final boolean success = tail.add(element);
-        if (!success) {
-            // Optimistic adding to the last sub-array failed. Now take a lock and try again. It may
-            // happen that a different thread has created a new sub-array between the call to tail.add()
-            // above and the call to addImpl() below, it's handled fine by addImpl()
-            synchronized (this) {
-                // Now with the lock it's safe to call addImpl(). If another thread has created a new
-                // sub-array, it will be used, otherwise a new sub-array will be created.
-                addImpl(element);
-            }
-        }
-
-        // we succeeded in adding so increment count
-        elementCount.incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -302,104 +206,27 @@ final class ConcurrentArray<T> {
         }
     }
 
-    /**
-     * Gets (estimated) memory overhead of this concurrent array. The overhead is from Java arrays
-     * used by SubArray objects to store elements of this array. Even when this array is empty, a
-     * single SubArray is allocated, which results in Long.BYTES * capacity bytes allocated.
-     *
-     * <p>Using Long.BYTES to estimate Java array size is conservative. On some systems (compressed
-     * ops enabled) each array element may use fewer bytes than Long.BYTES. In this case, estimated
-     * memory overhead will be more than real overhead, which will result in slightly more frequent
-     * flushes to disk. This is acceptable.
-     *
-     * @return Estimated memory overhead of this concurrent array, in bytes
-     */
     long estimatedStorageMemoryOverhead() {
-        long subArrayCount;
-        if (size() == 0) {
-            // Even an empty concurrent array has one sub-array
-            subArrayCount = 1;
-        } else {
-            subArrayCount = (size() + subarrayCapacity - 1) / subarrayCapacity;
-        }
-        return subArrayCount * subarrayCapacity * Long.BYTES;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a stream of all elements in this concurrent array.
-     *
-     * <p>This method can only be called on immutable instances. It may be called concurrently.
-     *
-     * @return A non-null stream over all elements
-     * @throws IllegalStateException
-     * 		If this instance is not immutable
-     */
     Stream<T> stream() {
-        if (!immutable.get()) {
-            throw new IllegalStateException("You can not call stream() on a mutable ConcurrentArray");
-        }
-
-        // A quick exit: if there are no elements, then return an empty stream
-        final int numberOfElements = this.elementCount.get();
-        if (numberOfElements == 0) {
-            return Stream.empty();
-        }
-
-        return StreamSupport.stream(new ConcurrentArraySpliterator<>(numberOfElements, head), false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StandardFuture<Void> parallelTraverse(Executor executor, BiConsumer<Integer, T> action) {
-        if (!isImmutable()) {
-            throw new IllegalArgumentException("You can not call parallelTraverse on a mutable ConcurrentArray");
-        }
-
-        final int batch = Runtime.getRuntime().availableProcessors() / 2;
-
-        final StandardFuture<Void> result = new StandardFuture<>();
-        final AtomicBoolean exceptionThrown = new AtomicBoolean(false);
-        final AtomicInteger count = new AtomicInteger(1);
-        int nextIndex = 0;
-        int numberOfElements = elementCount.get();
-        for (SubArray<T> cur = head; cur != null && nextIndex < numberOfElements; cur = cur.next) {
-            final T[] array = cur.array;
-            final int size = cur.size.get();
-            count.addAndGet(size);
-            for (int j = 0; j < batch; j++) {
-                final int fj = j;
-                final int arrayStart = nextIndex;
-                executor.execute(() -> {
-                    for (int i = fj; i < size; i += batch) {
-                        final T element = array[i];
-                        try {
-                            action.accept(arrayStart + i, element);
-                            if (count.decrementAndGet() == 0) {
-                                result.complete(null);
-                            }
-                        } catch (final Exception e) {
-                            logger.error(EXCEPTION.getMarker(), "Exception in parallelTraverse", e);
-                            // Don't cancel the result future more than once
-                            if (exceptionThrown.compareAndSet(false, true)) {
-                                result.cancelWithError(e);
-                                break;
-                            }
-                        }
-                    }
-                });
-            }
-            nextIndex += size;
-        }
-        if (count.decrementAndGet() == 0) {
-            result.complete(null);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Simple struct for an array of elements and a size for the number of elements stored in that array.
      */
     private static class SubArray<T> {
+
         private final T[] array;
+
         private final AtomicInteger size = new AtomicInteger(0);
+
         private SubArray<T> next;
 
         @SuppressWarnings("unchecked")
@@ -407,43 +234,12 @@ final class ConcurrentArray<T> {
             this.array = (T[]) new Object[capacity];
         }
 
-        /**
-         * Get the value at a specific index. Used for debugging.
-         *
-         * @param index
-         * 		The index to get data from.
-         * @return
-         * 		The data.
-         */
         T get(final int index) {
-            return array[index];
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Adds the given element to this sub-array if there is room. If not,
-         * return false. This method may be called by multiple threads concurrently.
-         *
-         * @param element
-         * 		The element to add.
-         * @return true if the element was added, otherwise false.
-         */
         boolean add(T element) {
-            // Atomically get the new insertion index. This index may exceed the capacity of the
-            // sub-array, in which case we will return false from this method. If that happens,
-            // we will need to decrement the size to keep it correct.
-            final int index = size.getAndIncrement();
-            if (index >= array.length) {
-                size.decrementAndGet(); // keep size correct
-                return false;
-            }
-
-            // Note that this assignment does not need to be volatile because, while it is true
-            // that multiple threads are making assignments to the array, we only access the array
-            // elements within a synchronized block, which forms a memory barrier. So we are assured
-            // of having all the array elements visible to our thread at the time we go to read the
-            // values.
-            array[index] = element;
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -453,7 +249,9 @@ final class ConcurrentArray<T> {
      * @param <T>
      */
     private static class ConcurrentArraySpliterator<T> extends AbstractSpliterator<T> {
+
         private SubArray<T> arr;
+
         private int arrIndex = 0;
 
         ConcurrentArraySpliterator(final int size, final SubArray<T> head) {
@@ -464,15 +262,7 @@ final class ConcurrentArray<T> {
 
         @Override
         public boolean tryAdvance(Consumer<? super T> action) {
-            if (arr == null) {
-                return false;
-            }
-            action.accept(arr.array[arrIndex++]);
-            if (arrIndex == arr.size.get()) {
-                arr = arr.next;
-                skipEmpty();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private void skipEmpty() {

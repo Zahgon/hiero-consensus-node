@@ -11,7 +11,9 @@ import org.hiero.consensus.gossip.impl.network.protocol.PeerProtocol;
  * Runs a protocol previously negotiated
  */
 public class ProtocolNegotiated extends NegotiationStateWithDescription {
+
     private final Connection connection;
+
     private PeerProtocol peerProtocol;
 
     /**
@@ -22,33 +24,12 @@ public class ProtocolNegotiated extends NegotiationStateWithDescription {
         this.connection = connection;
     }
 
-    /**
-     * Set the protocol to run on the next transition
-     *
-     * @param peerProtocol
-     * 		the protocol to run
-     * @return this state
-     */
     public NegotiationState runProtocol(final PeerProtocol peerProtocol) {
-        this.peerProtocol = peerProtocol;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public NegotiationState transition()
-            throws NegotiationException, NetworkProtocolException, IOException, InterruptedException {
-        if (peerProtocol == null) {
-            throw new IllegalStateException("Cannot run a protocol because it is null");
-        }
-        try {
-            peerProtocol.runProtocol(connection);
-        } finally {
-            setDescription("ran protocol " + peerProtocol.getProtocolName());
-            peerProtocol = null;
-        }
-        return null; // back to initial state
+    public NegotiationState transition() throws NegotiationException, NetworkProtocolException, IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

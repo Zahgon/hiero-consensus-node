@@ -10,10 +10,13 @@ import org.hiero.consensus.gossip.impl.network.communication.NegotiatorBytes;
  * Sends a KEEPALIVE or a protocol ID initiating that protocol
  */
 public class InitialState extends NegotiationStateWithDescription {
+
     private final NegotiationProtocols protocols;
+
     private final OutputStream byteOutput;
 
     private final SentKeepalive stateSentKeepalive;
+
     private final SentInitiate stateSentInitiate;
 
     /**
@@ -26,35 +29,15 @@ public class InitialState extends NegotiationStateWithDescription {
      * @param stateSentInitiate
      * 		the state to transition to if we initiate a protocol
      */
-    public InitialState(
-            final NegotiationProtocols protocols,
-            final OutputStream byteOutput,
-            final SentKeepalive stateSentKeepalive,
-            final SentInitiate stateSentInitiate) {
+    public InitialState(final NegotiationProtocols protocols, final OutputStream byteOutput, final SentKeepalive stateSentKeepalive, final SentInitiate stateSentInitiate) {
         this.protocols = protocols;
         this.byteOutput = byteOutput;
         this.stateSentKeepalive = stateSentKeepalive;
         this.stateSentInitiate = stateSentInitiate;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public NegotiationState transition() throws IOException {
-        final byte protocolByte = protocols.initiateProtocol();
-
-        if (protocolByte >= 0) {
-            byteOutput.write(protocolByte);
-            byteOutput.flush();
-            setDescription(
-                    "initiated protocol " + protocols.getInitiatedProtocol().getProtocolName());
-            return stateSentInitiate.initiatedProtocol(protocolByte);
-        } else {
-            byteOutput.write(NegotiatorBytes.KEEPALIVE);
-            byteOutput.flush();
-            setDescription("sent keepalive");
-            return stateSentKeepalive;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

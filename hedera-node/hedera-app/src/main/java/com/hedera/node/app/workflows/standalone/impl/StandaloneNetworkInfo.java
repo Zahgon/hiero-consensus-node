@@ -5,7 +5,6 @@ import static com.hedera.node.app.util.FileUtilities.createFileID;
 import static com.hedera.node.app.util.FileUtilities.getFileContent;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NodeAddressBook;
 import com.hedera.node.app.info.NodeInfoImpl;
@@ -38,10 +37,13 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class StandaloneNetworkInfo implements NetworkInfo {
+
     private static final Logger log = LogManager.getLogger(StandaloneNetworkInfo.class);
 
     private final Bytes ledgerId;
+
     private final ConfigProvider configProvider;
+
     private final NodeInfo selfNodeInfo;
 
     @Nullable
@@ -55,76 +57,46 @@ public class StandaloneNetworkInfo implements NetworkInfo {
         this.selfNodeInfo = new NodeInfoImpl(0, AccountID.DEFAULT, 0, List.of(), Bytes.EMPTY, List.of(), false, null);
     }
 
-    /**
-     * Initializes this instance from {@link FilesConfig#nodeDetails()} file in the given state.
-     * <p>
-     * If the file is missing or cannot be parsed, no staking election will be treated as valid,
-     * and staking transactions will not be executed as on any live network (which necessarily
-     * has at least some nodes).
-     * @param state the state to use
-     */
     public void initFrom(@NonNull final State state) {
-        requireNonNull(state);
-        final var config = configProvider.getConfiguration();
-        final var filesConfig = config.getConfigData(FilesConfig.class);
-        final var nodeDetails = getFileContent(state, createFileID(filesConfig.nodeDetails(), config));
-        try {
-            final var nodeAddressBook = NodeAddressBook.PROTOBUF.parseStrict(nodeDetails.toReadableSequentialData());
-            nodeInfos = nodeAddressBook.nodeAddress().stream()
-                    .<NodeInfo>map(address -> new NodeInfoImpl(
-                            address.nodeId(),
-                            address.nodeAccountIdOrThrow(),
-                            address.stake(),
-                            List.of(),
-                            Bytes.EMPTY,
-                            List.of(),
-                            false,
-                            null))
-                    .toList();
-        } catch (ParseException e) {
-            log.warn("Failed to parse node details", e);
-            nodeInfos = emptyList();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Bytes ledgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public NodeInfo selfNodeInfo() {
-        return selfNodeInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<NodeInfo> addressBook() {
-        return nodeInfosOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public NodeInfo nodeInfo(final long nodeId) {
-        return nodeInfosOrThrow().stream()
-                .filter(node -> node.nodeId() == nodeId)
-                .findFirst()
-                .orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean containsNode(final long nodeId) {
-        return nodeInfo(nodeId) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateFrom(final State state) {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull List<NodeInfo> nodeInfosOrThrow() {
+    @NonNull
+    private List<NodeInfo> nodeInfosOrThrow() {
         return requireNonNull(nodeInfos, "Not initialized");
     }
 }

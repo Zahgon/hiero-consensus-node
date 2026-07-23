@@ -11,63 +11,45 @@ public class StateReport {
     private String nodeName = NODE_NAME;
 
     private StorageReport pathToKeyValueReport;
+
     private StorageReport keyToPathReport;
+
     private StorageReport pathToHashReport;
 
     public String getNodeName() {
-        return nodeName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNodeName(final String nodeName) {
-        this.nodeName = nodeName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StorageReport pathToKeyValueReport() {
-        return pathToKeyValueReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPathToKeyValueReport(final StorageReport pathToKeyValueReport) {
-        this.pathToKeyValueReport = pathToKeyValueReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StorageReport keyToPathReport() {
-        return keyToPathReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setKeyToPathReport(final StorageReport keyToPathReport) {
-        this.keyToPathReport = keyToPathReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StorageReport pathToHashReport() {
-        return pathToHashReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPathToHashReport(final StorageReport pathToHashReport) {
-        this.pathToHashReport = pathToHashReport;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("Report for node: %s\n\n", nodeName));
-
-        if (pathToHashReport != null) {
-            sb.append("Path-to-Hash Storage:\n");
-            sb.append(pathToHashReport);
-            sb.append("\n");
-        }
-
-        if (keyToPathReport != null) {
-            sb.append("Key-to-Path Storage:\n");
-            sb.append(keyToPathReport);
-            sb.append("\n");
-        }
-
-        if (pathToKeyValueReport != null) {
-            sb.append("Path-to-KeyValue Storage:\n");
-            sb.append(pathToKeyValueReport);
-        }
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

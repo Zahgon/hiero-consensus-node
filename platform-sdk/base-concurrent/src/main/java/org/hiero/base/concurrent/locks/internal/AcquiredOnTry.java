@@ -9,25 +9,20 @@ import org.hiero.base.concurrent.locks.locked.MaybeLocked;
  * Returned when a lock has been acquired on a try
  */
 public final class AcquiredOnTry implements MaybeLocked {
+
     private final AutoCloseableNonThrowing close;
 
     public AcquiredOnTry(@NonNull final AutoCloseableNonThrowing close) {
         this.close = close;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        close.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isLockAcquired() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

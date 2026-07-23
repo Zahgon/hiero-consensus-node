@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.state.hooks;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.HtsSystemContract.HTS_HOOKS_CONTRACT_ADDRESS;
 import static com.hedera.node.app.service.token.HookDispatchUtils.HTS_HOOKS_CONTRACT_NUM;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.HookId;
@@ -34,15 +33,14 @@ import org.hyperledger.besu.evm.code.CodeFactory;
  *  Only (1) and (2) are implemented now. Future PRs will fully integrate (3).
  */
 public class ProxyEvmHook extends AbstractProxyEvmAccount {
+
     private final EvmHookState hookState;
+
     private final CodeFactory codeFactory;
+
     private final EntityIdFactory entityIdFactory;
 
-    public ProxyEvmHook(
-            @NonNull final DispatchingEvmFrameState state,
-            @NonNull final EvmHookState hookState,
-            @NonNull final CodeFactory codeFactory,
-            @NonNull final EntityIdFactory entityIdFactory) {
+    public ProxyEvmHook(@NonNull final DispatchingEvmFrameState state, @NonNull final EvmHookState hookState, @NonNull final CodeFactory codeFactory, @NonNull final EntityIdFactory entityIdFactory) {
         super(getOwnerId(hookState.hookIdOrThrow()), state);
         this.hookState = requireNonNull(hookState);
         this.codeFactory = requireNonNull(codeFactory);
@@ -50,49 +48,53 @@ public class ProxyEvmHook extends AbstractProxyEvmAccount {
     }
 
     @Override
-    public @NonNull Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
-        return codeFactory.createCode(getCode(), false);
+    @NonNull
+    public Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address getAddress() {
-        return HTS_HOOKS_CONTRACT_ADDRESS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public ContractID hederaContractId() {
-        return entityIdFactory.newContractId(HTS_HOOKS_CONTRACT_NUM);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes getCode() {
-        return state.getCode(hookState.hookContractIdOrThrow());
+    @NonNull
+    public Bytes getCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ() {
-        return state.getCodePBJ(hookState.hookContractIdOrThrow());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Hash getCodeHash() {
-        return state.getCodeHash(hookState.hookContractIdOrThrow(), codeFactory);
+    @NonNull
+    public Hash getCodeHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getStorageValue(@NonNull final UInt256 key) {
-        return state.getStorageValue(entityIdFactory.newContractId(HTS_HOOKS_CONTRACT_NUM), key);
+    @NonNull
+    public UInt256 getStorageValue(@NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private static AccountID getOwnerId(final @NonNull HookId hookId) {
+    private static AccountID getOwnerId(@NonNull final HookId hookId) {
         // We always use account id for hook owner internally
         return hookId.entityIdOrThrow().accountIdOrThrow();
     }
 
     @Override
     public boolean isRegularAccount() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

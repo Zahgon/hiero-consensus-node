@@ -10,7 +10,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.ReturnTypes.encodedRc;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.ReturnTypes.standardized;
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.contractsConfigOf;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.scheduled.SchedulableTransactionBody;
@@ -35,14 +34,14 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * an encoded {@link com.hedera.hapi.node.base.ResponseCodeEnum}.
  */
 public class DispatchForResponseCodeHtsCall extends AbstractCall {
+
     /**
      * The "standard" failure customizer that replaces {@link ResponseCodeEnum#INVALID_SIGNATURE} with
      * {@link ResponseCodeEnum#INVALID_FULL_PREFIX_SIGNATURE_FOR_PRECOMPILE}. (Note this code no longer
      * makes sense after the security model change that revoked use of top-level signatures; but for
      * now it is retained for backwards compatibility.)
      */
-    private static final FailureCustomizer STANDARD_FAILURE_CUSTOMIZER =
-            (body, code, enhancement) -> standardized(code);
+    private static final FailureCustomizer STANDARD_FAILURE_CUSTOMIZER = (body, code, enhancement) -> standardized(code);
 
     private final AccountID senderId;
 
@@ -50,9 +49,13 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
     private final TransactionBody syntheticBody;
 
     private final OutputFn outputFn;
+
     private final FailureCustomizer failureCustomizer;
+
     private final SuccessProcessor successProcessor;
+
     private final VerificationStrategy verificationStrategy;
+
     private final DispatchGasCalculator dispatchGasCalculator;
 
     /**
@@ -60,6 +63,7 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      */
     @FunctionalInterface
     public interface FailureCustomizer {
+
         /**
          * A no-op customizer that simply returns the original failure code.
          */
@@ -74,10 +78,7 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
          * @return the customized failure code
          */
         @NonNull
-        ResponseCodeEnum customize(
-                @NonNull TransactionBody syntheticBody,
-                @NonNull ResponseCodeEnum code,
-                @NonNull HederaWorldUpdater.Enhancement enhancement);
+        ResponseCodeEnum customize(@NonNull TransactionBody syntheticBody, @NonNull ResponseCodeEnum code, @NonNull HederaWorldUpdater.Enhancement enhancement);
     }
 
     /**
@@ -85,10 +86,12 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      */
     @FunctionalInterface
     public interface SuccessProcessor {
+
         /**
          * A no-op customizer that simply returns the original failure code.
          */
-        SuccessProcessor NOOP_PROCESSOR = (recordBuilder, accountStore, frame) -> {};
+        SuccessProcessor NOOP_PROCESSOR = (recordBuilder, accountStore, frame) -> {
+        };
 
         /**
          * Apply additional logic after success status of a dispatch.
@@ -97,10 +100,7 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
          * @param accountStore the readable account store
          * @param frame the message frame
          */
-        void apply(
-                @NonNull ContractCallStreamBuilder recordBuilder,
-                @NonNull ReadableAccountStore accountStore,
-                @NonNull MessageFrame frame);
+        void apply(@NonNull ContractCallStreamBuilder recordBuilder, @NonNull ReadableAccountStore accountStore, @NonNull MessageFrame frame);
     }
 
     /**
@@ -108,6 +108,7 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      * record builder.
      */
     public interface OutputFn extends Function<ContractCallStreamBuilder, ByteBuffer> {
+
         /**
          * The standard output function that simply returns the encoded status.
          */
@@ -121,20 +122,8 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      * @param syntheticBody the synthetic body to dispatch
      * @param dispatchGasCalculator the dispatch gas calculator to use
      */
-    public DispatchForResponseCodeHtsCall(
-            @NonNull final HtsCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                attempt.defaultVerificationStrategy(),
-                dispatchGasCalculator,
-                STANDARD_FAILURE_CUSTOMIZER,
-                SuccessProcessor.NOOP_PROCESSOR,
-                STANDARD_OUTPUT_FN);
+    public DispatchForResponseCodeHtsCall(@NonNull final HtsCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final DispatchGasCalculator dispatchGasCalculator) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, attempt.defaultVerificationStrategy(), dispatchGasCalculator, STANDARD_FAILURE_CUSTOMIZER, SuccessProcessor.NOOP_PROCESSOR, STANDARD_OUTPUT_FN);
     }
 
     /**
@@ -145,21 +134,8 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      * @param dispatchGasCalculator the dispatch gas calculator to use
      * @param successProcessor the success processor to use
      */
-    public DispatchForResponseCodeHtsCall(
-            @NonNull final HtsCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final SuccessProcessor successProcessor) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                attempt.defaultVerificationStrategy(),
-                dispatchGasCalculator,
-                STANDARD_FAILURE_CUSTOMIZER,
-                successProcessor,
-                STANDARD_OUTPUT_FN);
+    public DispatchForResponseCodeHtsCall(@NonNull final HtsCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final SuccessProcessor successProcessor) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, attempt.defaultVerificationStrategy(), dispatchGasCalculator, STANDARD_FAILURE_CUSTOMIZER, successProcessor, STANDARD_OUTPUT_FN);
     }
 
     /**
@@ -170,21 +146,8 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      * @param dispatchGasCalculator the dispatch gas calculator to use
      * @param failureCustomizer the status customizer to use
      */
-    public DispatchForResponseCodeHtsCall(
-            @NonNull final HtsCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final FailureCustomizer failureCustomizer) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                attempt.defaultVerificationStrategy(),
-                dispatchGasCalculator,
-                failureCustomizer,
-                SuccessProcessor.NOOP_PROCESSOR,
-                STANDARD_OUTPUT_FN);
+    public DispatchForResponseCodeHtsCall(@NonNull final HtsCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final FailureCustomizer failureCustomizer) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, attempt.defaultVerificationStrategy(), dispatchGasCalculator, failureCustomizer, SuccessProcessor.NOOP_PROCESSOR, STANDARD_OUTPUT_FN);
     }
 
     /**
@@ -195,21 +158,8 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      * @param dispatchGasCalculator the dispatch gas calculator to use
      * @param outputFn the output function to use
      */
-    public DispatchForResponseCodeHtsCall(
-            @NonNull final HtsCallAttempt attempt,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final OutputFn outputFn) {
-        this(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                attempt.addressIdConverter().convertSender(attempt.senderAddress()),
-                syntheticBody,
-                attempt.defaultVerificationStrategy(),
-                dispatchGasCalculator,
-                STANDARD_FAILURE_CUSTOMIZER,
-                SuccessProcessor.NOOP_PROCESSOR,
-                outputFn);
+    public DispatchForResponseCodeHtsCall(@NonNull final HtsCallAttempt attempt, @Nullable final TransactionBody syntheticBody, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final OutputFn outputFn) {
+        this(attempt.enhancement(), attempt.systemContractGasCalculator(), attempt.addressIdConverter().convertSender(attempt.senderAddress()), syntheticBody, attempt.defaultVerificationStrategy(), dispatchGasCalculator, STANDARD_FAILURE_CUSTOMIZER, SuccessProcessor.NOOP_PROCESSOR, outputFn);
     }
 
     /**
@@ -226,16 +176,7 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
      */
     // too many parameters
     @SuppressWarnings("java:S107")
-    public DispatchForResponseCodeHtsCall(
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final AccountID senderId,
-            @Nullable final TransactionBody syntheticBody,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final FailureCustomizer failureCustomizer,
-            @NonNull final SuccessProcessor successProcessor,
-            @NonNull final OutputFn outputFn) {
+    public DispatchForResponseCodeHtsCall(@NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final AccountID senderId, @Nullable final TransactionBody syntheticBody, @NonNull final VerificationStrategy verificationStrategy, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final FailureCustomizer failureCustomizer, @NonNull final SuccessProcessor successProcessor, @NonNull final OutputFn outputFn) {
         super(gasCalculator, enhancement, false);
         this.senderId = Objects.requireNonNull(senderId);
         this.outputFn = Objects.requireNonNull(outputFn);
@@ -247,35 +188,14 @@ public class DispatchForResponseCodeHtsCall extends AbstractCall {
     }
 
     @Override
-    public @NonNull PricedResult execute(@NonNull final MessageFrame frame) {
-        if (syntheticBody == null) {
-            return gasOnly(
-                    haltResult(
-                            ERROR_DECODING_PRECOMPILE_INPUT,
-                            contractsConfigOf(frame).precompileHtsDefaultGasCost()),
-                    INVALID_TRANSACTION_BODY,
-                    false);
-        }
-        final var recordBuilder = systemContractOperations()
-                .dispatch(syntheticBody, verificationStrategy, senderId, ContractCallStreamBuilder.class);
-        final var gasRequirement =
-                dispatchGasCalculator.gasRequirement(syntheticBody, gasCalculator, enhancement, senderId);
-        var status = recordBuilder.status();
-        if (status != SUCCESS) {
-            status = failureCustomizer.customize(syntheticBody, status, enhancement);
-            recordBuilder.status(status);
-        } else {
-            successProcessor.apply(recordBuilder, readableAccountStore(), frame);
-        }
-        return completionWith(gasRequirement, recordBuilder, outputFn.apply(recordBuilder));
+    @NonNull
+    public PricedResult execute(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public SchedulableTransactionBody asSchedulableDispatchIn() {
-        if (syntheticBody == null) {
-            return super.asSchedulableDispatchIn();
-        }
-        return SchedulingUtility.ordinaryChildAsSchedulable(syntheticBody);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

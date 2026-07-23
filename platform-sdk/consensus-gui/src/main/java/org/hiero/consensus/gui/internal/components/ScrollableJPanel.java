@@ -9,7 +9,9 @@ import javax.swing.JScrollPane;
  * @author Leemon
  */
 public class ScrollableJPanel extends JScrollPane {
+
     private static final long serialVersionUID = 1L;
+
     private final PrePaintableJPanel contents;
 
     /**
@@ -21,17 +23,11 @@ public class ScrollableJPanel extends JScrollPane {
         contents.setVisible(true);
     }
 
-    /**
-     * Recalculate the contents of each Component, maybe slowly, so that the next repaint() will trigger a fast render
-     * of everything.
-     */
     public void prePaint() {
-        if (contents != null) {
-            contents.prePaint();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public PrePaintableJPanel getContents() {
-        return contents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

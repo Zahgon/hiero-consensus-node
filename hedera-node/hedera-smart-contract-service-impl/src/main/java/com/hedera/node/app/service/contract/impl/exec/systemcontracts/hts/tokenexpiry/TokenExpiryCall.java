@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.com
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.TokenTupleUtils.expiryTupleFor;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.tokenexpiry.TokenExpiryTranslator.TOKEN_EXPIRY;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Token;
@@ -20,40 +19,32 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 public class TokenExpiryCall extends AbstractNonRevertibleTokenViewCall {
+
     private final boolean isStaticCall;
 
-    public TokenExpiryCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final boolean isStaticCall,
-            @Nullable final Token token) {
+    public TokenExpiryCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final boolean isStaticCall, @Nullable final Token token) {
         super(gasCalculator, enhancement, token);
         this.isStaticCall = isStaticCall;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull PricedResult resultOfViewingToken(@NonNull final Token token) {
-        requireNonNull(token);
-        return gasOnly(fullResultsFor(SUCCESS, gasCalculator.viewGasRequirement(), token), SUCCESS, true);
+    @NonNull
+    protected PricedResult resultOfViewingToken(@NonNull final Token token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @NonNull FullResult viewCallResultWith(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return fullResultsFor(status, gasRequirement, Token.DEFAULT);
+    @NonNull
+    protected FullResult viewCallResultWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement, final Token token) {
+    @NonNull
+    private FullResult fullResultsFor(@NonNull final ResponseCodeEnum status, final long gasRequirement, final Token token) {
         // For backwards compatibility, we need to revert here per issue #8746.
         if (isStaticCall && status != SUCCESS) {
             return revertResult(status, gasRequirement);
         }
-        return successResult(
-                TOKEN_EXPIRY.getOutputs().encode(Tuple.of(status.protoOrdinal(), expiryTupleFor(token))),
-                gasRequirement);
+        return successResult(TOKEN_EXPIRY.getOutputs().encode(Tuple.of(status.protoOrdinal(), expiryTupleFor(token))), gasRequirement);
     }
 }

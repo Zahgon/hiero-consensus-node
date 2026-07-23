@@ -2,7 +2,6 @@
 package org.hiero.consensus.transaction;
 
 import static org.hiero.base.CompareTo.isLessThan;
-
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.metrics.api.Metrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,6 +22,7 @@ import org.hiero.consensus.model.transaction.TimestampedTransaction;
  * created.
  */
 public class TransactionPoolNexus implements EventTransactionSupplier {
+
     /**
      * The default maximum amount of time the platform may be in an unhealthy state before we start rejecting
      * transactions.
@@ -97,60 +97,24 @@ public class TransactionPoolNexus implements EventTransactionSupplier {
      * @param metrics                               the metrics to use
      * @param time                                  the time source for timestamping transactions
      */
-    public TransactionPoolNexus(
-            @NonNull final TransactionLimits transactionLimits,
-            final int throttleTransactionQueueSize,
-            @NonNull final Duration maximumPermissibleUnhealthyDuration,
-            @NonNull final Metrics metrics,
-            @NonNull final InstantSource time) {
+    public TransactionPoolNexus(@NonNull final TransactionLimits transactionLimits, final int throttleTransactionQueueSize, @NonNull final Duration maximumPermissibleUnhealthyDuration, @NonNull final Metrics metrics, @NonNull final InstantSource time) {
         maxTransactionBytesPerEvent = transactionLimits.maxTransactionBytesPerEvent();
         this.throttleTransactionQueueSize = throttleTransactionQueueSize;
-        this.maximumPermissibleUnhealthyDuration =
-                Objects.requireNonNull(maximumPermissibleUnhealthyDuration, "maximumPermissibleUnhealthyDuration");
+        this.maximumPermissibleUnhealthyDuration = Objects.requireNonNull(maximumPermissibleUnhealthyDuration, "maximumPermissibleUnhealthyDuration");
         this.time = Objects.requireNonNull(time, "time must not be null");
-
-        transactionPoolMetrics = new TransactionPoolMetrics(
-                metrics, this::getBufferedTransactionCount, this::getPriorityBufferedTransactionCount);
-
+        transactionPoolMetrics = new TransactionPoolMetrics(metrics, this::getBufferedTransactionCount, this::getPriorityBufferedTransactionCount);
         maximumTransactionSize = transactionLimits.transactionMaxBytes();
     }
 
     // FUTURE WORK: these checks should be unified with the checks performed when a system transaction is submitted.
     // The reason why this method coexists with submitTransaction() is due to legacy reasons, not because it
     // actually makes sense to have this distinction.
-
-    /**
-     * Attempt to submit an application transaction. Similar to
-     * {@link #submitTransaction} but with extra safeguards.
-     *
-     * @param appTransaction the transaction to submit
-     * @return true if the transaction passed all validity checks and was accepted by the consumer
-     */
     public synchronized boolean submitApplicationTransaction(@NonNull final Bytes appTransaction) {
-        if (!healthy || platformStatus != PlatformStatus.ACTIVE) {
-            return false;
-        }
-
-        if (appTransaction == null) {
-            // FUTURE WORK: This really should throw, but to avoid changing existing API this will be changed later.
-            return false;
-        }
-        if (appTransaction.length() > maximumTransactionSize) {
-            // FUTURE WORK: This really should throw, but to avoid changing existing API this will be changed later.
-            return false;
-        }
-
-        return submitTransaction(appTransaction, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Submit a transaction that is considered a priority transaction. This transaction will be submitted before other
-     * waiting transactions that are not marked with the priority flag.
-     *
-     * @param transaction the transaction to submit
-     */
     public synchronized void submitPriorityTransaction(@NonNull final Bytes transaction) {
-        submitTransaction(transaction, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -165,43 +129,29 @@ public class TransactionPoolNexus implements EventTransactionSupplier {
      */
     private synchronized boolean submitTransaction(@NonNull final Bytes transaction, final boolean priority) {
         Objects.requireNonNull(transaction);
-
         // Always submit system transactions. If it's not a system transaction, then only submit it if we
         // don't violate queue size capacity restrictions.
-        if (!priority
-                && (bufferedTransactions.size() + priorityBufferedTransactions.size()) > throttleTransactionQueueSize) {
+        if (!priority && (bufferedTransactions.size() + priorityBufferedTransactions.size()) > throttleTransactionQueueSize) {
             transactionPoolMetrics.recordRejectedAppTransaction();
             return false;
         }
-
         if (priority) {
             bufferedSignatureTransactionCount++;
             transactionPoolMetrics.recordSubmittedPlatformTransaction();
         } else {
             transactionPoolMetrics.recordAcceptedAppTransaction();
         }
-
         final TimestampedTransaction timestampedTransaction = new TimestampedTransaction(transaction, time.instant());
-
         if (priority) {
             priorityBufferedTransactions.add(timestampedTransaction);
         } else {
             bufferedTransactions.add(timestampedTransaction);
         }
-
         return true;
     }
 
-    /**
-     * Update the platform status.
-     *
-     * @param platformStatus the new platform status
-     */
     public synchronized void updatePlatformStatus(@NonNull final PlatformStatus platformStatus) {
-        this.platformStatus = platformStatus;
-        if (platformStatus == PlatformStatus.BEHIND) {
-            clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -213,63 +163,28 @@ public class TransactionPoolNexus implements EventTransactionSupplier {
     @Nullable
     private TimestampedTransaction getNextTransaction(final long currentEventSize) {
         final long maxSize = maxTransactionBytesPerEvent - currentEventSize;
-
         if (maxSize <= 0) {
             // the event is at capacity
             return null;
         }
-
-        if (!priorityBufferedTransactions.isEmpty()
-                && priorityBufferedTransactions.peek().transaction().length() <= maxSize) {
+        if (!priorityBufferedTransactions.isEmpty() && priorityBufferedTransactions.peek().transaction().length() <= maxSize) {
             bufferedSignatureTransactionCount--;
             return priorityBufferedTransactions.poll();
         }
-
-        if (!bufferedTransactions.isEmpty()
-                && bufferedTransactions.peek().transaction().length() <= maxSize) {
+        if (!bufferedTransactions.isEmpty() && bufferedTransactions.peek().transaction().length() <= maxSize) {
             return bufferedTransactions.poll();
         }
-
         return null;
     }
 
-    /**
-     * Removes as many transactions from the list waiting to be in an event that can fit (FIFO ordering), and returns
-     * them as timestamped transactions.
-     */
     @NonNull
     @Override
     public synchronized List<TimestampedTransaction> getTransactionsForEvent() {
-        // Early return due to no transactions waiting
-        if (bufferedTransactions.isEmpty() && priorityBufferedTransactions.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        final List<TimestampedTransaction> selectedTrans = new LinkedList<>();
-        long currEventSize = 0;
-
-        while (true) {
-            final TimestampedTransaction timestampedTransaction = getNextTransaction(currEventSize);
-
-            if (timestampedTransaction == null) {
-                // No transaction of suitable size is available
-                break;
-            }
-
-            currEventSize += timestampedTransaction.transaction().length();
-            selectedTrans.add(timestampedTransaction);
-        }
-
-        return selectedTrans;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if there are any buffered signature transactions waiting to be put into events.
-     *
-     * @return true if there are any buffered signature transactions
-     */
     public synchronized boolean hasBufferedSignatureTransactions() {
-        return bufferedSignatureTransactionCount > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -290,22 +205,11 @@ public class TransactionPoolNexus implements EventTransactionSupplier {
         return priorityBufferedTransactions.size();
     }
 
-    /**
-     * Report the amount of time that the system has been in an unhealthy state. Will receive a report of
-     * {@link Duration#ZERO} when the system enters a healthy state.
-     *
-     * @param duration the amount of time that the system has been in an unhealthy state
-     */
     public synchronized void reportUnhealthyDuration(@NonNull final Duration duration) {
-        healthy = isLessThan(duration, maximumPermissibleUnhealthyDuration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clear all the transactions
-     */
     synchronized void clear() {
-        bufferedTransactions.clear();
-        priorityBufferedTransactions.clear();
-        bufferedSignatureTransactionCount = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

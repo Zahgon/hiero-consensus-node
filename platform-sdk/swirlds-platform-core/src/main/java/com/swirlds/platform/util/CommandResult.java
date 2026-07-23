@@ -12,10 +12,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public record CommandResult(int exitCode, @NonNull String out, @NonNull String error) {
 
-    /**
-     * Returns true if the command exited with a zero exit code.
-     */
     public boolean isSuccessful() {
-        return exitCode == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

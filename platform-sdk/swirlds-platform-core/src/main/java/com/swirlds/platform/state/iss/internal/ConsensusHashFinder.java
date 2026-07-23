@@ -2,7 +2,6 @@
 package com.swirlds.platform.state.iss.internal;
 
 import static org.hiero.base.utility.Threshold.MAJORITY;
-
 import com.swirlds.platform.metrics.IssMetrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.ArrayList;
@@ -77,85 +76,16 @@ public class ConsensusHashFinder {
         this.issMetrics = Objects.requireNonNull(issMetrics);
     }
 
-    /**
-     * Get the current status of this round. Status will be {@link ConsensusHashStatus#UNDECIDED UNDECIDED}
-     * until sufficient hashes are gathered, and will afterwards never change.
-     *
-     * @return the current status as determined by added hashes
-     */
     public ConsensusHashStatus getStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The consensus hash of this round. Will be null if {@link #getStatus()} returns
-     * {@link ConsensusHashStatus#UNDECIDED UNDECIDED} or
-     * {@link  ConsensusHashStatus#CATASTROPHIC_ISS CATASTROPHIC_ISS}. If this node computed the same hash
-     * as the (non-null) consensus hash then it is "right", otherwise it is "wrong".
-     *
-     * @return the consensus hash for this round, or null if a consensus hash does not exist or is not yet known
-     */
     public Hash getConsensusHash() {
-        return consensusHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a hash reported by a node. If this method returns {@link ConsensusHashStatus#UNDECIDED} then not
-     * enough data has been gathered to make a determination for this round. If not
-     * {@link ConsensusHashStatus#UNDECIDED} then the status is known and action can be taken.
-     *
-     * @param nodeId
-     * 		the node that provided the hash
-     * @param nodeWeight
-     * 		the weight of the node
-     * @param stateHash
-     * 		the hash reported by the node
-     */
     public void addHash(@NonNull final NodeId nodeId, final long nodeWeight, @NonNull final Hash stateHash) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        Objects.requireNonNull(stateHash, "stateHash must not be null");
-        if (!reportingNodes.add(nodeId)) {
-            // Prevent the same node from reporting multiple times in the same round.
-            return;
-        }
-
-        // Find the correct partition, or create a new one if needed.
-        final HashPartition partition;
-        if (partitionMap.containsKey(stateHash)) {
-            partition = partitionMap.get(stateHash);
-        } else {
-            partition = new HashPartition(stateHash);
-            partitionMap.put(stateHash, partition);
-        }
-
-        // Add the node to the partition
-        partition.addNodeHash(nodeId, nodeWeight);
-        hashReportedWeight += nodeWeight;
-        if (largestPartition == null || partition.getTotalWeight() > largestPartition.getTotalWeight()) {
-            largestPartition = partition;
-        }
-
-        if (status != ConsensusHashStatus.UNDECIDED) {
-            sendHashValidityDispatch(nodeId, stateHash);
-            // Once we know the status, the status never changes.
-            return;
-        }
-
-        // Now, check and see if we are capable of making a decision
-        if (MAJORITY.isSatisfiedBy(largestPartition.getTotalWeight(), totalWeight)) {
-            // There exists a partition with a quorum.
-            consensusHash = largestPartition.getHash();
-            status = ConsensusHashStatus.DECIDED;
-            sendHashValidityDispatchForAllNodes();
-        } else {
-            final long remainingWeight = totalWeight - hashReportedWeight;
-            if (!MAJORITY.isSatisfiedBy(largestPartition.getTotalWeight() + remainingWeight, totalWeight)) {
-                // There exists no partition with quorum, and there will never exist a partition with a quorum.
-                // Heaven help us.
-                status = ConsensusHashStatus.CATASTROPHIC_ISS;
-                issMetrics.catastrophicIssObserver(round);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -185,93 +115,23 @@ public class ConsensusHashFinder {
         }
     }
 
-    /**
-     * Get a map of known partitions.
-     */
     public Map<Hash, HashPartition> getPartitionMap() {
-        return partitionMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return true if there is any disagreement between nodes on the hash for this round
-     */
     public boolean hasDisagreement() {
-        return partitionMap.size() > 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the total weight in the network.
-     */
     public long getTotalWeight() {
-        return totalWeight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the amount of weight of nodes that have submitted a hash for this round.
-     */
     public long getHashReportedWeight() {
-        return hashReportedWeight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write information about hash partitions to a string builder.
-     */
     public void writePartitionData(final StringBuilder sb) {
-        sb.append("Nodes holding ")
-                .append(hashReportedWeight)
-                .append("/")
-                .append(totalWeight)
-                .append(" (")
-                .append((float) hashReportedWeight / totalWeight * 100)
-                .append("%) of total weight have reported a hash for round ")
-                .append(round)
-                .append(".\n");
-
-        if (consensusHash != null) {
-            sb.append("Consensus mnemonic: ")
-                    .append(Mnemonics.generateMnemonic(consensusHash))
-                    .append("\n");
-            sb.append("Consensus hash: ").append(consensusHash).append("\n");
-        }
-
-        final List<HashPartition> partitions = new ArrayList<>(partitionMap.size());
-        partitions.addAll(partitionMap.values());
-        // Sort from highest weight to lowest weight
-        partitions.sort((a, b) -> (int) (b.getTotalWeight() - a.getTotalWeight()));
-
-        for (final HashPartition partition : partitions) {
-            sb.append("- node");
-            if (partition.getNodes().size() != 1) {
-                sb.append("s");
-            }
-
-            final List<NodeId> nodes = new ArrayList<>(partition.getNodes().size());
-            nodes.addAll(partition.getNodes());
-            Collections.sort(nodes);
-
-            boolean first = true;
-            for (final NodeId node : nodes) {
-                if (first) {
-                    sb.append(" ");
-                    first = false;
-                } else {
-                    sb.append(", ");
-                }
-                sb.append(node);
-            }
-            sb.append("\n");
-
-            final long partitionWeight = partition.getTotalWeight();
-
-            sb.append("  partition weight: ")
-                    .append(partitionWeight)
-                    .append(" (")
-                    .append((float) partitionWeight / totalWeight * 100)
-                    .append("% of total weight)\n");
-            sb.append("  partition mnemonic: ")
-                    .append(Mnemonics.generateMnemonic(partition.getHash()))
-                    .append("\n");
-            sb.append("  partition hash: ").append(partition.getHash()).append("\n");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -18,6 +18,7 @@ import java.util.Objects;
 public class ItemService extends CrudService<Item> {
 
     private final ItemDao dao;
+
     private final InventoryDao inventoryDao;
 
     public ItemService() {
@@ -28,33 +29,24 @@ public class ItemService extends CrudService<Item> {
 
     @Override
     public void delete(@NonNull final String itemId) {
-        inventoryDao.findWithBlockForUpdate(itemId);
-        StockDao.getInstance().deleteByItemId(itemId);
-        dao.deleteById(itemId);
-        inventoryDao.release(itemId);
-        inventoryDao.deleteByItemId(itemId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Item create(@NonNull final Item body) {
-        final Item save = dao.save(body);
-        Objects.requireNonNull(save.id(), "id must not be null");
-        if (!Objects.equals(body.id(), save.id())) { // Is creation
-            inventoryDao.saveOrUpdate(new Inventory(save.id(), 0));
-        }
-        return save;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Item retrieve(@NonNull final String key) {
-        return dao.findById(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<Item> retrieveAll(@NonNull final Map<String, String> params) {
-        return dao.findAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

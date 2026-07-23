@@ -5,7 +5,6 @@ import static com.swirlds.base.units.DataUnit.UNIT_BYTES;
 import static com.swirlds.base.units.DataUnit.UNIT_MEGABYTES;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.Configuration;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
@@ -21,6 +20,7 @@ import org.hiero.consensus.pces.config.PcesFileWriterType;
  * This class provides the common functionality for writing preconsensus events to disk.
  */
 public class CommonPcesWriter {
+
     private static final Logger logger = LogManager.getLogger(CommonPcesWriter.class);
 
     /**
@@ -113,15 +113,12 @@ public class CommonPcesWriter {
      */
     public CommonPcesWriter(@NonNull final Configuration configuration, @NonNull final PcesFileManager fileManager) {
         this.fileManager = requireNonNull(fileManager, "fileManager is required");
-
         final PcesConfig pcesConfig = configuration.getConfigData(PcesConfig.class);
-
         previousSpan = pcesConfig.bootstrapSpan();
         bootstrapSpanOverlapFactor = pcesConfig.bootstrapSpanOverlapFactor();
         spanOverlapFactor = pcesConfig.spanOverlapFactor();
         minimumSpan = pcesConfig.minimumSpan();
         preferredFileSizeMegabytes = pcesConfig.preferredFileSizeMegabytes();
-
         // performance of FILE_CHANNEL is 150x slower on MacOS, but marginally better on Linux; it is so bad on Mac
         // that basic tests cannot pass in some cases, so we need to make it system dependent, at same time allowing
         // override if needed
@@ -130,83 +127,34 @@ public class CommonPcesWriter {
         } else {
             pcesFileWriterType = pcesConfig.pcesFileWriterType();
         }
-
         averageSpanUtilization = new LongRunningAverage(pcesConfig.spanUtilizationRunningAverageLength());
-
-        Runtime.getRuntime()
-                .addShutdownHook(new Thread(
-                        () -> {
-                            if (currentMutableFile != null) {
-                                try {
-                                    currentMutableFile.sync();
-                                    currentMutableFile.close();
-                                    logger.info("Shutdown hook: synced and closed current PCES file");
-                                } catch (final IOException e) {
-                                    logger.error(
-                                            EXCEPTION.getMarker(), "Shutdown hook: failed to sync/close PCES file", e);
-                                }
-                            }
-                        },
-                        "pces-shutdown-sync"));
-    }
-
-    /**
-     * Prior to this method being called, all events added to the preconsensus event stream are assumed to be events
-     * read from the preconsensus event stream on disk. The events from the stream on disk are not re-written to the
-     * disk, and are considered to be durable immediately upon ingest.
-     */
-    public void beginStreamingNewEvents() {
-        if (streamingNewEvents) {
-            logger.error(EXCEPTION.getMarker(), "beginStreamingNewEvents() called while already streaming new events");
-        }
-        streamingNewEvents = true;
-    }
-
-    /**
-     * Inform the preconsensus event writer that a discontinuity has occurred in the preconsensus event stream.
-     *
-     * @param newOriginRound the round of the state that the new stream will be starting from
-     * @return {@code true} if this method call resulted in the current file being closed
-     */
-    public boolean registerDiscontinuity(@NonNull final Long newOriginRound) {
-        if (!streamingNewEvents) {
-            logger.error(EXCEPTION.getMarker(), "registerDiscontinuity() called while replaying events");
-        }
-
-        try {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             if (currentMutableFile != null) {
-                closeFile();
-                return true;
+                try {
+                    currentMutableFile.sync();
+                    currentMutableFile.close();
+                    logger.info("Shutdown hook: synced and closed current PCES file");
+                } catch (final IOException e) {
+                    logger.error(EXCEPTION.getMarker(), "Shutdown hook: failed to sync/close PCES file", e);
+                }
             }
-        } finally {
-            fileManager.registerDiscontinuity(newOriginRound);
-        }
-        return false;
+        }, "pces-shutdown-sync"));
     }
 
-    /**
-     * Let the event writer know the current non-ancient event boundary. Ancient events will be ignored if added to the
-     * event writer.
-     *
-     * @param nonAncientBoundary describes the boundary between ancient and non-ancient events
-     */
+    public void beginStreamingNewEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean registerDiscontinuity(@NonNull final Long newOriginRound) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public void updateNonAncientEventBoundary(@NonNull final EventWindow nonAncientBoundary) {
-        if (nonAncientBoundary.ancientThreshold() < this.nonAncientBoundary) {
-            throw new IllegalArgumentException("Non-ancient boundary cannot be decreased. Current = "
-                    + this.nonAncientBoundary + ", requested = " + nonAncientBoundary);
-        }
-
-        this.nonAncientBoundary = nonAncientBoundary.ancientThreshold();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the minimum birth round needed to be kept on disk.
-     *
-     * @param minimumBirthRoundToStore the minimum birth round required to be stored on disk
-     */
     public void setMinimumBirthRoundToStore(@NonNull final Long minimumBirthRoundToStore) {
-        this.minimumBirthRoundToStore = minimumBirthRoundToStore;
-        pruneOldFiles();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -221,10 +169,8 @@ public class CommonPcesWriter {
                 averageSpanUtilization.add(previousSpan);
             }
             currentMutableFile.close();
-
             fileManager.finishedWritingFile(currentMutableFile);
             currentMutableFile = null;
-
             // Not strictly required here, but not a bad place to ensure we delete
             // files incrementally (as opposed to deleting a bunch of files all at once).
             pruneOldFiles();
@@ -243,7 +189,6 @@ public class CommonPcesWriter {
             // while they are being iterated.
             return;
         }
-
         try {
             fileManager.pruneOldFiles(minimumBirthRoundToStore);
         } catch (final IOException e) {
@@ -251,40 +196,8 @@ public class CommonPcesWriter {
         }
     }
 
-    /**
-     * Prepare the output stream for a particular event. May create a new file/stream if needed.
-     *
-     * @param eventToWrite the event that is about to be written
-     * @return true if this method call resulted in the current file being closed
-     */
     public boolean prepareOutputStream(@NonNull final PlatformEvent eventToWrite) throws IOException {
-        boolean fileClosed = false;
-        if (currentMutableFile != null) {
-            final boolean fileCanContainEvent = currentMutableFile.canContain(eventToWrite.getBirthRound());
-            final boolean fileIsFull =
-                    UNIT_BYTES.convertTo(currentMutableFile.fileSize(), UNIT_MEGABYTES) >= preferredFileSizeMegabytes;
-
-            if (!fileCanContainEvent || fileIsFull) {
-                closeFile();
-                fileClosed = true;
-            }
-
-            if (fileIsFull) {
-                bootstrapMode = false;
-            }
-        }
-
-        // if the block above closed the file, then we need to create a new one
-        if (currentMutableFile == null) {
-            final long upperBound =
-                    nonAncientBoundary + computeNewFileSpan(nonAncientBoundary, eventToWrite.getBirthRound());
-
-            currentMutableFile = fileManager
-                    .getNextFileDescriptor(nonAncientBoundary, upperBound)
-                    .getMutableFile(pcesFileWriterType);
-        }
-
-        return fileClosed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -294,72 +207,30 @@ public class CommonPcesWriter {
      * @param nextAncientIdentifierToWrite the ancient indicator of the next event that will be written
      */
     private long computeNewFileSpan(final long minimumLowerBound, final long nextAncientIdentifierToWrite) {
-
-        final long basisSpan = (bootstrapMode || averageSpanUtilization.isEmpty())
-                ? previousSpan
-                : averageSpanUtilization.getAverage();
-
+        final long basisSpan = (bootstrapMode || averageSpanUtilization.isEmpty()) ? previousSpan : averageSpanUtilization.getAverage();
         final double overlapFactor = bootstrapMode ? bootstrapSpanOverlapFactor : spanOverlapFactor;
-
         final long desiredSpan = (long) (basisSpan * overlapFactor);
-
         final long minimumSpan = (nextAncientIdentifierToWrite + this.minimumSpan) - minimumLowerBound;
-
         return Math.max(desiredSpan, minimumSpan);
     }
 
-    /**
-     * Indicates if the writer is currently streaming new events.
-     *
-     * @return {@code true} if the writer is currently streaming new events, {@code false} otherwise
-     */
     public boolean isStreamingNewEvents() {
-        return streamingNewEvents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the non-ancient boundary.
-     *
-     * @return the non-ancient boundary
-     */
     public long getNonAncientBoundary() {
-        return nonAncientBoundary;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current mutable file.
-     *
-     * @return the current mutable file
-     */
     public PcesMutableFile getCurrentMutableFile() {
-        return currentMutableFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the current mutable file.
-     */
     public void closeCurrentMutableFile() {
-        if (currentMutableFile != null) {
-            try {
-                currentMutableFile.close();
-            } catch (final IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Syncs the current mutable file to disk, ensuring all written data is durable.
-     * This should be called after the wiring pipeline has been flushed, so that no
-     * more writes are in-flight.
-     */
     public void syncCurrentFile() {
-        if (currentMutableFile != null) {
-            try {
-                currentMutableFile.sync();
-            } catch (final IOException e) {
-                throw new UncheckedIOException("Failed to sync current PCES file", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

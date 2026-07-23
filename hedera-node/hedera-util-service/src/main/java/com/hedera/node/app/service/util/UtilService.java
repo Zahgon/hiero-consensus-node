@@ -21,27 +21,22 @@ public interface UtilService extends RpcService {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(UtilServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static UtilService getInstance() {
-        return ServiceFactory.loadService(UtilService.class, ServiceLoader.load(UtilService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default void registerSchemas(@NonNull SchemaRegistry registry) {
-        // no schemas to register
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

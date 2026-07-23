@@ -8,13 +8,18 @@ import java.time.Instant;
  */
 public class ApplicationDualStatePayload extends AbstractLogPayload {
 
-    /** the time when the freeze starts */
+    /**
+     * the time when the freeze starts
+     */
     private Instant freezeTime;
 
-    /** the last freezeTime based on which the nodes were frozen */
+    /**
+     * the last freezeTime based on which the nodes were frozen
+     */
     private Instant lastFrozenTime;
 
-    public ApplicationDualStatePayload() {}
+    public ApplicationDualStatePayload() {
+    }
 
     public ApplicationDualStatePayload(final Instant freezeTime, final Instant lastFrozenTime) {
         super("App init with a dual state");
@@ -23,18 +28,18 @@ public class ApplicationDualStatePayload extends AbstractLogPayload {
     }
 
     public Instant getFreezeTime() {
-        return freezeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFreezeTime(Instant freezeTime) {
-        this.freezeTime = freezeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Instant getLastFrozenTime() {
-        return lastFrozenTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setLastFrozenTime(Instant lastFrozenTime) {
-        this.lastFrozenTime = lastFrozenTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

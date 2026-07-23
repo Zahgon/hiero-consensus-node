@@ -9,7 +9,6 @@ import static com.hedera.node.app.workflows.handle.dispatch.DispatchValidator.Se
 import static com.hedera.node.app.workflows.handle.dispatch.DispatchValidator.ServiceFeeStatus.CAN_PAY_SERVICE_FEE;
 import static com.hedera.node.app.workflows.handle.dispatch.DispatchValidator.ServiceFeeStatus.UNABLE_TO_PAY_SERVICE_FEE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Account;
@@ -28,183 +27,82 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * @param serviceFeeStatus whether the payer was unable to pay the service fee
  * @param duplicateStatus whether the transaction is a duplicate
  */
-public record ValidationResult(
-        @NonNull AccountID creatorId,
-        @Nullable ResponseCodeEnum creatorError,
-        @Nullable Account payer,
-        @Nullable ResponseCodeEnum payerError,
-        @NonNull ServiceFeeStatus serviceFeeStatus,
-        @NonNull DuplicateStatus duplicateStatus)
-        implements Validation {
+public record ValidationResult(@NonNull AccountID creatorId, @Nullable ResponseCodeEnum creatorError, @Nullable Account payer, @Nullable ResponseCodeEnum payerError, @NonNull ServiceFeeStatus serviceFeeStatus, @NonNull DuplicateStatus duplicateStatus) implements Validation {
 
     @Override
     public boolean creatorDidDueDiligence() {
-        return creatorError == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable ResponseCodeEnum maybeErrorStatus() {
-        return creatorError != null ? creatorError : payerError;
+    @Nullable
+    public ResponseCodeEnum maybeErrorStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with a creator error.
-     * @param creatorId the creator account ID
-     * @param creatorError the creator error
-     * @return the error report
-     */
     @NonNull
-    public static ValidationResult newCreatorError(
-            @NonNull AccountID creatorId, @NonNull ResponseCodeEnum creatorError) {
-        return new ValidationResult(creatorId, creatorError, null, null, CAN_PAY_SERVICE_FEE, NO_DUPLICATE);
+    public static ValidationResult newCreatorError(@NonNull AccountID creatorId, @NonNull ResponseCodeEnum creatorError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with a payer error due to a duplicate transaction.
-     *
-     * @param creatorId the creator account ID
-     * @param payer the payer account
-     * @return the error report
-     */
     @NonNull
-    public static ValidationResult newPayerDuplicateError(
-            @NonNull final AccountID creatorId, @NonNull final Account payer) {
-        requireNonNull(payer);
-        requireNonNull(creatorId);
-        return new ValidationResult(creatorId, null, payer, DUPLICATE_TRANSACTION, CAN_PAY_SERVICE_FEE, DUPLICATE);
+    public static ValidationResult newPayerDuplicateError(@NonNull final AccountID creatorId, @NonNull final Account payer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with a payer error due to a reason other than a duplicate transaction
-     * or a solvency failure.
-     *
-     * @param creatorId the creator account ID
-     * @param payer the payer account
-     * @return the error report
-     */
     @NonNull
-    public static ValidationResult newPayerUniqueError(
-            @NonNull final AccountID creatorId,
-            @NonNull final Account payer,
-            @NonNull final ResponseCodeEnum payerError) {
-        requireNonNull(payer);
-        requireNonNull(creatorId);
-        requireNonNull(payerError);
-        return new ValidationResult(creatorId, null, payer, payerError, CAN_PAY_SERVICE_FEE, NO_DUPLICATE);
+    public static ValidationResult newPayerUniqueError(@NonNull final AccountID creatorId, @NonNull final Account payer, @NonNull final ResponseCodeEnum payerError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static ValidationResult newPayerError(
-            @NonNull final AccountID creatorId,
-            @NonNull final Account payer,
-            @NonNull final ResponseCodeEnum payerError,
-            @NonNull final ServiceFeeStatus serviceFeeStatus,
-            final boolean isDuplicate) {
-        return new ValidationResult(
-                creatorId, null, payer, payerError, serviceFeeStatus, isDuplicate ? DUPLICATE : NO_DUPLICATE);
+    public static ValidationResult newPayerError(@NonNull final AccountID creatorId, @NonNull final Account payer, @NonNull final ResponseCodeEnum payerError, @NonNull final ServiceFeeStatus serviceFeeStatus, final boolean isDuplicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with a payer error.
-     * @param creatorId the creator account ID
-     * @param payer the payer account
-     * @param payerError the payer error
-     * @param serviceFeeStatus whether the payer was unable to pay the service fee
-     * @param duplicateStatus whether the transaction is a duplicate
-     * @return the error report
-     */
     @NonNull
-    public static ValidationResult newPayerError(
-            @NonNull final AccountID creatorId,
-            @NonNull final Account payer,
-            @NonNull final ResponseCodeEnum payerError,
-            @NonNull final ServiceFeeStatus serviceFeeStatus,
-            @NonNull final DuplicateStatus duplicateStatus) {
-        return new ValidationResult(creatorId, null, payer, payerError, serviceFeeStatus, duplicateStatus);
+    public static ValidationResult newPayerError(@NonNull final AccountID creatorId, @NonNull final Account payer, @NonNull final ResponseCodeEnum payerError, @NonNull final ServiceFeeStatus serviceFeeStatus, @NonNull final DuplicateStatus duplicateStatus) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with no error.
-     * @param creatorId the creator account ID
-     * @param payer the payer account
-     * @return the error report
-     */
     @NonNull
     public static ValidationResult newSuccess(@NonNull final AccountID creatorId, @NonNull final Account payer) {
-        requireNonNull(creatorId);
-        requireNonNull(payer);
-        return new ValidationResult(creatorId, null, payer, null, CAN_PAY_SERVICE_FEE, NO_DUPLICATE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with no error.
-     * @param creatorId the creator account ID
-     * @return the error report
-     */
     @NonNull
     public static ValidationResult newSuccess(@NonNull final AccountID creatorId) {
-        requireNonNull(creatorId);
-        return new ValidationResult(creatorId, null, null, null, CAN_PAY_SERVICE_FEE, NO_DUPLICATE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates an error report with no error.
-     * @param creatorId the creator account ID
-     * @return the error report
-     */
     @NonNull
     public static ValidationResult newGenesisWaiver(@NonNull final AccountID creatorId) {
-        requireNonNull(creatorId);
-        return new ValidationResult(creatorId, null, null, null, CAN_PAY_SERVICE_FEE, NO_DUPLICATE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if no errors were found.
-     */
     public boolean isSuccess() {
-        return creatorError == null && payerError == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if there is a creator error.
-     * @return true if there is a creator error. Otherwise, false.
-     */
     public boolean isCreatorError() {
-        return creatorError != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if there is a payer error.
-     * @return true if there is a payer error. Otherwise, false.
-     */
     public boolean isPayerError() {
-        return payerError != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if there is payer error. If not, throws an exception.
-     * @return the payer error
-     */
     @NonNull
     public ResponseCodeEnum payerErrorOrThrow() {
-        return requireNonNull(payerError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if there is a creator error. If not, throws an exception.
-     * @return the creator error
-     */
     @NonNull
     public ResponseCodeEnum creatorErrorOrThrow() {
-        return requireNonNull(creatorError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the error report with all fees except service fee.
-     * @return the error report
-     */
     @NonNull
     public ValidationResult withoutServiceFee() {
-        return new ValidationResult(
-                creatorId, creatorError, payer, payerError, UNABLE_TO_PAY_SERVICE_FEE, duplicateStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -12,23 +12,11 @@ public record BlockNodeStatus(boolean wasReachable, long latencyMillis, long lat
 
     private static final BlockNodeStatus NOT_REACHABLE = new BlockNodeStatus(false, -1L, -1L);
 
-    /**
-     * Convenience method for creating a status of unreachable.
-     *
-     * @return a status marked as unreachable
-     */
     public static BlockNodeStatus notReachable() {
-        return NOT_REACHABLE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method for creating a status of reachable.
-     *
-     * @param latencyMillis the latency (in milliseconds) the status check took
-     * @param latestBlockAvailable the latest block available
-     * @return a status marked as reachable
-     */
     public static BlockNodeStatus reachable(final long latencyMillis, final long latestBlockAvailable) {
-        return new BlockNodeStatus(true, latencyMillis, latestBlockAvailable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

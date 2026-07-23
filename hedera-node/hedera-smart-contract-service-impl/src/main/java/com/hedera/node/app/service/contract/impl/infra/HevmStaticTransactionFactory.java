@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ValidationUtils.ge
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
 import static org.apache.tuweni.bytes.Bytes.EMPTY;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.contract.ContractCallLocalQuery;
 import com.hedera.hapi.node.transaction.Query;
@@ -30,10 +29,15 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
  */
 @QueryScope
 public class HevmStaticTransactionFactory {
+
     private static final long INTRINSIC_GAS_LOWER_BOUND = 21_000L;
+
     private final ContractsConfig contractsConfig;
+
     private final GasCalculator gasCalculator;
+
     private final QueryContext context;
+
     private final AccountID payerId;
 
     /**
@@ -41,78 +45,26 @@ public class HevmStaticTransactionFactory {
      * @param gasCalculator the gas calculator for this query
      */
     @Inject
-    public HevmStaticTransactionFactory(
-            @NonNull final QueryContext context, @NonNull final GasCalculator gasCalculator) {
+    public HevmStaticTransactionFactory(@NonNull final QueryContext context, @NonNull final GasCalculator gasCalculator) {
         this.context = requireNonNull(context);
         this.contractsConfig = context.configuration().getConfigData(ContractsConfig.class);
         this.gasCalculator = requireNonNull(gasCalculator);
         this.payerId = requireNonNull(context.payer());
     }
 
-    /**
-     * Given a {@link Query}, creates the implied {@link HederaEvmTransaction}.
-     *
-     * @param query the {@link ContractCallLocalQuery} to convert
-     * @return the implied {@link HederaEvmTransaction}
-     */
     @NonNull
     public HederaEvmTransaction fromHapiQuery(@NonNull final Query query) {
-        final var op = query.contractCallLocalOrThrow();
-        assertValidCall(op);
-        final var senderId = op.hasSenderId() ? op.senderIdOrThrow() : payerId;
-        // For mono-service fidelity, allow calls using 0.0.X id even to contracts with a priority EVM address
-        final var targetId = asPriorityId(op.contractIDOrThrow(), context.createStore(ReadableAccountStore.class));
-        return new HederaEvmTransaction(
-                senderId,
-                null,
-                targetId,
-                NOT_APPLICABLE,
-                op.functionParameters(),
-                null,
-                0L,
-                op.gas(),
-                1L,
-                0L,
-                null,
-                null,
-                null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given a {@link Query} and an {@link Exception},
-     * create and return a {@link HederaEvmTransaction} containing the exception and gas limit
-     *
-     * @param query the {@link ContractCallLocalQuery} to convert
-     * @param exception the {@link Exception} to wrap
-     * @return the implied {@link HederaEvmTransaction}
-     */
     @NonNull
-    public HederaEvmTransaction fromHapiQueryException(
-            @NonNull final Query query, @NonNull final HandleException exception) {
-        final var op = query.contractCallLocalOrThrow();
-        final var senderId = op.hasSenderId() ? op.senderIdOrThrow() : payerId;
-        // For mono-service fidelity, allow calls using 0.0.X id even to contracts with a priority EVM address
-        final var targetId = asPriorityId(op.contractIDOrThrow(), context.createStore(ReadableAccountStore.class));
-        return new HederaEvmTransaction(
-                senderId,
-                null,
-                targetId,
-                NOT_APPLICABLE,
-                op.functionParameters(),
-                null,
-                0L,
-                op.gas(),
-                1L,
-                0L,
-                null,
-                exception,
-                null);
+    public HederaEvmTransaction fromHapiQueryException(@NonNull final Query query, @NonNull final HandleException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void assertValidCall(@NonNull final ContractCallLocalQuery body) {
         // TODO: Revisit baselineGas with Pectra support epic
-        final var minGasLimit =
-                Math.max(INTRINSIC_GAS_LOWER_BOUND, gasCalculator.transactionIntrinsicGasCost(EMPTY, false, 0L));
+        final var minGasLimit = Math.max(INTRINSIC_GAS_LOWER_BOUND, gasCalculator.transactionIntrinsicGasCost(EMPTY, false, 0L));
         validateTrue(body.gas() >= minGasLimit, INSUFFICIENT_GAS);
         validateTrue(body.gas() <= getMaxGasLimit(contractsConfig), MAX_GAS_LIMIT_EXCEEDED);
     }

@@ -6,7 +6,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
 import static com.swirlds.logging.legacy.LogMarker.STATE_TO_DISK;
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.merkledb.MerkleDbDataSourceBuilder;
@@ -93,18 +92,13 @@ public class VirtualMapStateLifecycleManager implements StateLifecycleManager<Vi
      * @param time the time object
      * @param configuration the configuration
      */
-    public VirtualMapStateLifecycleManager(
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final Configuration configuration,
-            @NonNull final FileSystemManager fileSystemManager) {
+    public VirtualMapStateLifecycleManager(@NonNull final Metrics metrics, @NonNull final Time time, @NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager) {
         this.configuration = requireNonNull(configuration);
         this.fileSystemManager = requireNonNull(fileSystemManager);
         this.metrics = requireNonNull(metrics);
         this.time = requireNonNull(time);
         this.stateMetrics = new StateMetrics(metrics);
         this.snapshotMetrics = new MerkleRootSnapshotMetrics(metrics);
-
         // Eagerly create a genesis state so getMutableState() is always valid after construction.
         // If the node is restarting from a snapshot, loadSnapshot() will replace this genesis state.
         final VirtualMapStateImpl genesisState = new VirtualMapStateImpl(configuration, fileSystemManager, metrics);
@@ -112,33 +106,22 @@ public class VirtualMapStateLifecycleManager implements StateLifecycleManager<Vi
         stateRef.set(genesisState);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public VirtualMapState getMutableState() {
-        return stateRef.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public VirtualMapState getLatestImmutableState() {
-        return latestImmutableStateRef.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public VirtualMapState copyMutableState() {
-        final VirtualMapState state = stateRef.get();
-        copyAndUpdateStateRefs(state);
-        return stateRef.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,7 +129,7 @@ public class VirtualMapStateLifecycleManager implements StateLifecycleManager<Vi
      *
      * @param stateToCopy the state to copy and update references for
      */
-    private void copyAndUpdateStateRefs(final @NonNull VirtualMapState stateToCopy) {
+    private void copyAndUpdateStateRefs(@NonNull final VirtualMapState stateToCopy) {
         final long copyStart = System.nanoTime();
         final VirtualMapState newMutableState = ((VirtualMapStateImpl) stateToCopy).copy();
         // Increment the reference count because this reference becomes the new value
@@ -179,119 +162,29 @@ public class VirtualMapStateLifecycleManager implements StateLifecycleManager<Vi
         stateRef.set(newMutableState);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void createSnapshot(final @NonNull VirtualMapState state, final @NonNull Path targetPath) {
-        state.throwIfMutable();
-        state.throwIfDestroyed();
-        final long startTime = time.currentTimeMillis();
-        try {
-            log.info(STATE_TO_DISK.getMarker(), "Creating a snapshot on demand in {} for {}", targetPath, state);
-            VirtualMap virtualMap = state.getRoot();
-            virtualMap.createSnapshot(targetPath);
-            log.info(
-                    STATE_TO_DISK.getMarker(),
-                    "Successfully created a snapshot on demand in {}  for {}",
-                    targetPath,
-                    state);
-        } catch (final Throwable e) {
-            log.error(
-                    EXCEPTION.getMarker(), "Unable to write a snapshot on demand for {} to {}.", state, targetPath, e);
-        }
-
-        snapshotMetrics.updateWriteStateToDiskTimeMetric(time.currentTimeMillis() - startTime);
+    public void createSnapshot(@NonNull final VirtualMapState state, @NonNull final Path targetPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Future<Void> createSnapshotAsync(final @NonNull VirtualMapState state, final @NonNull Path targetPath) {
-        state.throwIfMutable();
-        state.throwIfDestroyed();
-
-        // includes pipeline queue wait, not just snapshot I/O
-        final long startTime = time.currentTimeMillis();
-        log.info(STATE_TO_DISK.getMarker(), "Creating a snapshot on demand (async) in {} for {}", targetPath, state);
-
-        final VirtualMap virtualMap = state.getRoot();
-        return virtualMap.createSnapshotAsync(targetPath).whenComplete((result, error) -> {
-            if (error != null) {
-                log.error(
-                        EXCEPTION.getMarker(),
-                        "Unable to write a snapshot on demand (async) for {} to {}.",
-                        state,
-                        targetPath,
-                        error);
-            } else {
-                log.info(
-                        STATE_TO_DISK.getMarker(),
-                        "Successfully created a snapshot on demand (async) in {} for {}",
-                        targetPath,
-                        state);
-            }
-            snapshotMetrics.updateWriteStateToDiskTimeMetric(time.currentTimeMillis() - startTime);
-        });
+    public Future<Void> createSnapshotAsync(@NonNull final VirtualMapState state, @NonNull final Path targetPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Loads a {@link VirtualMap} from the given directory, wraps it in a {@link VirtualMapStateImpl},
-     * and replaces the current mutable state (including the eagerly-created genesis state) with the loaded state.
-     * The loaded state is immediately available via {@link #getMutableState()} after this call returns.
-     *
-     * @return the hash of the original immutable snapshot as it was stored on disk (captured before the mutable copy
-     *         is made)
-     */
     @NonNull
     @Override
     public Hash loadSnapshot(@NonNull final Path targetPath) throws IOException {
-        log.info(STARTUP.getMarker(), "Loading snapshot from disk {}", targetPath);
-        final VirtualMap virtualMap = VirtualMap.loadFromDirectory(
-                targetPath, configuration, () -> new MerkleDbDataSourceBuilder(configuration, fileSystemManager));
-
-        // Capture the hash of the original immutable snapshot before releasing it
-        final Hash originalHash = virtualMap.getHash();
-
-        final VirtualMap mutableCopy = virtualMap.copy();
-        virtualMap.release();
-
-        // VirtualMapStateImpl constructor calls registerMetrics internally
-        final VirtualMapStateImpl loadedState = new VirtualMapStateImpl(mutableCopy, metrics);
-        if (latestImmutableStateRef.get() != null
-                && latestImmutableStateRef.get().isDestroyed()) {
-            latestImmutableStateRef.set(null);
-        }
-
-        if (stateRef.get() != null && stateRef.get().isDestroyed()) {
-            stateRef.set(null);
-        }
-
-        copyAndUpdateStateRefs(loadedState);
-
-        return originalHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Wraps the provided {@link VirtualMap} (received from a reconnect peer) in a {@link VirtualMapStateImpl}
-     * and re-initializes the manager with it, replacing the current mutable state.
-     */
     @Override
     public void initWithState(@NonNull final VirtualMapState state) {
-        requireNonNull(state);
-        copyAndUpdateStateRefs(state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     *  {@inheritDoc}
-     */
     @Override
     public VirtualMapState createStateFrom(@NonNull VirtualMap rootNode) {
-        return new VirtualMapStateImpl(rootNode, metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

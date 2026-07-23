@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.contract.Bytecode;
@@ -22,15 +21,17 @@ import java.util.Set;
 public class V0490ContractSchema extends Schema<SemanticVersion> {
 
     private static final int MAX_BYTECODES = 50_000;
+
     private static final int MAX_STORAGE_ENTRIES = 1_000_000;
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
 
     public static final String STORAGE_KEY = "STORAGE";
+
     public static final int STORAGE_STATE_ID = StateKey.KeyOneOfType.CONTRACTSERVICE_I_STORAGE.protoOrdinal();
 
     public static final String BYTECODE_KEY = "BYTECODE";
+
     public static final int BYTECODE_STATE_ID = StateKey.KeyOneOfType.CONTRACTSERVICE_I_BYTECODE.protoOrdinal();
 
     public V0490ContractSchema() {
@@ -39,15 +40,18 @@ public class V0490ContractSchema extends Schema<SemanticVersion> {
 
     @Override
     @SuppressWarnings("rawtypes")
-    public @NonNull Set<StateDefinition> statesToCreate() {
-        return Set.of(storageDef(), bytecodeDef());
+    @NonNull
+    public Set<StateDefinition> statesToCreate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull StateDefinition<SlotKey, SlotValue> storageDef() {
+    @NonNull
+    private StateDefinition<SlotKey, SlotValue> storageDef() {
         return StateDefinition.keyValue(STORAGE_STATE_ID, STORAGE_KEY, SlotKey.PROTOBUF, SlotValue.PROTOBUF);
     }
 
-    private @NonNull StateDefinition<ContractID, Bytecode> bytecodeDef() {
+    @NonNull
+    private StateDefinition<ContractID, Bytecode> bytecodeDef() {
         return StateDefinition.keyValue(BYTECODE_STATE_ID, BYTECODE_KEY, ContractID.PROTOBUF, Bytecode.PROTOBUF);
     }
 }

@@ -8,25 +8,25 @@ import java.util.function.Supplier;
  */
 @Deprecated(forRemoval = true)
 public class ClassConstructorPair {
+
     private final Class<? extends RuntimeConstructable> aClass;
+
     private final Supplier<? extends RuntimeConstructable> constructor;
 
-    public ClassConstructorPair(
-            final Class<? extends RuntimeConstructable> aClass,
-            final Supplier<? extends RuntimeConstructable> constructor) {
+    public ClassConstructorPair(final Class<? extends RuntimeConstructable> aClass, final Supplier<? extends RuntimeConstructable> constructor) {
         this.aClass = aClass;
         this.constructor = constructor;
     }
 
     public Class<? extends RuntimeConstructable> getConstructableClass() {
-        return aClass;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Supplier<? extends RuntimeConstructable> getConstructor() {
-        return constructor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean classEquals(ClassConstructorPair pair) {
-        return this.aClass.equals(pair.getConstructableClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

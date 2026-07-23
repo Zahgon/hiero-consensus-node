@@ -9,7 +9,10 @@ import java.util.Objects;
  * for a primitive int with increment decrement functions included.
  */
 public class IntReference {
-    /** the int value */
+
+    /**
+     * the int value
+     */
     private int value;
 
     /**
@@ -19,57 +22,38 @@ public class IntReference {
         this.value = value;
     }
 
-    /**
-     * @return the int value
-     */
     public int get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the value of the int
-     *
-     * @param value the value to set to
-     */
     public void set(final int value) {
-        this.value = value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Increment the value by 1 */
     public void increment() {
-        this.value++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Decrement the value by 1 */
     public void decrement() {
-        this.value--;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the supplied value is equal to the stored one.
-     *
-     * @param value the value to check
-     * @return true if the values are equal
-     */
     public boolean equalsInt(final int value) {
-        return this.value == value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        final IntReference that = (IntReference) o;
-        return equalsInt(that.value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append("value", value).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

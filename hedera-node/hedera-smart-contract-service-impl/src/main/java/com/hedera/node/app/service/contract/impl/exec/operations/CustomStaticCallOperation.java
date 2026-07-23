@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.operations;
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.HtsSystemContract.HTS_HOOKS_CONTRACT_ADDRESS;
-
 import com.hedera.node.app.service.contract.impl.exec.AddressChecks;
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
 import com.hedera.node.app.service.contract.impl.exec.processors.CustomMessageCallProcessor;
@@ -21,7 +20,9 @@ import org.hyperledger.besu.evm.operation.StaticCallOperation;
  * is determined by the {@link CustomMessageCallProcessor}.
  */
 public class CustomStaticCallOperation extends StaticCallOperation implements BasicCustomCallOperation {
+
     private final AddressChecks addressChecks;
+
     private final FeatureFlags featureFlags;
 
     /**
@@ -31,10 +32,7 @@ public class CustomStaticCallOperation extends StaticCallOperation implements Ba
      * @param addressChecks checks against addresses reserved for Hedera
      * @param featureFlags current evm module feature flags
      */
-    public CustomStaticCallOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final AddressChecks addressChecks,
-            @NonNull final FeatureFlags featureFlags) {
+    public CustomStaticCallOperation(@NonNull final GasCalculator gasCalculator, @NonNull final AddressChecks addressChecks, @NonNull final FeatureFlags featureFlags) {
         super(Objects.requireNonNull(gasCalculator));
         this.addressChecks = Objects.requireNonNull(addressChecks);
         this.featureFlags = featureFlags;
@@ -42,35 +40,31 @@ public class CustomStaticCallOperation extends StaticCallOperation implements Ba
 
     @Override
     public AddressChecks addressChecks() {
-        return addressChecks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FeatureFlags featureFlags() {
-        return featureFlags;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address to(@NonNull MessageFrame frame) {
-        return super.to(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult executeUnchecked(@NonNull MessageFrame frame, @NonNull EVM evm) {
-        return super.execute(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult execute(@NonNull final MessageFrame frame, @NonNull final EVM evm) {
-        return BasicCustomCallOperation.super.executeChecked(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address sender(final MessageFrame frame) {
-        if (frame.getRecipientAddress().equals(HTS_HOOKS_CONTRACT_ADDRESS)) {
-            // For HTS hooks, the sender is the owner of the hook, not the HTS hooks contract itself
-            return FrameUtils.hookOwnerAddress(frame);
-        }
-        return super.sender(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

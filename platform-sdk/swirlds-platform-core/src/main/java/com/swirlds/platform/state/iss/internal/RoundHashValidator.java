@@ -3,7 +3,6 @@ package com.swirlds.platform.state.iss.internal;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static org.hiero.base.utility.Threshold.SUPER_MAJORITY;
-
 import com.swirlds.platform.metrics.IssMetrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
@@ -65,79 +64,28 @@ public class RoundHashValidator {
         hashFinder = new ConsensusHashFinder(round, roundWeight, Objects.requireNonNull(issMetrics));
     }
 
-    /**
-     * Get the round that is being validated.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the hash that this node computed for the round if it is known, or null if it is not known.
-     */
     public Hash getSelfStateHash() {
-        return selfStateHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus hash if it is known, or null if it is unknown.
-     */
     public Hash getConsensusHash() {
-        if (hashFinder.getStatus() == ConsensusHashStatus.DECIDED) {
-            return hashFinder.getConsensusHash();
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus hash finder.
-     * For read only uses after the hash status is no longer {@link HashValidityStatus#UNDECIDED}. Writing to
-     * this object or reading it prior to the status becoming decided is not thread safe.
-     */
     public ConsensusHashFinder getHashFinder() {
-        return hashFinder;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the hash computed for this round by this node. This method can be called as soon as the self hash
-     * is known and does not need to wait for consensus.
-     *
-     * @param selfStateHash
-     * 		the hash computed by this node
-     * @return if the execution of this method caused us to reach a conclusion on the validity of the hash. After this
-     * 		method returns true, then {@link #getStatus()} will return a value that is not
-     *        {@link HashValidityStatus#UNDECIDED}.
-     */
     public boolean reportSelfHash(@NonNull final Hash selfStateHash) {
-        if (this.selfStateHash != null) {
-            throw new IllegalStateException("self hash reported more than once");
-        }
-        this.selfStateHash = Objects.requireNonNull(selfStateHash, "selfStateHash must not be null");
-
-        return decide();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the hash computed by a node in the network. This method should be called only after the signature
-     * transaction containing the hash reaches consensus and is handled on the handle-transaction thread. Signature
-     * transactions created by this node should also be passed to this method the same way.
-     *
-     * @param nodeId
-     * 		the node ID that is reporting the hash
-     * @param nodeWeight
-     * 		the weight of the node
-     * @param stateHash
-     * 		the hash of this round's state as computed by the node in question
-     * @return if the execution of this method caused us to reach a conclusion on the validity of the hash. After this
-     * 		method returns true, then {@link #getStatus()} will return a value that is not
-     *        {@link HashValidityStatus#UNDECIDED}.
-     */
-    public boolean reportHashFromNetwork(
-            @NonNull final NodeId nodeId, final long nodeWeight, @NonNull final Hash stateHash) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        Objects.requireNonNull(stateHash, "stateHash must not be null");
-        hashFinder.addHash(nodeId, nodeWeight, stateHash);
-        return decide();
+    public boolean reportHashFromNetwork(@NonNull final NodeId nodeId, final long nodeWeight, @NonNull final Hash stateHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -150,13 +98,11 @@ public class RoundHashValidator {
             // Already decided, once decided we don't decide again
             return false;
         }
-
         if (hashFinder.getStatus() == ConsensusHashStatus.CATASTROPHIC_ISS) {
             // We don't need to wait for this node's hash if we detect a catastrophic ISS.
             status = HashValidityStatus.CATASTROPHIC_ISS;
             return true;
         }
-
         if (hashFinder.getStatus() == ConsensusHashStatus.DECIDED && selfStateHash != null) {
             if (hashFinder.getConsensusHash().equals(selfStateHash)) {
                 status = HashValidityStatus.VALID;
@@ -165,65 +111,19 @@ public class RoundHashValidator {
             }
             return true;
         }
-
         // wait for more information
         return false;
     }
 
-    /**
-     * Called when we run out of time to collect additional data.
-     *
-     * @return if the execution of this method caused us to reach a conclusion on the validity of the hash. After this
-     * 		method returns true, then {@link #getStatus()} will return a value that is not
-     *        {@link HashValidityStatus#UNDECIDED}.
-     */
     public boolean outOfTime() {
-        if (status != HashValidityStatus.UNDECIDED) {
-            // Already decided, once decided we don't decide again
-            return false;
-        }
-
-        if (hashFinder.getStatus() == ConsensusHashStatus.DECIDED) {
-            if (selfStateHash == null) {
-                logger.warn(EXCEPTION.getMarker(), "self state hash for round {} was never reported", round);
-                status = HashValidityStatus.LACK_OF_DATA;
-            } else {
-                // This should not be possible
-                throw new IllegalStateException("The hash finder is decided and the self hash is known, "
-                        + "a conclusion about this node's hash validity should have already been reached");
-            }
-        } else if (hashFinder.getStatus() == ConsensusHashStatus.UNDECIDED) {
-            if (SUPER_MAJORITY.isSatisfiedBy(hashFinder.getHashReportedWeight(), hashFinder.getTotalWeight())) {
-                // We have collected many signatures, but were still unable to find a consensus hash.
-                status = HashValidityStatus.CATASTROPHIC_LACK_OF_DATA;
-            } else {
-                // Our lack of a consensus hash may have been the result of a failure to properly gather
-                // signatures. We can't be sure if there is an ISS or not.
-                status = HashValidityStatus.LACK_OF_DATA;
-            }
-        } else {
-            // This should not be possible
-            throw new IllegalStateException(
-                    "The hash finder should have been reported as decided already, status = " + hashFinder.getStatus());
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the status of the validity of this node's hash for this round.
-     *
-     * @return a validity status, will be {@link HashValidityStatus#UNDECIDED} until
-     * 		enough data has been gathered.
-     */
     public HashValidityStatus getStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return true if there is any disagreement between nodes on the hash for this round
-     */
     public boolean hasDisagreement() {
-        return hashFinder.hasDisagreement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

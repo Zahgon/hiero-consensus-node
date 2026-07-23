@@ -45,56 +45,29 @@ class ConfigValidationService implements ConfigLifecycle {
     }
 
     void addValidator(@NonNull final ConfigValidator validator) {
-        throwIfInitialized();
-        Objects.requireNonNull(validator, "validator must not be null");
-        validators.add(validator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init() {
-        throwIfInitialized();
-        // General Validator for constraints
-        validators.add(constraintValidator);
-        validators.add(new ConstraintMethodConstraintsValidation());
-        validators.add(new MaxConstraintsValidation());
-        validators.add(new MinConstraintsValidation());
-        validators.add(new NegativeConstraintsValidation());
-        validators.add(new PositiveConstraintsValidation());
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        validators.clear();
-        constraintValidator.clear();
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void validate(@NonNull final Configuration configuration) {
-        throwIfNotInitialized();
-        Objects.requireNonNull(configuration, "configuration must not be null");
-        final List<ConfigViolation> violations =
-                validators.stream().flatMap(v -> v.validate(configuration)).collect(Collectors.toList());
-        if (!violations.isEmpty()) {
-            final int violationCount = violations.size();
-            throw new ConfigViolationException(
-                    "Configuration failed based on " + violationCount + " violations!", violations);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    <T> void addConstraint(
-            @NonNull final String propertyName,
-            @NonNull final Class<T> valueType,
-            @NonNull final ConfigPropertyConstraint<T> validator) {
-        throwIfInitialized();
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        Objects.requireNonNull(validator, "validator must not be null");
-        constraintValidator.addConstraint(propertyName, valueType, validator);
+    <T> void addConstraint(@NonNull final String propertyName, @NonNull final Class<T> valueType, @NonNull final ConfigPropertyConstraint<T> validator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

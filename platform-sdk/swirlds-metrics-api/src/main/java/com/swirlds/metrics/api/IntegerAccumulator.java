@@ -2,7 +2,6 @@
 package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -21,44 +20,28 @@ import java.util.function.IntSupplier;
  */
 public interface IntegerAccumulator extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.ACCUMULATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default Integer get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,8 +75,11 @@ public interface IntegerAccumulator extends Metric {
      */
     final class Config extends MetricConfig<IntegerAccumulator, IntegerAccumulator.Config> {
 
-        private final @NonNull IntBinaryOperator accumulator;
-        private final @Nullable IntSupplier initializer;
+        @NonNull
+        private final IntBinaryOperator accumulator;
+
+        @Nullable
+        private final IntSupplier initializer;
 
         private final int initialValue;
 
@@ -135,198 +121,73 @@ public interface IntegerAccumulator extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final IntBinaryOperator accumulator,
-                final IntSupplier initializer,
-                final int initialValue) {
-
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final IntBinaryOperator accumulator, final IntSupplier initializer, final int initialValue) {
             super(category, name, description, unit, format);
             this.accumulator = Objects.requireNonNull(accumulator, "accumulator must not be null");
             this.initializer = initializer;
             this.initialValue = initialValue;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerAccumulator.Config withDescription(@NonNull final String description) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerAccumulator.Config withUnit(@NonNull final String unit) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws NullPointerException     if {@code format} is {@code null}
-         * @throws IllegalArgumentException if {@code format} consists only of whitespaces
-         */
         @NonNull
         public IntegerAccumulator.Config withFormat(@NonNull final String format) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code accumulator}
-         *
-         * @return the accumulator
-         */
         @NonNull
         public IntBinaryOperator getAccumulator() {
-            return accumulator;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the accumulator.
-         * <p>
-         * The accumulator should be side-effect-free, since it may be re-applied when attempted updates fail
-         * due to contention among threads.
-         *
-         * @param accumulator
-         * 		The {@link IntBinaryOperator} that is used to accumulate the value.
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public IntegerAccumulator.Config withAccumulator(@NonNull final IntBinaryOperator accumulator) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    accumulator,
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code initializer}
-         *
-         * @return the initializer
-         */
         @Nullable
         public IntSupplier getInitializer() {
-            return initializer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         * <p>
-         * If both {@code initializer} and {@code initialValue} are set, the {@code initialValue} is ignored
-         *
-         * @param initializer
-         * 		the initializer
-         * @return a new configuration-object with updated {@code initializer}
-         */
         public IntegerAccumulator.Config withInitializer(final IntSupplier initializer) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    Objects.requireNonNull(initializer, "initializer"),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the initial value
-         *
-         * @return the initial value
-         */
         public int getInitialValue() {
-            return initialValue;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         *
-         * @param initialValue
-         * 		the initial value
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public IntegerAccumulator.Config withInitialValue(final int initialValue) {
-            return new IntegerAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    initialValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<IntegerAccumulator> getResultClass() {
-            return IntegerAccumulator.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public IntegerAccumulator create(@NonNull final MetricsFactory factory) {
-            return factory.createIntegerAccumulator(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("initialValue", initializer != null ? initializer.getAsInt() : initialValue)
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

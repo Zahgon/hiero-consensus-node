@@ -6,11 +6,20 @@ import java.util.List;
 import org.hiero.base.io.SelfSerializable;
 
 public interface Cryptography {
-    /** The default value for the setHash argument */
+
+    /**
+     * The default value for the setHash argument
+     */
     boolean DEFAULT_SET_HASH = true;
-    /** The default digest type */
+
+    /**
+     * The default digest type
+     */
     DigestType DEFAULT_DIGEST_TYPE = DigestType.SHA_384;
-    /** The hash for a null value */
+
+    /**
+     * The hash for a null value
+     */
     Hash NULL_HASH = new HashBuilder(DEFAULT_DIGEST_TYPE).build();
 
     /**
@@ -23,16 +32,8 @@ public interface Cryptography {
     @NonNull
     Hash digestSync(@NonNull final byte[] message);
 
-    /**
-     * Computes a cryptographic hash for the {@link SelfSerializable} instance by serializing it and hashing the bytes.
-     * The hash is then returned by this method
-     *
-     * @param serializable the object to be hashed
-     * @return the cryptographic hash for the {@link SelfSerializable} object
-     * @throws CryptographyException if an unrecoverable error occurs while computing the digest
-     */
     default Hash digestSync(@NonNull final SelfSerializable serializable) {
-        return new Hash(digestBytesSync(serializable), DEFAULT_DIGEST_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -53,7 +54,7 @@ public interface Cryptography {
     Hash digestSync(@NonNull final SerializableHashable serializableHashable, boolean setHash);
 
     default Hash digestSync(@NonNull final SerializableHashable serializableHashable) {
-        return digestSync(serializableHashable, DEFAULT_SET_HASH);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -94,19 +95,8 @@ public interface Cryptography {
      */
     boolean verifySync(@NonNull final List<TransactionSignature> signatures);
 
-    /**
-     * Verifies the given digital signature for authenticity. Convenience method that defaults to
-     * {@link SignatureType#ED25519} signatures.
-     *
-     * @param data      the original contents that the signature should be verified against
-     * @param signature the signature to be verified
-     * @param publicKey the public key required to validate the signature
-     * @return true if the signature is valid; otherwise false
-     * @throws CryptographyException if an unrecoverable error occurs while computing the digest
-     */
-    default boolean verifySync(
-            @NonNull final byte[] data, @NonNull final byte[] signature, @NonNull final byte[] publicKey) {
-        return verifySync(data, signature, publicKey, SignatureType.ED25519);
+    default boolean verifySync(@NonNull final byte[] data, @NonNull final byte[] signature, @NonNull final byte[] publicKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -119,11 +109,7 @@ public interface Cryptography {
      * @return true if the signature is valid; otherwise false
      * @throws CryptographyException if an unrecoverable error occurs while computing the digest
      */
-    boolean verifySync(
-            @NonNull final byte[] data,
-            @NonNull final byte[] signature,
-            @NonNull final byte[] publicKey,
-            @NonNull final SignatureType signatureType);
+    boolean verifySync(@NonNull final byte[] data, @NonNull final byte[] signature, @NonNull final byte[] publicKey, @NonNull final SignatureType signatureType);
 
     /**
      * Computes a cryptographic hash for the concatenation of current running Hash and the given newHashToAdd. return

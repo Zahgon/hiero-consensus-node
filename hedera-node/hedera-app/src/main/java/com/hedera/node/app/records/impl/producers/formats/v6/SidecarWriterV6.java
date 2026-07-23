@@ -4,7 +4,6 @@ package com.hedera.node.app.records.impl.producers.formats.v6;
 import static com.hedera.hapi.streams.schema.SidecarFileSchema.SIDECAR_RECORDS;
 import static com.hedera.node.app.records.impl.producers.BlockRecordFormat.TAG_TYPE_BITS;
 import static com.hedera.node.app.records.impl.producers.BlockRecordFormat.WIRE_TYPE_DELIMITED;
-
 import com.hedera.hapi.streams.SidecarType;
 import com.hedera.hapi.streams.TransactionSidecarRecord;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -28,20 +27,41 @@ import org.hiero.base.crypto.HashingOutputStream;
  * sidecar file and has a life-span of writing a single file.
  */
 final class SidecarWriterV6 implements AutoCloseable {
-    /** The maximum size of a sidecar file in bytes */
+
+    /**
+     * The maximum size of a sidecar file in bytes
+     */
     private final int maxSideCarSizeInBytes;
-    /** The HashingOutputStream does not propagate close() to its delegate,
-     * so we need to manually call close() on the stream it wraps. */
+
+    /**
+     * The HashingOutputStream does not propagate close() to its delegate,
+     * so we need to manually call close() on the stream it wraps.
+     */
     private final OutputStream hashingDelegateStream;
-    /** HashingOutputStream for hashing the file contents */
+
+    /**
+     * HashingOutputStream for hashing the file contents
+     */
     private final HashingOutputStream hashingOutputStream;
-    /** WritableStreamingData we are data writing to, that goes into the file */
+
+    /**
+     * WritableStreamingData we are data writing to, that goes into the file
+     */
     private final WritableStreamingData outputStream;
-    /** Set of the types of sidecar records that are in this file */
+
+    /**
+     * Set of the types of sidecar records that are in this file
+     */
     private final EnumSet<SidecarType> sidecarTypes = EnumSet.noneOf(SidecarType.class);
-    /** The hash of the file contents, computed in close */
+
+    /**
+     * The hash of the file contents, computed in close
+     */
     private Bytes hash = null;
-    /** The number of uncompressed bytes written to this file */
+
+    /**
+     * The number of uncompressed bytes written to this file
+     */
     private long bytesWritten;
 
     private final int id;
@@ -75,67 +95,23 @@ final class SidecarWriterV6 implements AutoCloseable {
     }
 
     public int id() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write a single TransactionSidecarRecord to sidecar file.
-     *
-     * @param sidecarType the type of sidecar record
-     * @param transactionSidecarRecord the TransactionSidecarRecord to write to file
-     * @return true if the record was written, false if it was not written as it would cause the file to exceed the maximum size
-     */
-    boolean writeTransactionSidecarRecord(
-            @NonNull final TransactionSidecarRecord.SidecarRecordsOneOfType sidecarType,
-            @NonNull final Bytes transactionSidecarRecord) {
-        if ((bytesWritten + transactionSidecarRecord.length()) > maxSideCarSizeInBytes) {
-            // return false as writing the record was not possible as it would cause the file to exceed the maximum size
-            return false;
-        }
-        // add type to set
-        switch (sidecarType) {
-            case ACTIONS -> sidecarTypes.add(SidecarType.CONTRACT_ACTION);
-            case BYTECODE -> sidecarTypes.add(SidecarType.CONTRACT_BYTECODE);
-            case STATE_CHANGES -> sidecarTypes.add(SidecarType.CONTRACT_STATE_CHANGE);
-            default -> throw new IllegalStateException("Unexpected value: " + sidecarType);
-        }
-        // update bytes written counter
-        bytesWritten += transactionSidecarRecord.length();
-        // write protobuf format to file
-        // FUTURE can change once https://github.com/hashgraph/pbj/issues/44 is fixed to:
-        // ProtoWriterTools.writeTag(outputStream, SIDECAR_RECORDS, WIRE_TYPE_DELIMITED);
-        outputStream.writeVarInt((SIDECAR_RECORDS.number() << TAG_TYPE_BITS) | WIRE_TYPE_DELIMITED, false);
-        outputStream.writeVarInt((int) transactionSidecarRecord.length(), false);
-        outputStream.writeBytes(transactionSidecarRecord);
-        // return true as we have written the record
-        return true;
+    boolean writeTransactionSidecarRecord(@NonNull final TransactionSidecarRecord.SidecarRecordsOneOfType sidecarType, @NonNull final Bytes transactionSidecarRecord) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the hash for the written file, will return null before file is finished writing and has been closed.
-     *
-     * @return the hash bytes
-     */
     Bytes fileHash() {
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get list of all sidecar transaction types written to this file.
-     *
-     * @return the list of sidecar transaction types
-     */
     List<SidecarType> types() {
-        return List.copyOf(sidecarTypes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Closes this resource
-     */
     @Override
     public void close() throws IOException {
-        outputStream.close();
-        hashingDelegateStream.close();
-        hash = Bytes.wrap(hashingOutputStream.getDigest());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

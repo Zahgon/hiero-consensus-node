@@ -13,7 +13,6 @@ public class NodeIdConverter implements ConfigConverter<NodeId> {
 
     @Override
     public NodeId convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        Objects.requireNonNull(value, "Parameter 'value' cannot be null");
-        return NodeId.of(Long.parseLong(value.trim()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,7 +24,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.lang.Math.toIntExact;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.HighVolumePricingCalculator.HIGH_VOLUME_MULTIPLIER_SCALE;
-
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -81,168 +80,40 @@ import org.hiero.hapi.support.fees.Extra;
  */
 @Singleton
 public class TokenAirdropHandler extends TransferExecutor implements TransactionHandler {
+
     private static final Logger log = LogManager.getLogger(TokenAirdropHandler.class);
+
     private final TokenAirdropValidator validator;
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public TokenAirdropHandler(
-            @NonNull final TokenAirdropValidator validator,
-            @NonNull final CryptoTransferValidator cryptoTransferValidator,
-            @NonNull final HookCallsFactory hookCallsFactory,
-            @NonNull final EntityIdFactory entityIdFactory) {
+    public TokenAirdropHandler(@NonNull final TokenAirdropValidator validator, @NonNull final CryptoTransferValidator cryptoTransferValidator, @NonNull final HookCallsFactory hookCallsFactory, @NonNull final EntityIdFactory entityIdFactory) {
         super(cryptoTransferValidator, hookCallsFactory, entityIdFactory);
         this.validator = validator;
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().tokenAirdropOrThrow();
-        var convertedOp = CryptoTransferTransactionBody.newBuilder()
-                .tokenTransfers(op.tokenTransfers())
-                .build();
-        // Any receiver that has `receiverSigRequired` will be ignored during airdrops.
-        // The airdrop will result in pending state or crypto transfer transaction depending on association and
-        // signature.
-        preHandleWithOptionalReceiverSignature(context, convertedOp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        requireNonNull(txn);
-        final var op = txn.tokenAirdropOrThrow();
-        validator.pureChecks(op);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.tokenAirdropOrThrow();
-        final var pendingStore = context.storeFactory().writableStore(WritableAirdropStore.class);
-        final var accountStore = context.storeFactory().writableStore(WritableAccountStore.class);
-        final var nftStore = context.storeFactory().readableStore(ReadableNftStore.class);
-        final var tokenStore = context.storeFactory().readableStore(ReadableTokenStore.class);
-        final var tokenRelStore = context.storeFactory().readableStore(ReadableTokenRelationStore.class);
-        var recordBuilder = context.savepointStack().getBaseBuilder(TokenAirdropStreamBuilder.class);
-        var tokensConfig = context.configuration().getConfigData(TokensConfig.class);
-        List<TokenTransferList> tokenTransferList = new ArrayList<>();
-
-        // validate the transaction body token transfers and NFT transfers
-        validator.validateSemantics(context, op, accountStore, tokenStore, tokenRelStore, nftStore);
-
-        // If the transaction is valid, charge custom fees in advance
-        var convertedOp = CryptoTransferTransactionBody.newBuilder()
-                .tokenTransfers(op.tokenTransfers())
-                .build();
-
-        // after charging custom fees, the original transfer may be reduced (in case of fractional fee with
-        // netOfTransfers = false)
-        // so we should use the new transfer value instead of the original one
-        var opBodyAfterCustomFeesAssessment = assessAndChargeCustomFee(context, convertedOp);
-        for (final var xfers : opBodyAfterCustomFeesAssessment.tokenTransfers()) {
-            throwIfReceiverCannotClaimAirdrop(xfers, accountStore);
-
-            final var tokenId = xfers.tokenOrThrow();
-            boolean shouldExecuteCryptoTransfer = false;
-            final var transferListBuilder = TokenTransferList.newBuilder()
-                    .expectedDecimals(xfers.expectedDecimals())
-                    .token(tokenId);
-
-            // process fungible token transfers if any.
-            if (!xfers.transfers().isEmpty()) {
-                // 1. separate transfers in to two lists
-                // - one list for executing the transfer and one list for adding to pending state
-                final var fungibleLists = separateFungibleTransfers(context, tokenId, xfers.transfers());
-                validateTrue(
-                        pendingStore.sizeOfState()
-                                        + fungibleLists.pendingFungibleAmounts().size()
-                                <= tokensConfig.maxAllowedPendingAirdrops(),
-                        MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED);
-                // pureChecks validates there is only one debit, so findFirst should return one item
-                final var senderAccountAmount = xfers.transfers().stream()
-                        .filter(item -> item.amount() < 0)
-                        .findFirst();
-                final var senderId = senderAccountAmount.orElseThrow().accountIDOrThrow();
-                // for FT, if airdrop is already in the pending state, we don't charge association fee again
-                final var existingPendingAirdropsCount = countExistingPendingAirdrops(
-                        senderId, fungibleLists.pendingFungibleAmounts(), tokenId, pendingStore);
-                chargeAirdropFee(
-                        context,
-                        fungibleLists.pendingFungibleAmounts().size(),
-                        fungibleLists.transfersNeedingAutoAssociation(),
-                        existingPendingAirdropsCount);
-
-                // 2. create and save pending airdrops in to state
-                createPendingAirdropsForFungible(
-                        fungibleLists.pendingFungibleAmounts(),
-                        tokenId,
-                        senderId,
-                        accountStore,
-                        pendingStore,
-                        recordBuilder);
-
-                // 3. create account amounts and add them to the transfer list
-                if (!fungibleLists.transferFungibleAmounts().isEmpty()) {
-                    shouldExecuteCryptoTransfer = true;
-                    addTransfersToTransferList(
-                            fungibleLists.transferFungibleAmounts(),
-                            senderId,
-                            senderAccountAmount.get().isApproval(),
-                            transferListBuilder);
-                }
-            }
-
-            // process non-fungible tokens transfers if any
-            if (!xfers.nftTransfers().isEmpty()) {
-                final var nftTransfer = xfers.nftTransfers().stream().findFirst();
-                final var senderId = nftTransfer.orElseThrow().senderAccountIDOrThrow();
-                // 2. separate NFT transfers in to two lists
-                // - one list for executing the transfer and one list for adding to pending state
-                final var nftLists = separateNftTransfers(context, tokenId, xfers.nftTransfers());
-                validateTrue(
-                        pendingStore.sizeOfState() + nftLists.pendingNftList().size()
-                                <= tokensConfig.maxAllowedPendingAirdrops(),
-                        MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED);
-                // there is no performant way to find if another serial of the same NFT is already in the pending state
-                // so we always charge for association for NFTs
-                chargeAirdropFee(
-                        context, nftLists.pendingNftList().size(), nftLists.transfersNeedingAutoAssociation(), 0);
-
-                // 3. create and save NFT pending airdrops in to state
-                createPendingAirdropsForNFTs(
-                        nftLists.pendingNftList(), tokenId, pendingStore, senderId, accountStore, recordBuilder);
-
-                // 3. add to transfer list
-                if (!nftLists.transferNftList().isEmpty()) {
-                    shouldExecuteCryptoTransfer = true;
-                    transferListBuilder.nftTransfers(nftLists.transferNftList());
-                }
-            }
-
-            // build transfer list and add it to tokenTransferList
-            if (shouldExecuteCryptoTransfer) {
-                tokenTransferList.add(transferListBuilder.build());
-            }
-        }
-
-        // transfer tokens, that are not in pending state, if any...
-        if (!tokenTransferList.isEmpty()) {
-            executeAirdropCryptoTransfer(context, tokenTransferList, recordBuilder);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Currently we are not supporting airdropping to a contract. If any of the receivers is a contract and
      * the contract doesn't have a key we throw an error
      */
-    private static void throwIfReceiverCannotClaimAirdrop(
-            @NonNull final TokenTransferList tokenTransferList, @NonNull final WritableAccountStore accountStore) {
+    private static void throwIfReceiverCannotClaimAirdrop(@NonNull final TokenTransferList tokenTransferList, @NonNull final WritableAccountStore accountStore) {
         final var receiverIds = extractAllReceiverIds(tokenTransferList);
         for (final var receiverId : receiverIds) {
             final var account = accountStore.getAliasedAccountById(receiverId);
@@ -254,28 +125,24 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
     }
 
     private static boolean canClaimAirdrop(@NonNull final Key key) {
-        return switch (key.key().kind()) {
-            case UNSET -> throw new IllegalStateException("Key kind cannot be UNSET");
-            case CONTRACT_ID, ED25519, ECDSA_SECP256K1 -> true;
-            case RSA_3072, ECDSA_384, DELEGATABLE_CONTRACT_ID -> false;
+        return switch(key.key().kind()) {
+            case UNSET ->
+                throw new IllegalStateException("Key kind cannot be UNSET");
+            case CONTRACT_ID, ED25519, ECDSA_SECP256K1 ->
+                true;
+            case RSA_3072, ECDSA_384, DELEGATABLE_CONTRACT_ID ->
+                false;
             case THRESHOLD_KEY ->
-                key.thresholdKeyOrThrow().keysOrThrow().keys().stream()
-                                .filter(TokenAirdropHandler::canClaimAirdrop)
-                                .count()
-                        >= key.thresholdKeyOrThrow().threshold();
-            case KEY_LIST -> key.keyListOrThrow().keys().stream().allMatch(TokenAirdropHandler::canClaimAirdrop);
+                key.thresholdKeyOrThrow().keysOrThrow().keys().stream().filter(TokenAirdropHandler::canClaimAirdrop).count() >= key.thresholdKeyOrThrow().threshold();
+            case KEY_LIST ->
+                key.keyListOrThrow().keys().stream().allMatch(TokenAirdropHandler::canClaimAirdrop);
         };
     }
 
     private static Collection<AccountID> extractAllReceiverIds(@NonNull final TokenTransferList tokenTransferList) {
         final var receivers = new HashSet<AccountID>();
-        receivers.addAll(tokenTransferList.transfers().stream()
-                .filter(t -> t.amount() > 0)
-                .map(AccountAmount::accountID)
-                .toList());
-        receivers.addAll(tokenTransferList.nftTransfers().stream()
-                .map(NftTransfer::receiverAccountID)
-                .toList());
+        receivers.addAll(tokenTransferList.transfers().stream().filter(t -> t.amount() > 0).map(AccountAmount::accountID).toList());
+        receivers.addAll(tokenTransferList.nftTransfers().stream().map(NftTransfer::receiverAccountID).toList());
         return receivers;
     }
 
@@ -290,35 +157,26 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * @param numUnlimitedAssociationTransfers the number of unlimited association transfers
      * @param existingPendingAirdropsCount the number of pending airdrops that doesn't need to be charged for associations
      */
-    private void chargeAirdropFee(
-            final @NonNull HandleContext context,
-            final int pendingAirdropsSize,
-            final int numUnlimitedAssociationTransfers,
-            final int existingPendingAirdropsCount) {
+    private void chargeAirdropFee(@NonNull final HandleContext context, final int pendingAirdropsSize, final int numUnlimitedAssociationTransfers, final int existingPendingAirdropsCount) {
         // calculate fee, including association fee for new pending airdrops
         var pendingAirdropFeeIncludingAssociationsFee = 0L;
         if (pendingAirdropsSize > existingPendingAirdropsCount) {
-            pendingAirdropFeeIncludingAssociationsFee =
-                    airdropFeeForPendingAirdrop(context) * (pendingAirdropsSize - existingPendingAirdropsCount);
+            pendingAirdropFeeIncludingAssociationsFee = airdropFeeForPendingAirdrop(context) * (pendingAirdropsSize - existingPendingAirdropsCount);
         }
         // calculate fee, without association fee for airdrops that already exist in the pending state
         // this is applicable only for fungible tokens
         var pendingAirdropFeeWithoutAssociationsFee = 0L;
         if (existingPendingAirdropsCount > 0) {
-            pendingAirdropFeeWithoutAssociationsFee =
-                    airdropFeeForPendingAirdrop(context, false) * existingPendingAirdropsCount;
+            pendingAirdropFeeWithoutAssociationsFee = airdropFeeForPendingAirdrop(context, false) * existingPendingAirdropsCount;
         }
-
         var airdropFeeForUnlimitedAssociations = 0L;
         if (numUnlimitedAssociationTransfers > 0) {
             airdropFeeForUnlimitedAssociations = airdropFee(context) * numUnlimitedAssociationTransfers;
         }
         //        final var highVolumeAssociationScalingDelta =
         //                associationHighVolumeScalingDelta(context) * numUnlimitedAssociationTransfers;
-        final var totalFee = pendingAirdropFeeIncludingAssociationsFee
-                + airdropFeeForUnlimitedAssociations
-                //                + highVolumeAssociationScalingDelta
-                + pendingAirdropFeeWithoutAssociationsFee;
+        final var totalFee = pendingAirdropFeeIncludingAssociationsFee + airdropFeeForUnlimitedAssociations + //                + highVolumeAssociationScalingDelta
+        pendingAirdropFeeWithoutAssociationsFee;
         // There are three cases for the fee charged in an airdrop transaction
         // 1. If there are no pending airdrops created and token is explicitly associated, only the CryptoTransferFee is
         // charged
@@ -337,20 +195,16 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      */
     private long associationHighVolumeScalingDelta(@NonNull final HandleContext feeContext) {
         final var context = (FeeContext) feeContext;
-        if (!feeContext.configuration().getConfigData(FeesConfig.class).simpleFeesEnabled()
-                || !feeContext.body().highVolume()) {
+        if (!feeContext.configuration().getConfigData(FeesConfig.class).simpleFeesEnabled() || !feeContext.body().highVolume()) {
             return 0L;
         }
-
         final var simpleFeeCalculator = context.getSimpleFeeCalculator();
         final var rawMultiplier = simpleFeeCalculator.highVolumeRawMultiplier(context.body(), context);
         if (rawMultiplier <= HIGH_VOLUME_MULTIPLIER_SCALE) {
             return 0L;
         }
-
         final var associationFeeTinycents = simpleFeeCalculator.getExtraFee(Extra.TOKEN_ASSOCIATE);
-        final var scaledAssociationFeeTinycents =
-                (associationFeeTinycents * rawMultiplier) / HIGH_VOLUME_MULTIPLIER_SCALE;
+        final var scaledAssociationFeeTinycents = (associationFeeTinycents * rawMultiplier) / HIGH_VOLUME_MULTIPLIER_SCALE;
         final var activeRate = fromPbj(context.activeRate());
         final var associationFeeTinybars = tinycentsToTinybars(associationFeeTinycents, activeRate);
         final var scaledAssociationFeeTinybars = tinycentsToTinybars(scaledAssociationFeeTinycents, activeRate);
@@ -368,21 +222,13 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * @param accountStore the account store
      * @param recordBuilder the token airdrop record builder
      */
-    private void createPendingAirdropsForNFTs(
-            @NonNull final List<NftTransfer> nftLists,
-            @NonNull final TokenID tokenId,
-            @NonNull final WritableAirdropStore pendingStore,
-            @NonNull final AccountID senderId,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final TokenAirdropStreamBuilder recordBuilder) {
+    private void createPendingAirdropsForNFTs(@NonNull final List<NftTransfer> nftLists, @NonNull final TokenID tokenId, @NonNull final WritableAirdropStore pendingStore, @NonNull final AccountID senderId, @NonNull final WritableAccountStore accountStore, @NonNull final TokenAirdropStreamBuilder recordBuilder) {
         nftLists.forEach(item -> {
             // Each time it is important to get the latest sender account, as we are updating the account
             // with new pending airdrop
             final var senderAccount = requireNonNull(accountStore.getAliasedAccountById(senderId));
-            final var receiverAccount =
-                    requireNonNull(accountStore.getAliasedAccountById(item.receiverAccountIDOrThrow()));
-            final var pendingId =
-                    createNftPendingAirdropId(tokenId, item.serialNumber(), senderAccount, receiverAccount);
+            final var receiverAccount = requireNonNull(accountStore.getAliasedAccountById(item.receiverAccountIDOrThrow()));
+            final var pendingId = createNftPendingAirdropId(tokenId, item.serialNumber(), senderAccount, receiverAccount);
             // check for existence
             validateTrue(!pendingStore.exists(pendingId), PENDING_NFT_AIRDROP_ALREADY_EXISTS);
             updateNewPendingAirdrop(senderAccount, pendingId, null, accountStore, pendingStore);
@@ -400,16 +246,10 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * @param isApproval is approval
      * @param transferListBuilder the transfer list builder
      */
-    private void addTransfersToTransferList(
-            @NonNull final List<AccountAmount> fungibleAmounts,
-            @NonNull final AccountID sender,
-            final boolean isApproval,
-            @NonNull final TokenTransferList.Builder transferListBuilder) {
+    private void addTransfersToTransferList(@NonNull final List<AccountAmount> fungibleAmounts, @NonNull final AccountID sender, final boolean isApproval, @NonNull final TokenTransferList.Builder transferListBuilder) {
         List<AccountAmount> amounts = new LinkedList<>();
-        final var receiversAmountList =
-                fungibleAmounts.stream().filter(item -> item.amount() > 0).toList();
-        var senderAmount =
-                receiversAmountList.stream().mapToLong(AccountAmount::amount).sum();
+        final var receiversAmountList = fungibleAmounts.stream().filter(item -> item.amount() > 0).toList();
+        var senderAmount = receiversAmountList.stream().mapToLong(AccountAmount::amount).sum();
         var newSenderAccountAmount = createAccountAmount(sender, -senderAmount, isApproval);
         amounts.add(newSenderAccountAmount);
         amounts.addAll(receiversAmountList);
@@ -426,27 +266,17 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * @param pendingStore the pending airdrop store
      * @param recordBuilder the token airdrop record builder
      */
-    private void createPendingAirdropsForFungible(
-            @NonNull final List<AccountAmount> fungibleAmounts,
-            @NonNull final TokenID tokenId,
-            @NonNull final AccountID senderId,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final WritableAirdropStore pendingStore,
-            @NonNull final TokenAirdropStreamBuilder recordBuilder) {
+    private void createPendingAirdropsForFungible(@NonNull final List<AccountAmount> fungibleAmounts, @NonNull final TokenID tokenId, @NonNull final AccountID senderId, @NonNull final WritableAccountStore accountStore, @NonNull final WritableAirdropStore pendingStore, @NonNull final TokenAirdropStreamBuilder recordBuilder) {
         fungibleAmounts.forEach(accountAmount -> {
             // Each time it is important to get the latest sender account , as we are updating the account
             // with new pending airdrop
             final var senderAccount = requireNonNull(accountStore.getAliasedAccountById(senderId));
-            final var receiverAccount =
-                    requireNonNull(accountStore.getAliasedAccountById(accountAmount.accountIDOrThrow()));
+            final var receiverAccount = requireNonNull(accountStore.getAliasedAccountById(accountAmount.accountIDOrThrow()));
             final var pendingId = createFungibleTokenPendingAirdropId(tokenId, senderAccount, receiverAccount);
-            final var pendingValue = PendingAirdropValue.newBuilder()
-                    .amount(accountAmount.amount())
-                    .build();
+            final var pendingValue = PendingAirdropValue.newBuilder().amount(accountAmount.amount()).build();
             updateNewPendingAirdrop(senderAccount, pendingId, pendingValue, accountStore, pendingStore);
             // use the value from the store, in case we already have a pending airdrop with the same id
-            final var pendingAirdropRecord = createPendingAirdropRecord(
-                    pendingId, requireNonNull(pendingStore.get(pendingId)).pendingAirdropValue());
+            final var pendingAirdropRecord = createPendingAirdropRecord(pendingId, requireNonNull(pendingStore.get(pendingId)).pendingAirdropValue());
             recordBuilder.addPendingAirdrop(pendingAirdropRecord);
         });
     }
@@ -463,13 +293,9 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * value that need to be transferred to the fee collector.
      * </p>
      */
-    private CryptoTransferTransactionBody assessAndChargeCustomFee(
-            @NonNull final HandleContext context, @NonNull final CryptoTransferTransactionBody body) {
+    private CryptoTransferTransactionBody assessAndChargeCustomFee(@NonNull final HandleContext context, @NonNull final CryptoTransferTransactionBody body) {
         final var isHighVolume = context.body().highVolume();
-        final var syntheticCryptoTransferTxn = TransactionBody.newBuilder()
-                .highVolume(isHighVolume)
-                .cryptoTransfer(body)
-                .build();
+        final var syntheticCryptoTransferTxn = TransactionBody.newBuilder().highVolume(isHighVolume).cryptoTransfer(body).build();
         final var transferContext = new TransferContextImpl(context, body, true, isHighVolume);
         return chargeCustomFeeForAirdrops(syntheticCryptoTransferTxn, transferContext);
     }
@@ -478,12 +304,7 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * Create new {@link AccountPendingAirdrop} and if the sender has already existing pending airdrops
      * link them together and update the account store and the pending airdrop store with the new values.
      */
-    private void updateNewPendingAirdrop(
-            @NonNull final Account senderAccount,
-            @NonNull final PendingAirdropId pendingId,
-            @Nullable final PendingAirdropValue pendingValue,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final WritableAirdropStore pendingStore) {
+    private void updateNewPendingAirdrop(@NonNull final Account senderAccount, @NonNull final PendingAirdropId pendingId, @Nullable final PendingAirdropValue pendingValue, @NonNull final WritableAccountStore accountStore, @NonNull final WritableAirdropStore pendingStore) {
         if (pendingStore.contains(pendingId)) {
             // No need to update pointers to update the amount of fungible value
             update(pendingId, createFirstAccountPendingAirdrop(pendingValue), pendingStore);
@@ -494,16 +315,10 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
                 final var currentHeadAirdropId = senderAccount.headPendingAirdropIdOrThrow();
                 final var currentHeadAirdrop = pendingStore.get(currentHeadAirdropId);
                 if (currentHeadAirdrop == null) {
-                    log.error(
-                            "Head pending airdrop {} not found for account {}",
-                            currentHeadAirdropId,
-                            senderAccount.accountId());
+                    log.error("Head pending airdrop {} not found for account {}", currentHeadAirdropId, senderAccount.accountId());
                     newHeadAirdrop = createFirstAccountPendingAirdrop(pendingValue);
                 } else {
-                    final var updatedHeadAirdrop = currentHeadAirdrop
-                            .copyBuilder()
-                            .previousAirdrop(pendingId)
-                            .build();
+                    final var updatedHeadAirdrop = currentHeadAirdrop.copyBuilder().previousAirdrop(pendingId).build();
                     // since we already validated the headAirdropId exists, we can safely update the store
                     pendingStore.put(currentHeadAirdropId, updatedHeadAirdrop);
                     // Create new account airdrop with next airdrop ID the previous head airdrop
@@ -514,11 +329,7 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
             }
             // Update the sender account with new head pending airdrop
             final var numPendingAirdrops = senderAccount.numberPendingAirdrops();
-            final var updatedSenderAccount = senderAccount
-                    .copyBuilder()
-                    .headPendingAirdropId(pendingId)
-                    .numberPendingAirdrops(numPendingAirdrops + 1)
-                    .build();
+            final var updatedSenderAccount = senderAccount.copyBuilder().headPendingAirdropId(pendingId).numberPendingAirdrops(numPendingAirdrops + 1).build();
             accountStore.put(updatedSenderAccount);
             pendingStore.putAndIncrementCount(pendingId, newHeadAirdrop);
         }
@@ -546,11 +357,7 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
     private long airdropFeeForPendingAirdrop(@NonNull final HandleContext feeContext, boolean includeAssociationFee) {
         var airdropFee = airdropFee(feeContext);
         if (includeAssociationFee) {
-            final var associationFee = associationFeeFor(
-                    feeContext,
-                    feeContext.body().highVolume()
-                            ? PLACEHOLDER_SYNTHETIC_ASSOCIATION_HV
-                            : PLACEHOLDER_SYNTHETIC_ASSOCIATION);
+            final var associationFee = associationFeeFor(feeContext, feeContext.body().highVolume() ? PLACEHOLDER_SYNTHETIC_ASSOCIATION_HV : PLACEHOLDER_SYNTHETIC_ASSOCIATION);
             airdropFee += associationFee;
         }
         return airdropFee;
@@ -565,7 +372,6 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      */
     private long airdropFee(final HandleContext feeContext) {
         final var context = ((FeeContext) feeContext);
-
         if (feeContext.configuration().getConfigData(FeesConfig.class).simpleFeesEnabled()) {
             final var simpleFeeCalculator = context.getSimpleFeeCalculator();
             var airdropFee = simpleFeeCalculator.getExtraFee(Extra.AIRDROPS);
@@ -573,28 +379,13 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
             airdropFee = (airdropFee * highVolumeMultiplier) / HIGH_VOLUME_MULTIPLIER_SCALE;
             return tinycentsToTinybars(airdropFee, fromPbj(context.activeRate()));
         }
-
-        return context.feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .calculate()
-                .totalFee();
+        return context.feeCalculatorFactory().feeCalculator(SubType.DEFAULT).calculate().totalFee();
     }
 
-    /**
-     * Calculate the fees for the token airdrop transaction. Initially only the CryptoTransferFees is charged
-     * for the token airdrop transaction. The fees are charged based on number of pending airdrops that
-     * are created in the transaction. If there are no pending airdrops created, no extra fees is charged and
-     * only the CryptoTransferFees is charged.
-     */
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        final var op = feeContext.body().tokenAirdropOrThrow();
-        final var tokensConfig = feeContext.configuration().getConfigData(TokensConfig.class);
-        validateTrue(tokensConfig.airdropsEnabled(), NOT_SUPPORTED);
-        // Always charge CryptoTransferFee as base price and then each time a pending airdrop is created
-        // we charge airdrop fee in handle
-        return calculateCryptoTransferFees(feeContext, op.tokenTransfers());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -604,64 +395,17 @@ public class TokenAirdropHandler extends TransferExecutor implements Transaction
      * @param tokenTransfers the token transfers
      * @return the fees
      */
-    private Fees calculateCryptoTransferFees(
-            @NonNull FeeContext feeContext, @NonNull List<TokenTransferList> tokenTransfers) {
-        final var cryptoTransferBody = CryptoTransferTransactionBody.newBuilder()
-                .tokenTransfers(tokenTransfers)
-                .build();
-
-        final var syntheticCryptoTransferTxn = TransactionBody.newBuilder()
-                .cryptoTransfer(cryptoTransferBody)
-                .transactionID(feeContext.body().transactionID())
-                .build();
-
+    private Fees calculateCryptoTransferFees(@NonNull FeeContext feeContext, @NonNull List<TokenTransferList> tokenTransfers) {
+        final var cryptoTransferBody = CryptoTransferTransactionBody.newBuilder().tokenTransfers(tokenTransfers).build();
+        final var syntheticCryptoTransferTxn = TransactionBody.newBuilder().cryptoTransfer(cryptoTransferBody).transactionID(feeContext.body().transactionID()).build();
         return feeContext.dispatchComputeFees(syntheticCryptoTransferTxn, feeContext.payer());
     }
 
-    private int countExistingPendingAirdrops(
-            AccountID senderId,
-            List<AccountAmount> fungibleAmounts,
-            TokenID tokenId,
-            ReadableAirdropStore pendingStore) {
-        return toIntExact(fungibleAmounts.stream()
-                .map(accountAmount ->
-                        createFungibleTokenPendingAirdropId(tokenId, senderId, accountAmount.accountIDOrThrow()))
-                .filter(pendingStore::exists)
-                .count());
+    private int countExistingPendingAirdrops(AccountID senderId, List<AccountAmount> fungibleAmounts, TokenID tokenId, ReadableAirdropStore pendingStore) {
+        return toIntExact(fungibleAmounts.stream().map(accountAmount -> createFungibleTokenPendingAirdropId(tokenId, senderId, accountAmount.accountIDOrThrow())).filter(pendingStore::exists).count());
     }
 
-    /**
-     * Persists a new {@link PendingAirdropId} with given {@link AccountPendingAirdrop} into the state.
-     * If there is existing airdrop with the same id we add the value to the existing drop.
-     *
-     * @param airdropId - the airdropId to be persisted.
-     * @param accountAirdrop - the account airdrop mapping for the given airdropId to be persisted.
-     */
-    public void update(
-            @NonNull final PendingAirdropId airdropId,
-            @NonNull final AccountPendingAirdrop accountAirdrop,
-            @NonNull final WritableAirdropStore airdropState) {
-        requireNonNull(airdropId);
-        requireNonNull(accountAirdrop);
-        requireNonNull(airdropState);
-
-        if (airdropId.hasFungibleTokenType()) {
-            final var existingAirdrop = requireNonNull(airdropState.get(airdropId));
-            final var existingValue = existingAirdrop.pendingAirdropValue();
-            long newValue;
-            try {
-                newValue = Math.addExact(
-                        requireNonNull(accountAirdrop.pendingAirdropValue()).amount(),
-                        requireNonNull(existingValue).amount());
-            } catch (ArithmeticException e) {
-                throw new HandleException(INSUFFICIENT_TOKEN_BALANCE);
-            }
-            final var newAccountAirdrop = existingAirdrop
-                    .copyBuilder()
-                    .pendingAirdropValue(
-                            existingValue.copyBuilder().amount(newValue).build())
-                    .build();
-            airdropState.put(airdropId, newAccountAirdrop);
-        }
+    public void update(@NonNull final PendingAirdropId airdropId, @NonNull final AccountPendingAirdrop accountAirdrop, @NonNull final WritableAirdropStore airdropState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

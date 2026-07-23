@@ -2,7 +2,6 @@
 package com.hedera.node.app.state.listeners;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.blocks.BlockStreamManager;
 import com.swirlds.platform.system.state.notifications.AsyncFatalIssListener;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -26,7 +25,6 @@ public class FatalIssListenerImpl implements AsyncFatalIssListener {
 
     @Override
     public void notify(@NonNull final IssNotification data) {
-        log.warn("ISS detected (type={}, round={})", data.getIssType(), data.getRound());
-        blockStreamManager.notifyFatalEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

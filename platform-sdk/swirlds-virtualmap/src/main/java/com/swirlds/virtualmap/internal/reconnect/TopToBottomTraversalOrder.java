@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.swirlds.virtualmap.internal.Path;
 import java.util.Queue;
 import java.util.Set;
@@ -72,27 +71,47 @@ public class TopToBottomTraversalOrder implements NodeTraversalOrder {
     private volatile boolean simpleMode = false;
 
     private volatile long oldFirstLeafPath;
+
     private volatile long oldLastLeafPath;
+
     private volatile long firstLeafPath;
+
     private volatile long lastLeafPath;
 
-    /** The rank of the first leaf path (teacher's leaf path range) */
+    /**
+     * The rank of the first leaf path (teacher's leaf path range)
+     */
     private volatile int firstLeafRank;
+
     /**
      * The rank of the last leaf path (teacher's leaf path range). It may be equal to
      * firstLeafRank or firstLeafRank + 1.
      */
     private volatile int lastLeafRank;
 
-    /** The rank of chunk root nodes */
+    /**
+     * The rank of chunk root nodes
+     */
     private volatile int chunkRootRank;
-    /** Node path of the currently processed chunk */
+
+    /**
+     * Node path of the currently processed chunk
+     */
     private volatile long chunkRootPath;
-    /** The highest rank of the current chunk at which chunk's internal nodes are sent to the teacher */
+
+    /**
+     * The highest rank of the current chunk at which chunk's internal nodes are sent to the teacher
+     */
     private volatile int chunkFirstCheckedRank;
-    /** The last rank of the current chunk. It may be either firstLeafRank or lastLeafRank */
+
+    /**
+     * The last rank of the current chunk. It may be either firstLeafRank or lastLeafRank
+     */
     private volatile int chunkLastRank;
-    /** The last leaf path in the currently processed chunk */
+
+    /**
+     * The last leaf path in the currently processed chunk
+     */
     private volatile long chunkLastLeafPath;
 
     /**
@@ -100,6 +119,7 @@ public class TopToBottomTraversalOrder implements NodeTraversalOrder {
      * processed, and a new chunk is started.
      */
     private final Set<Long> cleanPaths = ConcurrentHashMap.newKeySet();
+
     /**
      * If a node is dirty, and it's less than RANK_STEP ranks higher than the leaf
      * rank, it's tracked here. This set, together with cleanPaths, is used to
@@ -129,33 +149,8 @@ public class TopToBottomTraversalOrder implements NodeTraversalOrder {
     private final AtomicLong currentLeafPath = new AtomicLong();
 
     @Override
-    public void start(
-            final long oldFirstLeafPath,
-            final long oldLastLeafPath,
-            final long firstLeafPath,
-            final long lastLeafPath) {
-        this.oldFirstLeafPath = oldFirstLeafPath;
-        this.oldLastLeafPath = oldLastLeafPath;
-        this.firstLeafPath = firstLeafPath;
-        this.lastLeafPath = lastLeafPath;
-
-        currentLeafPath.set(firstLeafPath);
-
-        firstLeafRank = Path.getRank(firstLeafPath);
-        lastLeafRank = Path.getRank(lastLeafPath);
-
-        if (firstLeafRank < 10) {
-            simpleMode = true;
-        } else {
-            chunkRootRank = Math.max(1, lastLeafRank - DEFAULT_CHUNK_HEIGHT);
-            final long startingLeaf = Math.max(firstLeafPath, oldFirstLeafPath);
-            chunkLastRank = Path.getRank(startingLeaf);
-            chunkRootPath = Path.getGrandParentPath(startingLeaf, chunkLastRank - chunkRootRank);
-            chunkLastLeafPath = Path.getRightGrandChildPath(chunkRootPath, chunkLastRank - chunkRootRank);
-            addInitialChunkInternals();
-
-            logger.debug(RECONNECT.getMarker(), "Pull start: chunk root rank = {}", chunkRootRank);
-        }
+    public void start(final long oldFirstLeafPath, final long oldLastLeafPath, final long firstLeafPath, final long lastLeafPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // chunkRootPath, chunkRootRank, and chunkLastRank must be set before this method is called
@@ -172,117 +167,17 @@ public class TopToBottomTraversalOrder implements NodeTraversalOrder {
 
     @Override
     public void nodeReceived(final long path, final boolean isClean) {
-        final boolean isLeaf = path >= firstLeafPath;
-        if ((path == 0) || isLeaf) {
-            return;
-        }
-        final int rank = Path.getRank(path);
-        if (isClean) {
-            cleanPaths.add(path);
-        } else if (rank >= chunkLastRank - RANK_STEP) {
-            someDirtyPaths.add(path);
-        } else {
-            final long left = Path.getLeftGrandChildPath(path, RANK_STEP);
-            final long right = Path.getRightGrandChildPath(path, RANK_STEP);
-            final long lastChunkInternal = Math.min(firstLeafPath - 1, Path.getParentPath(chunkLastLeafPath));
-            for (long p = left; p <= right; p++) {
-                if (p <= lastChunkInternal) {
-                    internals.add(p);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNextInternalPathToSend() {
-        if (simpleMode) {
-            return Path.INVALID_PATH;
-        }
-        long leafPath = currentLeafPath.get();
-        if (leafPath < oldFirstLeafPath) {
-            // Proceed to leaves
-            return Path.INVALID_PATH;
-        }
-        if (leafPath > oldLastLeafPath) {
-            // Proceed to leaves
-            return Path.INVALID_PATH;
-        }
-        final Long internal = internals.poll();
-        if (internal != null) {
-            return internal;
-        }
-        // Proceed to leaves
-        return Path.INVALID_PATH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNextLeafPathToSend() {
-        long leafPath = currentLeafPath.get();
-        if (leafPath > lastLeafPath) {
-            // Processing is over, this method must return INVALID_PATH
-            return Path.INVALID_PATH;
-        }
-        if (simpleMode) {
-            // Just iterate over all leaves
-            currentLeafPath.set(leafPath + 1);
-            return leafPath;
-        }
-        if ((leafPath < oldFirstLeafPath) || (leafPath > oldLastLeafPath)) {
-            // Processing leaves before or after the old path range, all known to be dirty
-            currentLeafPath.set(leafPath + 1);
-            return leafPath;
-        }
-        // Skip all clean leaf paths starting from the current path
-        leafPath = skipCleanPaths(leafPath, chunkLastLeafPath);
-        if (leafPath == Path.INVALID_PATH) {
-            // All remaining leaves in the current chunk are clean, time to proceed to the
-            // next chunk, if any
-            leafPath = chunkLastLeafPath + 1;
-            if (leafPath > lastLeafPath) {
-                // This was the last chunk. Done
-                return Path.INVALID_PATH;
-            } else {
-                logger.debug(
-                        RECONNECT.getMarker(),
-                        "Chunk end: clean paths: {} some dirty paths: {} last chunk path: {}",
-                        cleanPaths.size(),
-                        someDirtyPaths.size(),
-                        chunkLastLeafPath);
-                cleanPaths.clear();
-                someDirtyPaths.clear();
-                long nextChunkRootPath = chunkRootPath + 1;
-                if (Path.getRank(nextChunkRootPath) != chunkRootRank) {
-                    assert Path.getRank(nextChunkRootPath) == chunkRootRank + 1;
-                    nextChunkRootPath = Path.getParentPath(nextChunkRootPath);
-                    assert chunkLastRank == firstLeafRank;
-                    chunkLastRank = lastLeafRank;
-                }
-                chunkRootPath = nextChunkRootPath;
-                chunkLastLeafPath = Path.getRightGrandChildPath(chunkRootPath, chunkLastRank - chunkRootRank);
-                addInitialChunkInternals();
-                currentLeafPath.set(leafPath);
-                // Proceed to internal nodes
-                return PATH_NOT_AVAILABLE_YET;
-            }
-        }
-        // OK, leafPath is not clean. It can be either dirty (if one of its parents is
-        // in someDirtyPaths) or not known
-        boolean hasDirtyParent = false;
-        long parentPath = Path.getParentPath(leafPath);
-        for (int i = 0; i < RANK_STEP; i++) {
-            if (someDirtyPaths.contains(parentPath)) {
-                hasDirtyParent = true;
-                break;
-            }
-            parentPath = Path.getParentPath(parentPath);
-        }
-        if (!hasDirtyParent) {
-            currentLeafPath.set(leafPath);
-            // Neither clean, nor dirty. Wait
-            return PATH_NOT_AVAILABLE_YET;
-        }
-        currentLeafPath.set(leafPath + 1);
-        return leafPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

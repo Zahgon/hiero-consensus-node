@@ -13,13 +13,7 @@ public class UtilOpsUsage {
         // Default constructor
     }
 
-    public void prngUsage(
-            final SigUsage sigUsage,
-            final BaseTransactionMeta baseMeta,
-            final UtilPrngMeta utilPrngMeta,
-            final UsageAccumulator accumulator) {
-        accumulator.resetForTransaction(baseMeta, sigUsage);
-        var baseSize = utilPrngMeta.getMsgBytesUsed();
-        accumulator.addBpt(baseSize);
+    public void prngUsage(final SigUsage sigUsage, final BaseTransactionMeta baseMeta, final UtilPrngMeta utilPrngMeta, final UsageAccumulator accumulator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

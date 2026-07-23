@@ -6,22 +6,27 @@ package org.hiero.consensus.event.stream;
  * The object can be built from a json file
  */
 public final class StreamTypeFromJson implements StreamType {
+
     /**
      * description of the streamType, used for logging
      */
     private String description;
+
     /**
      * file name extension
      */
     private String extension;
+
     /**
      * file name extension of signature file
      */
     private String sigExtension;
+
     /**
      * Header which is written in the beginning of a stream file, before writing the Object Stream Version.
      */
     private int[] fileHeader;
+
     /**
      * Header which is written in the beginning of a stream signature file, before writing the Object Stream Signature
      * Version.
@@ -30,26 +35,26 @@ public final class StreamTypeFromJson implements StreamType {
 
     @Override
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getExtension() {
-        return extension;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSigExtension() {
-        return sigExtension;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int[] getFileHeader() {
-        return fileHeader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getSigFileHeader() {
-        return sigFileHeader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

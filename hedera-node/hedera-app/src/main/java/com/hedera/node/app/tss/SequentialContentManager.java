@@ -2,7 +2,6 @@
 package com.hedera.node.app.tss;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.File;
 import java.io.IOException;
@@ -25,35 +24,37 @@ import org.apache.logging.log4j.Logger;
  * @param <T> the type of content
  */
 public class SequentialContentManager<T> {
+
     private static final Logger log = LogManager.getLogger(SequentialContentManager.class);
 
     private static final Pattern SEQ_NO_DIR_PATTERN = Pattern.compile("\\d+");
 
     private final Path path;
+
     private final String contentDesc;
+
     private final String contentFileName;
+
     private final Supplier<T> contentSupplier;
+
     private final ContentReader<T> contentReader;
+
     private final ContentWriter<T> contentWriter;
 
     @FunctionalInterface
     public interface ContentReader<R> {
+
         @NonNull
         R readContent(@NonNull Path p) throws IOException;
     }
 
     @FunctionalInterface
     public interface ContentWriter<R> {
+
         void writeContent(@NonNull R content, @NonNull Path p) throws IOException;
     }
 
-    public SequentialContentManager(
-            @NonNull final Path path,
-            @NonNull final String contentDesc,
-            @NonNull final String contentFileName,
-            @NonNull final Supplier<T> contentSupplier,
-            @NonNull final ContentReader<T> contentReader,
-            @NonNull final ContentWriter<T> contentWriter) {
+    public SequentialContentManager(@NonNull final Path path, @NonNull final String contentDesc, @NonNull final String contentFileName, @NonNull final Supplier<T> contentSupplier, @NonNull final ContentReader<T> contentReader, @NonNull final ContentWriter<T> contentWriter) {
         this.path = requireNonNull(path);
         this.contentDesc = contentDesc;
         this.contentFileName = requireNonNull(contentFileName);
@@ -62,72 +63,16 @@ public class SequentialContentManager<T> {
         this.contentSupplier = requireNonNull(contentSupplier);
     }
 
-    /**
-     * If there exists at least one numeric subdirectory whose numeric name is an integer not greater than
-     * {@code seqNo}; and the largest of these contains a valid content file, returns its contents.
-     * <p>
-     * Otherwise, creates new content in a new subdirectory named {@code seqNo} and returns it.
-     *
-     * @param seqNo the sequence number
-     * @return the content to use for the given sequence number, preferring an existing one if available
-     */
     public T getOrCreateContent(final long seqNo) {
-        return findLatestContentFor(seqNo).orElseGet(() -> {
-            log.info("No usable {} found for #{}, creating one", contentDesc, seqNo);
-            return createContentFor(seqNo);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates new content for the given sequence number, throwing an exception if content already exists for
-     * that number.
-     *
-     * @param seqNo the sequence number
-     * @return the content
-     * @throws IllegalArgumentException if content already exists for the given ID
-     * @throws UncheckedIOException if the content cannot be written
-     */
     public T createContentFor(final long seqNo) {
-        assertNoExtantContentFor(seqNo);
-        final var dirPath = path.resolve(String.valueOf(seqNo));
-        log.info("Creating new subdirectory {} for #{}", dirPath.toAbsolutePath(), seqNo);
-        try {
-            Files.createDirectories(dirPath);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Unable to create directory for #" + seqNo, e);
-        }
-        return writeNewContentAt(pathFor(seqNo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes any content (subdirectories) that are strictly below the given {@code n}. For example, if
-     * {@code n} is {@code 10}, then all directories named with a numeric value less than {@code 10} will be removed.
-     *
-     * @param seqNo the earliest in-use number
-     */
     public void purgeContentBefore(final long seqNo) {
-        log.info("Purging any content directories below #{}", seqNo);
-        if (!Files.isDirectory(path)) {
-            log.warn("Base directory {} is not an extant directory, skipping purge", path.toAbsolutePath());
-            return;
-        }
-        try (final var contents = Files.list(path)) {
-            contents.filter(Files::isDirectory)
-                    .filter(this::isContentDir)
-                    .map(this::sequenceNumberOf)
-                    .filter(id -> id < seqNo)
-                    .forEach(m -> {
-                        final var dir = path.resolve(String.valueOf(m));
-                        log.info("Removing directory {}", dir.toAbsolutePath());
-                        try {
-                            rm(dir);
-                        } catch (UncheckedIOException e) {
-                            log.warn("Failed to remove {}", dir.toAbsolutePath(), e);
-                        }
-                    });
-        } catch (IOException e) {
-            log.warn("Failed to list directories in {}", path.toAbsolutePath(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,13 +88,7 @@ public class SequentialContentManager<T> {
             return Optional.empty();
         }
         try (final var contents = Files.list(path)) {
-            final var content = contents.filter(Files::isDirectory)
-                    .filter(this::isContentDir)
-                    .map(this::sequenceNumberOf)
-                    .filter(id -> id <= seqNo)
-                    .max(Long::compareTo)
-                    .map(this::pathFor)
-                    .flatMap(this::tryToReadContent);
+            final var content = contents.filter(Files::isDirectory).filter(this::isContentDir).map(this::sequenceNumberOf).filter(id -> id <= seqNo).max(Long::compareTo).map(this::pathFor).flatMap(this::tryToReadContent);
             content.ifPresent(ignore -> log.info("Loaded existing {} for #{}", contentDesc, seqNo));
             return content;
         } catch (IOException e) {
@@ -230,18 +169,7 @@ public class SequentialContentManager<T> {
         }
     }
 
-    /**
-     * Recursively deletes a directory and all its contents.
-     *
-     * @param dir the directory to delete
-     */
     static void rm(@NonNull final Path dir) {
-        if (Files.exists(dir)) {
-            try (Stream<Path> paths = Files.walk(dir)) {
-                paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,7 +24,6 @@ import static com.hedera.node.app.workflows.handle.HandleWorkflow.ALERT_MESSAGE;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.quiescence.QuiescenceCommand.QUIESCE;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.creationSemanticVersionOf;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.block.stream.BlockProof;
@@ -114,101 +113,144 @@ import org.hiero.consensus.platformstate.V0540PlatformStateSchema;
 
 @Singleton
 public class BlockStreamManagerImpl implements BlockStreamManager {
+
     private static final Logger log = LogManager.getLogger(BlockStreamManagerImpl.class);
 
     private static final long NO_BLOCK_SIGNING_REQUESTED = -1L;
 
     private final int roundsPerBlock;
+
     private final Duration blockPeriod;
+
     private final BlockHashSigner blockHashSigner;
+
     private final SemanticVersion version;
+
     private final SemanticVersion hapiVersion;
+
     private final ForkJoinPool executor;
+
     private final String diskNetworkExportFile;
+
     private final DiskNetworkExport diskNetworkExport;
+
     private final ConfigProvider configProvider;
+
     private final Supplier<BlockItemWriter> writerSupplier;
+
     private final BoundaryStateChangeListener boundaryStateChangeListener;
 
     private final Lifecycle lifecycle;
+
     private final BlockHashManager blockHashManager;
+
     private final RunningHashManager runningHashManager;
+
     private final Platform platform;
+
     private final QuiescenceController quiescenceController;
+
     private final QuiescedHeartbeat quiescedHeartbeat;
 
     // The status of pending work
     private PendingWork pendingWork = NONE;
+
     // The last time at which interval-based processing was done
     private Instant lastIntervalProcessTime = Instant.EPOCH;
+
     // The last consensus time for a top-level transaction; since only top-level transactions
     // can trigger stake period side effects, it is important to distinguish this from the
     // last-used consensus time for _any_ transaction (which might be children)
     private Instant lastTopLevelTime = Instant.EPOCH;
+
     // All this state is scoped to producing the current block
     private long blockNumber;
+
     private int eventIndex = 0;
+
     private final Map<Hash, Integer> eventIndexInBlock = new ConcurrentHashMap<>();
+
     private final AtomicReference<QuiescenceCommand> lastQuiescenceCommand = new AtomicReference<>();
+
     // The last non-empty (i.e., not skipped) round number that will eventually get a start-of-state hash
     private Bytes lastBlockHash;
+
     // Cutover only: carries over the final original record hash until `startBlock()` is called for the first time. This
     // should always be null except during cutover's gap between `init()` and the first call to `startBlock()`
     private Bytes cutoverTrailingBlockHash;
+
     private long lastRoundOfPrevBlock;
+
     // A block's starting timestamp is defined as the consensus timestamp of the round's first transaction
     private Timestamp blockTimestamp;
+
     private Instant consensusTimeCurrentRound;
+
     private Timestamp lastUsedTime;
+
     private BlockItemWriter writer;
 
     // Block merkle subtrees and leaves
     private IncrementalStreamingHasher previousBlockHashes;
+
     private IncrementalStreamingHasher consensusHeaderHasher;
+
     private IncrementalStreamingHasher inputTreeHasher;
+
     private IncrementalStreamingHasher outputTreeHasher;
+
     private IncrementalStreamingHasher stateChangesHasher;
+
     private IncrementalStreamingHasher traceDataHasher;
 
     private BlockStreamManagerTask worker;
+
     private final boolean hintsEnabled;
+
     private final boolean quiescenceEnabled;
 
     /**
      * Blocks awaiting proof via ledger signature on their block hash (or a subsequent block hash).
      */
     private final Queue<PendingBlock> pendingBlocks = new ConcurrentLinkedQueue<>();
+
     /**
      * The number of blocks awaiting proof via ledger signature on their block hash (or a subsequent block hash).
      */
     private final AtomicInteger pendingBlockProofCount = new AtomicInteger(0);
+
     /**
      * Guards the future returned to callers waiting for all pending block proofs to complete.
      */
     private final Object pendingBlockProofsFutureLock = new Object();
+
     /**
      * A future that completes when there are no blocks awaiting proof.
      */
     @Nullable
     private CompletableFuture<Void> pendingBlockProofsFuture = null;
+
     /**
      * Whether the current pending block proofs future has been requested by a caller.
      */
     private boolean pendingBlockProofsFutureRequested = false;
+
     /**
      * Guards the latest block signing submission future.
      */
     private final Object latestBlockSigningFutureLock = new Object();
+
     /**
      * The latest block number for which this node has requested signing.
      */
     private long latestBlockSigningBlockNumber = NO_BLOCK_SIGNING_REQUESTED;
+
     /**
      * A future that completes to the latest requested block number when this node submits its partial signature.
      */
     @NonNull
-    private CompletableFuture<Long> latestBlockSigningFuture =
-            CompletableFuture.completedFuture(NO_BLOCK_SIGNING_REQUESTED);
+    private CompletableFuture<Long> latestBlockSigningFuture = CompletableFuture.completedFuture(NO_BLOCK_SIGNING_REQUESTED);
+
     /**
      * Futures that resolve when the end-of-round state hash is available for a given round number.
      */
@@ -224,25 +266,14 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
      * False until the node has tried to recover any blocks pending TSS signature still on disk.
      */
     private boolean hasCheckedForPendingBlocks = false;
+
     /**
      * The counter for the number of blocks closed with indirect proofs.
      */
     private final Counter indirectProofCounter;
 
     @Inject
-    public BlockStreamManagerImpl(
-            @NonNull final BlockHashSigner blockHashSigner,
-            @NonNull final Supplier<BlockItemWriter> writerSupplier,
-            @NonNull final ExecutorService executor,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final BoundaryStateChangeListener boundaryStateChangeListener,
-            @NonNull final Platform platform,
-            @NonNull final QuiescenceController quiescenceController,
-            @NonNull final InitialStateHash initialStateHash,
-            @NonNull final SemanticVersion version,
-            @NonNull final Lifecycle lifecycle,
-            @NonNull final QuiescedHeartbeat quiescedHeartbeat,
-            @NonNull final Metrics metrics) {
+    public BlockStreamManagerImpl(@NonNull final BlockHashSigner blockHashSigner, @NonNull final Supplier<BlockItemWriter> writerSupplier, @NonNull final ExecutorService executor, @NonNull final ConfigProvider configProvider, @NonNull final BoundaryStateChangeListener boundaryStateChangeListener, @NonNull final Platform platform, @NonNull final QuiescenceController quiescenceController, @NonNull final InitialStateHash initialStateHash, @NonNull final SemanticVersion version, @NonNull final Lifecycle lifecycle, @NonNull final QuiescedHeartbeat quiescedHeartbeat, @NonNull final Metrics metrics) {
         this.blockHashSigner = requireNonNull(blockHashSigner);
         this.platform = requireNonNull(platform);
         this.quiescenceController = requireNonNull(quiescenceController);
@@ -268,210 +299,32 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
         this.lastRoundOfPrevBlock = initialStateHash.roundNum();
         final var hashFuture = initialStateHash.hashFuture();
         endRoundStateHashes.put(lastRoundOfPrevBlock, hashFuture);
-        indirectProofCounter = requireNonNull(metrics)
-                .getOrCreate(new Counter.Config("block", "numIndirectProofs")
-                        .withDescription("Number of blocks closed with indirect proofs"));
+        indirectProofCounter = requireNonNull(metrics).getOrCreate(new Counter.Config("block", "numIndirectProofs").withDescription("Number of blocks closed with indirect proofs"));
         if (!quiescenceEnabled) {
             log.info("Quiescence is disabled");
             quiescedHeartbeat.shutdown();
         }
-        log.info(
-                "Initialized BlockStreamManager from round {} with end-of-round state hash {}",
-                lastRoundOfPrevBlock,
-                hashFuture.isDone() ? hashFuture.join().toHex() : "<PENDING>");
+        log.info("Initialized BlockStreamManager from round {} with end-of-round state hash {}", lastRoundOfPrevBlock, hashFuture.isDone() ? hashFuture.join().toHex() : "<PENDING>");
     }
 
     @Override
     public boolean hasLedgerId() {
-        return blockHashSigner.isReady();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init(@NonNull final State state, @Nullable final Bytes lastBlockHash) {
-        final Bytes effectiveLastBlockHash;
-        boolean previousBlockHashesUpdated = false;
-
-        // Cutover case
-        if (loadCutoverData(
-                configProvider
-                        .getConfiguration()
-                        .getConfigData(BlockStreamConfig.class)
-                        .enableCutover(),
-                state)) {
-            log.info("Preview block stream overwrite executed; loading block stream info from cutover data");
-
-            // Initialize with the real cutover data. Note BlockHashManager.startBlock() will append prevBlockHash to
-            // trailingBlockHashes, so include all hashes <b>except the final record hash</b> to avoid an off-by-one
-            // error
-            final var lastBlockInfoEver = state.getReadableStates(BlockRecordService.NAME)
-                    .<BlockInfo>getSingleton(BLOCKS_STATE_ID)
-                    .get();
-            final var fullBlockHashes = lastBlockInfoEver.blockHashes().toByteArray();
-            if (fullBlockHashes.length < HASH_SIZE) {
-                throw new IllegalStateException(
-                        "Cutover requires at least one record block hash in BlockInfo.blockHashes, but found "
-                                + fullBlockHashes.length + " bytes (need >= " + HASH_SIZE + ")");
-            }
-            final List<Bytes> wrappedPrevRecordBlockRootHashes =
-                    lastBlockInfoEver.wrappedIntermediatePreviousBlockRootHashes();
-            effectiveLastBlockHash = lastBlockInfoEver.previousWrappedRecordBlockRootHash();
-
-            // Update in-memory vars
-            this.cutoverTrailingBlockHash = Bytes.wrap(fullBlockHashes, fullBlockHashes.length - HASH_SIZE, HASH_SIZE);
-            this.previousBlockHashes = new IncrementalStreamingHasher(
-                    sha384DigestOrThrow(),
-                    wrappedPrevRecordBlockRootHashes.stream()
-                            .map(Bytes::toByteArray)
-                            .toList(),
-                    lastBlockInfoEver.wrappedIntermediateBlockRootsLeafCount());
-            this.previousBlockHashes.addNodeByHash(
-                    lastBlockInfoEver.previousWrappedRecordBlockRootHash().toByteArray());
-            previousBlockHashesUpdated = true;
-        } else if (Objects.equals(HASH_OF_ZERO, lastBlockHash)) {
-            // Genesis case
-            effectiveLastBlockHash = lastBlockHash;
-            this.previousBlockHashes =
-                    new IncrementalStreamingHasher(CommonUtils.sha384DigestOrThrow(), new ArrayList<>(), 0);
-        } else {
-            final var blockStreamInfo = state.getReadableStates(BlockStreamService.NAME)
-                    .<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID)
-                    .get();
-            requireNonNull(blockStreamInfo);
-
-            // Most of the ingredients in the block hash are directly in the BlockStreamInfo
-            // Branch 1: lastBlockHash
-            final var prevBlockHash = blockStreamInfo.blockNumber() <= 0L
-                    ? HASH_OF_ZERO
-                    : BlockRecordInfoUtils.blockHashByBlockNumber(
-                            blockStreamInfo.trailingBlockHashes(),
-                            blockStreamInfo.blockNumber() - 1,
-                            blockStreamInfo.blockNumber() - 1);
-            // Branch 2
-            final var prevBlocksIntermediateHashes = blockStreamInfo.intermediatePreviousBlockRootHashes().stream()
-                    .map(Bytes::toByteArray)
-                    .toList();
-            this.previousBlockHashes = new IncrementalStreamingHasher(
-                    sha384DigestOrThrow(),
-                    prevBlocksIntermediateHashes,
-                    blockStreamInfo.intermediateBlockRootsLeafCount());
-            final var allPrevBlocksHash = Bytes.wrap(previousBlockHashes.computeRootHash());
-
-            // Branch 3: Retrieve the previous block's starting state hash (not done right here, just part of the
-            // calculated last block hash below)
-
-            // We have to calculate the final hash of the previous block's state changes subtree because only the
-            // penultimate state hash is in the block stream info object (constructed from numPrecedingStateChangesItems
-            // and rightmostPrecedingStateChangesTreeHashes)
-            final var initialStateChangesHasher = new IncrementalStreamingHasher(
-                    sha384DigestOrThrow(),
-                    blockStreamInfo.rightmostPrecedingStateChangesTreeHashes().stream()
-                            .map(Bytes::toByteArray)
-                            .toList(),
-                    blockStreamInfo.numPrecedingStateChangesItems());
-
-            // Reconstruct the final state change block item that would have been emitted by the previous block
-            final var lastBlockFinalStateChange = StateChange.newBuilder()
-                    .stateId(STATE_ID_BLOCK_STREAM_INFO.protoOrdinal())
-                    .singletonUpdate(SingletonUpdateChange.newBuilder()
-                            .blockStreamInfoValue(blockStreamInfo)
-                            .build())
-                    .build();
-            final var lastStateChanges = BlockItem.newBuilder()
-                    // The final state changes block item for the last block uses blockEndTime, which has to be the last
-                    // state change time
-                    .stateChanges(new StateChanges(blockStreamInfo.blockEndTime(), List.of(lastBlockFinalStateChange)))
-                    .build();
-            // Add the final state change item's hash to the reconstructed state changes tree, and use it to compute the
-            // final hash
-            initialStateChangesHasher.addLeaf(
-                    BlockItem.PROTOBUF.toBytes(lastStateChanges).toByteArray());
-            final var lastBlockFinalStateChangesHash = Bytes.wrap(initialStateChangesHasher.computeRootHash());
-            effectiveLastBlockHash = BlockStreamManagerImpl.combine(
-                            prevBlockHash,
-                            allPrevBlocksHash,
-                            blockStreamInfo.startOfBlockStateHash(),
-                            blockStreamInfo.consensusHeaderRootHash(),
-                            blockStreamInfo.inputTreeRootHash(),
-                            blockStreamInfo.outputItemRootHash(),
-                            lastBlockFinalStateChangesHash,
-                            blockStreamInfo.traceDataRootHash(),
-                            blockStreamInfo.blockTimeOrThrow())
-                    .blockRootHash();
-        }
-        this.lastBlockHash = effectiveLastBlockHash;
-        if (!previousBlockHashesUpdated && !Objects.equals(effectiveLastBlockHash, HASH_OF_ZERO)) {
-            previousBlockHashes.addNodeByHash(effectiveLastBlockHash.toByteArray());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void startRound(@NonNull final Round round, @NonNull final State state) {
-        if (lastBlockHash == null) {
-            throw new IllegalStateException("Last block hash must be initialized before starting a round");
-        }
-        if (fatalShutdownFuture != null) {
-            log.fatal("Ignoring round {} after fatal shutdown request", round.getRoundNum());
-            return;
-        }
-
-        // In case we hash this round, include a future for the end-of-round state hash
-        endRoundStateHashes.put(round.getRoundNum(), new CompletableFuture<>());
-
-        // Writer will be null when beginning a new block
-        if (writer == null) {
-            writer = writerSupplier.get();
-            blockTimestamp = asTimestamp(firstConsensusTimestampOf(round));
-
-            final var blockStreamInfo = blockStreamInfoFrom(state, HASH_OF_ZERO.equals(lastBlockHash));
-            lastUsedTime = blockStreamInfo.blockEndTimeOrElse(Timestamp.DEFAULT);
-            pendingWork = classifyPendingWork(blockStreamInfo, version);
-            lastTopLevelTime = asInstant(blockStreamInfo.lastHandleTimeOrElse(EPOCH));
-            lastIntervalProcessTime = asInstant(blockStreamInfo.lastIntervalProcessTimeOrElse(EPOCH));
-            // During cutover, the trailing block hashes use the original record hash
-            // (not the wrapped record root hash stored in lastBlockHash).
-            final var trailingHash = cutoverTrailingBlockHash != null ? cutoverTrailingBlockHash : lastBlockHash;
-            cutoverTrailingBlockHash = null;
-            blockHashManager.startBlock(blockStreamInfo, trailingHash);
-            runningHashManager.startBlock(blockStreamInfo);
-
-            lifecycle.onOpenBlock(state);
-
-            resetSubtrees();
-
-            blockNumber = blockStreamInfo.blockNumber() + 1;
-            if (hintsEnabled && !hasCheckedForPendingBlocks) {
-                final var platformState = state.getReadableStates(PlatformStateService.NAME)
-                        .<PlatformState>getSingleton(V0540PlatformStateSchema.PLATFORM_STATE_STATE_ID)
-                        .get();
-                if (platformState != null && platformState.hasLastFrozenTime()) {
-                    recoverPendingBlocks();
-                }
-                hasCheckedForPendingBlocks = true;
-            }
-            // No-op if quiescence is disabled
-            quiescenceController.startingBlock(blockNumber);
-            worker = new BlockStreamManagerTask();
-            final var header = BlockHeader.newBuilder()
-                    .number(blockNumber)
-                    .hashAlgorithm(SHA2_384)
-                    .softwareVersion(creationSemanticVersionOf(state))
-                    .blockTimestamp(blockTimestamp)
-                    .hapiProtoVersion(hapiVersion);
-            worker.addItem(BlockItem.newBuilder().blockHeader(header).build());
-        }
-        consensusTimeCurrentRound = round.getConsensusTimestamp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Initializes the block stream manager after a restart or during reconnect with the hash of the last block
-     * incorporated in the state used in the restart or reconnect. (At genesis, this hash should be the
-     * {@link #HASH_OF_ZERO}.)
-     *
-     * @param blockHash the hash of the last block
-     */
     @VisibleForTesting
     void initLastBlockHash(@NonNull final Bytes blockHash) {
-        lastBlockHash = requireNonNull(blockHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -480,36 +333,20 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
     private void recoverPendingBlocks() {
         final var config = configProvider.getConfiguration();
         final var blockDirPath = blockDirFor(config);
-        log.info(
-                "Attempting to recover any pending blocks contiguous to #{} still on disk @ {}",
-                blockNumber,
-                blockDirPath.toAbsolutePath());
+        log.info("Attempting to recover any pending blocks contiguous to #{} still on disk @ {}", blockNumber, blockDirPath.toAbsolutePath());
         try {
-            final var onDiskPendingBlocks = loadContiguousPendingBlocks(
-                    blockDirPath, blockNumber, maxReadDepth(config), maxReadBytesSize(config));
+            final var onDiskPendingBlocks = loadContiguousPendingBlocks(blockDirPath, blockNumber, maxReadDepth(config), maxReadBytesSize(config));
             if (onDiskPendingBlocks.isEmpty()) {
                 log.info("No contiguous pending blocks found for block #{}", blockNumber);
                 return;
             }
-
             for (int i = 0; i < onDiskPendingBlocks.size(); i++) {
                 var block = onDiskPendingBlocks.get(i);
                 try {
                     final var pendingWriter = writerSupplier.get();
-
                     pendingWriter.openBlock(block.number());
-                    block.items()
-                            .forEach(
-                                    item -> pendingWriter.writePbjItemAndBytes(item, BlockItem.PROTOBUF.toBytes(item)));
-                    addPendingBlock(new PendingBlock(
-                            block.number(),
-                            block.contentsPath(),
-                            block.blockHash(),
-                            block.pendingProof().previousBlockHash(),
-                            block.proofBuilder(),
-                            pendingWriter,
-                            block.pendingProof().blockTimestamp(),
-                            block.siblingHashesIfUseful()));
+                    block.items().forEach(item -> pendingWriter.writePbjItemAndBytes(item, BlockItem.PROTOBUF.toBytes(item)));
+                    addPendingBlock(new PendingBlock(block.number(), block.contentsPath(), block.blockHash(), block.pendingProof().previousBlockHash(), block.proofBuilder(), pendingWriter, block.pendingProof().blockTimestamp(), block.siblingHashesIfUseful()));
                     log.info("Recovered pending block #{}", block.number());
                 } catch (Exception e) {
                     log.warn("Failed to recover pending block #{}", block.number(), e);
@@ -531,9 +368,7 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
             } else if (pendingBlockProofsFuture == null || pendingBlockProofsFuture.isDone()) {
                 pendingBlockProofsFuture = new CompletableFuture<>();
                 pendingBlockProofsFutureRequested = false;
-                log.warn(
-                        "Recreated pending block proofs future while {} block proofs are pending",
-                        pendingBlockProofCount.get());
+                log.warn("Recreated pending block proofs future while {} block proofs are pending", pendingBlockProofCount.get());
             }
         }
     }
@@ -548,9 +383,7 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
                 log.warn("Pending block proof count went below zero; resetting to zero");
                 pendingBlockProofCount.set(0);
             }
-            if (pendingBlockProofCount.get() != 0
-                    || pendingBlockProofsFuture == null
-                    || pendingBlockProofsFuture.isDone()) {
+            if (pendingBlockProofCount.get() != 0 || pendingBlockProofsFuture == null || pendingBlockProofsFuture.isDone()) {
                 return;
             }
             futureToComplete = pendingBlockProofsFuture;
@@ -565,319 +398,84 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
 
     @Override
     public void confirmPendingWorkFinished() {
-        if (pendingWork == NONE) {
-            // Should never happen but throwing IllegalStateException might make the situation even worse, so just log
-            log.error("HandleWorkflow confirmed finished work but none was pending");
-        }
-        pendingWork = NONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull PendingWork pendingWork() {
-        return pendingWork;
+    @NonNull
+    public PendingWork pendingWork() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Instant lastIntervalProcessTime() {
-        return lastIntervalProcessTime;
+    @NonNull
+    public Instant lastIntervalProcessTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLastIntervalProcessTime(@NonNull final Instant lastIntervalProcessTime) {
-        this.lastIntervalProcessTime = requireNonNull(lastIntervalProcessTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull final Instant lastTopLevelConsensusTime() {
-        return lastTopLevelTime;
+    @NonNull
+    public final Instant lastTopLevelConsensusTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLastTopLevelTime(@NonNull final Instant lastTopLevelTime) {
-        this.lastTopLevelTime = requireNonNull(lastTopLevelTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Instant lastUsedConsensusTime() {
-        return asInstant(lastUsedTime);
+    @NonNull
+    public Instant lastUsedConsensusTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean willCloseBlock(@NonNull final State state, final long roundNum) {
-        final var storeFactory = new ReadableStoreFactoryImpl(state);
-        final var platformStateStore = storeFactory.readableStore(ReadablePlatformStateStore.class);
-        final long freezeRoundNumber = platformStateStore.getLatestFreezeRound();
-        return shouldCloseBlock(roundNum, freezeRoundNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean endRound(@NonNull final State state, final long roundNum) {
-        final var storeFactory = new ReadableStoreFactoryImpl(state);
-        final var platformStateStore = storeFactory.readableStore(ReadablePlatformStateStore.class);
-        final long freezeRoundNumber = platformStateStore.getLatestFreezeRound();
-        final boolean closesBlock = shouldCloseBlock(roundNum, freezeRoundNumber);
-        if (closesBlock) {
-            lifecycle.onCloseBlock(state);
-            // No-op if quiescence is disabled
-            quiescenceController.finishHandlingInProgressBlock();
-            state.commitSingletons();
-            // Flush all boundary state changes besides the BlockStreamInfo
-            worker.addItem(flushChangesFromListener(boundaryStateChangeListener));
-            worker.sync();
-
-            // This block's starting state hash is the end state hash of the last non-empty round
-            final var blockStartStateHash = requireNonNull(endRoundStateHashes.get(lastRoundOfPrevBlock))
-                    .join();
-            // Now clean up hash futures for rounds before the one closing this block
-            for (long i = lastRoundOfPrevBlock; i < roundNum; i++) {
-                endRoundStateHashes.remove(i);
-            }
-            // And update the last non-empty round number to this round
-            lastRoundOfPrevBlock = roundNum;
-
-            // Branch 1: lastBlockHash
-            // Branch 2: previous block hashes root hash
-            // Branch 3: blockStartStateHash
-            // Branch 4 final hash:
-            final var consensusHeaderHash = Bytes.wrap(consensusHeaderHasher.computeRootHash());
-            // Branch 5 final hash:
-            final var inputsHash = Bytes.wrap(inputTreeHasher.computeRootHash());
-            // Branch 6 final hash:
-            final var outputsHash = Bytes.wrap(outputTreeHasher.computeRootHash());
-            // Branch 7 (penultimate status only because there will be one more state change when the block stream info
-            // object is stored)
-            final var interimStateChanges = stateChangesHasher.intermediateHashingState();
-            final var interimStateChangeLeaves = stateChangesHasher.leafCount();
-            // Branch 8 final hash:
-            final var traceDataHash = Bytes.wrap(traceDataHasher.computeRootHash());
-
-            // Put this block hash context in state via the block stream info
-            final var writableState = state.getWritableStates(BlockStreamService.NAME);
-            final var blockStreamInfoState = writableState.<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID);
-            final var newBlockStreamInfo = new BlockStreamInfo(
-                    blockNumber,
-                    blockTimestamp(),
-                    runningHashManager.latestHashes(),
-                    blockHashManager.blockHashes(),
-                    inputsHash,
-                    blockStartStateHash,
-                    interimStateChangeLeaves,
-                    interimStateChanges,
-                    lastUsedTime,
-                    pendingWork != POST_UPGRADE_WORK,
-                    version,
-                    asTimestamp(lastIntervalProcessTime),
-                    asTimestamp(lastTopLevelTime),
-                    consensusHeaderHash,
-                    outputsHash,
-                    traceDataHash,
-                    previousBlockHashes.intermediateHashingState(),
-                    previousBlockHashes.leafCount());
-            blockStreamInfoState.put(newBlockStreamInfo);
-            ((CommittableWritableStates) writableState).commit();
-
-            // Produce one more state change item (i.e. putting the block stream info just constructed into state)
-            worker.addItem(flushChangesFromListener(boundaryStateChangeListener));
-            worker.sync();
-
-            final var stateChangesHash = Bytes.wrap(stateChangesHasher.computeRootHash());
-
-            final var prevBlockRootsHash = Bytes.wrap(previousBlockHashes.computeRootHash());
-
-            final var rootAndSiblingHashes = combine(
-                    lastBlockHash,
-                    prevBlockRootsHash,
-                    blockStartStateHash,
-                    consensusHeaderHash,
-                    inputsHash,
-                    outputsHash,
-                    stateChangesHash,
-                    traceDataHash,
-                    newBlockStreamInfo.blockTime());
-            final var finalBlockRootHash = rootAndSiblingHashes.blockRootHash();
-
-            // Create BlockFooter with the three essential hashes:
-            final var blockFooter = com.hedera.hapi.block.stream.output.BlockFooter.newBuilder()
-                    // 1. previousBlockRootHash - Root hash of the previous block (N-1)
-                    .previousBlockRootHash(lastBlockHash)
-                    // 2. rootHashOfAllBlockHashesTree - Root streaming tree of all block hashes 0..N-1
-                    .rootHashOfAllBlockHashesTree(prevBlockRootsHash)
-                    // 3. startOfBlockStateRootHash - State hash at the beginning of current block
-                    .startOfBlockStateRootHash(blockStartStateHash)
-                    .build();
-
-            // Write BlockFooter to block stream (last item before BlockProof)
-            final var footerItem =
-                    BlockItem.newBuilder().blockFooter(blockFooter).build();
-            worker.addItem(footerItem);
-            worker.sync();
-
-            // Create a pending block, waiting to be signed
-            final var blockProofBuilder = BlockProof.newBuilder().block(blockNumber);
-            addPendingBlock(new PendingBlock(
-                    blockNumber,
-                    null,
-                    finalBlockRootHash,
-                    lastBlockHash,
-                    blockProofBuilder,
-                    writer,
-                    blockTimestamp,
-                    rootAndSiblingHashes.siblingHashes()));
-
-            // Update in-memory state to prepare for the next block
-            lastBlockHash = finalBlockRootHash;
-            previousBlockHashes.addNodeByHash(lastBlockHash.toByteArray());
-            writer = null;
-
-            final var signedBlockNumber = blockNumber;
-            final var attempt = blockHashSigner.sign(finalBlockRootHash, SUCCINCT_SIGNATURE);
-            trackLatestBlockSigningFuture(signedBlockNumber, attempt.submissionFuture());
-            attempt.signatureFuture()
-                    .thenAcceptAsync(signature -> {
-                        if (signature == null || Objects.equals(signature, Bytes.EMPTY)) {
-                            log.debug(
-                                    "Signature future completed with empty signature for block num {}, final block hash {}",
-                                    signedBlockNumber,
-                                    finalBlockRootHash);
-                        } else {
-                            finishProofWithSignature(
-                                    finalBlockRootHash,
-                                    signature,
-                                    attempt.verificationKey(),
-                                    attempt.chainOfTrustProof());
-                        }
-                        if (quiescenceEnabled) {
-                            final var lastCommand = lastQuiescenceCommand.get();
-                            final var commandNow = quiescenceController.getQuiescenceStatus();
-                            if (commandNow != lastCommand
-                                    && lastQuiescenceCommand.compareAndSet(lastCommand, commandNow)) {
-                                log.info("Updating quiescence command from {} to {}", lastCommand, commandNow);
-                                platform.quiescenceCommand(commandNow);
-                                if (commandNow == QUIESCE) {
-                                    final var config = configProvider.getConfiguration();
-                                    final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
-                                    quiescedHeartbeat.start(
-                                            blockStreamConfig.quiescedHeartbeatInterval(),
-                                            new TctProbe(
-                                                    blockStreamConfig.maxConsecutiveScheduleSecondsToProbe(),
-                                                    config.getConfigData(StakingConfig.class)
-                                                            .periodMins(),
-                                                    state));
-                                }
-                            }
-                        }
-                    })
-                    .exceptionally(t -> {
-                        if (t.getCause() instanceof IllegalStateException illegalStateException) {
-                            if (HintsContext.INVALID_AGGREGATE_SIGNATURE_MESSAGE.equals(
-                                    illegalStateException.getMessage())) {
-                                log.error(
-                                        "Invalid signature detected on block #{} ({})",
-                                        signedBlockNumber,
-                                        finalBlockRootHash,
-                                        t);
-                                return null;
-                            }
-                        }
-                        final boolean alreadyClosed = t instanceof CompletionException completionException
-                                && completionException.getCause() instanceof IllegalStateException e
-                                && Optional.ofNullable(e.getMessage())
-                                        .filter(m ->
-                                                m.startsWith("Cannot write to a FileBlockItemWriter that is not open"))
-                                        .isPresent();
-                        if (alreadyClosed) {
-                            log.info(
-                                    "Block #{} with hash {} already closed, skipping direct proof",
-                                    signedBlockNumber,
-                                    finalBlockRootHash);
-                        } else {
-                            log.warn(
-                                    "Unhandled exception while signing block #{} with hash {}",
-                                    signedBlockNumber,
-                                    finalBlockRootHash,
-                                    t);
-                        }
-                        return null;
-                    });
-
-            final var exportNetworkToDisk =
-                    switch (diskNetworkExport) {
-                        case NEVER -> false;
-                        case EVERY_BLOCK -> true;
-                        case ONLY_FREEZE_BLOCK -> roundNum == freezeRoundNumber;
-                    };
-            if (exportNetworkToDisk) {
-                final var exportPath = Paths.get(diskNetworkExportFile);
-                log.info(
-                        "Writing network info to disk @ {} (REASON = {})",
-                        exportPath.toAbsolutePath(),
-                        diskNetworkExport);
-                DiskStartupNetworks.writeNetworkInfo(state, exportPath, EnumSet.allOf(InfoType.class));
-            }
-
-            // Clear the eventIndexInBlock map for the next block
-            eventIndexInBlock.clear();
-            eventIndex = 0;
-        }
-        if (fatalShutdownFuture != null) {
-            // Flush all pending blocks to local disk for triage (e.g. ISS diagnosis)
-            // before abandoning their incomplete proofs
-            pendingBlocks.forEach(block -> {
-                log.fatal("Flushing pending block #{} to disk before fatal shutdown", block.number());
-                try {
-                    block.writer().flushPendingBlock(block.asPendingProof());
-                } catch (final Exception e) {
-                    log.fatal("Failed to flush pending block #{}", block.number(), e);
-                }
-            });
-            if (writer != null) {
-                log.fatal("Prematurely closing block {}", blockNumber);
-                writer.closeCompleteBlock();
-                writer = null;
-            }
-            requireNonNull(fatalShutdownFuture).complete(null);
-        }
-        return closesBlock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeItem(@NonNull final BlockItem item) {
-        lastUsedTime = switch (item.item().kind()) {
-            case STATE_CHANGES -> item.stateChangesOrThrow().consensusTimestampOrThrow();
-            case TRANSACTION_RESULT -> item.transactionResultOrThrow().consensusTimestampOrThrow();
-            default -> lastUsedTime;
-        };
-        worker.addItem(item);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writeItem(@NonNull final Function<Timestamp, BlockItem> itemSpec) {
-        requireNonNull(itemSpec);
-        writeItem(itemSpec.apply(lastUsedTime));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Bytes prngSeed() {
-        // Incorporate all pending results before returning the seed to guarantee
-        // no two consecutive transactions ever get the same seed
-        worker.sync();
-        final var seed = runningHashManager.nMinus3Hash;
-        return seed == null ? null : Bytes.wrap(runningHashManager.nMinus3Hash);
+    @Nullable
+    public Bytes prngSeed() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long blockNo() {
-        return blockNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Timestamp blockTimestamp() {
-        return requireNonNull(blockTimestamp);
+    @NonNull
+    public Timestamp blockTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Bytes blockHashByBlockNumber(final long blockNo) {
-        return blockHashManager.hashOfBlock(blockNo);
+    @Nullable
+    public Bytes blockHashByBlockNumber(final long blockNo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -894,11 +492,7 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
      * @param verificationKey if hinTS is enabled, the verification key to use in the block proof
      * @param chainOfTrustProof if history proofs are enabled, the chain of trust proof to use in the block proof
      */
-    private synchronized void finishProofWithSignature(
-            @NonNull final Bytes blockHash,
-            @NonNull final Bytes blockSignature,
-            @SuppressWarnings("unused") @Nullable final Bytes verificationKey,
-            @SuppressWarnings("unused") @Nullable final ChainOfTrustProof chainOfTrustProof) {
+    private synchronized void finishProofWithSignature(@NonNull final Bytes blockHash, @NonNull final Bytes blockSignature, @SuppressWarnings("unused") @Nullable final Bytes verificationKey, @SuppressWarnings("unused") @Nullable final ChainOfTrustProof chainOfTrustProof) {
         // Find the block whose hash is the signed message
         PendingBlock signedBlock = null;
         for (final var block : pendingBlocks) {
@@ -912,18 +506,12 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
             return;
         }
         final long blockNumber = signedBlock.number();
-
         final Bytes effectiveSignature;
         if (verificationKey != null && chainOfTrustProof != null) {
             if (chainOfTrustProof.hasWrapsProof()) {
-                effectiveSignature =
-                        verificationKey.append(blockSignature).append(chainOfTrustProof.wrapsProofOrThrow());
+                effectiveSignature = verificationKey.append(blockSignature).append(chainOfTrustProof.wrapsProofOrThrow());
             } else {
-                effectiveSignature = verificationKey
-                        .append(blockSignature)
-                        .append(chainOfTrustProof
-                                .aggregatedNodeSignaturesOrThrow()
-                                .aggregatedSignature());
+                effectiveSignature = verificationKey.append(blockSignature).append(chainOfTrustProof.aggregatedNodeSignaturesOrThrow().aggregatedSignature());
             }
         } else if (verificationKey != null) {
             effectiveSignature = verificationKey.append(blockSignature);
@@ -931,9 +519,7 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
             effectiveSignature = blockSignature;
         }
         // Write proofs for all pending blocks up to and including the signed block number
-        final var latestSignedBlockProof = TssSignedBlockProof.newBuilder()
-                .blockSignature(effectiveSignature)
-                .build();
+        final var latestSignedBlockProof = TssSignedBlockProof.newBuilder().blockSignature(effectiveSignature).build();
         while (!pendingBlocks.isEmpty() && pendingBlocks.peek().number() <= blockNumber) {
             final var currentPendingBlock = pendingBlocks.poll();
             final BlockProof.Builder proof;
@@ -943,23 +529,15 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
             } else {
                 // This is a pending block whose block number precedes the signed block number, so we construct an
                 // indirect state proof
-                final var stateProof = BlockStateProofGenerator.generateStateProof(
-                        currentPendingBlock,
-                        blockNumber,
-                        effectiveSignature,
-                        signedBlock.blockTimestamp(),
-                        // Pass the remaining pending blocks, but don't remove them from the queue
-                        pendingBlocks.stream());
+                final var stateProof = BlockStateProofGenerator.generateStateProof(currentPendingBlock, blockNumber, effectiveSignature, signedBlock.blockTimestamp(), // Pass the remaining pending blocks, but don't remove them from the queue
+                pendingBlocks.stream());
                 proof = currentPendingBlock.proofBuilder().blockStateProof(stateProof);
-
                 if (log.isDebugEnabled()) {
                     logStateProof(effectiveSignature, currentPendingBlock, blockNumber, stateProof);
                 }
-
                 // Update the metrics
                 indirectProofCounter.increment();
             }
-
             final var proofItem = BlockItem.newBuilder().blockProof(proof).build();
             currentPendingBlock.writer().writePbjItemAndBytes(proofItem, BlockItem.PROTOBUF.toBytes(proofItem));
             currentPendingBlock.writer().closeCompleteBlock();
@@ -974,30 +552,12 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
         }
     }
 
-    /**
-     * Classifies the type of work pending, if any, given the block stream info from state and the current
-     * software version.
-     *
-     * @param blockStreamInfo the block stream info
-     * @param version the version
-     * @return the type of pending work given the block stream info and version
-     */
     @VisibleForTesting
-    static PendingWork classifyPendingWork(
-            @NonNull final BlockStreamInfo blockStreamInfo, @NonNull final SemanticVersion version) {
-        requireNonNull(version);
-        requireNonNull(blockStreamInfo);
-        if (EPOCH.equals(blockStreamInfo.lastHandleTimeOrElse(EPOCH))) {
-            return GENESIS_WORK;
-        } else if (impliesPostUpgradeWorkPending(blockStreamInfo, version)) {
-            return POST_UPGRADE_WORK;
-        } else {
-            return NONE;
-        }
+    static PendingWork classifyPendingWork(@NonNull final BlockStreamInfo blockStreamInfo, @NonNull final SemanticVersion version) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static boolean impliesPostUpgradeWorkPending(
-            @NonNull final BlockStreamInfo blockStreamInfo, @NonNull final SemanticVersion version) {
+    private static boolean impliesPostUpgradeWorkPending(@NonNull final BlockStreamInfo blockStreamInfo, @NonNull final SemanticVersion version) {
         return !version.equals(blockStreamInfo.creationSoftwareVersion()) || !blockStreamInfo.postUpgradeWorkDone();
     }
 
@@ -1009,27 +569,20 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
         if (!blockHashSigner.isReady()) {
             return false;
         }
-
         // During freeze round, we should close the block regardless of other conditions
         if (roundNumber == freezeRoundNumber || roundNumber == 1) {
             return true;
         }
-
         // If blockPeriod is 0, use roundsPerBlock
         if (blockPeriod.isZero()) {
             return roundNumber % roundsPerBlock == 0;
         }
-
         // For time-based blocks, check if enough consensus time has elapsed
         final var elapsed = Duration.between(asInstant(blockTimestamp), consensusTimeCurrentRound);
         return elapsed.compareTo(blockPeriod) >= 0;
     }
 
-    private static void logStateProof(
-            final @NonNull Bytes blockSignature,
-            final PendingBlock currentPendingBlock,
-            final long blockNumber,
-            final StateProof stateProof) {
+    private static void logStateProof(@NonNull final Bytes blockSignature, final PendingBlock currentPendingBlock, final long blockNumber, final StateProof stateProof) {
         final var tag = "Finishing proof (b=%s):".formatted(currentPendingBlock.number());
         log.debug("{} State proof inputs:", tag);
         log.debug("{}   - currentPendingBlock={}", tag, currentPendingBlock);
@@ -1041,13 +594,13 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
             final var sibling = pendingSibHashes[i];
             log.debug("{}     ||-- ({}) isFirst={}, siblingHash={}", i, tag, sibling.isFirst(), sibling.siblingHash());
         }
-
         log.debug("{} Generated state proof: {}", tag, stateProof);
     }
 
     class BlockStreamManagerTask {
 
         SequentialTask prevTask;
+
         SequentialTask currentTask;
 
         BlockStreamManagerTask() {
@@ -1057,23 +610,18 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
         }
 
         void addItem(BlockItem item) {
-            new ParallelTask(item, currentTask).send();
-            SequentialTask nextTask = new SequentialTask();
-            currentTask.send(nextTask);
-            prevTask = currentTask;
-            currentTask = nextTask;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void sync() {
-            if (prevTask != null) {
-                prevTask.join();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     class ParallelTask extends AbstractTask {
 
         BlockItem item;
+
         SequentialTask out;
 
         ParallelTask(BlockItem item, SequentialTask out) {
@@ -1084,21 +632,16 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
 
         @Override
         protected boolean onExecute() {
-            try {
-                final byte[] bytes = BlockItem.PROTOBUF.toBytes(item).toByteArray();
-                out.send(item, bytes);
-                return true;
-            } catch (Exception e) {
-                log.error("{} - error hashing item {}", ALERT_MESSAGE, item, e);
-                return false;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     class SequentialTask extends AbstractTask {
 
         SequentialTask next;
+
         BlockItem item;
+
         byte[] serialized;
 
         SequentialTask() {
@@ -1107,50 +650,20 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
 
         @Override
         protected boolean onExecute() {
-            final var kind = item.item().kind();
-            switch (kind) {
-                case ROUND_HEADER, EVENT_HEADER -> consensusHeaderHasher.addLeaf(serialized);
-                case SIGNED_TRANSACTION -> inputTreeHasher.addLeaf(serialized);
-                case TRANSACTION_RESULT -> {
-                    outputTreeHasher.addLeaf(serialized);
-
-                    // Also update running hashes
-                    final var hashedLeaf = BlockImplUtils.hashLeaf(serialized);
-                    runningHashManager.nextResultHash(ByteBuffer.wrap(hashedLeaf));
-                }
-                case TRANSACTION_OUTPUT, BLOCK_HEADER -> outputTreeHasher.addLeaf(serialized);
-                case STATE_CHANGES -> stateChangesHasher.addLeaf(serialized);
-                case TRACE_DATA -> traceDataHasher.addLeaf(serialized);
-                case BLOCK_FOOTER, BLOCK_PROOF -> {
-                    // BlockFooter and BlockProof are not included in any merkle tree
-                    // They are metadata about the block, not part of the hashed content
-                }
-            }
-
-            final BlockHeader header = item.blockHeader();
-            if (header != null) {
-                writer.openBlock(header.number());
-            }
-            writer.writePbjItemAndBytes(item, Bytes.wrap(serialized));
-
-            next.send();
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onException(final Throwable t) {
-            log.error("Error occurred while executing task", t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void send(SequentialTask next) {
-            this.next = next;
-            send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void send(BlockItem item, byte[] serialized) {
-            this.item = item;
-            this.serialized = serialized;
-            send();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -1159,156 +672,78 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
     }
 
     private static class RunningHashManager {
+
         private static final ThreadLocal<byte[]> HASHES = ThreadLocal.withInitial(() -> new byte[HASH_SIZE]);
-        private static final ThreadLocal<MessageDigest> DIGESTS =
-                ThreadLocal.withInitial(CommonUtils::sha384DigestOrThrow);
+
+        private static final ThreadLocal<MessageDigest> DIGESTS = ThreadLocal.withInitial(CommonUtils::sha384DigestOrThrow);
 
         byte[] nMinus3Hash;
+
         byte[] nMinus2Hash;
+
         byte[] nMinus1Hash;
+
         byte[] hash;
 
         Bytes latestHashes() {
-            final var all = new byte[][] {nMinus3Hash, nMinus2Hash, nMinus1Hash, hash};
-            int numMissing = 0;
-            while (numMissing < all.length && all[numMissing] == null) {
-                numMissing++;
-            }
-            final byte[] hashes = new byte[(all.length - numMissing) * HASH_SIZE];
-            for (int i = numMissing; i < all.length; i++) {
-                System.arraycopy(all[i], 0, hashes, (i - numMissing) * HASH_SIZE, HASH_SIZE);
-            }
-            return Bytes.wrap(hashes);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Starts managing running hashes for a new round, with the given trailing block hashes.
-         *
-         * @param blockStreamInfo the trailing block hashes at the start of the round
-         */
         void startBlock(@NonNull final BlockStreamInfo blockStreamInfo) {
-            final var hashes = blockStreamInfo.trailingOutputHashes();
-            final var n = (int) (hashes.length() / HASH_SIZE);
-            nMinus3Hash = n < 4 ? null : hashes.toByteArray(0, HASH_SIZE);
-            nMinus2Hash = n < 3 ? null : hashes.toByteArray((n - 3) * HASH_SIZE, HASH_SIZE);
-            nMinus1Hash = n < 2 ? null : hashes.toByteArray((n - 2) * HASH_SIZE, HASH_SIZE);
-            hash = n < 1 ? new byte[HASH_SIZE] : hashes.toByteArray((n - 1) * HASH_SIZE, HASH_SIZE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Updates the running hashes for the given serialized output block item.
-         *
-         * @param hash the serialized output block item
-         */
         void nextResultHash(@NonNull final ByteBuffer hash) {
-            requireNonNull(hash);
-            nMinus3Hash = nMinus2Hash;
-            nMinus2Hash = nMinus1Hash;
-            nMinus1Hash = this.hash;
-            final var digest = DIGESTS.get();
-            digest.update(this.hash);
-            final var resultHash = HASHES.get();
-            hash.get(resultHash);
-            digest.update(resultHash);
-            this.hash = digest.digest();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private class BlockHashManager {
+
         final int numTrailingBlocks;
 
         private Bytes blockHashes;
 
         BlockHashManager(@NonNull final Configuration config) {
-            this.numTrailingBlocks =
-                    config.getConfigData(BlockRecordStreamConfig.class).numOfBlockHashesInState();
+            this.numTrailingBlocks = config.getConfigData(BlockRecordStreamConfig.class).numOfBlockHashesInState();
         }
 
-        /**
-         * Starts managing running hashes for a new round, with the given trailing block hashes.
-         *
-         * @param blockStreamInfo the trailing block hashes at the start of the round
-         */
         void startBlock(@NonNull final BlockStreamInfo blockStreamInfo, @NonNull Bytes prevBlockHash) {
-            blockHashes = appendHash(prevBlockHash, blockStreamInfo.trailingBlockHashes(), numTrailingBlocks);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns the hash of the block with the given number, or null if it is not available. Note that,
-         * <ul>
-         *     <li>We never know the hash of the {@code N+1} block currently being created.</li>
-         *     <li>We start every block {@code N} by concatenating the {@code N-1} block hash to the trailing
-         *     hashes up to block {@code N-2} that were in state at the end of block {@code N-1}.
-         * </ul>
-         *
-         * @param blockNo the block number
-         * @return the hash of the block with the given number, or null if it is not available
-         */
         @Nullable
         Bytes hashOfBlock(final long blockNo) {
-            return BlockRecordInfoUtils.blockHashByBlockNumber(blockHashes, blockNumber - 1, blockNo);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns the trailing block hashes.
-         *
-         * @return the trailing block hashes
-         */
         Bytes blockHashes() {
-            return blockHashes;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public void notify(@NonNull final StateHashedNotification notification) {
-        endRoundStateHashes
-                .get(notification.round())
-                .complete(notification.hash().getBytes());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void notifyFatalEvent() {
-        fatalShutdownFuture = new CompletableFuture<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void awaitFatalShutdown(@NonNull final java.time.Duration timeout) {
-        requireNonNull(timeout);
-        log.fatal("Awaiting any in-progress round to be closed within {}", timeout);
-        Optional.ofNullable(fatalShutdownFuture)
-                .orElse(CompletableFuture.completedFuture(null))
-                .completeOnTimeout(null, timeout.toSeconds(), TimeUnit.SECONDS)
-                .join();
-        log.fatal("Block stream fatal shutdown complete");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull CompletableFuture<Void> pendingBlockProofsFuture() {
-        synchronized (pendingBlockProofsFutureLock) {
-            if (pendingBlockProofCount.get() == 0) {
-                return CompletableFuture.completedFuture(null);
-            }
-            if (pendingBlockProofsFuture == null || pendingBlockProofsFuture.isDone()) {
-                pendingBlockProofsFuture = new CompletableFuture<>();
-                pendingBlockProofsFutureRequested = false;
-                log.warn(
-                        "Recreated pending block proofs future while {} block proofs are pending",
-                        pendingBlockProofCount.get());
-            }
-            if (!pendingBlockProofsFutureRequested) {
-                final var oldestPendingBlock = pendingBlocks.peek();
-                log.info(
-                        "Freeze completion is waiting for {} pending block proof(s); oldestPendingBlock={}",
-                        pendingBlockProofCount.get(),
-                        oldestPendingBlock == null ? "<unknown>" : oldestPendingBlock.number());
-                pendingBlockProofsFutureRequested = true;
-            }
-            return pendingBlockProofsFuture;
-        }
+    @NonNull
+    public CompletableFuture<Void> pendingBlockProofsFuture() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void trackLatestBlockSigningFuture(
-            final long blockNumber, @NonNull final CompletableFuture<Void> submissionFuture) {
+    private void trackLatestBlockSigningFuture(final long blockNumber, @NonNull final CompletableFuture<Void> submissionFuture) {
         requireNonNull(submissionFuture);
         synchronized (latestBlockSigningFutureLock) {
             latestBlockSigningBlockNumber = blockNumber;
@@ -1318,28 +753,17 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
 
     @Override
     public boolean allBlocksSigned() {
-        final long latestBlockNumber;
-        final CompletableFuture<Long> latestSigningFuture;
-        synchronized (latestBlockSigningFutureLock) {
-            latestBlockNumber = latestBlockSigningBlockNumber;
-            latestSigningFuture = latestBlockSigningFuture;
-        }
-        try {
-            return latestSigningFuture.isDone()
-                    && latestSigningFuture.getNow(NO_BLOCK_SIGNING_REQUESTED) == latestBlockNumber;
-        } catch (final CancellationException | CompletionException e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trackEventHash(@NonNull Hash eventHash) {
-        eventIndexInBlock.put(eventHash, eventIndex++);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Integer> getEventIndex(@NonNull Hash eventHash) {
-        return Optional.ofNullable(eventIndexInBlock.get(eventHash));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private BlockItem flushChangesFromListener(@NonNull final BoundaryStateChangeListener boundaryStateChangeListener) {
@@ -1365,7 +789,8 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
         traceDataHasher = new IncrementalStreamingHasher(sha384DigestOrThrow(), List.of(), 0);
     }
 
-    private record RootAndSiblingHashes(Bytes blockRootHash, MerkleSiblingHash[] siblingHashes) {}
+    private record RootAndSiblingHashes(Bytes blockRootHash, MerkleSiblingHash[] siblingHashes) {
+    }
 
     /**
      * Combines the given branch hashes into a block root hash and sibling hashes for a pending proof.
@@ -1383,53 +808,34 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
      * @return the block root hash and all possibly-required sibling hashes, ordered from bottom (the
      * leaf level, depth six) to top (the root, depth one)
      */
-    private static RootAndSiblingHashes combine(
-            @NonNull final Bytes prevBlockHash,
-            @NonNull final Bytes prevBlockRootsHash,
-            @NonNull final Bytes startingStateHash,
-            @NonNull final Bytes consensusHeaderHash,
-            @NonNull final Bytes inputsHash,
-            @NonNull final Bytes outputsHash,
-            @NonNull final Bytes stateChangesHash,
-            @NonNull final Bytes traceDataHash,
-            @NonNull final Timestamp firstConsensusTimeOfCurrentBlock) {
+    private static RootAndSiblingHashes combine(@NonNull final Bytes prevBlockHash, @NonNull final Bytes prevBlockRootsHash, @NonNull final Bytes startingStateHash, @NonNull final Bytes consensusHeaderHash, @NonNull final Bytes inputsHash, @NonNull final Bytes outputsHash, @NonNull final Bytes stateChangesHash, @NonNull final Bytes traceDataHash, @NonNull final Timestamp firstConsensusTimeOfCurrentBlock) {
         requireNonNull(prevBlockHash);
-
         // Compute depth five hashes
         final var depth5Node1 = BlockImplUtils.hashInternalNode(prevBlockHash, prevBlockRootsHash);
         final var depth5Node2 = BlockImplUtils.hashInternalNode(startingStateHash, consensusHeaderHash);
         final var depth5Node3 = BlockImplUtils.hashInternalNode(inputsHash, outputsHash);
         final var depth5Node4 = BlockImplUtils.hashInternalNode(stateChangesHash, traceDataHash);
-
         // Compute depth four hashes
         final var depth4Node1 = BlockImplUtils.hashInternalNode(depth5Node1, depth5Node2);
         final var depth4Node2 = BlockImplUtils.hashInternalNode(depth5Node3, depth5Node4);
-
         // Compute depth three hash (there's no node 2 hash as the reserved subroots aren't encoded anywhere in the
         // tree)
         final var depth3Node1 = BlockImplUtils.hashInternalNode(depth4Node1, depth4Node2);
-
         // Compute depth two hashes (timestamp + last right sibling)
         final var tsBytes = Timestamp.PROTOBUF.toBytes(firstConsensusTimeOfCurrentBlock);
         final var depth2Node1 = hashLeaf(tsBytes);
         // (Depth 2, Node 2) represents the subroot of the tree where the actual data combine with the future reserved
         // roots 9-16, so we treat its child as the only child (even though other future roots may exist later).
         final var depth2Node2 = BlockImplUtils.hashInternalNodeSingleChild(depth3Node1);
-
         // Compute the block's root hash (depth 1)
         final var rootHash = BlockImplUtils.hashInternalNode(depth2Node1, depth2Node2);
-
-        return new RootAndSiblingHashes(rootHash, new MerkleSiblingHash[] {
-            // Level 6 first sibling (right child)
-            new MerkleSiblingHash(false, prevBlockRootsHash),
-            // Level 5 first sibling (right child)
-            new MerkleSiblingHash(false, depth5Node2),
-            // Level 4 first sibling (right child)
-            new MerkleSiblingHash(false, depth4Node2)
-            // Level 3 has no sibling because reserved roots 9-16 aren't represented as real subroots in the tree. It's
-            // just a single child node hash operation. NOTE: if any of the reserved roots are ever included in the
-            // tree, this level's hash will need to be re-added as an internal node here.
-            // Level 2's _left_ sibling–the block's timestamp–is represented explicitly outside these sibling hashes
+        return new RootAndSiblingHashes(rootHash, new MerkleSiblingHash[] { // Level 6 first sibling (right child)
+        new MerkleSiblingHash(false, prevBlockRootsHash), // Level 5 first sibling (right child)
+        new MerkleSiblingHash(false, depth5Node2), // Level 4 first sibling (right child)
+        new MerkleSiblingHash(false, depth4Node2) // Level 3 has no sibling because reserved roots 9-16 aren't represented as real subroots in the tree. It's
+        // just a single child node hash operation. NOTE: if any of the reserved roots are ever included in the
+        // tree, this level's hash will need to be re-added as an internal node here.
+        // Level 2's _left_ sibling–the block's timestamp–is represented explicitly outside these sibling hashes
         });
     }
 
@@ -1470,31 +876,21 @@ public class BlockStreamManagerImpl implements BlockStreamManager {
      * all of these conditions are met this method returns true, signaling that the block stream manager
      * should initialize with the cutover data from state.
      */
-    private static boolean loadCutoverData(final boolean cutoverEnabled, final @NonNull State state) {
+    private static boolean loadCutoverData(final boolean cutoverEnabled, @NonNull final State state) {
         if (!cutoverEnabled) {
             log.info("Cutover not enabled, skipping cutover init logic");
             return false;
         }
-        final var blockInfo = state.getReadableStates(BlockRecordService.NAME)
-                .<BlockInfo>getSingleton(BLOCKS_STATE_ID)
-                .get();
+        final var blockInfo = state.getReadableStates(BlockRecordService.NAME).<BlockInfo>getSingleton(BLOCKS_STATE_ID).get();
         if (blockInfo == null || !blockInfo.previewStreamOverwritten()) {
             // This case also applies _after_ cutover, since future restarts shouldn't ever overwrite a preview block
             // stream
-            log.info(
-                    "Preview block stream info not overwritten, skipping cutover init logic (previewStreamOverwritten={})",
-                    blockInfo != null ? false : "null");
+            log.info("Preview block stream info not overwritten, skipping cutover init logic (previewStreamOverwritten={})", blockInfo != null ? false : "null");
             return false;
         }
-
-        final var blockStreamInfo = state.getReadableStates(BlockStreamService.NAME)
-                .<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID)
-                .get();
+        final var blockStreamInfo = state.getReadableStates(BlockStreamService.NAME).<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID).get();
         if (blockStreamInfo == null || blockStreamInfo.blockNumber() != blockInfo.lastBlockNumber()) {
-            log.info(
-                    "Block streams cutover data already superseded (bsi#{} vs bi#{}), using normal init path",
-                    blockStreamInfo != null ? blockStreamInfo.blockNumber() : "null",
-                    blockInfo.lastBlockNumber());
+            log.info("Block streams cutover data already superseded (bsi#{} vs bi#{}), using normal init path", blockStreamInfo != null ? blockStreamInfo.blockNumber() : "null", blockInfo.lastBlockNumber());
             return false;
         }
         return true;

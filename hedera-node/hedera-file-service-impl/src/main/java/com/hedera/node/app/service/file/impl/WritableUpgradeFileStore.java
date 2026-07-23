@@ -4,7 +4,6 @@ package com.hedera.node.app.service.file.impl;
 import static com.hedera.node.app.service.file.impl.schemas.V0490FileSchema.FILES_STATE_ID;
 import static com.hedera.node.app.service.file.impl.schemas.V0490FileSchema.UPGRADE_DATA_STATE_KEY_PATTERN;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.FileID;
 import com.hedera.hapi.node.state.file.File;
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
@@ -42,64 +41,34 @@ public class WritableUpgradeFileStore extends ReadableUpgradeFileStoreImpl {
         writableUpgradeFileState = requireNonNull(states.get(FILES_STATE_ID));
     }
 
-    /**
-     * Adds a file to the store.
-     *
-     * @param file the file to add
-     */
     public void add(@NonNull final File file) {
-        requireNonNull(file);
-        writableUpgradeFileState.put(file.fileIdOrThrow(), file);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds upgrade file to the store.
-     *
-     * @param fileID the file id
-     * @param content content file to add
-     */
     public void addUpgradeContent(@NonNull final FileID fileID, Bytes content) {
-        final WritableQueueState<ProtoBytes> upgradeState = getUpgradeState(fileID);
-        upgradeState.add(new ProtoBytes(content));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Appends bytes to the file.
-     *
-     * @param bytes the bytes to append
-     * @param fileID the file id
-     */
     public void append(@NonNull final Bytes bytes, @NonNull final FileID fileID) {
-        requireNonNull(bytes);
-        requireNonNull(fileID);
-        final WritableQueueState<ProtoBytes> upgradeState = getUpgradeState(fileID);
-        upgradeState.add(new ProtoBytes(bytes));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the file contents.
-     *
-     * @param fileID the file id
-     */
     @SuppressWarnings("StatementWithEmptyBody")
     public void resetFileContents(@NonNull final FileID fileID) {
-        final WritableQueueState<ProtoBytes> upgradeState = getUpgradeState(fileID);
-        while (upgradeState.removeIf(TRUE_PREDICATE) != null) {
-            // no-op
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static class TruePredicate implements Predicate<ProtoBytes> {
+
         @Override
         public boolean test(final ProtoBytes file) {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @NonNull
     private WritableQueueState<ProtoBytes> getUpgradeState(@NonNull FileID fileID) {
-        final String stateKey =
-                UPGRADE_DATA_STATE_KEY_PATTERN.formatted(fileID.fileNum()).toUpperCase();
+        final String stateKey = UPGRADE_DATA_STATE_KEY_PATTERN.formatted(fileID.fileNum()).toUpperCase();
         final int stateId = StateKey.KeyOneOfType.fromString(stateKey).protoOrdinal();
         return Objects.requireNonNull(states.getQueue(stateId));
     }

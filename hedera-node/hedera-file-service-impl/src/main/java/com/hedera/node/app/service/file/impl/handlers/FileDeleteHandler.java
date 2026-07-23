@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.file.impl.utils.FileServiceUtils.valid
 import static com.hedera.node.app.service.file.impl.utils.FileServiceUtils.verifyNotSystemFile;
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.hapi.node.file.FileDeleteTransactionBody;
@@ -36,6 +35,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class FileDeleteHandler implements TransactionHandler {
+
     private final FileFeeBuilder usageEstimator;
 
     /**
@@ -48,84 +48,24 @@ public class FileDeleteHandler implements TransactionHandler {
         this.usageEstimator = usageEstimator;
     }
 
-    /**
-     * Performs checks independent of state or context.
-     *
-     * @param context the {@link PureChecksContext} which collects all information
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var body = context.body();
-        final FileDeleteTransactionBody transactionBody = body.fileDeleteOrThrow();
-
-        if (transactionBody.fileID() == null) {
-            throw new PreCheckException(INVALID_FILE_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called during the pre-handle workflow.
-     *
-     * <p>Determines signatures needed for deleting a file
-     *
-     * @param context the {@link PreHandleContext} which collects all information that will be passed to
-     * {@code handle()}
-     * @throws PreCheckException if any issue happens on the pre handle level
-     */
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-
-        final var transactionBody = context.body().fileDeleteOrThrow();
-        final var fileStore = context.createStore(ReadableFileStore.class);
-        final var transactionFileId = requireNonNull(transactionBody.fileID());
-        preValidate(transactionFileId, fileStore, context);
-
-        var file = fileStore.getFileLeaf(transactionFileId);
-        validateAndAddRequiredKeysForDelete(file, context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext handleContext) throws HandleException {
-        requireNonNull(handleContext);
-
-        final var fileDeleteTransactionBody = handleContext.body().fileDeleteOrThrow();
-        if (!fileDeleteTransactionBody.hasFileID()) {
-            throw new HandleException(INVALID_FILE_ID);
-        }
-        var fileId = fileDeleteTransactionBody.fileIDOrThrow();
-
-        final var ledgerConfig = handleContext.configuration().getConfigData(LedgerConfig.class);
-        final var fileStore = handleContext.storeFactory().writableStore(WritableFileStore.class);
-
-        final File file = verifyNotSystemFile(ledgerConfig, fileStore, fileId);
-
-        // First validate this file is mutable; and the pending mutations are allowed
-        validateFalse(file.keys() == null, UNAUTHORIZED);
-
-        /* Copy part of the fields from existing, delete the file content and set the deleted flag  */
-        final var fileBuilder = new File.Builder()
-                .fileId(file.fileId())
-                .expirationSecond(file.expirationSecond())
-                .keys(file.keys())
-                .contents(Bytes.EMPTY)
-                .memo(file.memo())
-                .deleted(true);
-
-        /* --- Put the modified file. It will be in underlying state's modifications map.
-        It will not be committed to state until commit is called on the state.--- */
-        fileStore.put(fileBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull FeeContext feeContext) {
-        final var txnBody = feeContext.body();
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(
-                        svo -> usageEstimator.getFileDeleteTxFeeMatrices(CommonPbjConverters.fromPbj(txnBody), svo));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

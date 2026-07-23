@@ -16,13 +16,6 @@ import java.io.IOException;
 public class Application {
 
     public static void main(String[] args) throws IOException {
-        final BaseContext baseContext = BaseContextFactory.create();
-        // Add JDK metrics to track memory, cpu, etc
-        JVMInternalMetrics.registerMetrics(baseContext.metrics());
-        Server.start(
-                baseContext,
-                new StoreExampleHandlerRegistry(),
-                new MetricsSampleHandlerRegistry(),
-                new BaseExecutorHandlerFactory());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

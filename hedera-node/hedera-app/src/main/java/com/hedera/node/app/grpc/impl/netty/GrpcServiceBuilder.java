@@ -3,7 +3,6 @@ package com.hedera.node.app.grpc.impl.netty;
 
 import static com.hedera.node.app.grpc.impl.netty.NettyGrpcServerManager.MAX_TRANSACTION_SIZE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Transaction;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.grpc.impl.MethodBase;
@@ -49,7 +48,10 @@ import org.apache.logging.log4j.Logger;
  */
 /*@NotThreadSafe*/
 final class GrpcServiceBuilder {
-    /** Logger */
+
+    /**
+     * Logger
+     */
     private static final Logger logger = LogManager.getLogger(GrpcServiceBuilder.class);
 
     /**
@@ -59,7 +61,9 @@ final class GrpcServiceBuilder {
 
     private final DataBufferMarshaller jumboMarshaller;
 
-    /** The name of the service we are building. For example, the TokenService. */
+    /**
+     * The name of the service we are building. For example, the TokenService.
+     */
     private final String serviceName;
 
     /**
@@ -105,12 +109,7 @@ final class GrpcServiceBuilder {
      * @throws NullPointerException if any of the parameters are null
      * @throws IllegalArgumentException if the serviceName is blank
      */
-    public GrpcServiceBuilder(
-            @NonNull final String serviceName,
-            @NonNull final IngestWorkflow ingestWorkflow,
-            @NonNull final QueryWorkflow queryWorkflow,
-            @NonNull final DataBufferMarshaller marshaller,
-            @NonNull final DataBufferMarshaller jumboMarshaller) {
+    public GrpcServiceBuilder(@NonNull final String serviceName, @NonNull final IngestWorkflow ingestWorkflow, @NonNull final QueryWorkflow queryWorkflow, @NonNull final DataBufferMarshaller marshaller, @NonNull final DataBufferMarshaller jumboMarshaller) {
         this.ingestWorkflow = requireNonNull(ingestWorkflow);
         this.queryWorkflow = requireNonNull(queryWorkflow);
         this.serviceName = requireNonNull(serviceName);
@@ -121,104 +120,31 @@ final class GrpcServiceBuilder {
         this.jumboMarshaller = requireNonNull(jumboMarshaller);
     }
 
-    /**
-     * Register the creation of a new gRPC method for handling transactions with the given name.
-     * This call is idempotent.
-     *
-     * @param methodName The name of the transaction method. Cannot be null or blank.
-     * @return A reference to the builder.
-     * @throws NullPointerException if the methodName is null
-     * @throws IllegalArgumentException if the methodName is blank
-     */
-    public @NonNull GrpcServiceBuilder transaction(@NonNull final String methodName) {
-        if (requireNonNull(methodName).isBlank()) {
-            throw new IllegalArgumentException("The gRPC method name cannot be blank");
-        }
-
-        txMethodNames.add(methodName);
-        return this;
+    @NonNull
+    public GrpcServiceBuilder transaction(@NonNull final String methodName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register the creation of a new gRPC method for handling queries with the given name. This
-     * call is idempotent.
-     *
-     * @param methodName The name of the query method. Cannot be null or blank.
-     * @return A reference to the builder.
-     * @throws NullPointerException if the methodName is null
-     * @throws IllegalArgumentException if the methodName is blank
-     */
-    public @NonNull GrpcServiceBuilder query(@NonNull final String methodName) {
-        if (requireNonNull(methodName).isBlank()) {
-            throw new IllegalArgumentException("The gRPC method name cannot be blank");
-        }
-
-        queryMethodNames.add(methodName);
-        return this;
+    @NonNull
+    public GrpcServiceBuilder query(@NonNull final String methodName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a grpc {@link ServerServiceDefinition} for each transaction and query method registered with this builder.
-     *
-     * @param metrics Used for recording metrics for the transaction or query methods
-     * @param configProvider Used for obtaining the maximum message size allowed for the gRPC server
-     * @return A {@link ServerServiceDefinition} that can be registered with a gRPC server
-     */
     @NonNull
     public ServerServiceDefinition build(@NonNull final Metrics metrics, ConfigProvider configProvider) {
-        final var jumboTxnConfig = configProvider.getConfiguration().getConfigData(JumboTransactionsConfig.class);
-        final var jumboTxnIsEnabled = jumboTxnConfig.isEnabled();
-        final var jumboTxnMaxSize = jumboTxnConfig.maxTxnSize();
-        final var messageMaxSize = configProvider
-                .getConfiguration()
-                .getConfigData(HederaConfig.class)
-                .transactionMaxBytes();
-
-        final var builder = ServerServiceDefinition.builder(serviceName);
-        txMethodNames.forEach(methodName -> {
-            logger.debug("Registering gRPC transaction method {}.{}", serviceName, methodName);
-            TransactionMethod method;
-
-            if (jumboTxnIsEnabled && jumboTxnConfig.grpcMethodNames().contains(methodName)) {
-                // add jumbo transaction methods
-                method = new TransactionMethod(serviceName, methodName, ingestWorkflow, metrics, jumboTxnMaxSize);
-                addMethod(builder, serviceName, methodName, method, jumboMarshaller);
-            } else {
-                // add regular transaction methods
-                method = new TransactionMethod(serviceName, methodName, ingestWorkflow, metrics, MAX_TRANSACTION_SIZE);
-                addMethod(builder, serviceName, methodName, method, marshaller);
-            }
-        });
-        queryMethodNames.forEach(methodName -> {
-            logger.debug("Registering gRPC query method {}.{}", serviceName, methodName);
-            final var method = new QueryMethod(serviceName, methodName, queryWorkflow, metrics, messageMaxSize);
-            addMethod(builder, serviceName, methodName, method, marshaller);
-        });
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Utility method for adding a {@link MethodBase} to the {@link ServerServiceDefinition.Builder}. */
-    private void addMethod(
-            @NonNull final ServerServiceDefinition.Builder builder,
-            @NonNull final String serviceName,
-            @NonNull final String methodName,
-            @NonNull final MethodBase method,
-            @NonNull final DataBufferMarshaller marshallerToUse) {
-
+    /**
+     * Utility method for adding a {@link MethodBase} to the {@link ServerServiceDefinition.Builder}.
+     */
+    private void addMethod(@NonNull final ServerServiceDefinition.Builder builder, @NonNull final String serviceName, @NonNull final String methodName, @NonNull final MethodBase method, @NonNull final DataBufferMarshaller marshallerToUse) {
         requireNonNull(builder);
         requireNonNull(serviceName);
         requireNonNull(methodName);
         requireNonNull(method);
-
-        final var methodDescriptor = MethodDescriptor.<BufferedData, BufferedData>newBuilder()
-                .setType(MethodType.UNARY)
-                .setFullMethodName(serviceName + "/" + methodName)
-                .setRequestMarshaller(marshallerToUse)
-                .setResponseMarshaller(marshallerToUse)
-                .build();
-
-        builder.addMethod(
-                ServerMethodDefinition.create(methodDescriptor, (call, ignored) -> new ListenerImpl(call, method)));
+        final var methodDescriptor = MethodDescriptor.<BufferedData, BufferedData>newBuilder().setType(MethodType.UNARY).setFullMethodName(serviceName + "/" + methodName).setRequestMarshaller(marshallerToUse).setResponseMarshaller(marshallerToUse).build();
+        builder.addMethod(ServerMethodDefinition.create(methodDescriptor, (call, ignored) -> new ListenerImpl(call, method)));
     }
 
     /**
@@ -233,11 +159,12 @@ final class GrpcServiceBuilder {
      * occurred, the response is complete.
      */
     private static final class ListenerImpl extends Listener<BufferedData> implements StreamObserver<BufferedData> {
+
         private final ServerCall<BufferedData, BufferedData> call;
+
         private final MethodBase method;
 
-        private ListenerImpl(
-                @NonNull final ServerCall<BufferedData, BufferedData> call, @NonNull final MethodBase method) {
+        private ListenerImpl(@NonNull final ServerCall<BufferedData, BufferedData> call, @NonNull final MethodBase method) {
             requireNonNull(call);
             requireNonNull(method);
             this.call = call;
@@ -249,22 +176,14 @@ final class GrpcServiceBuilder {
         //
         // These methods are callbacks based on events coming from the CLIENT. When the connection is ready, we have
         // to indicate that we're expecting a message. Netty will then call `onMessage` to give us the message.
-
         @Override
         public void onReady() {
-            // As per the javadoc for `onReady`:
-            // Because there is a processing delay to deliver this notification, it is possible for concurrent writes
-            // to cause isReady() == false within this callback. Handle "spurious" notifications by checking isReady()'s
-            // current value instead of assuming it is now true. If isReady() == false the normal expectations apply,
-            // so there would be another onReady() callback.
-            if (call.isReady()) {
-                call.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onMessage(BufferedData requestBuffer) {
-            method.invoke(requestBuffer, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // ================================================================================================================
@@ -272,28 +191,19 @@ final class GrpcServiceBuilder {
         //
         // The StreamObserver is the callback interface for the SERVER to send messages back to the CLIENT. It will be
         // called by the MethodBase.
-
         @Override
         public void onNext(BufferedData responseBuffer) {
-            // Send the response back to the client
-            call.sendHeaders(new Metadata());
-            call.sendMessage(responseBuffer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            // We have encountered an unknown error.
-            var status = Status.UNKNOWN;
-            if (t instanceof StatusRuntimeException ex) {
-                status = ex.getStatus();
-            }
-            call.close(status, new Metadata());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onCompleted() {
-            // We're done. Happy day.
-            call.close(Status.OK, new Metadata());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -9,7 +9,6 @@ import static java.util.stream.Collectors.toSet;
 import static org.hiero.consensus.model.PbjConverters.fromPbjTimestamp;
 import static org.hiero.consensus.model.PbjConverters.toPbjTimestamp;
 import static org.hiero.consensus.model.hashgraph.ConsensusConstants.FIRST_CONSENSUS_NUMBER;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.platform.event.EventConsensusData;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
@@ -132,24 +131,43 @@ public class ConsensusImpl implements Consensus {
 
     private static final Logger logger = LogManager.getLogger(ConsensusImpl.class);
 
-    /** Consensus configuration */
+    /**
+     * Consensus configuration
+     */
     private final ConsensusConfig config;
-    /** wall clock time */
+
+    /**
+     * wall clock time
+     */
     private final Time time;
-    /** used to look up information from the roster */
+
+    /**
+     * used to look up information from the roster
+     */
     private final RosterLookup rosterLookup;
-    /** metrics related to consensus */
+
+    /**
+     * metrics related to consensus
+     */
     private final ConsensusMetrics consensusMetrics;
-    /** used for searching the hashgraph */
+
+    /**
+     * used for searching the hashgraph
+     */
     private final AncestorSearch search = new AncestorSearch();
+
     /**
      * recently added events. this list is used for recalculating metadata once a new round is
      * decided. as soon as events reach consensus or become stale, they are discarded from this
      * list.
      */
     private final List<EventImpl> recentEvents = new LinkedList<>();
-    /** stores all round information */
+
+    /**
+     * stores all round information
+     */
     private final ConsensusRounds rounds;
+
     /**
      * Number of events that have reached consensus order. This is used for setting consensus order
      * numbers in events, so it must be part of the signed state.
@@ -164,16 +182,26 @@ public class ConsensusImpl implements Consensus {
      * if the event had n transactions (or n=1 if no transactions).
      */
     private Instant lastConsensusTime = null;
+
     /**
      * if consensus is not starting from genesis, this instance is used to accurately calculate the
      * round for events
      */
     private InitJudges initJudges = null;
-    /** The rate limited logger for rounds without a super majority of weight on judges */
+
+    /**
+     * The rate limited logger for rounds without a super majority of weight on judges
+     */
     private final RateLimitedLogger noSuperMajorityLogger;
-    /** The rate limited logger for rounds with no judge */
+
+    /**
+     * The rate limited logger for rounds with no judge
+     */
     private final RateLimitedLogger noJudgeLogger;
-    /** The rate limited logger for coin rounds */
+
+    /**
+     * The rate limited logger for coin rounds
+     */
     private final RateLimitedLogger coinRoundLogger;
 
     /**
@@ -196,45 +224,27 @@ public class ConsensusImpl implements Consensus {
      * @param roster                the global address book, which never changes
      * @param transactionOffsetNanos nanoseconds to add to the first transaction's timestamp in an event
      */
-    public ConsensusImpl(
-            @NonNull final Configuration configuration,
-            @NonNull final Time time,
-            @NonNull final ConsensusMetrics consensusMetrics,
-            @NonNull final Roster roster,
-            final long transactionOffsetNanos) {
+    public ConsensusImpl(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final ConsensusMetrics consensusMetrics, @NonNull final Roster roster, final long transactionOffsetNanos) {
         this.config = requireNonNull(configuration).getConfigData(ConsensusConfig.class);
         this.transactionOffsetNanos = transactionOffsetNanos;
         this.time = time;
         this.consensusMetrics = consensusMetrics;
-
         // until we implement roster changes, we will just use the use this roster
         this.rosterLookup = new RosterLookup(roster);
-
         this.rounds = new ConsensusRounds(config, roster);
-
         this.noSuperMajorityLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
         this.noJudgeLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
         this.coinRoundLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
     }
 
-    /**
-     * Load consensus from a snapshot. This will continue consensus from the round of the snapshot
-     * once all the required events are provided.
-     */
     @Override
     public void loadSnapshot(@NonNull final ConsensusSnapshot snapshot) {
-        reset();
-        final Set<Hash> judgeHashes = snapshot.judgeIds().stream()
-                .map(judge -> new Hash(judge.judgeHash()))
-                .collect(toSet());
-
-        initJudges = new InitJudges(snapshot.round(), judgeHashes);
-        rounds.loadFromMinimumJudge(snapshot.minimumJudgeInfoList());
-        numConsensus = snapshot.nextConsensusNumber();
-        lastConsensusTime = fromPbjTimestamp(snapshot.consensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Reset this instance to a state of a newly created instance */
+    /**
+     * Reset this instance to a state of a newly created instance
+     */
     private void reset() {
         recentEvents.clear();
         rounds.reset();
@@ -243,75 +253,19 @@ public class ConsensusImpl implements Consensus {
         initJudges = null;
     }
 
-    /**
-     * Set whether events are currently being sourced from the PCES.
-     *
-     * @param pcesMode true if we are currently replaying the PCES, false otherwise
-     */
     public void setPcesMode(final boolean pcesMode) {
-        this.pcesMode = pcesMode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<EventImpl> getPreConsensusEvents() {
-        // recentEvents will usually only contain pre-consensus events,
-        // but if the most recent judge reaches consensus, it will be in this list too, so it needs to be filtered out
-        return recentEvents.stream().filter(e -> !e.isConsensus()).toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add an event to consensus. It must already have been instantiated, checked for being a
-     * duplicate of an existing event, had its signature created or checked. It must also be linked
-     * to its parents.
-     *
-     * <p>This method will add it to consensus and propagate all its effects. So if the consensus
-     * order can now be calculated for an event (which wasn't possible before), then it will do so
-     * and return a list of consensus rounds.
-     *
-     * <p>It is possible that adding this event will decide the fame of the last candidate witness
-     * in a round, and so the round will become decided, and so a batch of events will reach
-     * consensus. The list of events that reached consensus (if any) will be returned in a consensus
-     * round.
-     *
-     * @param event the event to be added
-     * @return A list of consensus rounds or an empty list if no consensus was reached
-     */
     @NonNull
     @Override
     public List<ConsensusRound> addEvent(@NonNull final EventImpl event) {
-        try {
-            recentEvents.add(event);
-            // set its round to undefined so that it gets calculated
-            event.setRoundCreated(ConsensusConstants.ROUND_UNDEFINED);
-            ConsensusRound consensusRound;
-
-            final boolean lastJudgeFound = checkInitJudges(event);
-
-            if (waitingForInitJudges()) {
-                // we should not do any calculations or voting until we have found all the init judges
-                return List.of();
-            }
-
-            if (lastJudgeFound) {
-                // when we find the last init judge, we have to recalculate the metadata for all events
-                consensusRound = recalculateAndVote();
-            } else {
-                // this is the most common case, we are not looking for init judges so we simply calculate the
-                // metadata for the event and vote if it's a witness
-                consensusRound = calculateAndVote(event);
-            }
-
-            final List<ConsensusRound> rounds = new ArrayList<>();
-            while (consensusRound != null) {
-                rounds.add(consensusRound);
-
-                consensusRound = recalculateAndVote();
-            }
-            return rounds;
-        } catch (final Exception e) {
-            logger.error(EXCEPTION.getMarker(), "Exception occurred while trying to add event", e);
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -326,13 +280,7 @@ public class ConsensusImpl implements Consensus {
         rounds.recalculating();
         for (final Iterator<EventImpl> iterator = recentEvents.iterator(); iterator.hasNext(); ) {
             final EventImpl insertedEvent = iterator.next();
-
-            if (rounds.isLastDecidedJudge(insertedEvent)
-                    && insertedEvent.getAllParents().stream()
-                                    .mapToLong(this::round)
-                                    .max()
-                                    .orElse(ConsensusConstants.ROUND_NEGATIVE_INFINITY)
-                            == ConsensusConstants.ROUND_NEGATIVE_INFINITY) {
+            if (rounds.isLastDecidedJudge(insertedEvent) && insertedEvent.getAllParents().stream().mapToLong(this::round).max().orElse(ConsensusConstants.ROUND_NEGATIVE_INFINITY) == ConsensusConstants.ROUND_NEGATIVE_INFINITY) {
                 // If an event was a judge in the last round decided AND is not a descendant of any other judge in
                 // this round, we leave all of its metadata intact. We know that it is not a descendant of any other
                 // judge in this round if all of its parents have a round of -infinity.
@@ -342,26 +290,21 @@ public class ConsensusImpl implements Consensus {
                 // - its metadata will be unchanged
                 // - it will not vote
                 // - it will never decide a round
-
                 // The only exception to this the DeGen value. This needs to be recalculated on every round, and all
                 // descendants of decided judges will base their DeGen on them.
                 DeGen.calculateDeGen(insertedEvent);
                 continue;
             }
-
             if (insertedEvent.isConsensus() || ancient(insertedEvent)) {
                 insertedEvent.clearMetadata();
-
                 // all events that are consensus or ancient have a round of -infinity
                 insertedEvent.setRoundCreated(ConsensusConstants.ROUND_NEGATIVE_INFINITY);
                 iterator.remove();
                 continue;
             }
-
             // for all other events, we need to recalculate its round and metadata
             insertedEvent.clearMetadata();
             insertedEvent.setRoundCreated(ConsensusConstants.ROUND_UNDEFINED);
-
             final ConsensusRound consensusRound = calculateAndVote(insertedEvent);
             if (consensusRound != null) {
                 return consensusRound;
@@ -378,16 +321,12 @@ public class ConsensusImpl implements Consensus {
         // find the roundCreated, and store it using event.setRoundCreated()
         round(event);
         consensusMetrics.addedEvent(event);
-
         // force it to memoize for this event now, to avoid deep recursion of these methods later
         calculateMetadata(event);
-
         if (!witness(event)) {
             return null;
         }
-
         event.setWitness(true);
-
         if (rounds.getElectionRoundNumber() <= event.getRoundCreated()) {
             // This witness is either part of the election round or is a witness for a later round.
             // in either case, we let the rounds object know about it.
@@ -402,7 +341,6 @@ public class ConsensusImpl implements Consensus {
             event.setFamous(false);
             event.setFameDecided(true);
         }
-
         // in most cases, we only need to do this check after voting, since that is the only time a
         // round could be decided. but there is an edge case for which we need to check it for
         // non-witnesses
@@ -428,7 +366,7 @@ public class ConsensusImpl implements Consensus {
 
     @Override
     public boolean waitingForInitJudges() {
-        return initJudges != null && initJudges.initJudgesMissing();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -448,14 +386,10 @@ public class ConsensusImpl implements Consensus {
         }
         // we found one of the missing init judges
         initJudges.judgeFound(event);
-        logger.info(
-                STARTUP.getMarker(),
-                "Found init judge %s, num remaining: {}".formatted(event.shortString()),
-                initJudges::numMissingJudges);
+        logger.info(STARTUP.getMarker(), "Found init judge %s, num remaining: {}".formatted(event.shortString()), initJudges::numMissingJudges);
         if (initJudges.initJudgesMissing()) {
             return false;
         }
-
         // we now have the last of the missing judges, so find every known event that is an
         // ancestor of all of them, and mark it as having consensus.  We won't handle its
         // transactions or do anything else with it, since it had earlier achieved consensus
@@ -463,20 +397,15 @@ public class ConsensusImpl implements Consensus {
         // fields such as roundReceived, because they aren't known, will never be known, and
         // aren't needed.  We'll just mark it as having consensus, so we don't calculate
         // consensus for it again in the future.
-        final List<EventImpl> ancestors =
-                search.commonAncestorsOf(initJudges.getJudges(), this::nonConsensusNonAncient);
+        final List<EventImpl> ancestors = search.commonAncestorsOf(initJudges.getJudges(), this::nonConsensusNonAncient);
         ancestors.forEach(e -> {
             e.setConsensus(true);
             e.setRecTimes(null);
         });
         // This value is normally updated when a round gets decided, but since we are starting from
         // a snapshot, we need to set it here.
-        rounds.setConsensusRelevantNGen(initJudges.getJudges().stream()
-                .map(EventImpl::getNGen)
-                .min(Long::compareTo)
-                .orElse(NonDeterministicGeneration.FIRST_GENERATION));
+        rounds.setConsensusRelevantNGen(initJudges.getJudges().stream().map(EventImpl::getNGen).min(Long::compareTo).orElse(NonDeterministicGeneration.FIRST_GENERATION));
         initJudges = null;
-
         return true;
     }
 
@@ -487,7 +416,6 @@ public class ConsensusImpl implements Consensus {
      * @param event the event to calculate metadata for
      */
     private void calculateMetadata(@NonNull final EventImpl event) {
-
         if (notRelevantForConsensus(event) || rounds.isLastDecidedJudge(event)) {
             return;
         }
@@ -520,32 +448,19 @@ public class ConsensusImpl implements Consensus {
             }
             return;
         }
-
         // if diff > 1, we are counting the votes of the witnesses in the previous round. Vote with
         // the majority of witnesses strongly seen.
         final List<EventImpl> stronglySeen = getStronglySeenInPreviousRound(votingWitness);
-
         for (final Iterator<CandidateWitness> it = roundElections.undecidedWitnesses(); it.hasNext(); ) {
             final CandidateWitness candidateWitness = it.next();
-
             final CountingVote countingVote = getCountingVote(candidateWitness, stronglySeen);
-
             if (isCoinRound(diff)) {
                 // a coin round. Don't decide.
                 coinVote(votingWitness, candidateWitness, countingVote);
-                logVote(
-                        votingWitness,
-                        candidateWitness,
-                        "coin-" + (countingVote.isSupermajority() ? "counting" : "sig"),
-                        diff);
-                coinRoundLogger.warn(
-                        LogMarker.ERROR.getMarker(),
-                        "Coin round {}, voting witness: {}",
-                        roundElections.getRound(),
-                        votingWitness);
+                logVote(votingWitness, candidateWitness, "coin-" + (countingVote.isSupermajority() ? "counting" : "sig"), diff);
+                coinRoundLogger.warn(LogMarker.ERROR.getMarker(), "Coin round {}, voting witness: {}", roundElections.getRound(), votingWitness);
                 continue;
             }
-
             // a normal round. Vote with the majority of those you strongly see
             votingWitness.setVote(candidateWitness, countingVote.getVote());
             logVote(votingWitness, candidateWitness, "counting", diff);
@@ -586,8 +501,10 @@ public class ConsensusImpl implements Consensus {
     @NonNull
     private CountingVote getCountingVote(final CandidateWitness candidateWitness, final List<EventImpl> stronglySeen) {
         // count votes from witnesses you strongly see
-        long yesWeight = 0; // total weight of all members voting yes
-        long noWeight = 0; // total weight of all members voting yes
+        // total weight of all members voting yes
+        long yesWeight = 0;
+        // total weight of all members voting yes
+        long noWeight = 0;
         for (final EventImpl w : stronglySeen) {
             final long weight = rosterLookup.getWeight(w.getCreatorId());
             if (w.getVote(candidateWitness)) {
@@ -596,11 +513,8 @@ public class ConsensusImpl implements Consensus {
                 noWeight += weight;
             }
         }
-        final boolean superMajority =
-                Threshold.SUPER_MAJORITY.isSatisfiedBy(yesWeight, rosterLookup.rosterTotalWeight())
-                        || Threshold.SUPER_MAJORITY.isSatisfiedBy(noWeight, rosterLookup.rosterTotalWeight());
+        final boolean superMajority = Threshold.SUPER_MAJORITY.isSatisfiedBy(yesWeight, rosterLookup.rosterTotalWeight()) || Threshold.SUPER_MAJORITY.isSatisfiedBy(noWeight, rosterLookup.rosterTotalWeight());
         final boolean countingVote = yesWeight >= noWeight;
-
         return CountingVote.get(countingVote, superMajority);
     }
 
@@ -627,34 +541,19 @@ public class ConsensusImpl implements Consensus {
      * @param candidateWitness the witness being voted on
      * @param countingVote the counting vote
      */
-    private void coinVote(
-            @NonNull final EventImpl votingWitness,
-            @NonNull final CandidateWitness candidateWitness,
-            @NonNull final CountingVote countingVote) {
+    private void coinVote(@NonNull final EventImpl votingWitness, @NonNull final CandidateWitness candidateWitness, @NonNull final CountingVote countingVote) {
         // a coin round. Vote randomly unless you strongly see a supermajority. Don't decide.
         consensusMetrics.coinRound();
-        final boolean vote = countingVote.isSupermajority()
-                ? countingVote.getVote()
-                : ConsensusUtils.coin(votingWitness.getBaseEvent());
-
+        final boolean vote = countingVote.isSupermajority() ? countingVote.getVote() : ConsensusUtils.coin(votingWitness.getBaseEvent());
         votingWitness.setVote(candidateWitness, vote);
     }
 
-    /** Logs the outcome of voting */
-    private void logVote(
-            @NonNull final EventImpl votingWitness,
-            @NonNull final CandidateWitness candidateWitness,
-            @NonNull final String votingType,
-            final long diff) {
+    /**
+     * Logs the outcome of voting
+     */
+    private void logVote(@NonNull final EventImpl votingWitness, @NonNull final CandidateWitness candidateWitness, @NonNull final String votingType, final long diff) {
         if (logger.isDebugEnabled(CONSENSUS_VOTING.getMarker())) {
-            logger.debug(
-                    CONSENSUS_VOTING.getMarker(),
-                    "Witness {} voted on {}. vote:{} type:{} diff:{}",
-                    votingWitness.shortString(),
-                    candidateWitness.getWitness().shortString(),
-                    votingWitness.getVote(candidateWitness),
-                    votingType,
-                    diff);
+            logger.debug(CONSENSUS_VOTING.getMarker(), "Witness {} voted on {}. vote:{} type:{} diff:{}", votingWitness.shortString(), candidateWitness.getWitness().shortString(), votingWitness.getVote(candidateWitness), votingType, diff);
         }
     }
 
@@ -703,66 +602,39 @@ public class ConsensusImpl implements Consensus {
      * @param roundElections the round information of the decided round
      * @return the consensus round
      */
-    private @NonNull ConsensusRound roundDecided(final RoundElections roundElections) {
+    @NonNull
+    private ConsensusRound roundDecided(final RoundElections roundElections) {
         // the current round just had its fame decided.
         // Note: more witnesses may be added to this round in the future, but they'll all be
         // instantly marked as not famous.
         final List<EventImpl> judges = roundElections.findAllJudges();
         final long decidedRoundNumber = rounds.getElectionRoundNumber();
-
         // Check for no judges or super majority conditions.
         checkJudges(judges, decidedRoundNumber);
-
         // update the round and ancient threshold values since fame has been decided for a new round
         rounds.currentElectionDecided();
-
         // all events that reach consensus during this method call, in consensus order
-        final List<PlatformEvent> consensusEvents =
-                findConsensusEvents(judges, decidedRoundNumber, ConsensusUtils.generateWhitening(judges)).stream()
-                        .map(EventImpl::getBaseEvent)
-                        .toList();
+        final List<PlatformEvent> consensusEvents = findConsensusEvents(judges, decidedRoundNumber, ConsensusUtils.generateWhitening(judges)).stream().map(EventImpl::getBaseEvent).toList();
         // all rounds before this round are now decided, and appropriate events marked consensus
         consensusMetrics.consensusReachedOnRound(decidedRoundNumber);
-
         // lastConsensusTime is updated above with the last transaction in the last event that reached consensus
         // if no events reach consensus, then we need to calculate the lastConsensusTime differently
         if (consensusEvents.isEmpty()) {
             if (lastConsensusTime == null) {
                 // if this is the first round ever, and there are no events (which is usually the case)
                 // we take the median of all the judge created times
-                final List<Instant> judgeTimes =
-                        judges.stream().map(EventImpl::getTimeCreated).sorted().toList();
+                final List<Instant> judgeTimes = judges.stream().map(EventImpl::getTimeCreated).sorted().toList();
                 lastConsensusTime = judgeTimes.get(judgeTimes.size() / 2);
             } else {
                 // if we have reached consensus before, we simply increase the lastConsensusTime by the min amount
                 lastConsensusTime = ConsensusUtils.calcMinTimestampForNextEvent(lastConsensusTime);
             }
         }
-
         final long nonAncientThreshold = rounds.getAncientThreshold();
         final long nonExpiredThreshold = rounds.getExpiredThreshold();
-
-        final List<JudgeId> judgeIds = judges.stream()
-                .map(event -> new JudgeId(
-                        event.getCreatorId().id(), event.getBaseHash().getBytes()))
-                .toList();
-        return new ConsensusRound(
-                rosterLookup.getRoster(),
-                consensusEvents,
-                new EventWindow(
-                        decidedRoundNumber,
-                        // by default, we set the birth round for new events to the pending round
-                        decidedRoundNumber + 1,
-                        nonAncientThreshold,
-                        nonExpiredThreshold),
-                new ConsensusSnapshot(
-                        decidedRoundNumber,
-                        rounds.getMinimumJudgeInfoList(),
-                        numConsensus,
-                        toPbjTimestamp(lastConsensusTime),
-                        judgeIds),
-                pcesMode,
-                time.now());
+        final List<JudgeId> judgeIds = judges.stream().map(event -> new JudgeId(event.getCreatorId().id(), event.getBaseHash().getBytes())).toList();
+        return new ConsensusRound(rosterLookup.getRoster(), consensusEvents, new EventWindow(decidedRoundNumber, // by default, we set the birth round for new events to the pending round
+        decidedRoundNumber + 1, nonAncientThreshold, nonExpiredThreshold), new ConsensusSnapshot(decidedRoundNumber, rounds.getMinimumJudgeInfoList(), numConsensus, toPbjTimestamp(lastConsensusTime), judgeIds), pcesMode, time.now());
     }
 
     /**
@@ -772,20 +644,13 @@ public class ConsensusImpl implements Consensus {
      * @param decidedRoundNumber the round number of the decided round
      */
     private void checkJudges(@NonNull final List<EventImpl> judges, final long decidedRoundNumber) {
-        final long judgeWeights = judges.stream()
-                .mapToLong(event -> rosterLookup.getWeight(event.getCreatorId()))
-                .sum();
+        final long judgeWeights = judges.stream().mapToLong(event -> rosterLookup.getWeight(event.getCreatorId())).sum();
         consensusMetrics.judgeWeights(judgeWeights);
         if (judges.isEmpty()) {
             noJudgeLogger.error(LogMarker.ERROR.getMarker(), "no judges in round = {}", decidedRoundNumber);
         } else {
             if (!Threshold.SUPER_MAJORITY.isSatisfiedBy(judgeWeights, rosterLookup.rosterTotalWeight())) {
-                noSuperMajorityLogger.error(
-                        LogMarker.ERROR.getMarker(),
-                        "less than a super majority of weight on judges.  round = {}, judgesWeight = {}, percentage = {}",
-                        decidedRoundNumber,
-                        judgeWeights,
-                        (double) judgeWeights / rosterLookup.rosterTotalWeight());
+                noSuperMajorityLogger.error(LogMarker.ERROR.getMarker(), "less than a super majority of weight on judges.  round = {}, judgesWeight = {}, percentage = {}", decidedRoundNumber, judgeWeights, (double) judgeWeights / rosterLookup.rosterTotalWeight());
             }
         }
     }
@@ -801,26 +666,22 @@ public class ConsensusImpl implements Consensus {
      *     the round received for these events reaching consensus now
      * @param whitening a XOR of all judge hashes in this round
      */
-    private @NonNull List<EventImpl> findConsensusEvents(
-            @NonNull final List<EventImpl> judges, final long decidedRound, @NonNull final byte[] whitening) {
+    @NonNull
+    private List<EventImpl> findConsensusEvents(@NonNull final List<EventImpl> judges, final long decidedRound, @NonNull final byte[] whitening) {
         // the newly-consensus events where round received is "round"
         final List<EventImpl> consensus = search.commonAncestorsOf(judges, this::nonConsensusNonAncient);
         // event has reached consensus, so set consensus timestamp, and set isConsensus to true
         consensus.forEach(e -> setIsConsensusTrue(e, decidedRound));
-
         // "consensus" now has all events in history with receivedRound==round
         // there will never be any more events with receivedRound<=round (not even if the address
         // book changes)
         ConsensusSorter.sort(consensus, whitening);
-
         // Set the consensus number for every event that just became a consensus
         // event. Add more info about it to the hashgraph. Set event.lastInRoundReceived
         // to true for the last event in "consensus".
         setConsensusOrder(consensus);
-
         // reclaim the memory for the list of received times
         consensus.forEach(e -> e.setRecTimes(null));
-
         return consensus;
     }
 
@@ -834,11 +695,9 @@ public class ConsensusImpl implements Consensus {
     private static void setIsConsensusTrue(@NonNull final EventImpl event, final long receivedRound) {
         event.setRoundReceived(receivedRound);
         event.setConsensus(true);
-
         // list of when e1 first became ancestor of each ufw
         // these timestamps have been sorted beforehand
         final List<Instant> times = event.getRecTimes();
-
         // take middle. If there are 2 middle (even length) then use the 2nd (max) of them
         event.setPreliminaryConsensusTimestamp(times.get(times.size() / 2));
     }
@@ -856,17 +715,12 @@ public class ConsensusImpl implements Consensus {
     private void setConsensusOrder(@NonNull final Collection<EventImpl> events) {
         for (final EventImpl e : events) {
             // the minimum timestamp for this event
-            final Instant minTimestamp =
-                    lastConsensusTime == null ? null : ConsensusUtils.calcMinTimestampForNextEvent(lastConsensusTime);
+            final Instant minTimestamp = lastConsensusTime == null ? null : ConsensusUtils.calcMinTimestampForNextEvent(lastConsensusTime);
             // advance this event's consensus timestamp to be at least minTimestamp
             if (minTimestamp != null && e.getPreliminaryConsensusTimestamp().isBefore(minTimestamp)) {
                 e.setPreliminaryConsensusTimestamp(minTimestamp);
             }
-
-            e.getBaseEvent()
-                    .setConsensusData(new EventConsensusData(
-                            HapiUtils.asTimestamp(e.getPreliminaryConsensusTimestamp()), numConsensus));
-
+            e.getBaseEvent().setConsensusData(new EventConsensusData(HapiUtils.asTimestamp(e.getPreliminaryConsensusTimestamp()), numConsensus));
             lastConsensusTime = EventUtils.getLastTransTime(e.getBaseEvent(), transactionOffsetNanos);
             numConsensus++;
             consensusMetrics.consensusReached(e);
@@ -877,10 +731,13 @@ public class ConsensusImpl implements Consensus {
         return !e.isConsensus() && !ancient(e);
     }
 
-    private @Nullable EventImpl timedStronglySeeP(@Nullable final EventImpl x, final long m) {
-        long t = System.nanoTime(); // Used to update statistic for dot product time
+    @Nullable
+    private EventImpl timedStronglySeeP(@Nullable final EventImpl x, final long m) {
+        // Used to update statistic for dot product time
+        long t = System.nanoTime();
         final EventImpl result = stronglySeeP(x, m);
-        t = System.nanoTime() - t; // nanoseconds spent doing the dot product
+        // nanoseconds spent doing the dot product
+        t = System.nanoTime() - t;
         consensusMetrics.dotProductTime(t);
         return result;
     }
@@ -899,7 +756,6 @@ public class ConsensusImpl implements Consensus {
     // -----------------------------------------------------------------------------------------------------------------
     // Functions from SWIRLDS-TR-2020-01, verified by Coq proof
     // -----------------------------------------------------------------------------------------------------------------
-
     /**
      * Checks if this event is a witness. The {@link EventImpl#isWitness()} is set based on this
      * method, so this is considered to be the definition of what a witness is.
@@ -910,14 +766,14 @@ public class ConsensusImpl implements Consensus {
      * @return true if this event is a witness
      */
     private boolean witness(@NonNull final EventImpl x) {
-        return round(x) > ConsensusConstants.ROUND_NEGATIVE_INFINITY
-                && (!x.hasSelfParent() || round(x) != round(selfParent(x)));
+        return round(x) > ConsensusConstants.ROUND_NEGATIVE_INFINITY && (!x.hasSelfParent() || round(x) != round(selfParent(x)));
     }
 
     /**
      * @return the self-parent of event x, or ∅ if none or ancient
      */
-    private @Nullable EventImpl selfParent(@NonNull final EventImpl x) {
+    @Nullable
+    private EventImpl selfParent(@NonNull final EventImpl x) {
         return ancient(x.getSelfParent()) ? null : x.getSelfParent();
     }
 
@@ -942,7 +798,6 @@ public class ConsensusImpl implements Consensus {
         if (x == null) {
             return ConsensusConstants.ROUND_NEGATIVE_INFINITY;
         }
-
         long maxRound = ConsensusConstants.ROUND_NEGATIVE_INFINITY;
         for (final EventImpl parent : x.getAllParents()) {
             if (ancient(parent)) {
@@ -962,19 +817,20 @@ public class ConsensusImpl implements Consensus {
      * @param m the member ID of the creator
      * @return the last event created by m that is an ancestor of x, or null if none
      */
-    private @Nullable EventImpl lastSee(@Nullable final EventImpl x, final long m) {
+    @Nullable
+    private EventImpl lastSee(@Nullable final EventImpl x, final long m) {
         if (x == null) {
             return null;
         }
         if (notRelevantForConsensus(x)) {
             return null;
         }
-        if (x.sizeLastSee() != 0) { // return memoized answer, if available
+        if (x.sizeLastSee() != 0) {
+            // return memoized answer, if available
             return x.getLastSee((int) m);
         }
         // memoize answers for all choices of m, then return answer for just this m
         x.initLastSee(rosterLookup.numMembers());
-
         for (int mm = 0; mm < rosterLookup.numMembers(); mm++) {
             if (rosterLookup.isIdAtIndex(x.getCreatorId(), mm)) {
                 // mm created x, so x is considered to see itself
@@ -1003,10 +859,7 @@ public class ConsensusImpl implements Consensus {
                     parentWhichSeesLatestEvent = parent;
                     continue;
                 }
-
-                if ((round(candidate) > round(latestEventSeen))
-                        || (candidate.getDeGen() > latestEventSeen.getDeGen()
-                                && (firstSee(parent, mm) == firstSee(parentWhichSeesLatestEvent, mm)))) {
+                if ((round(candidate) > round(latestEventSeen)) || (candidate.getDeGen() > latestEventSeen.getDeGen() && (firstSee(parent, mm) == firstSee(parentWhichSeesLatestEvent, mm)))) {
                     latestEventSeen = candidate;
                     parentWhichSeesLatestEvent = parent;
                 }
@@ -1025,7 +878,8 @@ public class ConsensusImpl implements Consensus {
      * @param m2 the creator of z, the intermediate event through which x sees y
      * @return the event y that is created by m and seen by x through an event by m2
      */
-    private @Nullable EventImpl seeThru(@Nullable final EventImpl x, final int m, final int m2) {
+    @Nullable
+    private EventImpl seeThru(@Nullable final EventImpl x, final int m, final int m2) {
         if (x == null) {
             return null;
         }
@@ -1051,23 +905,25 @@ public class ConsensusImpl implements Consensus {
      * @param m the member ID of the creator
      * @return witness created by m in the parent round of x that x strongly sees, or null if none
      */
-    private @Nullable EventImpl stronglySeeP(@Nullable final EventImpl x, final long m) {
-        if (x == null) { // if there is no event, then it can't see anything
+    @Nullable
+    private EventImpl stronglySeeP(@Nullable final EventImpl x, final long m) {
+        if (x == null) {
+            // if there is no event, then it can't see anything
             return null;
         }
         if (notRelevantForConsensus(x)) {
             return null;
         }
-        if (x.sizeStronglySeeP() != 0) { // return memoized answer, if available
+        if (x.sizeStronglySeeP() != 0) {
+            // return memoized answer, if available
             return x.getStronglySeeP((int) m);
         }
         // calculate the answer, and remember it for next time
         // find and memoize answers for all choices of m, then return answer for just this m
-        final long prx = parentRound(x); // parent round of x
-
+        // parent round of x
+        final long prx = parentRound(x);
         x.initStronglySeeP(rosterLookup.numMembers());
-        perMemberLoop:
-        for (int mm = 0; mm < rosterLookup.numMembers(); mm++) {
+        perMemberLoop: for (int mm = 0; mm < rosterLookup.numMembers(); mm++) {
             for (final EventImpl parent : x.getAllParents()) {
                 if (ancient(parent)) {
                     continue;
@@ -1079,20 +935,21 @@ public class ConsensusImpl implements Consensus {
                     continue perMemberLoop;
                 }
             }
-
             // the canonical witness by mm that is seen by x thru someone else
             final EventImpl st = seeThru(x, mm, mm);
-            if (round(st) != prx) { // ignore if the canonical is in the wrong round, or doesn't exist
+            if (round(st) != prx) {
+                // ignore if the canonical is in the wrong round, or doesn't exist
                 x.setStronglySeeP(mm, null);
             } else {
                 long weight = 0;
                 for (int m3 = 0; m3 < rosterLookup.numMembers(); m3++) {
-                    if (seeThru(x, mm, m3) == st) { // only count intermediates that see the canonical witness
+                    if (seeThru(x, mm, m3) == st) {
+                        // only count intermediates that see the canonical witness
                         weight += rosterLookup.getWeight(m3);
                     }
                 }
-                if (Threshold.SUPER_MAJORITY.isSatisfiedBy(
-                        weight, rosterLookup.rosterTotalWeight())) { // strongly see supermajority of
+                if (Threshold.SUPER_MAJORITY.isSatisfiedBy(weight, rosterLookup.rosterTotalWeight())) {
+                    // strongly see supermajority of
                     // intermediates
                     x.setStronglySeeP(mm, st);
                 } else {
@@ -1125,14 +982,12 @@ public class ConsensusImpl implements Consensus {
         if (x == null) {
             return ConsensusConstants.ROUND_NEGATIVE_INFINITY;
         }
-
         //
         // Is the round already memoized? If it is, return the memoized value
         //
         if (x.getRoundCreated() >= ConsensusConstants.ROUND_NEGATIVE_INFINITY) {
             return x.getRoundCreated();
         }
-
         //
         // events older than all the judges in the latest decided round as well as consensus events
         // have a round of -infinity. this covers ancient events as well because the ancient
@@ -1142,7 +997,6 @@ public class ConsensusImpl implements Consensus {
             x.setRoundCreated(ConsensusConstants.ROUND_NEGATIVE_INFINITY);
             return ConsensusConstants.ROUND_NEGATIVE_INFINITY;
         }
-
         //
         // if this event has no parents, then it's the first round
         //
@@ -1150,7 +1004,6 @@ public class ConsensusImpl implements Consensus {
             x.setRoundCreated(ConsensusConstants.ROUND_FIRST);
             return x.getRoundCreated();
         }
-
         long greatestParentRound = ConsensusConstants.ROUND_NEGATIVE_INFINITY;
         long previousParentRound = Long.MIN_VALUE;
         boolean allParentsHaveTheSameRound = true;
@@ -1162,13 +1015,11 @@ public class ConsensusImpl implements Consensus {
             if (parentRound > greatestParentRound) {
                 greatestParentRound = parentRound;
             }
-
             if (previousParentRound != Long.MIN_VALUE && parentRound != previousParentRound) {
                 allParentsHaveTheSameRound = false;
             }
             previousParentRound = parentRound;
         }
-
         //
         // If parents have unequal rounds, we can assign the higher parent round to this event
         // because if the higher parent round couldn't strongly see a supermajority of witnesses,
@@ -1183,7 +1034,6 @@ public class ConsensusImpl implements Consensus {
             x.setRoundCreated(greatestParentRound);
             return x.getRoundCreated();
         }
-
         //
         // If the greatest parent round is -infinity, then all are -infinity, and this is -infinity
         //
@@ -1191,10 +1041,8 @@ public class ConsensusImpl implements Consensus {
             x.setRoundCreated(ConsensusConstants.ROUND_NEGATIVE_INFINITY);
             return x.getRoundCreated();
         }
-
         // number of members that are voting
         final int numMembers = rosterLookup.numMembers();
-
         // parents have equal rounds (not -1) OR they are different and one has a super-majority,
         // so check if x can strongly see witnesses with a supermajority of weight.
         // sum of weight involved
@@ -1225,14 +1073,16 @@ public class ConsensusImpl implements Consensus {
      * @param x the event being queried
      * @return The ancestor of x in the same round that is a witness, or null if x is null
      */
-    private @Nullable EventImpl firstSelfWitnessS(@Nullable final EventImpl x) {
+    @Nullable
+    private EventImpl firstSelfWitnessS(@Nullable final EventImpl x) {
         if (x == null) {
             return null;
         }
         if (notRelevantForConsensus(x)) {
             return null;
         }
-        if (x.getFirstSelfWitnessS() != null) { // if already found and memoized, return it
+        if (x.getFirstSelfWitnessS() != null) {
+            // if already found and memoized, return it
             return x.getFirstSelfWitnessS();
         }
         // calculate, memoize, and return the result
@@ -1252,21 +1102,22 @@ public class ConsensusImpl implements Consensus {
      * @return the earliest witness that is an ancestor of x in the same round as x, or null if x is
      *     null
      */
-    private @Nullable EventImpl firstWitnessS(@Nullable final EventImpl x) {
+    @Nullable
+    private EventImpl firstWitnessS(@Nullable final EventImpl x) {
         if (x == null) {
             return null;
         }
         if (notRelevantForConsensus(x)) {
             return null;
         }
-        if (x.getFirstWitnessS() != null) { // if already found and memoized, return it
+        if (x.getFirstWitnessS() != null) {
+            // if already found and memoized, return it
             return x.getFirstWitnessS();
         }
         if (round(x) > parentRound(x)) {
             x.setFirstWitnessS(x);
             return x;
         }
-
         // Find the first parent that is in the same round as x. The first witness of that parent
         // is the first witness of x. If there are no parents with the same round as x, then the
         // first witness of x is x.
@@ -1276,7 +1127,6 @@ public class ConsensusImpl implements Consensus {
                 return x.getFirstWitnessS();
             }
         }
-
         x.setFirstWitnessS(x);
         return x;
     }
@@ -1290,7 +1140,8 @@ public class ConsensusImpl implements Consensus {
      * @return event by m that x strongly sees in the round before the created round of x, or null
      *     if none
      */
-    private @Nullable EventImpl stronglySeeS1(@Nullable final EventImpl x, final long m) {
+    @Nullable
+    private EventImpl stronglySeeS1(@Nullable final EventImpl x, final long m) {
         return timedStronglySeeP(firstWitnessS(x), m);
     }
 
@@ -1304,17 +1155,18 @@ public class ConsensusImpl implements Consensus {
      *     self-ancestor of x, where r is the round of the last event by m that is seen by x, or
      *     null if none
      */
-    private @Nullable EventImpl firstSee(@Nullable final EventImpl x, final long m) {
+    @Nullable
+    private EventImpl firstSee(@Nullable final EventImpl x, final long m) {
         return firstSelfWitnessS(lastSee(x, m));
     }
 
     @Override
     public long getMaxRound() {
-        return rounds.getMaxRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getFameDecidedBelow() {
-        return rounds.getFameDecidedBelow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

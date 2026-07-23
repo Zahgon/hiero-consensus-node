@@ -9,37 +9,22 @@ import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ParentCommand;
 
-@Command(
-        name = "sysfiles",
-        subcommands = {
-            picocli.CommandLine.HelpCommand.class,
-            SpecialFileHashCommand.class,
-            SysFileDownloadCommand.class,
-            SysFileUploadCommand.class
-        },
-        description = "Uploads/downloads system files")
+@Command(name = "sysfiles", subcommands = { picocli.CommandLine.HelpCommand.class, SpecialFileHashCommand.class, SysFileDownloadCommand.class, SysFileUploadCommand.class }, description = "Uploads/downloads system files")
 public class SysFilesCommand implements Callable<Integer> {
+
     @ParentCommand
     Yahcli yahcli;
 
     static String resolvedDir(String literal, ConfigManager config) {
-        if (literal.startsWith("{network}")) {
-            literal = config.getWorkingDir() + File.separator + config.getTargetName() + File.separator + "sysfiles";
-        }
-        ConfigUtils.ensureDir(literal);
-        if (literal.endsWith(File.separator)) {
-            literal = literal.substring(0, literal.length() - 1);
-        }
-        return literal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer call() throws Exception {
-        throw new picocli.CommandLine.ParameterException(
-                yahcli.getSpec().commandLine(), "Please specify an sysfile subcommand!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Yahcli getYahcli() {
-        return yahcli;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

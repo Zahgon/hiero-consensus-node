@@ -3,7 +3,6 @@ package com.hedera.node.app.hapi.fees.usage.token;
 
 import static com.hedera.node.app.hapi.fees.usage.token.entities.TokenEntitySizes.TOKEN_ENTITY_SIZES;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_ENTITY_ID_SIZE;
-
 import com.hedera.node.app.hapi.fees.usage.QueryUsage;
 import com.hedera.node.app.hapi.utils.fee.FeeBuilder;
 import com.hederahashgraph.api.proto.java.Key;
@@ -11,6 +10,7 @@ import com.hederahashgraph.api.proto.java.Query;
 import java.util.Optional;
 
 public class TokenGetInfoUsage extends QueryUsage {
+
     private TokenGetInfoUsage(final Query query) {
         super(query.getTokenGetInfo().getHeader().getResponseType());
         addTb(BASIC_ENTITY_ID_SIZE);
@@ -18,66 +18,54 @@ public class TokenGetInfoUsage extends QueryUsage {
     }
 
     public static TokenGetInfoUsage newEstimate(final Query query) {
-        return new TokenGetInfoUsage(query);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentAdminKey(final Optional<Key> adminKey) {
-        adminKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentWipeKey(final Optional<Key> wipeKey) {
-        wipeKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentSupplyKey(final Optional<Key> supplyKey) {
-        supplyKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentFreezeKey(final Optional<Key> freezeKey) {
-        freezeKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentKycKey(final Optional<Key> kycKey) {
-        kycKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentPauseKey(final Optional<Key> pauseKey) {
-        pauseKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentMetadataKey(final Optional<Key> metadataKey) {
-        metadataKey.map(FeeBuilder::getAccountKeyStorageSize).ifPresent(this::addRb);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentMemo(final String memo) {
-        addRb(memo.length());
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentName(final String name) {
-        addRb(name.length());
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentSymbol(final String symbol) {
-        addRb(symbol.length());
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentlyUsingAutoRenewAccount() {
-        addRb(BASIC_ENTITY_ID_SIZE);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenGetInfoUsage givenCurrentMetadata(final String metadata) {
-        addRb(metadata.length());
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

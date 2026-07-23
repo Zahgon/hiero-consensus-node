@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network;
 
 import static com.swirlds.logging.legacy.LogMarker.SOCKET_EXCEPTIONS;
-
 import com.swirlds.base.time.Time;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -43,35 +42,11 @@ public class NetworkPeerIdentifier {
     public NetworkPeerIdentifier(@NonNull final Time time, @NonNull final List<PeerInfo> peers) {
         Objects.requireNonNull(peers);
         noPeerFoundLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(5));
-
-        this.x501PrincipalsAndPeers = peers.stream()
-                .collect(Collectors.toMap(
-                        peer -> peer.signingCertificate().getSubjectX500Principal(), Function.identity()));
+        this.x501PrincipalsAndPeers = peers.stream().collect(Collectors.toMap(peer -> peer.signingCertificate().getSubjectX500Principal(), Function.identity()));
     }
 
-    /**
-     * Identifies a client on the other end of the socket using their signing certificate.
-     *
-     * @param certs a list of TLS certificates from the connected socket
-     * @return info of the identified peer
-     */
-    public @Nullable PeerInfo identifyTlsPeer(@NonNull final Certificate[] certs) {
-        Objects.requireNonNull(certs);
-        if (certs.length == 0) {
-            return null;
-        }
-
-        // the peer certificates chain is an ordered array of peer certificates,
-        // with the peer's own certificate first followed by any certificate authorities.
-        // See https://www.rfc-editor.org/rfc/rfc5246
-        final X509Certificate agreementCert = (X509Certificate) certs[0];
-        final PeerInfo matchedPeer = x501PrincipalsAndPeers.get(agreementCert.getIssuerX500Principal());
-        if (matchedPeer == null) {
-            noPeerFoundLogger.warn(
-                    SOCKET_EXCEPTIONS.getMarker(),
-                    "Unable to identify peer with the presented certificate {}.",
-                    agreementCert);
-        }
-        return matchedPeer;
+    @Nullable
+    public PeerInfo identifyTlsPeer(@NonNull final Certificate[] certs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

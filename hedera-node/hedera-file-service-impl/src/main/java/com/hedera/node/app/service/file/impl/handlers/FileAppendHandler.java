@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.file.impl.utils.FileServiceUtils.valid
 import static com.hedera.node.app.service.file.impl.utils.FileServiceUtils.validateContent;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.hapi.node.file.FileAppendTransactionBody;
@@ -41,6 +40,7 @@ import org.apache.commons.lang3.ArrayUtils;
  */
 @Singleton
 public class FileAppendHandler implements TransactionHandler {
+
     private final FileSignatureWaivers fileSignatureWaivers;
 
     /**
@@ -53,153 +53,25 @@ public class FileAppendHandler implements TransactionHandler {
         this.fileSignatureWaivers = fileSignatureWaivers;
     }
 
-    /**
-     * Performs checks independent of state or context.
-     *
-     * @param context the {@link PureChecksContext} which collects all information
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var body = context.body();
-        final FileAppendTransactionBody transactionBody = body.fileAppendOrThrow();
-
-        if (transactionBody.fileID() == null) {
-            throw new PreCheckException(INVALID_FILE_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called during the pre-handle workflow.
-     *
-     * <p>Determines signatures needed for append a file
-     *
-     * @param context the {@link PreHandleContext} which collects all information
-     * @throws PreCheckException if any issue happens on the pre handle level
-     */
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var body = context.body();
-        final var op = body.fileAppendOrThrow();
-        final var fileStore = context.createStore(ReadableFileStore.class);
-        final var transactionFileId = requireNonNull(op.fileID());
-        preValidate(transactionFileId, fileStore, context);
-        final var areSignaturesWaived = fileSignatureWaivers.areFileAppendSignaturesWaived(body, context.payer());
-        if (areSignaturesWaived) {
-            return;
-        }
-
-        var file = fileStore.getFileLeaf(transactionFileId);
-        validateAndAddRequiredKeys(file, null, context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext handleContext) throws HandleException {
-        requireNonNull(handleContext);
-
-        final var fileAppend = handleContext.body().fileAppendOrThrow();
-        final var target = fileAppend.fileID();
-        final var data = fileAppend.contents();
-        final var fileServiceConfig = handleContext.configuration().getConfigData(FilesConfig.class);
-
-        if (target == null) { // should never happen, this is checked in pureChecks
-            throw new HandleException(INVALID_FILE_ID);
-        }
-
-        // the update file always will be for the node, not a particular ledger that's why we just compare the num
-        if (target.fileNum() >= fileServiceConfig.softwareUpdateRange().left()
-                && target.fileNum() <= fileServiceConfig.softwareUpdateRange().right()) {
-            handleAppendUpgradeFile(fileAppend, handleContext);
-            return;
-        }
-
-        final var fileStore = handleContext.storeFactory().writableStore(WritableFileStore.class);
-        final var optionalFile = fileStore.get(target);
-
-        if (optionalFile.isEmpty()) {
-            throw new HandleException(INVALID_FILE_ID);
-        }
-        final var file = optionalFile.get();
-
-        // First validate this file is mutable; and the pending mutations are allowed
-        validateTrue(file.hasKeys() && !file.keys().keys().isEmpty(), UNAUTHORIZED);
-
-        if (file.deleted()) {
-            throw new HandleException(FILE_DELETED);
-        }
-
-        var contents = CommonPbjConverters.asBytes(file.contents());
-
-        var newContents = ArrayUtils.addAll(contents, CommonPbjConverters.asBytes(data));
-        validateContent(newContents, fileServiceConfig);
-        /* Copy all the fields from existing file and change deleted flag */
-        final var fileBuilder = new File.Builder()
-                .fileId(file.fileId())
-                .expirationSecond(file.expirationSecond())
-                .keys(file.keys())
-                .contents(Bytes.wrap(newContents))
-                .memo(file.memo())
-                .deleted(file.deleted());
-
-        /* --- Put the modified file. It will be in underlying state's modifications map.
-        It will not be committed to state until commit is called on the state.--- */
-        fileStore.put(fileBuilder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull FeeContext feeContext) {
-        final var body = feeContext.body();
-        final var op = body.fileAppendOrThrow();
-        final var fileID = op.fileIDOrThrow();
-        final var fileStore = feeContext.readableStore(ReadableFileStore.class);
-        final var config = feeContext.configuration();
-        final var fileServiceConfig = config.getConfigData(FilesConfig.class);
-
-        final var dataLength = op.contents().length();
-
-        /**
-         * TODO: revisit after modularizaion completed
-         * PR conversation: 8089
-         */
-        final long effectiveLifeTime;
-        final var file = fileStore.getFileLeaf(fileID);
-
-        if (file == null) {
-            return feeContext
-                    .feeCalculatorFactory()
-                    .feeCalculator(SubType.DEFAULT)
-                    .addBytesPerTransaction(BASIC_ENTITY_ID_SIZE)
-                    .calculate();
-        }
-
-        final var fileNum = fileID.fileNum();
-
-        final var firstSoftwareUpdateFile =
-                fileServiceConfig.softwareUpdateRange().left();
-        final var lastSoftwareUpdateFile =
-                fileServiceConfig.softwareUpdateRange().right();
-
-        /* Since only authorized payers can update special files---and their
-        fees will be waived---just return something immediately, without the
-        expense of looking up actual file metadata. */
-        if (firstSoftwareUpdateFile <= fileNum && fileNum <= lastSoftwareUpdateFile) {
-            effectiveLifeTime = THREE_MONTHS_IN_SECONDS;
-        } else {
-            final var effCreationTime =
-                    body.transactionIDOrThrow().transactionValidStartOrThrow().seconds();
-            final var effExpiration =
-                    (file != null && file.expirationSecond() > 0) ? file.expirationSecond() : effCreationTime;
-            effectiveLifeTime = effExpiration - effCreationTime;
-        }
-
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .addBytesPerTransaction(BASIC_ENTITY_ID_SIZE + dataLength)
-                .addStorageBytesSeconds(dataLength * effectiveLifeTime)
-                .calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleAppendUpgradeFile(FileAppendTransactionBody fileAppend, HandleContext handleContext) {
@@ -208,7 +80,6 @@ public class FileAppendHandler implements TransactionHandler {
         if (file == null || fileAppend.fileID() == null) {
             throw new HandleException(INVALID_FILE_ID);
         }
-
         fileStore.append(fileAppend.contents(), fileAppend.fileID());
     }
 }

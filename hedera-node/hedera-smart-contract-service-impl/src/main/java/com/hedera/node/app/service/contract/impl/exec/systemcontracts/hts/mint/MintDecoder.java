@@ -19,14 +19,10 @@ import javax.inject.Singleton;
 
 @Singleton
 public class MintDecoder {
+
     private static final TupleType MINT_RESULT_ENCODER = TupleType.parse("(int64,int64,int64[])");
-    public static final DispatchForResponseCodeHtsCall.OutputFn MINT_OUTPUT_FN =
-            recordBuilder -> MINT_RESULT_ENCODER.encode(Tuple.of(
-                    (long) recordBuilder.status().protoOrdinal(),
-                    recordBuilder.getNewTotalSupply(),
-                    recordBuilder.serialNumbers().stream()
-                            .mapToLong(Long::longValue)
-                            .toArray()));
+
+    public static final DispatchForResponseCodeHtsCall.OutputFn MINT_OUTPUT_FN = recordBuilder -> MINT_RESULT_ENCODER.encode(Tuple.of((long) recordBuilder.status().protoOrdinal(), recordBuilder.getNewTotalSupply(), recordBuilder.serialNumbers().stream().mapToLong(Long::longValue).toArray()));
 
     @Inject
     public MintDecoder() {
@@ -34,34 +30,18 @@ public class MintDecoder {
     }
 
     public TransactionBody decodeMint(@NonNull final HtsCallAttempt attempt) {
-        final var call = MintTranslator.MINT.decodeCall(attempt.inputBytes());
-        final var amount = ((BigInteger) call.get(1)).longValueExact();
-        return TransactionBody.newBuilder()
-                .tokenMint(mint(attempt, call.get(0), amount, call.get(2)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody decodeMintV2(@NonNull final HtsCallAttempt attempt) {
-        final var call = MintTranslator.MINT_V2.decodeCall(attempt.inputBytes());
-        return TransactionBody.newBuilder()
-                .tokenMint(mint(attempt, call.get(0), call.get(1), call.get(2)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TokenMintTransactionBody mint(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final Address token,
-            final long amount,
-            @NonNull final byte[][] metadataArray) {
+    private TokenMintTransactionBody mint(@NonNull final HtsCallAttempt attempt, @NonNull final Address token, final long amount, @NonNull final byte[][] metadataArray) {
         final List<Bytes> metadata = new ArrayList<>();
         for (final var data : metadataArray) {
             metadata.add(Bytes.wrap(data));
         }
-
-        return TokenMintTransactionBody.newBuilder()
-                .token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token))
-                .amount(amount)
-                .metadata(metadata)
-                .build();
+        return TokenMintTransactionBody.newBuilder().token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token)).amount(amount).metadata(metadata).build();
     }
 }

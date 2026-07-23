@@ -7,12 +7,14 @@ package com.swirlds.logging.legacy.payload;
 public class SoftwareVersionPayload extends AbstractLogPayload {
 
     private String trigger;
+
     private String previousSoftwareVersion;
 
     /**
      * Zero arg constructor, required by log payload framework.
      */
-    public SoftwareVersionPayload() {}
+    public SoftwareVersionPayload() {
+    }
 
     /**
      * @param message
@@ -29,18 +31,18 @@ public class SoftwareVersionPayload extends AbstractLogPayload {
     }
 
     public String getTrigger() {
-        return trigger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTrigger(final String trigger) {
-        this.trigger = trigger;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getPreviousSoftwareVersion() {
-        return previousSoftwareVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPreviousSoftwareVersion(final String previousSoftwareVersion) {
-        this.previousSoftwareVersion = previousSoftwareVersion;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

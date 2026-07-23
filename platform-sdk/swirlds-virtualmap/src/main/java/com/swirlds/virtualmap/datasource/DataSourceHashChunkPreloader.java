@@ -16,6 +16,7 @@ import java.util.function.LongFunction;
 public class DataSourceHashChunkPreloader implements LongFunction<VirtualHashChunk> {
 
     private final VirtualDataSource dataSource;
+
     private final int hashChunkHeight;
 
     /**
@@ -28,30 +29,12 @@ public class DataSourceHashChunkPreloader implements LongFunction<VirtualHashChu
         hashChunkHeight = dataSource.getHashChunkHeight();
     }
 
-    /**
-     * Clear the cached hash chunk with the given id.
-     * @param hashChunkId hash chunk id
-     */
     public void clearCache(long hashChunkId) {
-        hashChunkMap.remove(hashChunkId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public VirtualHashChunk apply(long path) {
-        final long hashChunkId = VirtualHashChunk.chunkPathToChunkId(path, hashChunkHeight);
-
-        return hashChunkMap.computeIfAbsent(hashChunkId, id -> {
-            VirtualHashChunk chunk;
-            try {
-                chunk = dataSource.loadHashChunk(id);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-            if (chunk == null) {
-                final long hashChunkPath = VirtualHashChunk.chunkIdToChunkPath(hashChunkId, hashChunkHeight);
-                chunk = new VirtualHashChunk(hashChunkPath, hashChunkHeight);
-            }
-            return chunk;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

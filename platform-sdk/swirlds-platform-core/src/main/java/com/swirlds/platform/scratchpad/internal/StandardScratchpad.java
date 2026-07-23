@@ -3,7 +3,6 @@ package com.swirlds.platform.scratchpad.internal;
 
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
-
 import com.swirlds.base.formatting.TextTable;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.platform.scratchpad.Scratchpad;
@@ -65,13 +64,19 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
     public static final String SCRATCHPAD_FILE_EXTENSION = ".scratchpad";
 
     private final Set<K> fields;
+
     private final String id;
+
     private final Configuration configuration;
+
     private final FileSystemManager fileSystemManager;
 
     private final Map<K, SelfSerializable> data = new HashMap<>();
+
     private final AutoClosableLock lock = Locks.createAutoLock();
+
     private final Path scratchpadDirectory;
+
     private long nextScratchpadIndex;
 
     private final int fileVersion = 1;
@@ -86,30 +91,18 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
      * unique ID has undefined (and possibly undesirable) behavior. Must not contain any non-alphanumeric characters,
      * with the exception of the following characters: "_", "-", and ".". Must not be empty.
      */
-    public StandardScratchpad(
-            @NonNull final Configuration configuration,
-            @NonNull final FileSystemManager fileSystemManager,
-            @NonNull final NodeId selfId,
-            @NonNull final Class<K> clazz,
-            @NonNull final String id) {
+    public StandardScratchpad(@NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager, @NonNull final NodeId selfId, @NonNull final Class<K> clazz, @NonNull final String id) {
         this.configuration = configuration;
         this.fileSystemManager = fileSystemManager;
-        scratchpadDirectory = fileSystemManager
-                .resolve(SCRATCHPAD_DIRECTORY_NAME)
-                .resolve(Long.toString(selfId.id()))
-                .resolve(id);
-
+        scratchpadDirectory = fileSystemManager.resolve(SCRATCHPAD_DIRECTORY_NAME).resolve(Long.toString(selfId.id())).resolve(id);
         if (id.isEmpty()) {
             throw new IllegalArgumentException("scratchpad ID must not be empty");
         }
         if (!id.matches("[a-zA-Z0-9_.-]+")) {
-            throw new IllegalArgumentException(
-                    "scratchpad ID must only contain alphanumeric characters, '_', '-', " + "and '.'");
+            throw new IllegalArgumentException("scratchpad ID must only contain alphanumeric characters, '_', '-', " + "and '.'");
         }
-
         this.id = id;
         fields = EnumSet.allOf(clazz);
-
         final Map<Integer, K> indexToFieldMap = new HashMap<>();
         for (final K key : fields) {
             final K previous = indexToFieldMap.put(key.getFieldId(), key);
@@ -117,94 +110,41 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
                 throw new RuntimeException("duplicate scratchpad field ID: " + key.getFieldId());
             }
         }
-
         loadFromDisk(indexToFieldMap);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void logContents() {
-        final TextTable table = new TextTable().setBordersEnabled(false);
-
-        try (final Locked ignored = lock.lock()) {
-            for (final K field : fields) {
-                final SelfSerializable value = data.get(field);
-                if (value == null) {
-                    table.addToRow(field.name(), "null");
-                } else {
-                    table.addRow(field.name(), value.toString());
-                }
-            }
-        }
-
-        logger.info(STARTUP.getMarker(), "Scratchpad {} contents:\n{}", id, table.render());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     @Nullable
     public <V extends SelfSerializable> V get(@NonNull final K key) {
-        try (final Locked ignored = lock.lock()) {
-            return (V) data.get(key);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     @Nullable
     public <V extends SelfSerializable> V set(@NonNull final K key, @Nullable final V value) {
-        logger.info(STARTUP.getMarker(), "Setting scratchpad field {}:{} to {}", id, key, value);
-        try (final Locked ignored = lock.lock()) {
-            final V previous = (V) data.put(key, value);
-            flush();
-            return previous;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void atomicOperation(@NonNull final Consumer<Map<K, SelfSerializable>> operation) {
-        try (final Locked ignored = lock.lock()) {
-            operation.accept(data);
-            flush();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void atomicOperation(@NonNull final Function<Map<K, SelfSerializable>, Boolean> operation) {
-        try (final Locked ignored = lock.lock()) {
-            final boolean modified = operation.apply(data);
-            if (modified) {
-                flush();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        logger.info(STARTUP.getMarker(), "Clearing scratchpad {}", id);
-        try (final Locked ignored = lock.lock()) {
-            data.clear();
-            FileUtils.deleteDirectory(scratchpadDirectory);
-        } catch (final IOException e) {
-            throw new UncheckedIOException("unable to clear scratchpad", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -218,32 +158,24 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
             if (files.isEmpty()) {
                 return;
             }
-
             // Delete all files except for the most recent one
             for (int index = 0; index < files.size() - 1; index++) {
                 Files.delete(files.get(index));
             }
-
             final Path scratchpadFile = files.getLast();
             nextScratchpadIndex = getFileIndex(scratchpadFile) + 1;
-
-            try (final SerializableDataInputStream in = new SerializableDataInputStream(
-                    new BufferedInputStream(new FileInputStream(scratchpadFile.toFile())))) {
-
+            try (final SerializableDataInputStream in = new SerializableDataInputStream(new BufferedInputStream(new FileInputStream(scratchpadFile.toFile())))) {
                 final int fileVersion = in.readInt();
                 if (fileVersion != this.fileVersion) {
                     throw new RuntimeException("scratchpad file version mismatch");
                 }
-
                 int fieldCount = in.readInt();
-
                 for (int index = 0; index < fieldCount; index++) {
                     final int fieldId = in.readInt();
                     final K key = indexToFieldMap.get(fieldId);
                     if (key == null) {
                         throw new IOException("scratchpad file contains unknown field " + fieldId);
                     }
-
                     final SelfSerializable value = in.readSerializable();
                     data.put(key, value);
                 }
@@ -261,11 +193,8 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
     @NonNull
     private Path flushToTemporaryFile() throws IOException {
         final Path temporaryFile = fileSystemManager.resolveNewTemp("scratchpad");
-        try (final SerializableDataOutputStream out = new SerializableDataOutputStream(
-                new BufferedOutputStream(new FileOutputStream(temporaryFile.toFile(), false)))) {
-
+        try (final SerializableDataOutputStream out = new SerializableDataOutputStream(new BufferedOutputStream(new FileOutputStream(temporaryFile.toFile(), false)))) {
             out.writeInt(fileVersion);
-
             int fieldCount = 0;
             for (final K keys : fields) {
                 if (data.get(keys) != null) {
@@ -273,7 +202,6 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
                 }
             }
             out.writeInt(fieldCount);
-
             for (final K key : fields) {
                 final SelfSerializable value = data.get(key);
                 if (value != null) {
@@ -282,7 +210,6 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
                 }
             }
         }
-
         return temporaryFile;
     }
 
@@ -315,9 +242,7 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
         if (!Files.exists(scratchpadDirectory)) {
             return List.of();
         }
-
         final List<Path> files = new ArrayList<>();
-
         try (final DirectoryStream<Path> stream = Files.newDirectoryStream(scratchpadDirectory)) {
             for (final Path path : stream) {
                 if (path.toString().endsWith(SCRATCHPAD_FILE_EXTENSION)) {
@@ -327,9 +252,7 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
         } catch (final IOException e) {
             throw new RuntimeException("unable to list scratchpad files", e);
         }
-
         files.sort((a, b) -> Long.compare(getFileIndex(a), getFileIndex(b)));
-
         return files;
     }
 
@@ -339,14 +262,11 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
     private void flush() {
         try {
             final List<Path> scratchpadFiles = getScratchpadFiles();
-
             final Path temporaryFile = flushToTemporaryFile();
-
             if (!Files.exists(scratchpadDirectory)) {
                 Files.createDirectories(scratchpadDirectory);
             }
             Files.move(temporaryFile, generateNextFilePath(), ATOMIC_MOVE);
-
             for (final Path scratchpadFile : scratchpadFiles) {
                 Files.delete(scratchpadFile);
             }
@@ -354,7 +274,6 @@ public class StandardScratchpad<K extends Enum<K> & ScratchpadType> implements S
             throw new RuntimeException("unable to flush scratchpad", e);
         }
     }
-
     // FUTURE WORK:
     //  - pcli command to look inside a scratchpad file
     //  - pcli command to edit a scratchpad file

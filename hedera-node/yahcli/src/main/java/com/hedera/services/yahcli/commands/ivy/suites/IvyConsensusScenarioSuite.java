@@ -12,7 +12,6 @@ import static com.hedera.services.yahcli.commands.ivy.scenarios.ConsensusScenari
 import static com.hedera.services.yahcli.commands.ivy.scenarios.ScenariosConfig.SCENARIO_PAYER_NAME;
 import static com.hederahashgraph.api.proto.java.ResponseCodeEnum.INVALID_SIGNATURE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.keys.KeyShape;
@@ -30,58 +29,28 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class IvyConsensusScenarioSuite extends AbstractIvySuite {
+
     private static final Logger log = LogManager.getLogger(IvyConsensusScenarioSuite.class);
 
     private final boolean novel;
 
-    public IvyConsensusScenarioSuite(
-            @NonNull final Map<String, String> specConfig,
-            @NonNull final ScenariosConfig scenariosConfig,
-            @NonNull final Supplier<Supplier<String>> nodeAccounts,
-            @NonNull final Runnable persistUpdatedScenarios,
-            @NonNull final YahcliKeys yahcliKeys,
-            final boolean novel) {
+    public IvyConsensusScenarioSuite(@NonNull final Map<String, String> specConfig, @NonNull final ScenariosConfig scenariosConfig, @NonNull final Supplier<Supplier<String>> nodeAccounts, @NonNull final Runnable persistUpdatedScenarios, @NonNull final YahcliKeys yahcliKeys, final boolean novel) {
         super(specConfig, scenariosConfig, nodeAccounts, persistUpdatedScenarios, yahcliKeys);
         this.novel = novel;
     }
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(consensusScenario());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> consensusScenario() {
-        final var scenarios = getOrCreateScenarios();
-        if (scenarios.getConsensus() == null) {
-            scenarios.setConsensus(new ConsensusScenario());
-        }
-        final var consensus = requireNonNull(scenariosConfig.getScenarios().getConsensus());
-        final AtomicLong currentSequenceNumber = new AtomicLong(0L);
-        return HapiSpec.customHapiSpec("ConsensusScenario")
-                .withProperties(specConfig)
-                .given(
-                        ensureScenarioPayer(),
-                        ensureEd25519Topic(
-                                PERSISTENT_TOPIC_NAME,
-                                consensus.getPersistent(),
-                                consensus::setPersistent,
-                                currentSequenceNumber::set))
-                .when(flattened(
-                        submitMessageTo(PERSISTENT_TOPIC_NAME)
-                                .payingWith(SCENARIO_PAYER_NAME)
-                                .setNodeFrom(nodeAccounts.get())
-                                .message("The particular is pounded till it is man."),
-                        novelTopicIfDesired()))
-                .then(getTopicInfo(PERSISTENT_TOPIC_NAME)
-                        .payingWith(SCENARIO_PAYER_NAME)
-                        .setNodeFrom(nodeAccounts.get())
-                        .hasSeqNo(() -> currentSequenceNumber.get() + 1L)
-                        .logged());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiSpecOperation[] novelTopicIfDesired() {
@@ -89,35 +58,6 @@ public class IvyConsensusScenarioSuite extends AbstractIvySuite {
             return new HapiSpecOperation[] {};
         }
         final var complex = KeyShape.threshOf(1, KeyShape.listOf(2), KeyShape.threshOf(1, 3));
-        return new HapiSpecOperation[] {
-            newKeyNamed("novelTopicAdmin").shape(complex),
-            createTopic(NOVEL_TOPIC_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .adminKeyName("novelTopicAdmin")
-                    .submitKeyShape(KeyShape.SIMPLE)
-                    .logged(),
-            submitMessageTo(NOVEL_TOPIC_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .signedBy(SCENARIO_PAYER_NAME)
-                    .hasKnownStatus(INVALID_SIGNATURE)
-                    .logged(),
-            updateTopic(NOVEL_TOPIC_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .signedBy(SCENARIO_PAYER_NAME, "novelTopicAdmin")
-                    .submitKey(EMPTY_KEY)
-                    .logged(),
-            submitMessageTo(NOVEL_TOPIC_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .signedBy(SCENARIO_PAYER_NAME)
-                    .logged(),
-            deleteTopic(NOVEL_TOPIC_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .logged(),
-        };
+        return new HapiSpecOperation[] { newKeyNamed("novelTopicAdmin").shape(complex), createTopic(NOVEL_TOPIC_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).adminKeyName("novelTopicAdmin").submitKeyShape(KeyShape.SIMPLE).logged(), submitMessageTo(NOVEL_TOPIC_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).signedBy(SCENARIO_PAYER_NAME).hasKnownStatus(INVALID_SIGNATURE).logged(), updateTopic(NOVEL_TOPIC_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).signedBy(SCENARIO_PAYER_NAME, "novelTopicAdmin").submitKey(EMPTY_KEY).logged(), submitMessageTo(NOVEL_TOPIC_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).signedBy(SCENARIO_PAYER_NAME).logged(), deleteTopic(NOVEL_TOPIC_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).logged() };
     }
 }

@@ -31,66 +31,31 @@ public class ConsensusHandlers {
      * @param consensusUpdateTopicHandler   the handler for update topic
      */
     @Inject
-    public ConsensusHandlers(
-            @NonNull final ConsensusCreateTopicHandler consensusCreateTopicHandler,
-            @NonNull final ConsensusDeleteTopicHandler consensusDeleteTopicHandler,
-            @NonNull final ConsensusGetTopicInfoHandler consensusGetTopicInfoHandler,
-            @NonNull final ConsensusSubmitMessageHandler consensusSubmitMessageHandler,
-            @NonNull final ConsensusUpdateTopicHandler consensusUpdateTopicHandler) {
-        this.consensusCreateTopicHandler =
-                Objects.requireNonNull(consensusCreateTopicHandler, "consensusCreateTopicHandler must not be null");
-        this.consensusDeleteTopicHandler =
-                Objects.requireNonNull(consensusDeleteTopicHandler, "consensusDeleteTopicHandler must not be null");
-        this.consensusGetTopicInfoHandler =
-                Objects.requireNonNull(consensusGetTopicInfoHandler, "consensusGetTopicInfoHandler must not be null");
-        this.consensusSubmitMessageHandler =
-                Objects.requireNonNull(consensusSubmitMessageHandler, "consensusSubmitMessageHandler must not be null");
-        this.consensusUpdateTopicHandler =
-                Objects.requireNonNull(consensusUpdateTopicHandler, "consensusUpdateTopicHandler must not be null");
+    public ConsensusHandlers(@NonNull final ConsensusCreateTopicHandler consensusCreateTopicHandler, @NonNull final ConsensusDeleteTopicHandler consensusDeleteTopicHandler, @NonNull final ConsensusGetTopicInfoHandler consensusGetTopicInfoHandler, @NonNull final ConsensusSubmitMessageHandler consensusSubmitMessageHandler, @NonNull final ConsensusUpdateTopicHandler consensusUpdateTopicHandler) {
+        this.consensusCreateTopicHandler = Objects.requireNonNull(consensusCreateTopicHandler, "consensusCreateTopicHandler must not be null");
+        this.consensusDeleteTopicHandler = Objects.requireNonNull(consensusDeleteTopicHandler, "consensusDeleteTopicHandler must not be null");
+        this.consensusGetTopicInfoHandler = Objects.requireNonNull(consensusGetTopicInfoHandler, "consensusGetTopicInfoHandler must not be null");
+        this.consensusSubmitMessageHandler = Objects.requireNonNull(consensusSubmitMessageHandler, "consensusSubmitMessageHandler must not be null");
+        this.consensusUpdateTopicHandler = Objects.requireNonNull(consensusUpdateTopicHandler, "consensusUpdateTopicHandler must not be null");
     }
 
-    /**
-     * Get the consensusCreateTopicHandler.
-     *
-     * @return the consensusCreateTopicHandler
-     */
     public ConsensusCreateTopicHandler consensusCreateTopicHandler() {
-        return consensusCreateTopicHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensusDeleteTopicHandler.
-     *
-     * @return the consensusDeleteTopicHandler
-     */
     public ConsensusDeleteTopicHandler consensusDeleteTopicHandler() {
-        return consensusDeleteTopicHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensusGetTopicInfoHandler.
-     *
-     * @return the consensusGetTopicInfoHandler
-     */
     public ConsensusGetTopicInfoHandler consensusGetTopicInfoHandler() {
-        return consensusGetTopicInfoHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensusSubmitMessageHandler.
-     *
-     * @return the consensusSubmitMessageHandler
-     */
     public ConsensusSubmitMessageHandler consensusSubmitMessageHandler() {
-        return consensusSubmitMessageHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensusUpdateTopicHandler.
-     *
-     * @return the consensusUpdateTopicHandler
-     */
     public ConsensusUpdateTopicHandler consensusUpdateTopicHandler() {
-        return consensusUpdateTopicHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

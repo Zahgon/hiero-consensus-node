@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class DoubleConverter implements ConfigConverter<Double> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Double convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Double.valueOf(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

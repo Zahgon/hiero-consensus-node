@@ -70,14 +70,8 @@ public class FuturePool<V> extends LinkedList<Future<V>> {
         this.exceptionHandler = null;
     }
 
-    /**
-     * Determines if all futures have been completed or cancelled.
-     *
-     * @return true if all futures are completed or cancelled, otherwise false
-     */
     public boolean isComplete() {
-        removeIf((v) -> v.isDone() || v.isCancelled());
-        return size() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -89,41 +83,7 @@ public class FuturePool<V> extends LinkedList<Future<V>> {
         return shuttingDown;
     }
 
-    /**
-     * Waits (indefinitely) for all futures to either complete or be cancelled.
-     *
-     * @return an ordered {@link List} containing all values (or {@code null} if cancelled) returned by the futures
-     * 		contained in this {@link FuturePool}.
-     */
     public List<V> waitForCompletion() {
-        final List<V> results = new ArrayList<>(size());
-
-        forEach((f) -> {
-            if (f.isCancelled()) {
-                results.add(null);
-                return;
-            }
-
-            try {
-                results.add(f.get());
-            } catch (InterruptedException | ExecutionException ex) {
-                if (exceptionHandler != null) {
-                    if (!isShuttingDown()) {
-                        exceptionHandler.accept(ex);
-                    }
-                } else {
-                    if (!isShuttingDown()) {
-
-                        if (ex instanceof InterruptedException) {
-                            Thread.currentThread().interrupt();
-                        }
-
-                        throw new PlatformException(ex, LogMarker.EXCEPTION);
-                    }
-                }
-            }
-        });
-
-        return results;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

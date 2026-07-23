@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.component;
 
 import static com.swirlds.component.framework.model.diagram.HyperlinkBuilder.platformCoreHyperlink;
-
 import com.swirlds.component.framework.component.internal.FilterToBind;
 import com.swirlds.component.framework.component.internal.InputWireToBind;
 import com.swirlds.component.framework.component.internal.TransformerToBind;
@@ -41,7 +40,9 @@ import java.util.function.ToLongFunction;
 public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
 
     private final WiringModel model;
+
     private final TaskScheduler<OUTPUT_TYPE> scheduler;
+
     private final Class<COMPONENT_TYPE> clazz;
 
     /**
@@ -89,15 +90,10 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * have been updated, this constructor will be removed.
      */
     @Deprecated
-    public ComponentWiring(
-            @NonNull final WiringModel model,
-            @NonNull final Class<COMPONENT_TYPE> clazz,
-            @NonNull final TaskScheduler<OUTPUT_TYPE> scheduler) {
-
+    public ComponentWiring(@NonNull final WiringModel model, @NonNull final Class<COMPONENT_TYPE> clazz, @NonNull final TaskScheduler<OUTPUT_TYPE> scheduler) {
         this.model = Objects.requireNonNull(model);
         this.scheduler = Objects.requireNonNull(scheduler);
         this.clazz = Objects.requireNonNull(clazz);
-
         if (!clazz.isInterface()) {
             throw new IllegalArgumentException("Component class " + clazz.getName() + " is not an interface.");
         }
@@ -110,10 +106,7 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @param clazz                  the interface class of the component
      * @param schedulerConfiguration for the task scheduler that will run the component
      */
-    public ComponentWiring(
-            @NonNull final WiringModel model,
-            @NonNull final Class<COMPONENT_TYPE> clazz,
-            @NonNull final TaskSchedulerConfiguration schedulerConfiguration) {
+    public ComponentWiring(@NonNull final WiringModel model, @NonNull final Class<COMPONENT_TYPE> clazz, @NonNull final TaskSchedulerConfiguration schedulerConfiguration) {
         this(model, clazz, schedulerConfiguration, data -> 1);
     }
 
@@ -125,16 +118,10 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @param schedulerConfiguration for the task scheduler that will run the component
      * @param dataCounter            the function to weight input data objects for health monitoring
      */
-    public ComponentWiring(
-            @NonNull final WiringModel model,
-            @NonNull final Class<COMPONENT_TYPE> clazz,
-            @NonNull final TaskSchedulerConfiguration schedulerConfiguration,
-            @NonNull final ToLongFunction<Object> dataCounter) {
-
+    public ComponentWiring(@NonNull final WiringModel model, @NonNull final Class<COMPONENT_TYPE> clazz, @NonNull final TaskSchedulerConfiguration schedulerConfiguration, @NonNull final ToLongFunction<Object> dataCounter) {
         this.model = Objects.requireNonNull(model);
         Objects.requireNonNull(schedulerConfiguration);
         this.clazz = Objects.requireNonNull(clazz);
-
         final String schedulerName;
         final SchedulerLabel schedulerLabelAnnotation = clazz.getAnnotation(SchedulerLabel.class);
         if (schedulerLabelAnnotation == null) {
@@ -142,249 +129,71 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
         } else {
             schedulerName = schedulerLabelAnnotation.value();
         }
-
-        this.scheduler = model.<OUTPUT_TYPE>schedulerBuilder(schedulerName)
-                .configure(schedulerConfiguration)
-                // FUTURE WORK: all components not currently in platform core should move there
-                .withHyperlink(platformCoreHyperlink(clazz))
-                .withDataCounter(dataCounter)
-                .build();
-
+        this.scheduler = model.<OUTPUT_TYPE>schedulerBuilder(schedulerName).configure(schedulerConfiguration).// FUTURE WORK: all components not currently in platform core should move there
+        withHyperlink(platformCoreHyperlink(clazz)).withDataCounter(dataCounter).build();
         if (!clazz.isInterface()) {
             throw new IllegalArgumentException("Component class " + clazz.getName() + " is not an interface.");
         }
     }
 
-    /**
-     * Get the output wire of this component.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<OUTPUT_TYPE> getOutputWire() {
-        return scheduler.getOutputWire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param <INPUT_TYPE> the type of the input
-     * @return the input wire
-     */
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handler) {
-        return getInputWire(handler, null);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param name         the optional name of the input wire. It is only used if the {@code InputWire} has not been
-     *                     created yet.
-     * @param <INPUT_TYPE> the type of the input
-     * @return the input wire
-     */
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handler, @Nullable final String name) {
-
-        Objects.requireNonNull(handler);
-        // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
-        final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
-        try {
-            handler.apply(proxy.getProxyComponent(), null);
-        } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types or return types. Use a boxed primitive "
-                            + "instead.",
-                    e);
-        }
-
-        return getOrBuildInputWire(proxy.getMostRecentlyInvokedMethod(), handler, null, null, null, name);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handler, @Nullable final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param <INPUT_TYPE> the input type
-     * @return the input wire
-     */
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handler) {
-        return getInputWire(handler, null);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param name         the optional name of the input wire. It is only used if the {@code InputWire} has not been
-     *                     created yet.
-     * @param <INPUT_TYPE> the input type
-     * @return the input wire
-     */
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handler, @Nullable final String name) {
-
-        Objects.requireNonNull(handler);
-        // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
-        final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
-        try {
-            handler.accept(proxy.getProxyComponent(), null);
-        } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types. Use a boxed primitive instead.", e);
-        }
-
-        return getOrBuildInputWire(proxy.getMostRecentlyInvokedMethod(), null, handler, null, null, name);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handler, @Nullable final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param <INPUT_TYPE> the input type
-     * @return the input wire
-     */
     @NonNull
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final Function<COMPONENT_TYPE, OUTPUT_TYPE> handler) {
-        return getInputWire(handler, null);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final Function<COMPONENT_TYPE, OUTPUT_TYPE> handler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param name         the optional name of the input wire. It is only used if the {@code InputWire} has not been
-     *                     created yet.
-     * @param <INPUT_TYPE> the input type
-     * @return the input wire
-     */
     @NonNull
-    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(
-            @NonNull final Function<COMPONENT_TYPE, OUTPUT_TYPE> handler, @Nullable final String name) {
-        Objects.requireNonNull(handler);
-        // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
-        final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
-        try {
-            handler.apply(proxy.getProxyComponent());
-        } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types. Use a boxed primitive instead.", e);
-        }
-
-        return getOrBuildInputWire(proxy.getMostRecentlyInvokedMethod(), null, null, handler, null, name);
+    public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final Function<COMPONENT_TYPE, OUTPUT_TYPE> handler, @Nullable final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an input wire for this component.
-     *
-     * @param handler      the component method that will handle the input, e.g. "MyComponent::handleInput". Should be a
-     *                     method on the class, not a method on a specific instance.
-     * @param <INPUT_TYPE> the input type
-     * @return the input wire
-     */
     @NonNull
     public <INPUT_TYPE> InputWire<INPUT_TYPE> getInputWire(@NonNull final Consumer<COMPONENT_TYPE> handler) {
-        Objects.requireNonNull(handler);
-        // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
-        final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
-        try {
-            handler.accept(proxy.getProxyComponent());
-        } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types. Use a boxed primitive instead.", e);
-        }
-
-        return getOrBuildInputWire(proxy.getMostRecentlyInvokedMethod(), null, null, null, handler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire of this component, transformed by a function.
-     *
-     * @param transformation     the function that will transform the output, must be a static method on the component
-     * @param <TRANSFORMED_TYPE> the type of the transformed output
-     * @return the transformed output wire
-     */
     @NonNull
-    public <TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getTransformedOutput(
-            @NonNull final BiFunction<COMPONENT_TYPE, OUTPUT_TYPE, TRANSFORMED_TYPE> transformation) {
-
-        return getOrBuildTransformer(transformation, getOutputWire());
+    public <TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getTransformedOutput(@NonNull final BiFunction<COMPONENT_TYPE, OUTPUT_TYPE, TRANSFORMED_TYPE> transformation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire of a splitter of this component, transformed by a function. Automatically constructs the
-     * splitter if it does not already exist. Intended for use only with components that produce lists of items.
-     *
-     * @param transformation the function that will transform the output, must be a static method on the component
-     * @param <ELEMENT>      the type of the elements in the list, the base type of this component's output is expected
-     *                       to be a list of this type
-     */
-    public <ELEMENT, TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getSplitAndTransformedOutput(
-            @NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, TRANSFORMED_TYPE> transformation) {
-        return getOrBuildTransformer(transformation, getSplitOutput());
+    public <ELEMENT, TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getSplitAndTransformedOutput(@NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, TRANSFORMED_TYPE> transformation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a filter for the output of this component.
-     *
-     * @param predicate the filter predicate
-     * @return the output wire of the filter
-     */
     @NonNull
-    public OutputWire<OUTPUT_TYPE> getFilteredOutput(
-            @NonNull final BiFunction<COMPONENT_TYPE, OUTPUT_TYPE, Boolean> predicate) {
-        return getOrBuildFilter(predicate, getOutputWire());
+    public OutputWire<OUTPUT_TYPE> getFilteredOutput(@NonNull final BiFunction<COMPONENT_TYPE, OUTPUT_TYPE, Boolean> predicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a filter for the output of a splitter of this component. Automatically constructs the splitter if it does
-     * not already exist. Intended for use only with components that produce lists of items.
-     *
-     * @param predicate the filter predicate
-     * @param <ELEMENT> the type of the elements in the list, the base type of this component's output is expected to be
-     *                  a list of this type
-     * @return the output wire of the filter
-     */
     @NonNull
-    public <ELEMENT> OutputWire<ELEMENT> getSplitAndFilteredOutput(
-            @NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, Boolean> predicate) {
-
-        return getOrBuildFilter(predicate, getSplitOutput());
+    public <ELEMENT> OutputWire<ELEMENT> getSplitAndFilteredOutput(@NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, Boolean> predicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a splitter for the output of this component. A splitter converts an output wire that produces lists of
-     * items into an output wire that produces individual items. Note that calling this method on a component that does
-     * not produce lists will result in a runtime exception.
-     *
-     * @param <ELEMENT> the type of the elements in the list, the base type of this component's output is expected to be
-     *                  a list of this type
-     * @return the output wire
-     */
     @NonNull
     public <ELEMENT> OutputWire<ELEMENT> getSplitOutput() {
-        if (splitterOutput == null) {
-
-            // Future work: there is not a clean way to specify the "splitterInputName" label, so as a short
-            // term work around we can just call it "data". This is ugly but ok as a temporary place holder.
-            // The proper way to fix this is to change the way we assign labels to wires in the diagram.
-            // Instead of defining names for input wires, we should instead define names for output wires,
-            // and require that any scheduler that has output define the label for its output data.
-
-            splitterOutput = getOutputWire().buildSplitter(scheduler.getName() + "Splitter", "data");
-        }
-        return (OutputWire<ELEMENT>) splitterOutput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -398,32 +207,23 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @return the transformed output wire
      */
     @NonNull
-    private <ELEMENT, TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getOrBuildTransformer(
-            @NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, TRANSFORMED_TYPE> transformation,
-            @NonNull final OutputWire<ELEMENT> transformerSource) {
-
+    private <ELEMENT, TRANSFORMED_TYPE> OutputWire<TRANSFORMED_TYPE> getOrBuildTransformer(@NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, TRANSFORMED_TYPE> transformation, @NonNull final OutputWire<ELEMENT> transformerSource) {
         Objects.requireNonNull(transformation);
         // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
         final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
         try {
             transformation.apply(proxy.getProxyComponent(), null);
         } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types or return types. "
-                            + "Use a boxed primitive instead.",
-                    e);
+            throw new IllegalStateException("Component wiring does not support primitive input types or return types. " + "Use a boxed primitive instead.", e);
         }
-
         final Method method = proxy.getMostRecentlyInvokedMethod();
         if (!method.isDefault()) {
             throw new IllegalArgumentException("Method " + method.getName() + " does not have a default.");
         }
-
         if (alternateOutputs.containsKey(method)) {
             // We've already created this transformer.
             return (OutputWire<TRANSFORMED_TYPE>) alternateOutputs.get(method);
         }
-
         final String wireLabel;
         final InputWireLabel inputWireLabel = method.getAnnotation(InputWireLabel.class);
         if (inputWireLabel == null) {
@@ -431,7 +231,6 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
         } else {
             wireLabel = inputWireLabel.value();
         }
-
         final String schedulerLabel;
         final SchedulerLabel schedulerLabelAnnotation = method.getAnnotation(SchedulerLabel.class);
         if (schedulerLabelAnnotation == null) {
@@ -439,21 +238,16 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
         } else {
             schedulerLabel = schedulerLabelAnnotation.value();
         }
-
-        final WireTransformer<ELEMENT, TRANSFORMED_TYPE> transformer =
-                new WireTransformer<>(model, schedulerLabel, wireLabel);
+        final WireTransformer<ELEMENT, TRANSFORMED_TYPE> transformer = new WireTransformer<>(model, schedulerLabel, wireLabel);
         transformerSource.solderTo(transformer.getInputWire());
         alternateOutputs.put(method, transformer.getOutputWire());
-
         if (component == null) {
             // we will bind this later
-            transformersToBind.add((TransformerToBind<COMPONENT_TYPE, Object, Object>)
-                    new TransformerToBind<>(transformer, transformation));
+            transformersToBind.add((TransformerToBind<COMPONENT_TYPE, Object, Object>) new TransformerToBind<>(transformer, transformation));
         } else {
             // bind this now
             transformer.bind(x -> transformation.apply(component, x));
         }
-
         return transformer.getOutputWire();
     }
 
@@ -466,32 +260,23 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @param <ELEMENT>    the type of the elements passed to the filter
      * @return the output wire of the filter
      */
-    private <ELEMENT> OutputWire<ELEMENT> getOrBuildFilter(
-            @NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, Boolean> predicate,
-            @NonNull final OutputWire<ELEMENT> filterSource) {
-
+    private <ELEMENT> OutputWire<ELEMENT> getOrBuildFilter(@NonNull final BiFunction<COMPONENT_TYPE, ELEMENT, Boolean> predicate, @NonNull final OutputWire<ELEMENT> filterSource) {
         Objects.requireNonNull(predicate);
         // Since multiple threads can call getInputWire at the same time, we create a new proxy instance every time
         final WiringComponentProxy<COMPONENT_TYPE> proxy = new WiringComponentProxy<>(clazz);
         try {
             predicate.apply(proxy.getProxyComponent(), null);
         } catch (final NullPointerException e) {
-            throw new IllegalStateException(
-                    "Component wiring does not support primitive input types or return types. "
-                            + "Use a boxed primitive instead.",
-                    e);
+            throw new IllegalStateException("Component wiring does not support primitive input types or return types. " + "Use a boxed primitive instead.", e);
         }
-
         final Method method = proxy.getMostRecentlyInvokedMethod();
         if (!method.isDefault()) {
             throw new IllegalArgumentException("Method " + method.getName() + " does not have a default.");
         }
-
         if (alternateOutputs.containsKey(method)) {
             // We've already created this filter.
             return (OutputWire<ELEMENT>) alternateOutputs.get(method);
         }
-
         final String wireLabel;
         final InputWireLabel inputWireLabel = method.getAnnotation(InputWireLabel.class);
         if (inputWireLabel == null) {
@@ -499,7 +284,6 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
         } else {
             wireLabel = inputWireLabel.value();
         }
-
         final String schedulerLabel;
         final SchedulerLabel schedulerLabelAnnotation = method.getAnnotation(SchedulerLabel.class);
         if (schedulerLabelAnnotation == null) {
@@ -507,11 +291,9 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
         } else {
             schedulerLabel = schedulerLabelAnnotation.value();
         }
-
         final WireFilter<ELEMENT> filter = new WireFilter<>(model, schedulerLabel, wireLabel);
         filterSource.solderTo(filter.getInputWire());
         alternateOutputs.put(method, filter.getOutputWire());
-
         if (component == null) {
             // we will bind this later
             filtersToBind.add((FilterToBind<COMPONENT_TYPE, Object>) new FilterToBind<>(filter, predicate));
@@ -519,7 +301,6 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
             // bind this now
             filter.bind(x -> predicate.apply(component, x));
         }
-
         return filter.getOutputWire();
     }
 
@@ -535,19 +316,8 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @param <INPUT_TYPE>                            the input type
      * @return the input wire
      */
-    private <INPUT_TYPE> InputWire<INPUT_TYPE> getOrBuildInputWire(
-            @NonNull final Method method,
-            @Nullable final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handlerWithReturn,
-            @Nullable final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handlerWithoutReturn,
-            @Nullable final Function<COMPONENT_TYPE, OUTPUT_TYPE> handlerWithoutParameter,
-            @Nullable final Consumer<COMPONENT_TYPE> handlerWithoutReturnAndWithoutParameter) {
-        return getOrBuildInputWire(
-                method,
-                handlerWithReturn,
-                handlerWithoutReturn,
-                handlerWithoutParameter,
-                handlerWithoutReturnAndWithoutParameter,
-                null);
+    private <INPUT_TYPE> InputWire<INPUT_TYPE> getOrBuildInputWire(@NonNull final Method method, @Nullable final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handlerWithReturn, @Nullable final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handlerWithoutReturn, @Nullable final Function<COMPONENT_TYPE, OUTPUT_TYPE> handlerWithoutParameter, @Nullable final Consumer<COMPONENT_TYPE> handlerWithoutReturnAndWithoutParameter) {
+        return getOrBuildInputWire(method, handlerWithReturn, handlerWithoutReturn, handlerWithoutParameter, handlerWithoutReturnAndWithoutParameter, null);
     }
 
     /**
@@ -564,23 +334,14 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
      * @param <INPUT_TYPE>                            the input type
      * @return the input wire
      */
-    private <INPUT_TYPE> InputWire<INPUT_TYPE> getOrBuildInputWire(
-            @NonNull final Method method,
-            @Nullable final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handlerWithReturn,
-            @Nullable final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handlerWithoutReturn,
-            @Nullable final Function<COMPONENT_TYPE, OUTPUT_TYPE> handlerWithoutParameter,
-            @Nullable final Consumer<COMPONENT_TYPE> handlerWithoutReturnAndWithoutParameter,
-            @Nullable final String name) {
-
+    private <INPUT_TYPE> InputWire<INPUT_TYPE> getOrBuildInputWire(@NonNull final Method method, @Nullable final BiFunction<COMPONENT_TYPE, INPUT_TYPE, OUTPUT_TYPE> handlerWithReturn, @Nullable final BiConsumer<COMPONENT_TYPE, INPUT_TYPE> handlerWithoutReturn, @Nullable final Function<COMPONENT_TYPE, OUTPUT_TYPE> handlerWithoutParameter, @Nullable final Consumer<COMPONENT_TYPE> handlerWithoutReturnAndWithoutParameter, @Nullable final String name) {
         if (inputWires.containsKey(method)) {
             // We've already created this wire
             return (InputWire<INPUT_TYPE>) inputWires.get(method);
         }
-
         if (model.isRunning()) {
             throw new IllegalStateException("Cannot create new input wires after the model has been started.");
         }
-
         final String label;
         if (name != null) {
             label = name;
@@ -592,18 +353,11 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
                 label = inputWireLabel.value();
             }
         }
-
         final BindableInputWire<INPUT_TYPE, OUTPUT_TYPE> inputWire = scheduler.buildInputWire(label);
         inputWires.put(method, (BindableInputWire<Object, Object>) inputWire);
-
         if (component == null) {
             // we will bind this later
-            inputsToBind.add((InputWireToBind<COMPONENT_TYPE, Object, OUTPUT_TYPE>) new InputWireToBind<>(
-                    inputWire,
-                    handlerWithReturn,
-                    handlerWithoutReturn,
-                    handlerWithoutParameter,
-                    handlerWithoutReturnAndWithoutParameter));
+            inputsToBind.add((InputWireToBind<COMPONENT_TYPE, Object, OUTPUT_TYPE>) new InputWireToBind<>(inputWire, handlerWithReturn, handlerWithoutReturn, handlerWithoutParameter, handlerWithoutReturnAndWithoutParameter));
         } else {
             // bind this now
             if (handlerWithReturn != null) {
@@ -621,107 +375,31 @@ public class ComponentWiring<COMPONENT_TYPE, OUTPUT_TYPE> {
                 });
             }
         }
-
         return inputWire;
     }
 
-    /**
-     * Flush all data in the task scheduler. Blocks until all data currently in flight has been processed.
-     *
-     * @throws UnsupportedOperationException if the scheduler does not support flushing
-     */
     public void flush() {
-        scheduler.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start squelching the output of this component.
-     *
-     * @throws UnsupportedOperationException if the scheduler does not support squelching
-     * @throws IllegalStateException         if the scheduler is already squelching
-     */
     public void startSquelching() {
-        scheduler.startSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop squelching the output of this component.
-     *
-     * @throws UnsupportedOperationException if the scheduler does not support squelching
-     * @throws IllegalStateException         if the scheduler is not squelching
-     */
     public void stopSquelching() {
-        scheduler.stopSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Bind the component to the input wires.
-     *
-     * @param component the component to bind
-     */
     public void bind(@NonNull final COMPONENT_TYPE component) {
-        Objects.requireNonNull(component);
-
-        this.component = component;
-
-        // Bind input wires
-        for (final InputWireToBind<COMPONENT_TYPE, ?, OUTPUT_TYPE> wireToBind : inputsToBind) {
-            if (wireToBind.handlerWithReturn() != null) {
-                final BiFunction<COMPONENT_TYPE, Object, OUTPUT_TYPE> handlerWithReturn =
-                        (BiFunction<COMPONENT_TYPE, Object, OUTPUT_TYPE>) wireToBind.handlerWithReturn();
-                wireToBind.inputWire().bind(x -> handlerWithReturn.apply(component, x));
-            } else if (wireToBind.handlerWithoutReturn() != null) {
-                final BiConsumer<COMPONENT_TYPE, Object> handlerWithoutReturn =
-                        (BiConsumer<COMPONENT_TYPE, Object>) wireToBind.handlerWithoutReturn();
-                wireToBind.inputWire().bindConsumer(x -> {
-                    handlerWithoutReturn.accept(component, x);
-                });
-            } else if (wireToBind.handlerWithoutParameter() != null) {
-                wireToBind
-                        .inputWire()
-                        .bind(x -> wireToBind.handlerWithoutParameter().apply(component));
-            } else {
-                assert wireToBind.handlerWithoutReturnAndWithoutParameter() != null;
-                wireToBind.inputWire().bindConsumer(x -> {
-                    wireToBind.handlerWithoutReturnAndWithoutParameter().accept(component);
-                });
-            }
-        }
-
-        // Bind transformers
-        for (final TransformerToBind<COMPONENT_TYPE, Object, Object> transformerToBind : transformersToBind) {
-            final WireTransformer<Object, Object> transformer = transformerToBind.transformer();
-            final BiFunction<COMPONENT_TYPE, Object, Object> transformation = transformerToBind.transformation();
-            transformer.bind(x -> transformation.apply(component, x));
-        }
-
-        // Bind filters
-        for (final FilterToBind<COMPONENT_TYPE, Object> filterToBind : filtersToBind) {
-            filterToBind.filter().bind(x -> filterToBind.predicate().apply(component, x));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Bind to a component. This method is similar to {@link #bind(Object)}, but it allows the component to be created
-     * if and only if we need to bind to it. This method will invoke the supplier if the task scheduler type is anything
-     * other than a {@link TaskSchedulerType#NO_OP NO_OP} scheduler.
-     *
-     * @param componentBuilder builds or supplies the component
-     */
     public void bind(@NonNull final Supplier<COMPONENT_TYPE> componentBuilder) {
-        Objects.requireNonNull(componentBuilder);
-        if (scheduler.getType() != TaskSchedulerType.NO_OP) {
-            bind(componentBuilder.get());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the scheduler that is running this component.
-     *
-     * @return the name of the scheduler
-     */
     @NonNull
     public String getSchedulerName() {
-        return scheduler.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

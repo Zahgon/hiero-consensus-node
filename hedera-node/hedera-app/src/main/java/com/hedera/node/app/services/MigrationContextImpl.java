@@ -3,7 +3,6 @@ package com.hedera.node.app.services;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.node.app.spi.migrate.HederaMigrationContext;
 import com.hedera.node.app.spi.migrate.StartupNetworks;
@@ -24,16 +23,8 @@ import java.util.Map;
  * @param appConfig The configuration to use
  * @param previousVersion the previous version of the state
  */
-public record MigrationContextImpl(
-        @NonNull ReadableStates previousStates,
-        @NonNull WritableStates newStates,
-        @NonNull Configuration appConfig,
-        @NonNull Configuration platformConfig,
-        @Nullable SemanticVersion previousVersion,
-        long roundNumber,
-        @NonNull Map<String, Object> sharedValues,
-        @NonNull StartupNetworks startupNetworks)
-        implements HederaMigrationContext {
+public record MigrationContextImpl(@NonNull ReadableStates previousStates, @NonNull WritableStates newStates, @NonNull Configuration appConfig, @NonNull Configuration platformConfig, @Nullable SemanticVersion previousVersion, long roundNumber, @NonNull Map<String, Object> sharedValues, @NonNull StartupNetworks startupNetworks) implements HederaMigrationContext {
+
     public MigrationContextImpl {
         requireNonNull(previousStates);
         requireNonNull(newStates);
@@ -43,6 +34,6 @@ public record MigrationContextImpl(
 
     @Override
     public Comparator<SemanticVersion> getVersionComparator() {
-        return SEMANTIC_VERSION_COMPARATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

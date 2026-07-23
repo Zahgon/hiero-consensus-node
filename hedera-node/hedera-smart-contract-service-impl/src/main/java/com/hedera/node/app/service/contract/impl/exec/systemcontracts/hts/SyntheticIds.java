@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.ex
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.isLongZero;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.node.app.service.contract.impl.exec.scope.HederaNativeOperations;
@@ -25,69 +24,43 @@ import javax.inject.Singleton;
 @Singleton
 public class SyntheticIds {
 
-    private static final AccountID DEBIT_NON_CANONICAL_REFERENCE_ID =
-            AccountID.newBuilder().accountNum(0L).build();
-    private static final AccountID CREDIT_NON_CANONICAL_REFERENCE_ID =
-            AccountID.newBuilder().alias(Bytes.wrap(new byte[20])).build();
+    private static final AccountID DEBIT_NON_CANONICAL_REFERENCE_ID = AccountID.newBuilder().accountNum(0L).build();
+
+    private static final AccountID CREDIT_NON_CANONICAL_REFERENCE_ID = AccountID.newBuilder().alias(Bytes.wrap(new byte[20])).build();
 
     @Inject
     public SyntheticIds() {
         // Dagger2
     }
 
-    /**
-     * Given a native operations, returns the {@link AddressIdConverter} to use for converting
-     * addresses to ids in this context.
-     *
-     * @param nativeOperations the native operations
-     * @return the converter
-     */
     public AddressIdConverter converterFor(@NonNull final HederaNativeOperations nativeOperations) {
-        return new AddressIdConverter() {
-            @Override
-            public @NonNull AccountID convert(@NonNull final Address address) {
-                return syntheticIdFor(address, nativeOperations);
-            }
-
-            @Override
-            public @NonNull AccountID convertCredit(@NonNull Address address) {
-                return syntheticIdForCredit(address, nativeOperations);
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static @NonNull AccountID syntheticIdFor(
-            @NonNull final Address address, @NonNull final HederaNativeOperations nativeOperations) {
+    @NonNull
+    private static AccountID syntheticIdFor(@NonNull final Address address, @NonNull final HederaNativeOperations nativeOperations) {
         return internalSyntheticId(false, address, nativeOperations);
     }
 
-    private static @NonNull AccountID syntheticIdForCredit(
-            @NonNull final Address address, @NonNull final HederaNativeOperations nativeOperations) {
+    @NonNull
+    private static AccountID syntheticIdForCredit(@NonNull final Address address, @NonNull final HederaNativeOperations nativeOperations) {
         return internalSyntheticId(true, address, nativeOperations);
     }
 
-    private static @NonNull AccountID internalSyntheticId(
-            final boolean isCredit,
-            @NonNull final Address address,
-            @NonNull final HederaNativeOperations nativeOperations) {
+    @NonNull
+    private static AccountID internalSyntheticId(final boolean isCredit, @NonNull final Address address, @NonNull final HederaNativeOperations nativeOperations) {
         requireNonNull(address);
         final var accountNum = accountNumberForEvmReference(address, nativeOperations);
         if (accountNum == MISSING_ENTITY_NUMBER) {
             final var explicit = explicitFromHeadlong(address);
-
             // References to missing addresses are synthesized as ids of the zero address
             if (address.equals(ConstantUtils.ZERO_ADDRESS)) {
-                return isCredit
-                        ? nativeOperations.entityIdFactory().newAccountIdWithAlias(Bytes.wrap(explicit))
-                        : AccountID.newBuilder().accountNum(0L).build();
+                return isCredit ? nativeOperations.entityIdFactory().newAccountIdWithAlias(Bytes.wrap(explicit)) : AccountID.newBuilder().accountNum(0L).build();
             }
-
             if (isLongZero(address)) {
                 // References to missing long-zero addresses are synthesized as aliases for
                 // credits and numeric ids for debits
-                return isCredit
-                        ? nativeOperations.entityIdFactory().newAccountIdWithAlias(Bytes.wrap(explicit))
-                        : nativeOperations.entityIdFactory().newAccountId(numberOfLongZero(explicit));
+                return isCredit ? nativeOperations.entityIdFactory().newAccountIdWithAlias(Bytes.wrap(explicit)) : nativeOperations.entityIdFactory().newAccountId(numberOfLongZero(explicit));
             } else {
                 // References to missing EVM addresses are always synthesized as alias ids
                 return nativeOperations.entityIdFactory().newAccountIdWithAlias(Bytes.wrap(explicit));

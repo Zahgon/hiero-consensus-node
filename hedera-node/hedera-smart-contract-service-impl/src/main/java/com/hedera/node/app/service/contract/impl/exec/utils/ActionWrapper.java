@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.utils;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.streams.ContractAction;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
@@ -12,6 +11,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * need to be recreated each time it changes.
  */
 public class ActionWrapper {
+
     private ContractAction value;
 
     /**
@@ -21,17 +21,12 @@ public class ActionWrapper {
         this.value = requireNonNull(value);
     }
 
-    /**
-     * @return the contract action
-     */
-    public @NonNull ContractAction get() {
-        return value;
+    @NonNull
+    public ContractAction get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param value the contract action to be set
-     */
     public void set(@NonNull final ContractAction value) {
-        this.value = requireNonNull(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

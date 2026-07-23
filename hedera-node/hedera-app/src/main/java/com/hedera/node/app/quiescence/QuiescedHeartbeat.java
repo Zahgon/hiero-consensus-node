@@ -4,7 +4,6 @@ package com.hedera.node.app.quiescence;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.quiescence.QuiescenceCommand.DONT_QUIESCE;
 import static org.hiero.consensus.model.quiescence.QuiescenceCommand.QUIESCE;
-
 import com.hedera.node.app.blocks.impl.BlockStreamManagerImpl;
 import com.swirlds.platform.system.Platform;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -33,10 +32,13 @@ import org.hiero.consensus.model.quiescence.QuiescenceCommand;
  */
 @Singleton
 public class QuiescedHeartbeat {
+
     private static final Logger log = LogManager.getLogger(QuiescedHeartbeat.class);
 
     private final Platform platform;
+
     private final QuiescenceController controller;
+
     private final ScheduledExecutorService scheduler;
 
     @Nullable
@@ -57,58 +59,22 @@ public class QuiescedHeartbeat {
      * @param controller the quiescence controller
      * @param scheduler the scheduled executor service
      */
-    QuiescedHeartbeat(
-            @NonNull final Platform platform,
-            @NonNull final QuiescenceController controller,
-            @NonNull final ScheduledExecutorService scheduler) {
+    QuiescedHeartbeat(@NonNull final Platform platform, @NonNull final QuiescenceController controller, @NonNull final ScheduledExecutorService scheduler) {
         this.platform = requireNonNull(platform);
         this.controller = requireNonNull(controller);
         this.scheduler = requireNonNull(scheduler);
     }
 
-    /**
-     * Schedules a heartbeat at the given interval that will last until the {@link QuiescenceController} reports a
-     * status other than {@link QuiescenceCommand#QUIESCE}.
-     */
     public void start(@NonNull final Duration heartbeatInterval, @NonNull final TctProbe probe) {
-        requireNonNull(heartbeatInterval);
-        requireNonNull(probe);
-
-        // Cancel any existing heartbeat
-        stop();
-
-        // Schedule the heartbeat task
-        heartbeatFuture = scheduler.scheduleAtFixedRate(
-                () -> {
-                    try {
-                        heartbeat(probe);
-                    } catch (Exception e) {
-                        log.warn("Unhandled exception in quiesced heartbeat", e);
-                    }
-                },
-                0,
-                heartbeatInterval.toMillis(),
-                TimeUnit.MILLISECONDS);
-        log.info("Started quiesced heartbeat at interval {}", heartbeatInterval);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stops the heartbeat if it is running.
-     */
     public void stop() {
-        if (heartbeatFuture != null) {
-            heartbeatFuture.cancel(false);
-            heartbeatFuture = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Shuts down the scheduler. This should be called when the heartbeat is no longer needed.
-     */
     public void shutdown() {
-        log.info("Shutting down quiescence heartbeat");
-        stop();
-        scheduler.shutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

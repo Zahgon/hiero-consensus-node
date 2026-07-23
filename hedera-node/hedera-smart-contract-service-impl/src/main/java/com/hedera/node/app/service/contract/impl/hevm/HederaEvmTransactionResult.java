@@ -20,7 +20,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.pb
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.tuweniToPbjBytes;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.txStorageUsageFrom;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.trace.EvmTransactionLog;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
@@ -48,21 +47,8 @@ import org.hyperledger.besu.evm.frame.ExceptionalHaltReason;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.log.Log;
 
-public record HederaEvmTransactionResult(
-        long gasUsed,
-        long gasPrice,
-        @NonNull AccountID senderId,
-        @Nullable ContractID recipientId,
-        @Nullable ContractID recipientEvmAddress,
-        @NonNull Bytes output,
-        @Nullable ExceptionalHaltReason haltReason,
-        @Nullable Bytes revertReason,
-        @NonNull @Deprecated List<Log> logs,
-        @Nullable List<EvmTransactionLog> evmLogs,
-        @Nullable ResponseCodeEnum finalStatus,
-        @Nullable List<ContractAction> actions,
-        @Nullable Long signerNonce,
-        @Nullable TxStorageUsage txStorageUsage) {
+public record HederaEvmTransactionResult(long gasUsed, long gasPrice, @NonNull AccountID senderId, @Nullable ContractID recipientId, @Nullable ContractID recipientEvmAddress, @NonNull Bytes output, @Nullable ExceptionalHaltReason haltReason, @Nullable Bytes revertReason, @NonNull @Deprecated List<Log> logs, @Nullable List<EvmTransactionLog> evmLogs, @Nullable ResponseCodeEnum finalStatus, @Nullable List<ContractAction> actions, @Nullable Long signerNonce, @Nullable TxStorageUsage txStorageUsage) {
+
     public HederaEvmTransactionResult {
         requireNonNull(senderId);
         requireNonNull(output);
@@ -70,311 +56,72 @@ public record HederaEvmTransactionResult(
     }
 
     private static final Bytes MAX_STORAGE_EXCEEDED_REASON = Bytes.wrap(MAX_CONTRACT_STORAGE_EXCEEDED.name());
-    private static final Bytes MAX_TOTAL_STORAGE_EXCEEDED_REASON =
-            Bytes.wrap(MAX_STORAGE_IN_PRICE_REGIME_HAS_BEEN_USED.name());
+
+    private static final Bytes MAX_TOTAL_STORAGE_EXCEEDED_REASON = Bytes.wrap(MAX_STORAGE_IN_PRICE_REGIME_HAS_BEEN_USED.name());
+
     private static final Bytes INSUFFICIENT_GAS_REASON = Bytes.wrap(INSUFFICIENT_GAS.name());
+
     private static final Bytes INVALID_CONTRACT_REASON = Bytes.wrap(INVALID_CONTRACT_ID.name());
+
     private static final Bytes MAX_CHILD_RECORDS_EXCEEDED_REASON = Bytes.wrap(MAX_CHILD_RECORDS_EXCEEDED.name());
+
     private static final Bytes INSUFFICIENT_TX_FEE_REASON = Bytes.wrap(INSUFFICIENT_TX_FEE.name());
+
     private static final Bytes INSUFFICIENT_PAYER_BALANCE_REASON = Bytes.wrap(INSUFFICIENT_PAYER_BALANCE.name());
+
     private static final Bytes CONTRACT_EXECUTION_EXCEPTION_REASON = Bytes.wrap(CONTRACT_EXECUTION_EXCEPTION.name());
 
-    /**
-     * Converts this result to a {@link ContractFunctionResult} for a transaction based on the given
-     * {@link RootProxyWorldUpdater} and maybe {@link EthTxData}.
-     *
-     * @param ethTxData the Ethereum transaction data if relevant
-     * @param updater the world updater
-     * @param callData the call data if relevant
-     * @return the result
-     */
-    public ContractFunctionResult asProtoResultOf(
-            @Nullable final EthTxData ethTxData,
-            @NonNull final RootProxyWorldUpdater updater,
-            @Nullable final Bytes callData) {
-        if (haltReason != null) {
-            return withMaybeEthFields(asUncommittedFailureResult(errorMessageFor(haltReason)), ethTxData, callData);
-        } else if (revertReason != null) {
-            // This curious presentation of the revert reason is needed for backward compatibility
-            return withMaybeEthFields(
-                    asUncommittedFailureResult(errorMessageForRevert(revertReason)), ethTxData, callData);
-        } else {
-            return withMaybeEthFields(asSuccessResultForCommitted(updater), ethTxData, callData);
-        }
+    public ContractFunctionResult asProtoResultOf(@Nullable final EthTxData ethTxData, @NonNull final RootProxyWorldUpdater updater, @Nullable final Bytes callData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts this result to a {@link ContractFunctionResult} for a transaction based on the given
-     * {@link RootProxyWorldUpdater} and maybe {@link EthTxData}.
-     *
-     * @param ethTxData the Ethereum transaction data if relevant
-     * @param updater the world updater
-     * @param callData the call data if relevant
-     * @return the result
-     */
-    public EvmTransactionResult asEvmTxResultOf(
-            @Nullable final EthTxData ethTxData,
-            @NonNull final RootProxyWorldUpdater updater,
-            @Nullable final Bytes callData,
-            @Nullable final HookId hookId) {
-        if (haltReason != null) {
-            return txWithMaybeEthFields(
-                    asUncommittedFailureResultBuilder(errorMessageFor(haltReason)), ethTxData, callData, hookId);
-        } else if (revertReason != null) {
-            // This curious presentation of the revert reason is needed for backward compatibility
-            return txWithMaybeEthFields(
-                    asUncommittedFailureResultBuilder(errorMessageForRevert(revertReason)),
-                    ethTxData,
-                    callData,
-                    hookId);
-        } else {
-            return txWithMaybeEthFields(asSuccessResultForCommittedBuilder(updater), ethTxData, callData, hookId);
-        }
+    public EvmTransactionResult asEvmTxResultOf(@Nullable final EthTxData ethTxData, @NonNull final RootProxyWorldUpdater updater, @Nullable final Bytes callData, @Nullable final HookId hookId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts this result to a {@link ContractFunctionResult} for a query response.
-     *
-     * @return the result
-     */
     public ContractFunctionResult asQueryResult(@NonNull final ProxyWorldUpdater updater) {
-        if (haltReason != null) {
-            return asUncommittedFailureResult(errorMessageFor(haltReason)).build();
-        } else if (revertReason != null) {
-            return asUncommittedFailureResult(errorMessageForRevert(revertReason))
-                    .build();
-        } else {
-            return asSuccessResultForQuery(updater);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts this result to a {@link ContractFunctionResult} for a query response.
-     *
-     * @return the result
-     */
     public EvmTransactionResult asEvmQueryResult() {
-        if (haltReason != null) {
-            return asUncommittedFailureResultBuilder(errorMessageFor(haltReason))
-                    .build();
-        } else if (revertReason != null) {
-            return asUncommittedFailureResultBuilder(errorMessageForRevert(revertReason))
-                    .build();
-        } else {
-            return txAsSuccessResultForQuery();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the final status of this transaction result.
-     *
-     * @return the status
-     */
     public ResponseCodeEnum finalStatus() {
-        if (finalStatus != null) {
-            return finalStatus;
-        } else if (haltReason != null) {
-            return CustomExceptionalHaltReason.statusFor(haltReason);
-        } else if (revertReason != null) {
-            if (revertReason.equals(MAX_STORAGE_EXCEEDED_REASON)) {
-                return MAX_CONTRACT_STORAGE_EXCEEDED;
-            } else if (revertReason.equals(MAX_TOTAL_STORAGE_EXCEEDED_REASON)) {
-                return MAX_STORAGE_IN_PRICE_REGIME_HAS_BEEN_USED;
-            } else if (revertReason.equals(INSUFFICIENT_GAS_REASON)) {
-                return INSUFFICIENT_GAS;
-            } else if (revertReason.equals(INVALID_CONTRACT_REASON)) {
-                return INVALID_CONTRACT_ID;
-            } else if (revertReason.equals(MAX_CHILD_RECORDS_EXCEEDED_REASON)) {
-                return MAX_CHILD_RECORDS_EXCEEDED;
-            } else if (revertReason.equals(INSUFFICIENT_TX_FEE_REASON)) {
-                return INSUFFICIENT_TX_FEE;
-            } else if (revertReason.equals(INSUFFICIENT_PAYER_BALANCE_REASON)) {
-                return INSUFFICIENT_PAYER_BALANCE;
-            } else if (revertReason.equals(CONTRACT_EXECUTION_EXCEPTION_REASON)) {
-                return CONTRACT_EXECUTION_EXCEPTION;
-            } else {
-                return CONTRACT_REVERT_EXECUTED;
-            }
-        } else {
-            return SUCCESS;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a result for a transaction that succeeded.
-     *
-     * @param gasUsed the gas used by the transaction
-     * @param senderId the Hedera id of the sender
-     * @param recipientId the Hedera numbered id of the receiving or created contract
-     * @param recipientEvmAddress the Hedera aliased id of the receiving or created contract
-     * @param frame the root frame for the transaction
-     * @param tracer the Hedera-specific tracer for the EVM transaction's actions
-     * @param entityIdFactory the Hedera entity id factory
-     * @return the result
-     */
-    public static HederaEvmTransactionResult successFrom(
-            final long gasUsed,
-            @NonNull final AccountID senderId,
-            @NonNull final ContractID recipientId,
-            @NonNull final ContractID recipientEvmAddress,
-            @NonNull final MessageFrame frame,
-            @NonNull final ActionSidecarContentTracer tracer,
-            @NonNull final EntityIdFactory entityIdFactory) {
-        requireNonNull(senderId);
-        requireNonNull(recipientId);
-        requireNonNull(recipientEvmAddress);
-        requireNonNull(frame);
-        requireNonNull(tracer);
-        requireNonNull(entityIdFactory);
-        final var besuLogs = frame.getLogs();
-        final var evmLogs = besuLogs.isEmpty() ? null : asHederaLogs(besuLogs, entityIdFactory);
-        return new HederaEvmTransactionResult(
-                gasUsed,
-                frame.getGasPrice().toLong(),
-                senderId,
-                recipientId,
-                recipientEvmAddress,
-                tuweniToPbjBytes(frame.getOutputData()),
-                null,
-                null,
-                besuLogs,
-                evmLogs,
-                null,
-                maybeActionsFrom(frame, tracer),
-                null,
-                null);
+    public static HederaEvmTransactionResult successFrom(final long gasUsed, @NonNull final AccountID senderId, @NonNull final ContractID recipientId, @NonNull final ContractID recipientEvmAddress, @NonNull final MessageFrame frame, @NonNull final ActionSidecarContentTracer tracer, @NonNull final EntityIdFactory entityIdFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a result for a transaction that failed.
-     *
-     * @param gasUsed the gas used by the transaction
-     * @param senderId the Hedera id of the transaction sender
-     * @param frame the initial frame of the transaction
-     * @param recipientId if known, the Hedera id of the receiving contract
-     * @param tracer the Hedera-specific tracer for the EVM transaction's actions
-     * @return the result
-     */
-    public static HederaEvmTransactionResult failureFrom(
-            final long gasUsed,
-            @NonNull final AccountID senderId,
-            @NonNull final MessageFrame frame,
-            @Nullable final ContractID recipientId,
-            @NonNull final ActionSidecarContentTracer tracer) {
-        requireNonNull(frame);
-        requireNonNull(tracer);
-        final var txStorageUsage = txStorageUsageFrom(null, accessTrackerFor(frame), false);
-        return new HederaEvmTransactionResult(
-                gasUsed,
-                frame.getGasPrice().toLong(),
-                requireNonNull(senderId),
-                recipientId,
-                null,
-                Bytes.EMPTY,
-                frame.getExceptionalHaltReason().orElse(null),
-                frame.getRevertReason().map(ConversionUtils::tuweniToPbjBytes).orElse(null),
-                Collections.emptyList(),
-                null,
-                null,
-                maybeActionsFrom(frame, tracer),
-                null,
-                txStorageUsage);
+    public static HederaEvmTransactionResult failureFrom(final long gasUsed, @NonNull final AccountID senderId, @NonNull final MessageFrame frame, @Nullable final ContractID recipientId, @NonNull final ActionSidecarContentTracer tracer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a result for a transaction that failed due to resource exhaustion.
-     *
-     * @param gasUsed the gas used by the transaction
-     * @param gasPrice the gas price of the transaction
-     * @param reason the reason for the failure
-     * @return the result
-     */
-    public static HederaEvmTransactionResult resourceExhaustionFrom(
-            @NonNull final AccountID senderId,
-            final long gasUsed,
-            final long gasPrice,
-            @NonNull final ResponseCodeEnum reason) {
-        requireNonNull(reason);
-        return new HederaEvmTransactionResult(
-                gasUsed,
-                gasPrice,
-                requireNonNull(senderId),
-                null,
-                null,
-                Bytes.EMPTY,
-                null,
-                Bytes.wrap(reason.name()),
-                Collections.emptyList(),
-                null,
-                null,
-                null,
-                null,
-                null);
+    public static HederaEvmTransactionResult resourceExhaustionFrom(@NonNull final AccountID senderId, final long gasUsed, final long gasPrice, @NonNull final ResponseCodeEnum reason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a result for a transaction that failed due to validation exceptions.
-     *
-     * @param senderId the sender of the EVM transaction
-     * @param recipientId the recipient of the EVM transaction
-     * @param reason the reason for the failure
-     * @return the result
-     */
-    public static HederaEvmTransactionResult fromAborted(
-            @NonNull final AccountID senderId,
-            @Nullable ContractID recipientId,
-            @NonNull final ResponseCodeEnum reason) {
-        requireNonNull(senderId);
-        requireNonNull(reason);
-        return new HederaEvmTransactionResult(
-                0,
-                0,
-                senderId,
-                recipientId,
-                null,
-                Bytes.EMPTY,
-                null,
-                Bytes.wrap(reason.name().getBytes()),
-                List.of(),
-                null,
-                reason,
-                null,
-                null,
-                null);
+    public static HederaEvmTransactionResult fromAborted(@NonNull final AccountID senderId, @Nullable ContractID recipientId, @NonNull final ResponseCodeEnum reason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the EVM address of the recipient if it was created in the given updater.
-     *
-     * @param updater the updater to check for created contracts
-     * @return the EVM address of the recipient if it was created in the updater, or null if not
-     */
-    public @Nullable Bytes evmAddressIfCreatedIn(@NonNull final RootProxyWorldUpdater updater) {
-        return recipientEvmAddressIfCreatedIn(updater.getCreatedContractIds());
+    @Nullable
+    public Bytes evmAddressIfCreatedIn(@NonNull final RootProxyWorldUpdater updater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private ContractFunctionResult withMaybeEthFields(
-            @NonNull final ContractFunctionResult.Builder builder,
-            @Nullable final EthTxData ethTxData,
-            @Nullable final Bytes callData) {
+    private ContractFunctionResult withMaybeEthFields(@NonNull final ContractFunctionResult.Builder builder, @Nullable final EthTxData ethTxData, @Nullable final Bytes callData) {
         if (ethTxData != null) {
-            builder.gas(ethTxData.gasLimit())
-                    .amount(ethTxData.getAmount())
-                    .senderId(senderId)
-                    .functionParameters(requireNonNull(callData));
+            builder.gas(ethTxData.gasLimit()).amount(ethTxData.getAmount()).senderId(senderId).functionParameters(requireNonNull(callData));
         }
         return builder.build();
     }
 
-    private EvmTransactionResult txWithMaybeEthFields(
-            @NonNull final EvmTransactionResult.Builder builder,
-            @Nullable final EthTxData ethTxData,
-            @Nullable final Bytes callData,
-            @Nullable final HookId hookId) {
+    private EvmTransactionResult txWithMaybeEthFields(@NonNull final EvmTransactionResult.Builder builder, @Nullable final EthTxData ethTxData, @Nullable final Bytes callData, @Nullable final HookId hookId) {
         if (ethTxData != null) {
-            builder.senderId(senderId)
-                    .internalCallContext(new InternalCallContext(
-                            ethTxData.gasLimit(), ethTxData.getAmount(), requireNonNull(callData)));
+            builder.senderId(senderId).internalCallContext(new InternalCallContext(ethTxData.gasLimit(), ethTxData.getAmount(), requireNonNull(callData)));
             if (signerNonce != null) {
                 builder.signerNonce(signerNonce);
             }
@@ -390,16 +137,11 @@ public record HederaEvmTransactionResult(
 
     private ContractFunctionResult.Builder asUncommittedFailureResult(@NonNull final String errorMessage) {
         requireNonNull(errorMessage);
-        final var builder = ContractFunctionResult.newBuilder()
-                .gasUsed(gasUsed)
-                .errorMessage(errorMessage)
-                .signerNonce(signerNonce);
+        final var builder = ContractFunctionResult.newBuilder().gasUsed(gasUsed).errorMessage(errorMessage).signerNonce(signerNonce);
         // checking first action.callType is CREATE to indicate 'create contract' call
         // we are not setting recipientId as contractID for create contract call  because failed block/receipt should
         // not contain contractID
-        if (actions == null
-                || actions.isEmpty()
-                || !ContractActionType.CREATE.equals(actions.getFirst().callType())) {
+        if (actions == null || actions.isEmpty() || !ContractActionType.CREATE.equals(actions.getFirst().callType())) {
             builder.contractID(recipientId);
         }
         return builder;
@@ -411,9 +153,7 @@ public record HederaEvmTransactionResult(
         // checking first action.callType is CREATE to indicate 'create contract' call
         // we are not setting recipientId as contractID for create contract call  because failed block/receipt should
         // not contain contractID
-        if (actions == null
-                || actions.isEmpty()
-                || !ContractActionType.CREATE.equals(actions.getFirst().callType())) {
+        if (actions == null || actions.isEmpty() || !ContractActionType.CREATE.equals(actions.getFirst().callType())) {
             builder.contractId(recipientId);
         }
         return builder;
@@ -421,62 +161,32 @@ public record HederaEvmTransactionResult(
 
     private ContractFunctionResult.Builder asSuccessResultForCommitted(@NonNull final RootProxyWorldUpdater updater) {
         final var createdIds = updater.getCreatedContractIds();
-        return ContractFunctionResult.newBuilder()
-                .gasUsed(gasUsed)
-                .bloom(bloomForAll(logs))
-                .contractCallResult(output)
-                .contractID(recipientId)
-                .createdContractIDs(createdIds)
-                .logInfo(pbjLogsFrom(updater.entityIdFactory(), logs))
-                .evmAddress(recipientEvmAddressIfCreatedIn(createdIds))
-                .contractNonces(updater.getUpdatedContractNonces())
-                .errorMessage("")
-                .signerNonce(signerNonce);
+        return ContractFunctionResult.newBuilder().gasUsed(gasUsed).bloom(bloomForAll(logs)).contractCallResult(output).contractID(recipientId).createdContractIDs(createdIds).logInfo(pbjLogsFrom(updater.entityIdFactory(), logs)).evmAddress(recipientEvmAddressIfCreatedIn(createdIds)).contractNonces(updater.getUpdatedContractNonces()).errorMessage("").signerNonce(signerNonce);
     }
 
-    private EvmTransactionResult.Builder asSuccessResultForCommittedBuilder(
-            @NonNull final RootProxyWorldUpdater updater) {
-        return EvmTransactionResult.newBuilder()
-                .gasUsed(gasUsed)
-                .resultData(output)
-                .contractId(recipientId)
-                .contractNonces(updater.getUpdatedContractNonces())
-                .errorMessage("");
+    private EvmTransactionResult.Builder asSuccessResultForCommittedBuilder(@NonNull final RootProxyWorldUpdater updater) {
+        return EvmTransactionResult.newBuilder().gasUsed(gasUsed).resultData(output).contractId(recipientId).contractNonces(updater.getUpdatedContractNonces()).errorMessage("");
     }
 
     private ContractFunctionResult asSuccessResultForQuery(@NonNull final ProxyWorldUpdater updater) {
-        return ContractFunctionResult.newBuilder()
-                .gasUsed(gasUsed)
-                .bloom(bloomForAll(logs))
-                .contractCallResult(output)
-                .contractID(recipientId)
-                .logInfo(pbjLogsFrom(updater.entityIdFactory(), logs))
-                .errorMessage("")
-                .signerNonce(signerNonce)
-                .build();
+        return ContractFunctionResult.newBuilder().gasUsed(gasUsed).bloom(bloomForAll(logs)).contractCallResult(output).contractID(recipientId).logInfo(pbjLogsFrom(updater.entityIdFactory(), logs)).errorMessage("").signerNonce(signerNonce).build();
     }
 
     private EvmTransactionResult txAsSuccessResultForQuery() {
-        return EvmTransactionResult.newBuilder()
-                .gasUsed(gasUsed)
-                .resultData(output)
-                .contractId(recipientId)
-                .errorMessage("")
-                .build();
+        return EvmTransactionResult.newBuilder().gasUsed(gasUsed).resultData(output).contractId(recipientId).errorMessage("").build();
     }
 
-    private @Nullable Bytes recipientEvmAddressIfCreatedIn(@NonNull final List<ContractID> contractIds) {
-        return contractIds.contains(recipientId)
-                ? requireNonNull(recipientEvmAddress).evmAddressOrThrow()
-                : null;
+    @Nullable
+    private Bytes recipientEvmAddressIfCreatedIn(@NonNull final List<ContractID> contractIds) {
+        return contractIds.contains(recipientId) ? requireNonNull(recipientEvmAddress).evmAddressOrThrow() : null;
     }
 
     public boolean isSuccess() {
-        return revertReason == null && haltReason == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static @Nullable List<ContractAction> maybeActionsFrom(
-            @NonNull final MessageFrame frame, @NonNull final ActionSidecarContentTracer tracer) {
+    @Nullable
+    private static List<ContractAction> maybeActionsFrom(@NonNull final MessageFrame frame, @NonNull final ActionSidecarContentTracer tracer) {
         return hasActionSidecarsEnabled(frame) ? tracer.contractActions() : null;
     }
 
@@ -486,38 +196,10 @@ public record HederaEvmTransactionResult(
     }
 
     public HederaEvmTransactionResult withSignerNonce(@Nullable final Long signerNonce) {
-        return new HederaEvmTransactionResult(
-                gasUsed,
-                gasPrice,
-                senderId,
-                recipientId,
-                recipientEvmAddress,
-                output,
-                haltReason,
-                revertReason,
-                logs,
-                evmLogs,
-                finalStatus,
-                actions,
-                signerNonce,
-                txStorageUsage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public HederaEvmTransactionResult withTxStorageUsage(@Nullable final TxStorageUsage txStorageUsage) {
-        return new HederaEvmTransactionResult(
-                gasUsed,
-                gasPrice,
-                senderId,
-                recipientId,
-                recipientEvmAddress,
-                output,
-                haltReason,
-                revertReason,
-                logs,
-                evmLogs,
-                finalStatus,
-                actions,
-                signerNonce,
-                txStorageUsage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

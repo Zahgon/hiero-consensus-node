@@ -31,45 +31,24 @@ public class HeartbeatProtocol implements Protocol {
      */
     private final Time time;
 
-    public HeartbeatProtocol(
-            @NonNull final Duration heartbeatPeriod,
-            @NonNull final NetworkMetrics networkMetrics,
-            @NonNull final Time time) {
-
+    public HeartbeatProtocol(@NonNull final Duration heartbeatPeriod, @NonNull final NetworkMetrics networkMetrics, @NonNull final Time time) {
         this.heartbeatPeriod = Objects.requireNonNull(heartbeatPeriod);
         this.networkMetrics = Objects.requireNonNull(networkMetrics);
         this.time = Objects.requireNonNull(time);
     }
 
-    /**
-     * Utility method for creating HeartbeatProtocol from shared state, while staying compatible with pre-refactor code
-     * @param configuration Platform configuration
-     * @param time Source of time
-     * @param networkMetrics Network metrics, for recording roundtrip heartbeat time
-     * @return constructed HeartbeatProtocol
-     */
-    public static HeartbeatProtocol create(
-            @NonNull final Configuration configuration,
-            @NonNull final Time time,
-            @NonNull final NetworkMetrics networkMetrics) {
-        final SyncConfig syncConfig = configuration.getConfigData(SyncConfig.class);
-        return new HeartbeatProtocol(Duration.ofMillis(syncConfig.syncProtocolHeartbeatPeriod()), networkMetrics, time);
+    public static HeartbeatProtocol create(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final NetworkMetrics networkMetrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public HeartbeatPeerProtocol createPeerInstance(@NonNull final NodeId peerId) {
-        return new HeartbeatPeerProtocol(Objects.requireNonNull(peerId), heartbeatPeriod, networkMetrics, time);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updatePlatformStatus(@NonNull final PlatformStatus status) {
-        // no-op, we don't care
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.platform.base.example.ext;
 
 import static com.swirlds.base.utility.FileSystemUtils.waitForPathPresence;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.config.api.ConfigurationBuilder;
 import com.swirlds.config.extensions.sources.ClasspathFileConfigSource;
@@ -22,21 +21,18 @@ import org.hiero.consensus.model.node.NodeId;
  * Static factory that creates {@link BaseContext}
  */
 public class BaseContextFactory {
+
     private static final Logger logger = LogManager.getLogger(BaseContextFactory.class);
 
     private static final String APPLICATION_PROPERTIES = "app.properties";
+
     private static final Path EXTERNAL_PROPERTIES = Path.of("./config/app.properties");
 
-    private BaseContextFactory() {}
+    private BaseContextFactory() {
+    }
 
-    /**
-     * @return an instance of {@link BaseContext} which holds
-     * {@link Configuration} and {@link Metrics} for the rest of the application to use.
-     */
     public static BaseContext create() {
-        final Configuration configuration = getConfiguration();
-        final Metrics metrics = getMetrics(configuration);
-        return new BaseContext(metrics, configuration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -44,17 +40,10 @@ public class BaseContextFactory {
      */
     private static Configuration getConfiguration() {
         try {
-
-            final ConfigurationBuilder configurationBuilder = ConfigurationBuilder.create()
-                    .withSource(SystemEnvironmentConfigSource.getInstance())
-                    .withSource(SystemPropertiesConfigSource.getInstance())
-                    .withSource(new ClasspathFileConfigSource(Path.of(APPLICATION_PROPERTIES)))
-                    .autoDiscoverExtensions();
-
+            final ConfigurationBuilder configurationBuilder = ConfigurationBuilder.create().withSource(SystemEnvironmentConfigSource.getInstance()).withSource(SystemPropertiesConfigSource.getInstance()).withSource(new ClasspathFileConfigSource(Path.of(APPLICATION_PROPERTIES))).autoDiscoverExtensions();
             if (waitForPathPresence(EXTERNAL_PROPERTIES)) {
                 configurationBuilder.withSources(new PropertyFileConfigSource(EXTERNAL_PROPERTIES));
             }
-
             return configurationBuilder.build();
         } catch (IOException e) {
             logger.error("Error reading configuration", e);

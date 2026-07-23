@@ -10,46 +10,19 @@ import org.hiero.base.exceptions.ReferenceCountException;
  */
 public interface Releasable {
 
-    /**
-     * Called when this object is no longer needed.
-     *
-     * @return true if this call to release() caused the object to become destroyed
-     */
     default boolean release() {
-        // override if needed
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Determines if an object has been fully released and garbage collected.
-     *
-     * @return Whether is has been released or not
-     */
     default boolean isDestroyed() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an exception if {@link #isDestroyed()}} returns {@code true}
-     *
-     * @throws ReferenceCountException
-     * 		if this object is destroyed
-     */
     default void throwIfDestroyed() {
-        throwIfDestroyed("This operation is not permitted on a destroyed object.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an exception if {@link #isDestroyed()}} returns {@code true}
-     *
-     * @param errorMessage
-     * 		an error message for the exception
-     * @throws ReferenceCountException
-     * 		if this object is destroyed
-     */
     default void throwIfDestroyed(final String errorMessage) {
-        if (this.isDestroyed()) {
-            throw new ReferenceCountException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

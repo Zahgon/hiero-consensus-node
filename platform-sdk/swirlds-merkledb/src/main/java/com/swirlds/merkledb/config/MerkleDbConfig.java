@@ -2,7 +2,6 @@
 package com.swirlds.merkledb.config;
 
 import static com.swirlds.base.units.UnitConstants.MEBIBYTES_TO_BYTES;
-
 import com.swirlds.config.api.ConfigData;
 import com.swirlds.config.api.ConfigProperty;
 import com.swirlds.config.api.validation.annotation.Min;
@@ -84,44 +83,14 @@ import com.swirlds.config.api.validation.annotation.Positive;
  */
 // spotless:off
 @ConfigData("merkleDb")
-public record MerkleDbConfig(
-        @Positive @ConfigProperty(defaultValue = "1000000000") long initialCapacity,
-        @Positive @ConfigProperty(defaultValue = "8000000000") long maxNumOfKeys,
-        @Deprecated @Min(0) @ConfigProperty(defaultValue = "8388608") long hashesRamToDiskThreshold,
-        @Deprecated @Positive @ConfigProperty(defaultValue = "1000000") int hashStoreRamBufferSize,
-        @Min(0) @ConfigProperty(defaultValue = "262144") int hashChunkCacheThreshold,
-        @Deprecated @ConfigProperty(defaultValue = "true") boolean hashStoreRamOffHeapBuffers,
-        @Positive @ConfigProperty(defaultValue = "" + MEBIBYTES_TO_BYTES) int longListChunkSize,
-        @Positive @ConfigProperty(defaultValue = "" + MEBIBYTES_TO_BYTES / 4) int longListReservedBufferSize,
-        @Min(1) @ConfigProperty(defaultValue = "4") int compactionThreads,
-        @ConfigProperty(defaultValue = "0.5") double gcRateThreshold,
-        /*Default is 10GB*/
-        @Min(0) @ConfigProperty(defaultValue = "10000") long maxCompactedFileSizeInMB,
-        @Min(3) @ConfigProperty(defaultValue = "10") int maxCompactionLevel,
-        /* FUTURE WORK - https://github.com/hashgraph/hedera-services/issues/5178 */
-        @Positive @ConfigProperty(defaultValue = "16777216") int iteratorInputBufferBytes,
-        @ConfigProperty(defaultValue = "false") boolean reconnectKeyLeakMitigationEnabled,
-        @ConfigProperty(defaultValue = "false") boolean indexRebuildingEnforced,
-        @ConfigProperty(defaultValue = "32") int goodAverageBucketEntryCount,
-        @ConfigProperty(defaultValue = "") String tablesToRepairHdhm,
-        @ConfigProperty(defaultValue = "75.0") double percentHalfDiskHashMapFlushThreads,
-        @ConfigProperty(defaultValue = "-1") int numHalfDiskHashMapFlushThreads,
-        @ConfigProperty(defaultValue = "1048576") int leafRecordCacheSize,
-        @Min(1) @ConfigProperty(defaultValue = "8") int maxFileChannelsPerFileReader,
-        @Min(1) @ConfigProperty(defaultValue = "8") int maxThreadsPerFileChannel,
-        @ConfigProperty(defaultValue = "false") boolean useDiskIndices,
-        @Min(0) @ConfigProperty(defaultValue = "50") long consolidationMaxInputFileSizeMB,
-        @Min(2) @ConfigProperty(defaultValue = "10") int consolidationMinFileCount){
+public record MerkleDbConfig(@Positive @ConfigProperty(defaultValue = "1000000000") long initialCapacity, @Positive @ConfigProperty(defaultValue = "8000000000") long maxNumOfKeys, @Deprecated @Min(0) @ConfigProperty(defaultValue = "8388608") long hashesRamToDiskThreshold, @Deprecated @Positive @ConfigProperty(defaultValue = "1000000") int hashStoreRamBufferSize, @Min(0) @ConfigProperty(defaultValue = "262144") int hashChunkCacheThreshold, @Deprecated @ConfigProperty(defaultValue = "true") boolean hashStoreRamOffHeapBuffers, @Positive @ConfigProperty(defaultValue = "" + MEBIBYTES_TO_BYTES) int longListChunkSize, @Positive @ConfigProperty(defaultValue = "" + MEBIBYTES_TO_BYTES / 4) int longListReservedBufferSize, @Min(1) @ConfigProperty(defaultValue = "4") int compactionThreads, @ConfigProperty(defaultValue = "0.5") double gcRateThreshold, /*Default is 10GB*/
+@Min(0) @ConfigProperty(defaultValue = "10000") long maxCompactedFileSizeInMB, @Min(3) @ConfigProperty(defaultValue = "10") int maxCompactionLevel, /* FUTURE WORK - https://github.com/hashgraph/hedera-services/issues/5178 */
+@Positive @ConfigProperty(defaultValue = "16777216") int iteratorInputBufferBytes, @ConfigProperty(defaultValue = "false") boolean reconnectKeyLeakMitigationEnabled, @ConfigProperty(defaultValue = "false") boolean indexRebuildingEnforced, @ConfigProperty(defaultValue = "32") int goodAverageBucketEntryCount, @ConfigProperty(defaultValue = "") String tablesToRepairHdhm, @ConfigProperty(defaultValue = "75.0") double percentHalfDiskHashMapFlushThreads, @ConfigProperty(defaultValue = "-1") int numHalfDiskHashMapFlushThreads, @ConfigProperty(defaultValue = "1048576") int leafRecordCacheSize, @Min(1) @ConfigProperty(defaultValue = "8") int maxFileChannelsPerFileReader, @Min(1) @ConfigProperty(defaultValue = "8") int maxThreadsPerFileChannel, @ConfigProperty(defaultValue = "false") boolean useDiskIndices, @Min(0) @ConfigProperty(defaultValue = "50") long consolidationMaxInputFileSizeMB, @Min(2) @ConfigProperty(defaultValue = "10") int consolidationMinFileCount) {
 
     // spotless:on
-
     static double UNIT_FRACTION_PERCENT = 100.0;
 
     public int getNumHalfDiskHashMapFlushThreads() {
-        final int numProcessors = Runtime.getRuntime().availableProcessors();
-        final int threads = (numHalfDiskHashMapFlushThreads() == -1)
-                ? (int) (numProcessors * (percentHalfDiskHashMapFlushThreads() / UNIT_FRACTION_PERCENT))
-                : numHalfDiskHashMapFlushThreads();
-        return Math.max(1, threads);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

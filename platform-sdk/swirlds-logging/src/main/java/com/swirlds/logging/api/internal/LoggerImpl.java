@@ -63,14 +63,9 @@ public class LoggerImpl implements Logger {
      * @param logEventConsumer the consumer that is used to consume the log events
      * @throws NullPointerException if the logEventFactory logEventConsumer or name is null.
      */
-    protected LoggerImpl(
-            @NonNull final String name,
-            @Nullable final Marker marker,
-            @Nullable final Map<String, String> context,
-            @NonNull final LogEventFactory logEventFactory,
-            @NonNull final LogEventConsumer logEventConsumer) {
-        this.name = Objects.requireNonNull(
-                name, "name must not be null"); // Callers of this method need to make sure this is never possible
+    protected LoggerImpl(@NonNull final String name, @Nullable final Marker marker, @Nullable final Map<String, String> context, @NonNull final LogEventFactory logEventFactory, @NonNull final LogEventConsumer logEventConsumer) {
+        this.name = Objects.requireNonNull(name, // Callers of this method need to make sure this is never possible
+        "name must not be null");
         this.marker = marker;
         this.context = (context == null) ? Collections.emptyMap() : Collections.unmodifiableMap(context);
         this.logEventFactory = Objects.requireNonNull(logEventFactory, "logEventFactory must not be null");
@@ -84,151 +79,84 @@ public class LoggerImpl implements Logger {
      * @param logEventConsumer the consumer that is used to consume the log events
      * @throws NullPointerException if the logEventConsumer is null. For all other use cases fallbacks are implemented
      */
-    public LoggerImpl(
-            @NonNull final String name,
-            @NonNull final LogEventFactory logEventFactory,
-            @NonNull final LogEventConsumer logEventConsumer) {
+    public LoggerImpl(@NonNull final String name, @NonNull final LogEventFactory logEventFactory, @NonNull final LogEventConsumer logEventConsumer) {
         this(name, null, Map.of(), logEventFactory, logEventConsumer);
     }
 
-    /**
-     * Returns the name of the logger.
-     *
-     * @return the name of the logger
-     */
     @NonNull
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull final Level level, @NonNull final String message) {
-        log(level, message, (Throwable) null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Throwable throwable) {
-        logImpl(level, new SimpleLogMessage(message), throwable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Object... args) {
-        logImpl(level, new ParameterizedLogMessage(message, args), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Object arg) {
-        logImpl(level, new ParameterizedLogMessage(message, arg), null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void log(
-            @NonNull final Level level,
-            @NonNull final String message,
-            @Nullable final Object arg1,
-            @Nullable final Object arg2) {
-        logImpl(level, new ParameterizedLogMessage(message, arg1, arg2), null);
+    public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Object arg1, @Nullable final Object arg2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void log(
-            @NonNull final Level level,
-            @NonNull final String message,
-            @Nullable final Throwable throwable,
-            @Nullable final Object... args) {
-        logImpl(level, new ParameterizedLogMessage(message, args), throwable);
+    public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Throwable throwable, @Nullable final Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void log(
-            @NonNull final Level level,
-            @NonNull final String message,
-            @Nullable final Throwable throwable,
-            @Nullable final Object arg1) {
-        logImpl(level, new ParameterizedLogMessage(message, arg1), throwable);
+    public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Throwable throwable, @Nullable final Object arg1) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void log(
-            @NonNull final Level level,
-            @NonNull final String message,
-            @Nullable final Throwable throwable,
-            @Nullable final Object arg1,
-            @Nullable final Object arg2) {
-        logImpl(level, new ParameterizedLogMessage(message, arg1, arg2), throwable);
+    public void log(@NonNull final Level level, @NonNull final String message, @Nullable final Throwable throwable, @Nullable final Object arg1, @Nullable final Object arg2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Logger withMarker(@NonNull final String markerName) {
-        if (markerName == null) {
-            EMERGENCY_LOGGER.logNPE("markerName");
-            return this;
-        } else {
-            return withMarkerAndContext(new Marker(markerName, marker), context);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Logger withContext(@NonNull final String key, @Nullable final String value) {
-        if (key == null) {
-            EMERGENCY_LOGGER.logNPE("key");
-            return this;
-        }
-        final Map<String, String> newContext = new HashMap<>(context);
-        newContext.put(key, value);
-
-        return withMarkerAndContext(marker, newContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
-    public Logger withContext(final @NonNull String key, final @Nullable String... values) {
-        if (key == null) {
-            EMERGENCY_LOGGER.logNPE("key");
-            return this;
-        }
-        final Map<String, String> newContext = new HashMap<>(context);
-        if (values != null) {
-            newContext.put(key, String.join(",", values));
-        } else {
-            newContext.put(key, null);
-        }
-
-        return withMarkerAndContext(marker, newContext);
+    public Logger withContext(@NonNull final String key, @Nullable final String... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean isEnabled(final @NonNull Level level) {
-        return logEventConsumer.isEnabled(getName(), level, marker);
+    public boolean isEnabled(@NonNull final Level level) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new instance as a copy of this logger with the given marker and context.
-     *
-     * @param marker  the marker
-     * @param context the context
-     * @return the new logger
-     */
     @NonNull
     protected Logger withMarkerAndContext(@Nullable final Marker marker, @NonNull final Map<String, String> context) {
-        return new LoggerImpl(getName(), marker, context, logEventFactory, logEventConsumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Logs the given message and throwable.
-     *
-     * @param level     the level
-     * @param message   the message
-     * @param throwable the throwable
-     */
-    public void logImpl(
-            @NonNull final Level level, @NonNull final LogMessage message, @Nullable final Throwable throwable) {
-        if (isEnabled(level)) {
-            Marker marker = this.marker;
-            LogEvent logEvent = logEventFactory.createLogEvent(level, getName(), message, throwable, marker, context);
-            logEventConsumer.accept(logEvent);
-        }
+    public void logImpl(@NonNull final Level level, @NonNull final LogMessage message, @Nullable final Throwable throwable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

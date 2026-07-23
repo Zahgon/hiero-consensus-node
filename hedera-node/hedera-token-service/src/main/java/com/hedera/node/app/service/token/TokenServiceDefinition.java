@@ -15,36 +15,13 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class TokenServiceDefinition implements RpcServiceDefinition {
+
     /**
      * Singleton instance of the Token Service.
      */
     public static final TokenServiceDefinition INSTANCE = new TokenServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("createToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("mintToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("burnToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("deleteToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("wipeTokenAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("freezeTokenAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("unfreezeTokenAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("grantKycToTokenAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("revokeKycFromTokenAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("associateTokens", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("dissociateTokens", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateTokenFeeSchedule", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("getTokenInfo", Query.class, Response.class),
-            new RpcMethodDefinition<>("getAccountNftInfos", Query.class, Response.class),
-            new RpcMethodDefinition<>("getTokenNftInfo", Query.class, Response.class),
-            new RpcMethodDefinition<>("getTokenNftInfos", Query.class, Response.class),
-            new RpcMethodDefinition<>("pauseToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateNfts", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("rejectToken", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("airdropTokens", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("claimAirdrop", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("cancelAirdrop", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("unpauseToken", Transaction.class, TransactionResponse.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("createToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("mintToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("burnToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("deleteToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("wipeTokenAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("freezeTokenAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("unfreezeTokenAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("grantKycToTokenAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("revokeKycFromTokenAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("associateTokens", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("dissociateTokens", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateTokenFeeSchedule", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("getTokenInfo", Query.class, Response.class), new RpcMethodDefinition<>("getAccountNftInfos", Query.class, Response.class), new RpcMethodDefinition<>("getTokenNftInfo", Query.class, Response.class), new RpcMethodDefinition<>("getTokenNftInfos", Query.class, Response.class), new RpcMethodDefinition<>("pauseToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateNfts", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("rejectToken", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("airdropTokens", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("claimAirdrop", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("cancelAirdrop", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("unpauseToken", Transaction.class, TransactionResponse.class));
 
     private TokenServiceDefinition() {
         // Forbid instantiation
@@ -53,12 +30,12 @@ public final class TokenServiceDefinition implements RpcServiceDefinition {
     @Override
     @NonNull
     public String basePath() {
-        return "proto.TokenService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

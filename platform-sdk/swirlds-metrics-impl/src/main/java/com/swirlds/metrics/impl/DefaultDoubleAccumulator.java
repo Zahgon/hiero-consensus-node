@@ -2,7 +2,6 @@
 package com.swirlds.metrics.impl;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.DoubleAccumulator;
 import com.swirlds.metrics.api.snapshot.Snapshot.SnapshotEntry;
@@ -16,66 +15,52 @@ import java.util.function.DoubleSupplier;
  */
 public class DefaultDoubleAccumulator extends AbstractMetric implements DoubleAccumulator {
 
-    private final @NonNull AtomicDouble container;
-    private final @NonNull DoubleBinaryOperator accumulator;
-    private final @NonNull DoubleSupplier initializer;
+    @NonNull
+    private final AtomicDouble container;
+
+    @NonNull
+    private final DoubleBinaryOperator accumulator;
+
+    @NonNull
+    private final DoubleSupplier initializer;
 
     public DefaultDoubleAccumulator(@NonNull final Config config) {
         super(config);
         final double initialValue = config.getInitialValue();
         final DoubleSupplier configInitializer = config.getInitializer();
-
         this.accumulator = config.getAccumulator();
         this.initializer = configInitializer != null ? configInitializer : () -> initialValue;
         this.container = new AtomicDouble(this.initializer.getAsDouble());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getInitialValue() {
-        return initializer.getAsDouble();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public List<SnapshotEntry> takeSnapshot() {
-        return List.of(new SnapshotEntry(VALUE, container.getAndSet(initializer.getAsDouble())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return container.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final double other) {
-        container.accumulateAndGet(other, accumulator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        container.set(initializer.getAsDouble());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("value", get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

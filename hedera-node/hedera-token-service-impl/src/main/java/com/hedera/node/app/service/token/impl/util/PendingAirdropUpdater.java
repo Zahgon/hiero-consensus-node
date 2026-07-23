@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl.util;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_PENDING_AIRDROP_ID;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.base.PendingAirdropId;
 import com.hedera.node.app.service.token.impl.WritableAccountStore;
 import com.hedera.node.app.service.token.impl.WritableAirdropStore;
@@ -22,25 +21,15 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class PendingAirdropUpdater {
+
     private static final Logger log = LogManager.getLogger(PendingAirdropUpdater.class);
 
     @Inject
-    public PendingAirdropUpdater() {}
+    public PendingAirdropUpdater() {
+    }
 
-    /**
-     * Removes provided pending airdrops from the state.
-     * Updates sender accounts ({@code headPendingAirdropId()} and {@code numberPendingAirdrops()}).
-     * Update neighbour pending airdrops linked list pointers ({@code previousAirdrop()} and {@code nextAirdrop()}).
-     *
-     * @param airdropsToRemove set of PendingAirdropIds to be removed
-     */
-    public void removePendingAirdrops(
-            @NonNull final Set<PendingAirdropId> airdropsToRemove,
-            @NonNull final WritableAirdropStore pendingAirdropStore,
-            @NonNull final WritableAccountStore accountStore) {
-        for (final var id : airdropsToRemove) {
-            removePendingAirdrops(id, pendingAirdropStore, accountStore);
-        }
+    public void removePendingAirdrops(@NonNull final Set<PendingAirdropId> airdropsToRemove, @NonNull final WritableAirdropStore pendingAirdropStore, @NonNull final WritableAccountStore accountStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -50,13 +39,9 @@ public class PendingAirdropUpdater {
      * @param pendingAirdropStore store containing the pending airdrop
      * @param accountStore store containing the account
      */
-    private void removePendingAirdrops(
-            @NonNull final PendingAirdropId airdropId,
-            @NonNull final WritableAirdropStore pendingAirdropStore,
-            @NonNull final WritableAccountStore accountStore) {
+    private void removePendingAirdrops(@NonNull final PendingAirdropId airdropId, @NonNull final WritableAirdropStore pendingAirdropStore, @NonNull final WritableAccountStore accountStore) {
         final var airdrop = pendingAirdropStore.get(airdropId);
         validateTrue(airdrop != null, INVALID_PENDING_AIRDROP_ID);
-
         // update pending airdrops links
         final var prevAirdropId = airdrop.previousAirdrop();
         final var nextAirdropId = airdrop.nextAirdrop();
@@ -65,8 +50,7 @@ public class PendingAirdropUpdater {
             if (prevAirdrop == null) {
                 log.error("Failed to find pending airdrop with id {}", prevAirdropId);
             } else {
-                final var updatedAirdrop =
-                        prevAirdrop.copyBuilder().nextAirdrop(nextAirdropId).build();
+                final var updatedAirdrop = prevAirdrop.copyBuilder().nextAirdrop(nextAirdropId).build();
                 pendingAirdropStore.put(prevAirdropId, updatedAirdrop);
             }
         }
@@ -75,8 +59,7 @@ public class PendingAirdropUpdater {
             if (nextAirdrop == null) {
                 log.error("Failed to find pending airdrop with id {}", nextAirdropId);
             } else {
-                final var updatedAirdrop =
-                        nextAirdrop.copyBuilder().previousAirdrop(prevAirdropId).build();
+                final var updatedAirdrop = nextAirdrop.copyBuilder().previousAirdrop(prevAirdropId).build();
                 pendingAirdropStore.put(nextAirdropId, updatedAirdrop);
             }
         }
@@ -84,8 +67,7 @@ public class PendingAirdropUpdater {
         if (senderAccount == null) {
             log.error("Failed to find sender account with id {}", airdropId.senderIdOrThrow());
         } else {
-            final var updatedSender =
-                    senderAccount.copyBuilder().numberPendingAirdrops(senderAccount.numberPendingAirdrops() - 1);
+            final var updatedSender = senderAccount.copyBuilder().numberPendingAirdrops(senderAccount.numberPendingAirdrops() - 1);
             if (airdropId.equals(senderAccount.headPendingAirdropId())) {
                 updatedSender.headPendingAirdropId(airdrop.nextAirdrop());
             }

@@ -12,7 +12,9 @@ public abstract class ReadableSingletonStateBase<T> implements ReadableSingleton
 
     protected final int stateId;
 
-    /** State label used in logs, typically serviceName.stateKey */
+    /**
+     * State label used in logs, typically serviceName.stateKey
+     */
     protected final String label;
 
     /**
@@ -28,14 +30,12 @@ public abstract class ReadableSingletonStateBase<T> implements ReadableSingleton
 
     @Override
     public final int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() {
-        var value = readFromDataSource();
-        this.read = true;
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -48,11 +48,10 @@ public abstract class ReadableSingletonStateBase<T> implements ReadableSingleton
 
     @Override
     public boolean isRead() {
-        return read;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Clears any cached data, including whether the instance has been read. */
     public void reset() {
-        this.read = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

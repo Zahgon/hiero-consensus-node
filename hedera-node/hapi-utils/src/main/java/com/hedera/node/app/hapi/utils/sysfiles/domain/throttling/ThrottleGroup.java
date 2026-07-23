@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ThrottleGroup<E extends Enum<E>> {
+
     private int opsPerSec;
+
     private long milliOpsPerSec;
+
     private List<E> operations = new ArrayList<>();
 
     public ThrottleGroup() {
@@ -19,30 +22,30 @@ public class ThrottleGroup<E extends Enum<E>> {
     }
 
     public void setMilliOpsPerSec(long milliOpsPerSec) {
-        this.milliOpsPerSec = milliOpsPerSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getOpsPerSec() {
-        return opsPerSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOpsPerSec(int opsPerSec) {
-        this.opsPerSec = opsPerSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<E> getOperations() {
-        return operations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOperations(List<E> operations) {
-        this.operations = operations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMilliOpsPerSec() {
-        return milliOpsPerSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long impliedMilliOpsPerSec() {
-        return milliOpsPerSec > 0 ? milliOpsPerSec : 1_000 * opsPerSec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

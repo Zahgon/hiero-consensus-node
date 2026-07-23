@@ -2,7 +2,6 @@
 package com.swirlds.state.spi;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.ArrayList;
@@ -17,13 +16,19 @@ import java.util.function.Predicate;
  */
 public abstract class WritableQueueStateBase<E> implements WritableQueueState<E> {
 
-    /** Each element that has been read. At the moment these are not exposed, but could be. */
+    /**
+     * Each element that has been read. At the moment these are not exposed, but could be.
+     */
     private final List<E> readElements = new ArrayList<>();
 
-    /** Each element that has been added to the queue, but not yet committed. */
+    /**
+     * Each element that has been added to the queue, but not yet committed.
+     */
     private final List<E> addedElements = new ArrayList<>();
 
-    /** Listeners to be notified when the queue changes. */
+    /**
+     * Listeners to be notified when the queue changes.
+     */
     private final List<QueueChangeListener<E>> listeners = new ArrayList<>();
 
     /**
@@ -35,85 +40,53 @@ public abstract class WritableQueueStateBase<E> implements WritableQueueState<E>
      */
     private int currentAddedElementIndex = 0;
 
-    /** An iterator from the backing datasource for reading data */
+    /**
+     * An iterator from the backing datasource for reading data
+     */
     private Iterator<E> dsIterator = null;
 
-    /** The cached most recent peeked element */
+    /**
+     * The cached most recent peeked element
+     */
     private E peekedElement = null;
 
-    /** State label used in logs, typically serviceName.stateKey */
+    /**
+     * State label used in logs, typically serviceName.stateKey
+     */
     protected final String label;
 
-    /** The state key. */
+    /**
+     * The state key.
+     */
     protected final int stateId;
 
-    /** Create a new instance */
+    /**
+     * Create a new instance
+     */
     protected WritableQueueStateBase(final int stateId, final String label) {
         this.stateId = stateId;
         this.label = label;
     }
 
-    /**
-     * Gets whether this queue has been modified, either by reading elements off the queue, or by adding elements to
-     * the queue.
-     *
-     * @return If the queue has been modified.
-     */
     public boolean isModified() {
-        return !readElements.isEmpty() || !addedElements.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register a listener to be notified of changes to the state on {@link #commit()}. We do not support unregistering
-     * a listener, as the lifecycle of a {@link WritableQueueState} is scoped to the set of mutations made to a state in
-     * a round; and there is no case where an application would only want to be notified of a subset of those changes.
-     * @param listener the listener to register
-     */
     public void registerListener(@NonNull final QueueChangeListener<E> listener) {
-        requireNonNull(listener);
-        listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flushes all changes into the underlying data store. This method should <strong>ONLY</strong>
-     * be called by the code that created the {@link WritableQueueStateBase} instance or owns it. Don't
-     * cast and commit unless you own the instance!
-     */
     public final void commit() {
-        // We only want to remove from the data source elements we actually read from there; not
-        // any elements we read from the list of items added in this changeset; if we have peeked
-        // a non-zero number of elements from the added list, then we need to subtract one if the
-        // peeked element is not null, since it was only peeked and not read
-        final var numReadFromAdded =
-                currentAddedElementIndex > 0 ? currentAddedElementIndex - (peekedElement == null ? 0 : 1) : 0;
-        for (int i = 0, n = readElements.size() - numReadFromAdded; i < n; i++) {
-            removeFromDataSource();
-            listeners.forEach(QueueChangeListener::queuePopChange);
-        }
-
-        // We only want to add to the data source elements that were added and NOT subsequently read
-        for (int i = numReadFromAdded, n = addedElements.size(); i < n; i++) {
-            final var addedElement = addedElements.get(i);
-            addToDataSource(addedElement);
-            listeners.forEach(l -> l.queuePushChange(addedElement));
-        }
-        reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the set of peeked values and added values.
-     */
     public final void reset() {
-        readElements.clear();
-        addedElements.clear();
-        peekedElement = null;
-        dsIterator = null;
-        currentAddedElementIndex = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
@@ -121,59 +94,24 @@ public abstract class WritableQueueStateBase<E> implements WritableQueueState<E>
     // Suppressing the warning about the nested ternary operations
     @SuppressWarnings("java:S3358")
     public E peek() {
-        if (peekedElement != null) return peekedElement;
-        if (dsIterator == null) dsIterator = iterateOnDataSource();
-        peekedElement = dsIterator.hasNext()
-                ? dsIterator.next()
-                : currentAddedElementIndex < addedElements.size()
-                        ? addedElements.get(currentAddedElementIndex++)
-                        : null;
-        return peekedElement;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void add(@NonNull final E element) {
-        addedElements.add(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E removeIf(@NonNull final Predicate<E> predicate) {
-        final var element = peek();
-
-        if (element == null) {
-            return null;
-        }
-
-        if (predicate.test(element)) {
-            readElements.add(element);
-            peekedElement = null;
-            return element;
-        }
-
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Iterator<E> iterator() {
-        final var iterator = iterateOnDataSource();
-        final var addedElementsIterator = addedElements.iterator();
-        final var numAddedElements = addedElements.size();
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                return iterator.hasNext() || addedElementsIterator.hasNext();
-            }
-
-            @Override
-            public E next() {
-                if (numAddedElements != addedElements.size()) {
-                    throw new ConcurrentModificationException();
-                }
-                return iterator.hasNext() ? iterator.next() : addedElementsIterator.next();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

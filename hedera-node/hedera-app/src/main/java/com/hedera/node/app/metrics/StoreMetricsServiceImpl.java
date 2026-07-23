@@ -21,8 +21,7 @@ public class StoreMetricsServiceImpl implements StoreMetricsService {
         storeMetricsMap.put(StoreType.AIRDROP, new StoreMetricsImpl(metrics, "airdrops"));
         storeMetricsMap.put(StoreType.NFT, new StoreMetricsImpl(metrics, "nfts"));
         storeMetricsMap.put(StoreType.TOKEN, new StoreMetricsImpl(metrics, "tokens"));
-        storeMetricsMap.put(
-                StoreType.TOKEN_RELATION, new StoreMetricsImpl(metrics, "tokenAssociations", "token associations"));
+        storeMetricsMap.put(StoreType.TOKEN_RELATION, new StoreMetricsImpl(metrics, "tokenAssociations", "token associations"));
         storeMetricsMap.put(StoreType.FILE, new StoreMetricsImpl(metrics, "files"));
         storeMetricsMap.put(StoreType.SLOT_STORAGE, new StoreMetricsImpl(metrics, "storageSlots", "storage slots"));
         storeMetricsMap.put(StoreType.CONTRACT, new StoreMetricsImpl(metrics, "contracts"));
@@ -32,8 +31,6 @@ public class StoreMetricsServiceImpl implements StoreMetricsService {
 
     @Override
     public StoreMetrics get(@NonNull final StoreType storeType, final long capacity) {
-        final var metric = storeMetricsMap.get(storeType);
-        metric.updateCapacity(capacity);
-        return metric;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

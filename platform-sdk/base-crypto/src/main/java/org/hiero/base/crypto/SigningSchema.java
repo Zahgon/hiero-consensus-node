@@ -8,6 +8,7 @@ import java.security.Key;
  * Enumeration of supported signing schemas.
  */
 public enum SigningSchema {
+
     /**
      * RSA signing schema, the only one used by the original implementation. This currently refernces constants defined
      * in CryptoConstants since these constants are used in multiple places in the codebase. Once the system is fully
@@ -20,7 +21,9 @@ public enum SigningSchema {
     ED25519("Ed25519", 255, "Ed25519");
 
     private final String keyType;
+
     private final String signingAlgorithm;
+
     private final int keySizeBits;
 
     /**
@@ -36,41 +39,21 @@ public enum SigningSchema {
         this.keySizeBits = keySizeBits;
     }
 
-    /**
-     * Get the key type.
-     *
-     * @return the key type
-     */
-    public @NonNull String getKeyType() {
-        return keyType;
+    @NonNull
+    public String getKeyType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the signing algorithm.
-     *
-     * @return the signing algorithm
-     */
-    public @NonNull String getSigningAlgorithm() {
-        return signingAlgorithm;
+    @NonNull
+    public String getSigningAlgorithm() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the key size in bits.
-     *
-     * @return the key size in bits
-     */
     public int getKeySizeBits() {
-        return keySizeBits;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SigningSchema fromKeyType(@NonNull final Key key) {
-        final String algorithm = key.getAlgorithm();
-        return switch (algorithm) {
-            case "RSA" -> RSA;
-            // An EdDSA can be either Ed25519 or Ed448, but there is no simple way to distinguish them from the Key
-            // interface.
-            case "Ed25519", "EdDSA" -> ED25519;
-            default -> throw new IllegalArgumentException("Unsupported key algorithm: " + algorithm);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

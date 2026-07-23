@@ -2,7 +2,6 @@
 package com.swirlds.common.merkle.synchronization.streams;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.swirlds.base.time.StopWatch;
 import com.swirlds.common.merkle.synchronization.utility.MerkleSynchronizationException;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -83,12 +82,8 @@ public class AsyncOutputStream {
      * @param workGroup    the work group that should be used to execute this thread
      * @param config       the reconnect configuration
      */
-    public AsyncOutputStream(
-            @NonNull final DataOutputStream outputStream,
-            @NonNull final StandardWorkGroup workGroup,
-            @NonNull final ReconnectConfig config) {
+    public AsyncOutputStream(@NonNull final DataOutputStream outputStream, @NonNull final StandardWorkGroup workGroup, @NonNull final ReconnectConfig config) {
         Objects.requireNonNull(config, "config must not be null");
-
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream must not be null");
         this.workGroup = Objects.requireNonNull(workGroup, "workGroup must not be null");
         this.streamQueue = new LinkedBlockingQueue<>(config.asyncStreamBufferSize());
@@ -98,70 +93,16 @@ public class AsyncOutputStream {
         this.timeout = config.asyncStreamTimeout();
     }
 
-    /**
-     * Start the thread that writes to the stream.
-     */
     public void start() {
-        workGroup.execute("async-output-stream", this::run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Background thread loop. Drains the message queue, writes length-prefixed messages to the
-     * underlying stream, and flushes periodically. On termination, writes a {@code -1} marker.
-     */
     public void run() {
-        logger.debug(RECONNECT.getMarker(), Thread.currentThread().getName() + " run");
-        try {
-            while ((!isDone.get() || !streamQueue.isEmpty())
-                    && !Thread.currentThread().isInterrupted()) {
-                flushIfRequired();
-                boolean workDone = handleQueuedMessages();
-                if (!workDone) {
-                    workDone = flush();
-                    if (!workDone) {
-                        Thread.onSpinWait();
-                    }
-                }
-            }
-            // Handle remaining queued messages
-            boolean wasNotEmpty = true;
-            while (wasNotEmpty) {
-                wasNotEmpty = handleQueuedMessages();
-            }
-            flush();
-            try {
-                logger.info(RECONNECT.getMarker(), Thread.currentThread().getName() + " closing stream");
-                // Send reconnect termination marker
-                outputStream.writeInt(-1);
-                outputStream.flush();
-            } catch (final IOException e) {
-                throw new MerkleSynchronizationException(e);
-            }
-        } catch (final Exception e) {
-            workGroup.handleError(e);
-        }
-        logger.debug(RECONNECT.getMarker(), Thread.currentThread().getName() + " done");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Send a pre-serialized message asynchronously. Messages are guaranteed to be delivered
-     * in the order sent.
-     *
-     * This method can be overridden to simulate disk write delays. Note that the caller thread will be delayed.
-     *
-     * @param messageBytes the serialized message bytes
-     * @throws InterruptedException if interrupted while waiting to enqueue
-     */
     public void sendAsync(@NonNull final byte[] messageBytes) throws InterruptedException {
-        final boolean success = streamQueue.offer(messageBytes, timeout.toMillis(), TimeUnit.MILLISECONDS);
-        if (!success) {
-            try {
-                outputStream.close();
-            } catch (final IOException e) {
-                throw new MerkleSynchronizationException("Unable to close stream", e);
-            }
-            throw new MerkleSynchronizationException("Timed out waiting to send data");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -186,17 +127,8 @@ public class AsyncOutputStream {
         return true;
     }
 
-    /**
-     * Writes a single length-prefixed message to the underlying output stream. Called on
-     * the <b>writer thread</b> for each dequeued message. This method is helpful for testing
-     * when it comes to simulation of network latency.
-     *
-     * @param messageBytes the serialized message bytes
-     * @throws IOException if writing to the stream fails
-     */
     protected void writeMessage(@NonNull final byte[] messageBytes) throws IOException {
-        outputStream.writeInt(messageBytes.length);
-        outputStream.write(messageBytes);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -228,12 +160,7 @@ public class AsyncOutputStream {
         }
     }
 
-    /**
-     * Marks this async output stream as done. All messages currently enqueued are processed,
-     * then the thread behind this object is exited. In the end, the stream sends a reconnect
-     * termination marker to the underlying output stream.
-     */
     public void done() {
-        isDone.set(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.records;
 
 import static java.util.concurrent.CompletableFuture.completedFuture;
-
 import com.hedera.hapi.node.state.blockrecords.BlockInfo;
 import com.hedera.node.app.records.impl.BlockRecordStreamProducer;
 import com.hedera.node.app.spi.records.BlockRecordInfo;
@@ -45,10 +44,12 @@ import java.util.stream.Stream;
  * may have a consensus time that lies outside the "typical" block boundary.
  */
 public interface BlockRecordManager extends BlockRecordInfo, AutoCloseable {
+
     /**
      * Lifecycle hooks for record stream block boundaries.
      */
     interface Lifecycle {
+
         /**
          * Called when a record stream block is opened.
          *
@@ -209,23 +210,13 @@ public interface BlockRecordManager extends BlockRecordInfo, AutoCloseable {
     @Override
     void close();
 
-    /**
-     * Returns a future that completes when this manager has no open wrapped record block writers.
-     *
-     * @return a future that completes when no WRB writers are open
-     */
     @NonNull
     default CompletableFuture<Void> noOpenWrbWritersFuture() {
-        return completedFuture(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this node has submitted its partial signatures for all blocks requested so far.
-     *
-     * @return true if all requested block signatures have been submitted
-     */
     default boolean allBlocksSigned() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -249,6 +240,5 @@ public interface BlockRecordManager extends BlockRecordInfo, AutoCloseable {
      * @param intermediateHashes the finalized intermediate hashing state
      * @param leafCount the finalized leaf count
      */
-    void syncFinalizedMigrationHashes(
-            @NonNull Bytes prevWrappedRecordBlockRootHash, @NonNull List<Bytes> intermediateHashes, long leafCount);
+    void syncFinalizedMigrationHashes(@NonNull Bytes prevWrappedRecordBlockRootHash, @NonNull List<Bytes> intermediateHashes, long leafCount);
 }

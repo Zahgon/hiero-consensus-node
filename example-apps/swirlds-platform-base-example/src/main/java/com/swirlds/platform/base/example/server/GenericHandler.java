@@ -30,19 +30,26 @@ import org.hiero.consensus.metrics.extensions.CountPerSecond;
  * @param <T>
  */
 public class GenericHandler<T> implements HttpHandlerDefinition {
+
     private static final Logger logger = LogManager.getLogger(GenericHandler.class.getName());
+
     private final String path;
+
     private final BaseContext context;
+
     private final Class<T> resultType;
+
     private final CountPerSecond tps;
 
     private GetHandler getHandler;
+
     private PostHandler<T> postHandler;
+
     private PutHandler<T> putHandler;
+
     private DeleteHandler deleteHandler;
 
-    protected GenericHandler(
-            final @NonNull String path, final @NonNull BaseContext context, final @NonNull Class<T> resultType) {
+    protected GenericHandler(@NonNull final String path, @NonNull final BaseContext context, @NonNull final Class<T> resultType) {
         this.path = Objects.requireNonNull(path);
         this.context = Objects.requireNonNull(context);
         this.resultType = Objects.requireNonNull(resultType);
@@ -50,101 +57,21 @@ public class GenericHandler<T> implements HttpHandlerDefinition {
     }
 
     @Override
-    public void handle(final @NonNull HttpExchange exchange) {
-        try {
-
-            final String requestMethod = exchange.getRequestMethod();
-            long start = System.nanoTime();
-
-            final URI requestURI = exchange.getRequestURI();
-            Object result = null;
-            int statusCode;
-            try {
-                switch (requestMethod) {
-                    case "GET":
-                        result = handleGet(exchange);
-                        statusCode = 200;
-                        break;
-                    case "POST":
-                        result = this.handlePost(exchange);
-                        statusCode = 201;
-                        break;
-                    case "PUT":
-                        result = this.handlePut(exchange);
-                        statusCode = 200;
-                        break;
-                    case "DELETE":
-                        this.handleDelete(exchange);
-                        statusCode = 202;
-                        break;
-                    case "OPTIONS": {
-                        handleOptionsRequest(exchange);
-                        return;
-                    }
-                    default:
-                        throw new UnsupportedOperationException(requestMethod + " operation not supported");
-                }
-            } catch (UnsupportedOperationException e) {
-                statusCode = 405;
-                result = Map.of("error", "Operation not supported for " + requestMethod);
-            } catch (IllegalArgumentException e) {
-                statusCode = 400;
-                result = Map.of("error", e.getMessage());
-            } catch (EntityNotFoundException e) {
-                statusCode = 404;
-                result = Map.of("error", e.getEntityType() + " with code " + e.getId() + " not found");
-            } catch (RuntimeException e) {
-                statusCode = 500;
-                result = Map.of("error", "Internal error");
-            }
-
-            long duration = System.nanoTime() - start;
-            context.metrics().getOrCreate(ServerMetrics.REQUEST_TOTAL).increment();
-            context.metrics().getOrCreate(ServerMetrics.REQUEST_AVG_TIME).update(duration);
-            tps.count();
-            if (statusCode >= 300) {
-                context.metrics().getOrCreate(ServerMetrics.ERROR_TOTAL).increment();
-            }
-            if (result != null) {
-                final String response = DataTransferUtils.serializeToJson(result);
-                exchange.getResponseHeaders().put("Content-Type", contentType());
-                exchange.sendResponseHeaders(statusCode, response.getBytes().length);
-                OutputStream os = exchange.getResponseBody();
-                os.write(response.getBytes());
-                os.close();
-            } else {
-                exchange.sendResponseHeaders(statusCode, 0);
-            }
-            exchange.close();
-
-            logger.trace(
-                    "Received Request to:{}{} took:{}ns answered status:{} body:{}",
-                    requestMethod,
-                    requestURI,
-                    duration,
-                    statusCode,
-                    result);
-        } catch (Exception e) {
-            logger.error("Unexpected error handling {} {}", exchange.getRequestMethod(), exchange.getRequestURI(), e);
-        }
+    public void handle(@NonNull final HttpExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the contentType that will be returned in the http response
-     */
     @NonNull
     protected List<String> contentType() {
-        return Collections.singletonList("application/json");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected void handleDelete(final @NonNull HttpExchange exchange) {
-        requireHandler(deleteHandler, "delete");
-        final String key = getIdFromExchange(exchange);
-        Preconditions.checkArgument(Objects.nonNull(key), "key is required");
-        this.deleteHandler.accept(key);
+    protected void handleDelete(@NonNull final HttpExchange exchange) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull T handlePut(final @NonNull HttpExchange exchange) {
+    @NonNull
+    private T handlePut(@NonNull final HttpExchange exchange) {
         requireHandler(putHandler, "put");
         final String key = getIdFromExchange(exchange);
         final T body = DataTransferUtils.deserializeJsonFromExchange(exchange, getResultType());
@@ -153,50 +80,45 @@ public class GenericHandler<T> implements HttpHandlerDefinition {
         return this.putHandler.apply(key, body);
     }
 
-    private @NonNull T handlePost(final @NonNull HttpExchange exchange) {
+    @NonNull
+    private T handlePost(@NonNull final HttpExchange exchange) {
         requireHandler(postHandler, "post");
         final T body = DataTransferUtils.deserializeJsonFromExchange(exchange, getResultType());
         Preconditions.checkArgument(Objects.nonNull(body), "Body is required");
         return this.postHandler.apply(body);
     }
 
-    private @NonNull Object handleGet(final @NonNull HttpExchange exchange) {
+    @NonNull
+    private Object handleGet(@NonNull final HttpExchange exchange) {
         requireHandler(getHandler, "get");
         final String key = getIdFromExchange(exchange);
-
         return this.getHandler.apply(key, DataTransferUtils.getUrlParams(exchange));
     }
 
-    /**
-     * Handle the options request. Can be overridden by subclasses. By default, provides cors support.
-     */
     protected void handleOptionsRequest(@NonNull final HttpExchange exchange) throws IOException {
-        exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-        exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-        exchange.getResponseHeaders().add("Access-Control-Max-Age", "3600");
-        exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "content-type, authorization");
-        exchange.getResponseHeaders().add("Access-Control-Allow-Credentials", "true");
-        exchange.sendResponseHeaders(HttpURLConnection.HTTP_OK, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public String path() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @Nullable String getIdFromExchange(@NonNull final HttpExchange exchange) {
-        final List<String> urlParts =
-                DataTransferUtils.urlToList(exchange.getRequestURI().toString());
+    @Nullable
+    private String getIdFromExchange(@NonNull final HttpExchange exchange) {
+        final List<String> urlParts = DataTransferUtils.urlToList(exchange.getRequestURI().toString());
         final String id = urlParts.getLast();
         return !id.equalsIgnoreCase(getControllerName()) ? id : null;
     }
 
-    private @NonNull Class<T> getResultType() {
+    @NonNull
+    private Class<T> getResultType() {
         return this.resultType;
     }
 
-    private @NonNull String getControllerName() {
+    @NonNull
+    private String getControllerName() {
         return DataTransferUtils.urlToList(this.path).getLast();
     }
 
@@ -213,26 +135,30 @@ public class GenericHandler<T> implements HttpHandlerDefinition {
     }
 
     protected void setGetHandler(final GetHandler getHandler) {
-        this.getHandler = getHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setPostHandler(final PostHandler<T> postHandler) {
-        this.postHandler = postHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setPutHandler(final PutHandler<T> putHandler) {
-        this.putHandler = putHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected void setDeleteHandler(final DeleteHandler deleteHandler) {
-        this.deleteHandler = deleteHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public interface PostHandler<T> extends Function<T, T> {}
+    public interface PostHandler<T> extends Function<T, T> {
+    }
 
-    public interface PutHandler<T> extends BiFunction<String, T, T> {}
+    public interface PutHandler<T> extends BiFunction<String, T, T> {
+    }
 
-    public interface GetHandler extends BiFunction<String, Map<String, String>, Object> {}
+    public interface GetHandler extends BiFunction<String, Map<String, String>, Object> {
+    }
 
-    public interface DeleteHandler extends Consumer<String> {}
+    public interface DeleteHandler extends Consumer<String> {
+    }
 }

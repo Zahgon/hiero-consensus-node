@@ -3,7 +3,6 @@ package com.hedera.node.app.workflows.handle.record;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.hapi.services.auxiliary.blockrecords.MigrationRootHashVoteTransactionBody;
 import com.hedera.node.app.annotations.CommonExecutor;
@@ -25,38 +24,26 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class MigrationRootHashSubmissions {
+
     private static final Logger log = LogManager.getLogger(MigrationRootHashSubmissions.class);
 
     private final ExecutorService executor;
+
     private final AppContext appContext;
-    private final BiConsumer<TransactionBody, String> onFailure =
-            (body, reason) -> log.warn("Failed to submit {} ({})", body, reason);
+
+    private final BiConsumer<TransactionBody, String> onFailure = (body, reason) -> log.warn("Failed to submit {} ({})", body, reason);
 
     @Inject
-    public MigrationRootHashSubmissions(
-            @NonNull @CommonExecutor final ExecutorService executor, @NonNull final AppContext appContext) {
+    public MigrationRootHashSubmissions(@NonNull @CommonExecutor final ExecutorService executor, @NonNull final AppContext appContext) {
         this.executor = requireNonNull(executor);
         this.appContext = requireNonNull(appContext);
     }
 
-    /**
-     * Attempts to submit a startup migration root-hash vote.
-     *
-     * @param op the migration root hash vote operation
-     * @return {@code true} if gossip was active and a submission was initiated, otherwise {@code false}
-     */
     public boolean submitStartupVoteIfActive(@NonNull final MigrationRootHashVoteTransactionBody op) {
-        requireNonNull(op);
-        return submitIfActive(
-                b -> b.memo("Migration wrapped record root hash vote").migrationRootHashVote(op),
-                onFailure,
-                "startup migration root hash vote");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean submitIfActive(
-            @NonNull final Consumer<TransactionBody.Builder> spec,
-            @NonNull final BiConsumer<TransactionBody, String> onFailure,
-            @NonNull final String purpose) {
+    private boolean submitIfActive(@NonNull final Consumer<TransactionBody.Builder> spec, @NonNull final BiConsumer<TransactionBody, String> onFailure, @NonNull final String purpose) {
         requireNonNull(spec);
         requireNonNull(onFailure);
         requireNonNull(purpose);
@@ -70,18 +57,7 @@ public class MigrationRootHashSubmissions {
         final var config = appContext.configSupplier().get();
         final var adminConfig = config.getConfigData(NetworkAdminConfig.class);
         final var hederaConfig = config.getConfigData(HederaConfig.class);
-        appContext
-                .gossip()
-                .submitFuture(
-                        selfId,
-                        consensusNow,
-                        Duration.of(hederaConfig.transactionMaxValidDuration(), SECONDS),
-                        spec,
-                        executor,
-                        adminConfig.timesToTrySubmission(),
-                        adminConfig.distinctTxnIdsToTry(),
-                        adminConfig.retryDelay(),
-                        onFailure);
+        appContext.gossip().submitFuture(selfId, consensusNow, Duration.of(hederaConfig.transactionMaxValidDuration(), SECONDS), spec, executor, adminConfig.timesToTrySubmission(), adminConfig.distinctTxnIdsToTry(), adminConfig.retryDelay(), onFailure);
         return true;
     }
 }

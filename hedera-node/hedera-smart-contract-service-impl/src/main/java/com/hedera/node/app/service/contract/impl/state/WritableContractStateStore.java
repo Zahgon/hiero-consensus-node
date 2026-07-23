@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.state.contract.Bytecode;
 import com.hedera.hapi.node.state.contract.SlotKey;
@@ -22,7 +21,9 @@ import java.util.Set;
 public class WritableContractStateStore extends ReadableContractStateStore implements ContractStateStore {
 
     private final WritableKVState<SlotKey, SlotValue> storage;
+
     private final WritableKVState<ContractID, Bytecode> bytecode;
+
     private final WritableEntityCounters entityCounters;
 
     /**
@@ -30,8 +31,7 @@ public class WritableContractStateStore extends ReadableContractStateStore imple
      *
      * @param states The state to use.
      */
-    public WritableContractStateStore(
-            @NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
+    public WritableContractStateStore(@NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
         super(states, entityCounters);
         requireNonNull(states);
         this.storage = states.get(V0490ContractSchema.STORAGE_STATE_ID);
@@ -39,65 +39,45 @@ public class WritableContractStateStore extends ReadableContractStateStore imple
         this.entityCounters = requireNonNull(entityCounters);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Bytecode getBytecode(@NonNull final ContractID contractID) {
-        return bytecode.get(requireNonNull(contractID));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void putBytecode(@NonNull final ContractID contractID, @NonNull final Bytecode code) {
-        bytecode.put(requireNonNull(contractID), requireNonNull(code));
-        entityCounters.incrementEntityTypeCount(EntityType.CONTRACT_BYTECODE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void removeSlot(@NonNull final SlotKey key) {
-        storage.remove(requireNonNull(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void adjustSlotCount(final long delta) {
-        entityCounters.adjustEntityCount(EntityType.CONTRACT_STORAGE, delta);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void putSlot(@NonNull final SlotKey key, @NonNull final SlotValue value) {
-        storage.put(requireNonNull(key), requireNonNull(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Set<SlotKey> getModifiedSlotKeys() {
-        return storage.modifiedKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable SlotValue getSlotValue(@NonNull final SlotKey key) {
-        return storage.get(requireNonNull(key));
+    @Nullable
+    public SlotValue getSlotValue(@NonNull final SlotKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable SlotValue getOriginalSlotValue(@NonNull final SlotKey key) {
-        return storage.getOriginalValue(requireNonNull(key));
+    @Nullable
+    public SlotValue getOriginalSlotValue(@NonNull final SlotKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

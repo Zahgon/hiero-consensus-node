@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts;
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asHeadlongAddress;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.hapi.node.base.AccountID;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -11,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Utility class to convert address to account id
  */
 public interface AddressIdConverter {
+
     /**
      * Given an address to be referenced in a synthetic {@link com.hedera.hapi.node.transaction.TransactionBody},
      * returns the {@link AccountID} that should be used in the synthetic transaction.
@@ -21,15 +21,8 @@ public interface AddressIdConverter {
     @NonNull
     AccountID convert(@NonNull Address address);
 
-    /**
-     * Given a Besu sender address to be referenced in a synthetic {@link com.hedera.hapi.node.transaction.TransactionBody},
-     * returns the {@link AccountID} that should be used in the synthetic transaction.
-     *
-     * @param address the address to be used in the synthetic transaction
-     * @return the {@link AccountID} that should be used in the synthetic transaction
-     */
     default AccountID convertSender(@NonNull org.hyperledger.besu.datatypes.Address address) {
-        return convert(asHeadlongAddress(address.toArrayUnsafe()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

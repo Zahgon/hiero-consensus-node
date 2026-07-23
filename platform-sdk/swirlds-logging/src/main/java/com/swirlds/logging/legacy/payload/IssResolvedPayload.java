@@ -5,8 +5,11 @@ package com.swirlds.logging.legacy.payload;
  * This payload is logged when an ISS that previously existed is resolved.
  */
 public class IssResolvedPayload extends AbstractLogPayload {
+
     private long round;
+
     private long nodeId;
+
     private long otherId;
 
     /**
@@ -28,45 +31,27 @@ public class IssResolvedPayload extends AbstractLogPayload {
         this.otherId = otherId;
     }
 
-    /**
-     * Get the round when the ISS was resolved.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the round when the ISS was resolved.
-     */
     public void setRound(long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the ID of this node.
-     */
     public long getNodeId() {
-        return nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the ID of this node.
-     */
     public void setNodeId(long nodeId) {
-        this.nodeId = nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the ID of the other node.
-     */
     public long getOtherId() {
-        return otherId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the ID of the other node.
-     */
     public void setOtherId(long otherId) {
-        this.otherId = otherId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

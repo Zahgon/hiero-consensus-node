@@ -10,7 +10,9 @@ import com.hedera.hapi.node.transaction.Response;
 import com.hedera.node.app.spi.fees.Fees;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
-/** A {@code QueryHandler} contains all methods for the different stages of a single query. */
+/**
+ * A {@code QueryHandler} contains all methods for the different stages of a single query.
+ */
 public interface QueryHandler {
 
     /**
@@ -51,17 +53,9 @@ public interface QueryHandler {
      */
     boolean needsAnswerOnlyCost(@NonNull final ResponseType responseType);
 
-    /**
-     * Computes the fees associated with this given query. This method is called during the query workflow, before
-     * validation, and used to determine whether the associated payment is sufficient, and whether the payer has
-     * sufficient funds.
-     *
-     * @param queryContext The context for the query being handled
-     * @return The fees associated with the query
-     */
     @NonNull
     default Fees computeFees(@NonNull QueryContext queryContext) {
-        return Fees.FREE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

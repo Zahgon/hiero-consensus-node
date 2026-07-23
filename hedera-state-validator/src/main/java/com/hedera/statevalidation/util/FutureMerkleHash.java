@@ -15,7 +15,9 @@ import org.hiero.base.crypto.Hash;
 public class FutureMerkleHash implements Future<Hash> {
 
     private volatile Hash hash;
+
     private volatile Throwable exception;
+
     private final CountDownLatch latch;
 
     /**
@@ -25,39 +27,23 @@ public class FutureMerkleHash implements Future<Hash> {
         latch = new CountDownLatch(1);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean cancel(final boolean mayInterruptIfRunning) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is used to register that an exception was encountered while hashing the tree.
-     */
     public synchronized void cancelWithException(@NonNull final Throwable t) {
-        if (exception == null) {
-            // Only the first exception gets rethrown
-            exception = t;
-            latch.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isCancelled() {
-        return exception != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDone() {
-        return hash != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,39 +55,17 @@ public class FutureMerkleHash implements Future<Hash> {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash get() throws InterruptedException, ExecutionException {
-        latch.await();
-        rethrowException();
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Hash get(final long timeout, final TimeUnit unit)
-            throws InterruptedException, TimeoutException, ExecutionException {
-        if (!latch.await(timeout, unit)) {
-            throw new TimeoutException();
-        }
-        rethrowException();
-        return hash;
+    public Hash get(final long timeout, final TimeUnit unit) throws InterruptedException, TimeoutException, ExecutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the hash for the tree.
-     *
-     * @param hash
-     * 		the hash
-     */
     public synchronized void set(Hash hash) {
-        if (exception == null) {
-            this.hash = hash;
-            latch.countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -27,10 +27,15 @@ import org.hiero.consensus.orphan.DefaultOrphanBuffer;
 import org.hiero.consensus.orphan.OrphanBuffer;
 
 public class TestGuiSource {
+
     private final GuiEventProvider eventProvider;
+
     private final HashgraphGuiSource guiSource;
+
     private ConsensusSnapshot savedSnapshot;
+
     private final GuiEventStorage eventStorage;
+
     private final OrphanBuffer orphanBuffer;
 
     /**
@@ -41,25 +46,23 @@ public class TestGuiSource {
      * @param roster     the roster
      * @param eventSource   the source of events
      */
-    public TestGuiSource(
-            @NonNull final Metrics metrics,
-            @NonNull final Configuration configuration,
-            @NonNull final Roster roster,
-            @NonNull final EventGraphSource eventSource) {
+    public TestGuiSource(@NonNull final Metrics metrics, @NonNull final Configuration configuration, @NonNull final Roster roster, @NonNull final EventGraphSource eventSource) {
         this(metrics, configuration, roster, wrapEventGraphSource(eventSource));
     }
 
-    private static @NonNull GuiEventProvider wrapEventGraphSource(@NonNull final EventGraphSource eventSource) {
+    @NonNull
+    private static GuiEventProvider wrapEventGraphSource(@NonNull final EventGraphSource eventSource) {
         return new GuiEventProvider() {
+
             @NonNull
             @Override
             public List<PlatformEvent> provideEvents(final int numberOfEvents) {
-                return eventSource.nextEvents(numberOfEvents);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void reset() {
-                throw new UnsupportedOperationException();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }
@@ -72,11 +75,7 @@ public class TestGuiSource {
      * @param roster     the roster
      * @param eventProvider   the event provider
      */
-    public TestGuiSource(
-            @NonNull final Metrics metrics,
-            @NonNull final Configuration configuration,
-            @NonNull final Roster roster,
-            @NonNull final GuiEventProvider eventProvider) {
+    public TestGuiSource(@NonNull final Metrics metrics, @NonNull final Configuration configuration, @NonNull final Roster roster, @NonNull final GuiEventProvider eventProvider) {
         this.eventStorage = new GuiEventStorage(configuration, roster);
         this.guiSource = new StandardGuiSource(roster, eventStorage);
         this.eventProvider = eventProvider;
@@ -84,45 +83,28 @@ public class TestGuiSource {
     }
 
     public void runGui() {
-        HashgraphGuiRunner.runHashgraphGui(guiSource, controls());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void generateEvents(final int numEvents) {
-        final List<PlatformEvent> rawEvents = eventProvider.provideEvents(numEvents);
-        final List<PlatformEvent> events = rawEvents.stream()
-                .map(orphanBuffer::handleEvent)
-                .flatMap(Collection::stream)
-                .toList();
-        for (final PlatformEvent event : events) {
-            eventStorage.handlePreconsensusEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull JPanel controls() {
+    @NonNull
+    private JPanel controls() {
         // Fame decided below
         final JLabel fameDecidedBelow = new JLabel("N/A");
-        final Runnable updateFameDecidedBelow = () -> fameDecidedBelow.setText(
-                "fame decided below: " + eventStorage.getConsensus().getFameDecidedBelow());
+        final Runnable updateFameDecidedBelow = () -> fameDecidedBelow.setText("fame decided below: " + eventStorage.getConsensus().getFameDecidedBelow());
         updateFameDecidedBelow.run();
         // Next events
         final JButton nextEvent = new JButton("Next events");
         final int defaultNumEvents = 10;
         final int numEventsMinimum = 1;
         final int numEventsStep = 1;
-        final JSpinner numEvents = new JSpinner(new SpinnerNumberModel(
-                Integer.valueOf(defaultNumEvents),
-                Integer.valueOf(numEventsMinimum),
-                Integer.valueOf(Integer.MAX_VALUE),
-                Integer.valueOf(numEventsStep)));
+        final JSpinner numEvents = new JSpinner(new SpinnerNumberModel(Integer.valueOf(defaultNumEvents), Integer.valueOf(numEventsMinimum), Integer.valueOf(Integer.MAX_VALUE), Integer.valueOf(numEventsStep)));
         nextEvent.addActionListener(e -> {
-            final List<PlatformEvent> rawEvents = eventProvider.provideEvents(
-                    numEvents.getValue() instanceof final Integer value ? value : defaultNumEvents);
-
-            final List<PlatformEvent> events = rawEvents.stream()
-                    .map(orphanBuffer::handleEvent)
-                    .flatMap(Collection::stream)
-                    .toList();
-
+            final List<PlatformEvent> rawEvents = eventProvider.provideEvents(numEvents.getValue() instanceof final Integer value ? value : defaultNumEvents);
+            final List<PlatformEvent> events = rawEvents.stream().map(orphanBuffer::handleEvent).flatMap(Collection::stream).toList();
             for (final PlatformEvent event : events) {
                 eventStorage.handlePreconsensusEvent(event);
             }
@@ -162,7 +144,6 @@ public class TestGuiSource {
             }
             eventStorage.handleSnapshotOverride(savedSnapshot);
         });
-
         // create JPanel
         final JPanel controls = new JPanel(new FlowLayout());
         controls.add(nextEvent);
@@ -172,27 +153,18 @@ public class TestGuiSource {
         controls.add(printLastSnapshot);
         controls.add(saveLastSnapshot);
         controls.add(loadSavedSnapshot);
-
         return controls;
     }
 
-    /**
-     * Load a snapshot into consensus
-     * @param snapshot the snapshot to load
-     */
-    @SuppressWarnings("unused") // useful for debugging
+    // useful for debugging
+    @SuppressWarnings("unused")
     public void loadSnapshot(final ConsensusSnapshot snapshot) {
-        System.out.println("Loading snapshot for round: " + snapshot.round());
-        eventStorage.handleSnapshotOverride(snapshot);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the {@link GuiEventStorage} used by this {@link TestGuiSource}
-     *
-     * @return the {@link GuiEventStorage}
-     */
-    @SuppressWarnings("unused") // useful for debugging
+    // useful for debugging
+    @SuppressWarnings("unused")
     GuiEventStorage getEventStorage() {
-        return eventStorage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

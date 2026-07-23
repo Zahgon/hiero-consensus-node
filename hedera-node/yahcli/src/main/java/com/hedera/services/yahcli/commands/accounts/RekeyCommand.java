@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.commands.accounts;
 
 import static com.hedera.services.yahcli.util.ParseUtils.normalizePossibleIdLiteral;
-
 import com.google.common.io.Files;
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.keys.SigControl;
@@ -18,31 +17,19 @@ import java.util.Optional;
 import java.util.concurrent.Callable;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "rekey",
-        subcommands = {CommandLine.HelpCommand.class},
-        description = "Replaces the key on an account")
+@CommandLine.Command(name = "rekey", subcommands = { CommandLine.HelpCommand.class }, description = "Replaces the key on an account")
 public class RekeyCommand implements Callable<Integer> {
+
     @CommandLine.ParentCommand
     AccountsCommand accountsCommand;
 
-    @CommandLine.Option(
-            names = {"-k", "--replacement-key"},
-            paramLabel = "path to new key file",
-            defaultValue = "<N/A>")
+    @CommandLine.Option(names = { "-k", "--replacement-key" }, paramLabel = "path to new key file", defaultValue = "<N/A>")
     String replKeyLoc;
 
-    @CommandLine.Option(
-            names = {"-g", "--gen-new-key"},
-            paramLabel = "auto-generate new key",
-            defaultValue = "false")
+    @CommandLine.Option(names = { "-g", "--gen-new-key" }, paramLabel = "auto-generate new key", defaultValue = "false")
     boolean genNewKey;
 
-    @CommandLine.Option(
-            names = {"-K", "--keyType"},
-            paramLabel = "keyType",
-            description = "Type of key to generate: ED25519 or SECP256K1 (only applies with -g)",
-            defaultValue = "ED25519")
+    @CommandLine.Option(names = { "-K", "--keyType" }, paramLabel = "keyType", description = "Type of key to generate: ED25519 or SECP256K1 (only applies with -g)", defaultValue = "ED25519")
     String keyType;
 
     @CommandLine.Parameters(arity = "1", paramLabel = "<account>", description = "number of account to rekey")
@@ -50,38 +37,7 @@ public class RekeyCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        var config = ConfigUtils.configFrom(accountsCommand.getYahcli());
-
-        if ("<N/A>".equals(replKeyLoc) && !genNewKey) {
-            throw new CommandLine.ParameterException(
-                    accountsCommand.getYahcli().getSpec().commandLine(),
-                    "Must set --gen-new-key if no --replacement-key given");
-        }
-
-        final var normalizedAcct = normalizePossibleIdLiteral(config, accountNum);
-
-        final var optKeyFile = backupCurrentAssets(config, normalizedAcct);
-        final String replTarget = optKeyFile
-                .map(File::getPath)
-                .orElseGet(() -> config.keysLoc() + File.separator + "account" + normalizedAcct + ".pem");
-
-        final SigControl sigType = Optional.ofNullable(ParseUtils.keyTypeFromParam(config.output(), keyType))
-                .orElse(SigControl.ED25519_ON);
-        final var delegate =
-                new RekeySuite(config.asSpecConfig(), normalizedAcct, replKeyLoc, genNewKey, sigType, replTarget);
-        delegate.runSuiteSync();
-
-        if (delegate.getFinalSpecs().getFirst().getStatus() == HapiSpec.SpecStatus.PASSED) {
-            config.output()
-                    .info("SUCCESS - account " + config.shard() + "." + config.realm() + "." + normalizedAcct
-                            + " has been re-keyed");
-        } else {
-            config.output()
-                    .warn("FAILED to re-key account " + config.shard() + "." + config.realm() + "." + normalizedAcct);
-            return 1;
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Optional<File> backupCurrentAssets(ConfigManager configManager, String num) throws IOException {

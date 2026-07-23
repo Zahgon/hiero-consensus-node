@@ -12,9 +12,6 @@ public class KnownBlockValuesConverter implements ConfigConverter<KnownBlockValu
 
     @Override
     public KnownBlockValues convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return KnownBlockValues.from(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

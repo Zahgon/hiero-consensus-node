@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network.protocol.rpc;
 
 import static com.swirlds.logging.legacy.LogMarker.NETWORK;
-
 import com.hedera.hapi.platform.message.GossipPing;
 import com.swirlds.base.time.Time;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -27,6 +26,7 @@ final class RpcPingHandler {
      * Platform time
      */
     private final Time time;
+
     /**
      * Timestamp for each ping correlation id, so ping time can be measured after reply
      */
@@ -69,12 +69,7 @@ final class RpcPingHandler {
      * @param remotePeerId    the id of the peer being synced with in this protocol
      * @param rpcPeerProtocol peer protocol which is handling ping communication
      */
-    RpcPingHandler(
-            final @NonNull Time time,
-            final NetworkMetrics networkMetrics,
-            final NodeId remotePeerId,
-            final RpcPeerProtocol rpcPeerProtocol,
-            final @NonNull Duration pingPeriod) {
+    RpcPingHandler(@NonNull final Time time, final NetworkMetrics networkMetrics, final NodeId remotePeerId, final RpcPeerProtocol rpcPeerProtocol, @NonNull final Duration pingPeriod) {
         this.time = Objects.requireNonNull(time);
         this.networkMetrics = Objects.requireNonNull(networkMetrics);
         this.remotePeerId = Objects.requireNonNull(remotePeerId);
@@ -83,45 +78,14 @@ final class RpcPingHandler {
     }
 
     void handleIncomingPing(final long correlationId) {
-        rpcPeerProtocol.sendPingReply(correlationId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if enough time has passed since last ping initiation
-     *
-     * @return ping to be sent or null if not enough time has passed
-     */
     GossipPing possiblyInitiatePing() {
-        final long timestamp = time.nanoTime();
-        if ((timestamp - lastPingInitiationTime) < pingPeriod) {
-            return null;
-        }
-        this.lastPingInitiationTime = timestamp;
-        final GossipPing ping = new GossipPing(pingId++);
-        sentPings.put(ping.correlationId(), timestamp);
-        return ping;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called when ping reply was received by network layer
-     *
-     * @param correlationId reply to our ping
-     * @return amount of nanoseconds which has passed since we have sent that ping request
-     */
     long handleIncomingPingReply(final long correlationId) {
-        final Long original = sentPings.remove(correlationId);
-        if (original == null) {
-            logger.error(
-                    NETWORK.getMarker(),
-                    "Received unexpected gossip ping reply from peer {} for correlation id {}",
-                    remotePeerId,
-                    correlationId);
-            return 0L;
-        } else {
-            final long lastPingNanos = (time.nanoTime() - original);
-            logger.debug(NETWORK.getMarker(), "Ping {}", lastPingNanos);
-            networkMetrics.recordPingTime(remotePeerId, lastPingNanos);
-            return lastPingNanos;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

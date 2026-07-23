@@ -14,7 +14,9 @@ import org.hiero.base.concurrent.locks.locked.MaybeLockedResource;
  * 		the type of resource
  */
 public final class AcquiredResource<T> implements MaybeLockedResource<T> {
+
     private final AutoCloseableNonThrowing unlock;
+
     private T resource;
 
     public AcquiredResource(@NonNull final AutoCloseableNonThrowing unlock, @Nullable final T resource) {
@@ -22,36 +24,24 @@ public final class AcquiredResource<T> implements MaybeLockedResource<T> {
         this.resource = resource;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public T getResource() {
-        return resource;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setResource(@Nullable final T resource) {
-        this.resource = resource;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isLockAcquired() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        unlock.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

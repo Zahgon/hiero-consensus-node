@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.ParseException;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -17,11 +16,11 @@ import org.hiero.block.api.codec.PublishStreamRequestProtoCodec;
 import org.hiero.block.api.codec.PublishStreamResponseProtoCodec;
 
 public class RequestResponseMarshaller<T> implements MethodDescriptor.Marshaller<T> {
+
     private final Codec<T> codec;
 
     RequestResponseMarshaller(@NonNull final Class<T> clazz) {
         requireNonNull(clazz);
-
         if (clazz == PublishStreamRequest.class) {
             this.codec = (Codec<T>) new PublishStreamRequestProtoCodec();
         } else if (clazz == PublishStreamResponse.class) {
@@ -33,19 +32,12 @@ public class RequestResponseMarshaller<T> implements MethodDescriptor.Marshaller
 
     @Override
     public InputStream stream(@NonNull final T obj) {
-        requireNonNull(obj);
-        return codec.toBytes(obj).toInputStream();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T parse(@NonNull final InputStream inputStream) {
-        requireNonNull(inputStream);
-
-        try {
-            return codec.parseStrict(Bytes.wrap(inputStream.readAllBytes()));
-        } catch (final ParseException | IOException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -53,9 +45,10 @@ public class RequestResponseMarshaller<T> implements MethodDescriptor.Marshaller
      * instances of {@link RequestResponseMarshaller}.
      */
     public static class Supplier implements MarshallerSupplier {
+
         @Override
         public <T> MethodDescriptor.Marshaller<T> get(@NonNull final Class<T> clazz) {
-            return new RequestResponseMarshaller<>(clazz);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

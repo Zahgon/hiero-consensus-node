@@ -12,7 +12,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.ex
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.isLongZero;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -27,6 +26,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * This call will return the EVM address alias of the given long zero Hedera account number if it exists.
  */
 public class EvmAddressAliasCall extends AbstractCall {
+
     private final Address address;
 
     public EvmAddressAliasCall(@NonNull final HasCallAttempt attempt, final Address address) {
@@ -34,40 +34,14 @@ public class EvmAddressAliasCall extends AbstractCall {
         this.address = requireNonNull(address);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull PricedResult execute() {
-        final var explicitAddress = explicitFromHeadlong(address);
-
-        // If the address is not a long zero then return fail
-        if (!isLongZero(address)) {
-            return gasOnly(fullResultsFor(INVALID_ACCOUNT_ID, ZERO_ADDRESS), INVALID_ACCOUNT_ID, true);
-        }
-
-        final var accountID =
-                enhancement.nativeOperations().entityIdFactory().newAccountId(numberOfLongZero(explicitAddress));
-        final var account = enhancement.nativeOperations().getAccount(accountID);
-        // If the account is null or does not have an account id then return bail
-        if (account == null) {
-            return gasOnly(fullResultsFor(INVALID_ACCOUNT_ID, ZERO_ADDRESS), INVALID_ACCOUNT_ID, true);
-        }
-
-        // If the account does not have an evm address as an alias
-        final var evmAlias = AliasUtils.extractEvmAddress(account.alias());
-        if (evmAlias == null) {
-            return gasOnly(fullResultsFor(INVALID_ACCOUNT_ID, ZERO_ADDRESS), INVALID_ACCOUNT_ID, true);
-        }
-
-        final var aliasAddress = asHeadlongAddress(evmAlias.toByteArray());
-        return gasOnly(fullResultsFor(SUCCESS, aliasAddress), SUCCESS, true);
+    @NonNull
+    public PricedResult execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(
-            @NonNull final ResponseCodeEnum responseCode, @NonNull final Address address) {
-        return successResult(
-                EVM_ADDRESS_ALIAS.getOutputs().encode(Tuple.of((long) responseCode.protoOrdinal(), address)),
-                gasCalculator.viewGasRequirement());
+    @NonNull
+    private FullResult fullResultsFor(@NonNull final ResponseCodeEnum responseCode, @NonNull final Address address) {
+        return successResult(EVM_ADDRESS_ALIAS.getOutputs().encode(Tuple.of((long) responseCode.protoOrdinal(), address)), gasCalculator.viewGasRequirement());
     }
 }

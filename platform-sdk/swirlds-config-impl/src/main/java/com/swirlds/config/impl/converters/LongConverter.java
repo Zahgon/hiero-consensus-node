@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class LongConverter implements ConfigConverter<Long> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Long convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Long.valueOf(value.replace("_", ""));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

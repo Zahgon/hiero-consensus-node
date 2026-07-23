@@ -2,7 +2,6 @@
 package com.hedera.node.app.services;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.state.merkle.MerkleSchemaRegistry;
 import com.hedera.node.app.state.merkle.SchemaApplications;
 import com.swirlds.config.api.Configuration;
@@ -23,12 +22,19 @@ import org.hiero.base.constructable.ConstructableRegistry;
  */
 @Singleton
 public final class ServicesRegistryImpl implements ServicesRegistry {
+
     private static final Logger logger = LogManager.getLogger(ServicesRegistryImpl.class);
 
-    /** We have to register with the {@link ConstructableRegistry} based on the schemas of the services */
+    /**
+     * We have to register with the {@link ConstructableRegistry} based on the schemas of the services
+     */
     private final ConstructableRegistry constructableRegistry;
-    /** The set of registered services */
+
+    /**
+     * The set of registered services
+     */
     private final SortedSet<Registration> entries;
+
     /**
      * The current bootstrap configuration of the network; note this ideally would be a
      * provider of {@link com.hedera.node.config.VersionedConfiguration}s per version,
@@ -41,48 +47,26 @@ public final class ServicesRegistryImpl implements ServicesRegistry {
      * Creates a new registry.
      */
     @Inject
-    public ServicesRegistryImpl(
-            @NonNull final ConstructableRegistry constructableRegistry, @NonNull final Configuration bootstrapConfig) {
+    public ServicesRegistryImpl(@NonNull final ConstructableRegistry constructableRegistry, @NonNull final Configuration bootstrapConfig) {
         this.constructableRegistry = requireNonNull(constructableRegistry);
         this.bootstrapConfig = requireNonNull(bootstrapConfig);
         this.entries = new TreeSet<>();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public ServicesRegistry subRegistryFor(@NonNull final String... serviceNames) {
-        requireNonNull(serviceNames);
-        final var selections = Set.of(serviceNames);
-        final var subRegistry = new ServicesRegistryImpl(constructableRegistry, bootstrapConfig);
-        subRegistry.entries.addAll(entries.stream()
-                .filter(registration -> selections.contains(registration.serviceName()))
-                .toList());
-        return subRegistry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register the given service.
-     *
-     * @param service The service to register
-     */
     @Override
     public void register(@NonNull final Service service) {
-        final var serviceName = service.getServiceName();
-
-        logger.debug("Registering schemas for service {}", serviceName);
-        final var registry = new MerkleSchemaRegistry(serviceName, new SchemaApplications());
-        service.registerSchemas(registry);
-
-        entries.add(new Registration(service, registry));
-        logger.info("Registered service {} with implementation {}", service.getServiceName(), service.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public SortedSet<Registration> registrations() {
-        return Collections.unmodifiableSortedSet(entries);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

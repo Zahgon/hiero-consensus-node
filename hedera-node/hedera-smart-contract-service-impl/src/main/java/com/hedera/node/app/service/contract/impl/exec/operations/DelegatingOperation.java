@@ -11,6 +11,7 @@ import org.hyperledger.besu.evm.operation.Operation;
  * {@link CustomSStoreOperation} and {@link CustomSLoadOperation}.
  */
 public class DelegatingOperation implements Operation {
+
     private final Operation delegate;
 
     /**
@@ -20,43 +21,28 @@ public class DelegatingOperation implements Operation {
         this.delegate = delegate;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OperationResult execute(MessageFrame frame, EVM evm) {
-        return delegate.execute(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOpcode() {
-        return delegate.getOpcode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return delegate.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getStackItemsConsumed() {
-        return delegate.getStackItemsConsumed();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getStackItemsProduced() {
-        return delegate.getStackItemsProduced();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

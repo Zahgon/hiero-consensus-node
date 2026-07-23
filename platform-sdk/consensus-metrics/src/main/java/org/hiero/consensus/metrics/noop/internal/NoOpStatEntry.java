@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.noop.internal;
 
 import static com.swirlds.metrics.api.Metric.DataType.INT;
-
 import com.swirlds.metrics.api.MetricConfig;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.function.Consumer;
@@ -15,52 +14,37 @@ import org.hiero.consensus.metrics.statistics.StatsBuffered;
  */
 public class NoOpStatEntry extends AbstractNoOpMetric implements StatEntry {
 
-    public NoOpStatEntry(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpStatEntry(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public DataType getDataType() {
-        return INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public StatsBuffered getBuffered() {
-        return new NoOpStatsBuffered();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Consumer<Double> getReset() {
-        return x -> {};
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Supplier<Object> getStatsStringSupplier() {
-        return () -> "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Supplier<Object> getResetStatsStringSupplier() {
-        return () -> "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

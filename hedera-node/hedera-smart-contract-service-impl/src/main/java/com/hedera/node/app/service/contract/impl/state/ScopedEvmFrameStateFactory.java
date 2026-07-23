@@ -12,14 +12,14 @@ import org.hyperledger.besu.evm.code.CodeFactory;
  * the ongoing transaction.
  */
 public class ScopedEvmFrameStateFactory implements EvmFrameStateFactory {
+
     private final HederaOperations hederaOperations;
+
     private final HederaNativeOperations hederaNativeOperations;
+
     private final CodeFactory codeFactory;
 
-    public ScopedEvmFrameStateFactory(
-            @NonNull final HederaOperations hederaOperations,
-            @NonNull final HederaNativeOperations hederaNativeOperations,
-            @NonNull final CodeFactory codeFactory) {
+    public ScopedEvmFrameStateFactory(@NonNull final HederaOperations hederaOperations, @NonNull final HederaNativeOperations hederaNativeOperations, @NonNull final CodeFactory codeFactory) {
         this.hederaOperations = Objects.requireNonNull(hederaOperations);
         this.hederaNativeOperations = Objects.requireNonNull(hederaNativeOperations);
         this.codeFactory = Objects.requireNonNull(codeFactory);
@@ -27,6 +27,6 @@ public class ScopedEvmFrameStateFactory implements EvmFrameStateFactory {
 
     @Override
     public EvmFrameState get() {
-        return new DispatchingEvmFrameState(hederaNativeOperations, hederaOperations.getStore(), codeFactory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -17,28 +17,6 @@ import java.time.Duration;
 public class HttpWrapsProvingKeyDownloader {
 
     public void download(@NonNull final String downloadUrl, @NonNull final Path targetPath) throws IOException {
-        try (final var httpClient = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_2)
-                .connectTimeout(Duration.ofSeconds(30))
-                .build()) {
-            final var request =
-                    HttpRequest.newBuilder(URI.create(downloadUrl)).GET().build();
-            final var response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofFile(
-                            targetPath,
-                            StandardOpenOption.CREATE,
-                            StandardOpenOption.TRUNCATE_EXISTING,
-                            StandardOpenOption.WRITE));
-            final int statusCode = response.statusCode();
-            if (statusCode == 404) {
-                throw new IOException("File not found at URL: " + downloadUrl);
-            } else if (statusCode != 200) {
-                throw new IOException("Failed to download from " + downloadUrl + " (HTTP status " + statusCode + ")");
-            }
-        } catch (final InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Download interrupted: " + downloadUrl, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

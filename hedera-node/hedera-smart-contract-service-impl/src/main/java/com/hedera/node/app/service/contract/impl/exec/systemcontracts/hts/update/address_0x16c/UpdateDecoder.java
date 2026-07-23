@@ -30,81 +30,27 @@ public class UpdateDecoder extends UpdateCommonDecoder {
         // Dagger2
     }
 
-    /**
-     * Decodes a call to {@link UpdateTranslator#TOKEN_UPDATE_INFO_FUNCTION_WITH_METADATA} into a synthetic {@link TransactionBody}.
-     *
-     * @param attempt the attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTokenUpdateWithMetadata(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateTranslator.TOKEN_UPDATE_INFO_FUNCTION_WITH_METADATA.decodeCall(
-                attempt.input().toArrayUnsafe());
-        final var decoded = decodeUpdateWithMeta(call, attempt.addressIdConverter(), attempt.nativeOperations());
-        return TransactionBody.newBuilder().tokenUpdate(decoded).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Tuple decodeCall(@NonNull final HtsCallAttempt attempt) {
-        return UpdateKeysTranslator.TOKEN_UPDATE_KEYS_16C.decodeCall(
-                attempt.input().toArrayUnsafe());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public TokenUpdateTransactionBody.Builder decodeUpdateWithMeta(
-            @NonNull final Tuple call,
-            @NonNull final AddressIdConverter addressIdConverter,
-            @NonNull final HederaNativeOperations nativeOperation) {
-        final var tokenUpdateTransactionBody = decodeTokenUpdate(call, addressIdConverter, nativeOperation);
-        final var hederaToken = (Tuple) call.get(HEDERA_TOKEN);
-        final Bytes tokenMetadata = hederaToken.size() > 9 ? Bytes.wrap((byte[]) hederaToken.get(9)) : null;
-        if (tokenMetadata != null && tokenMetadata.length() > 0) {
-            tokenUpdateTransactionBody.metadata(tokenMetadata);
-        }
-        final List<TokenKeyWrapper> tokenKeys =
-                decodeTokenKeys(hederaToken.get(7), addressIdConverter, nativeOperation);
-        addKeys(tokenKeys, tokenUpdateTransactionBody);
-        addMetaKey(tokenKeys, tokenUpdateTransactionBody);
-        return tokenUpdateTransactionBody;
+    public TokenUpdateTransactionBody.Builder decodeUpdateWithMeta(@NonNull final Tuple call, @NonNull final AddressIdConverter addressIdConverter, @NonNull final HederaNativeOperations nativeOperation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody decodeUpdateNFTsMetadata(@NonNull final HtsCallAttempt attempt) {
-        final var call = UpdateNFTsMetadataTranslator.UPDATE_NFTs_METADATA.decodeCall(
-                attempt.input().toArrayUnsafe());
-
-        final var tokenId =
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(TOKEN_ADDRESS));
-        final List<Long> serialNumbers = Longs.asList(call.get(SERIAL_NUMBERS));
-        final byte[] metadata = call.get(METADATA);
-
-        final var txnBodyBuilder = TokenUpdateNftsTransactionBody.newBuilder()
-                .token(tokenId)
-                .serialNumbers(serialNumbers)
-                .metadata(Bytes.wrap(metadata));
-
-        return TransactionBody.newBuilder().tokenUpdateNfts(txnBodyBuilder).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public TransactionBody decodeTokenUpdateKeys(@NonNull final HtsCallAttempt attempt) {
-
-        final var call = decodeCall(attempt);
-
-        final var tokenId =
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(TOKEN_ADDRESS));
-        final var tokenKeys =
-                decodeTokenKeys(call.get(TOKEN_KEYS), attempt.addressIdConverter(), attempt.nativeOperations());
-
-        // Build the transaction body
-        final var txnBodyBuilder = TokenUpdateTransactionBody.newBuilder();
-        txnBodyBuilder.token(tokenId);
-        addKeys(tokenKeys, txnBodyBuilder);
-        addMetaKey(tokenKeys, txnBodyBuilder);
-
-        try {
-            return TransactionBody.newBuilder().tokenUpdate(txnBodyBuilder).build();
-        } catch (final IllegalArgumentException ignore) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addMetaKey(final List<TokenKeyWrapper> tokenKeys, final TokenUpdateTransactionBody.Builder builder) {

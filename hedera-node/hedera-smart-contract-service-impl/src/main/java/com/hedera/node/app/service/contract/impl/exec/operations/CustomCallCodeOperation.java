@@ -20,7 +20,9 @@ import org.hyperledger.besu.evm.operation.CallCodeOperation;
  * is determined by the {@link CustomMessageCallProcessor}.
  */
 public class CustomCallCodeOperation extends CallCodeOperation implements BasicCustomCallOperation {
+
     private final AddressChecks addressChecks;
+
     private final FeatureFlags featureFlags;
 
     /**
@@ -29,10 +31,7 @@ public class CustomCallCodeOperation extends CallCodeOperation implements BasicC
      * @param addressChecks checks against addresses reserved for Hedera
      * @param featureFlags current evm module feature flags
      */
-    public CustomCallCodeOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final AddressChecks addressChecks,
-            @NonNull final FeatureFlags featureFlags) {
+    public CustomCallCodeOperation(@NonNull final GasCalculator gasCalculator, @NonNull final AddressChecks addressChecks, @NonNull final FeatureFlags featureFlags) {
         super(Objects.requireNonNull(gasCalculator));
         this.addressChecks = Objects.requireNonNull(addressChecks);
         this.featureFlags = featureFlags;
@@ -40,30 +39,26 @@ public class CustomCallCodeOperation extends CallCodeOperation implements BasicC
 
     @Override
     public AddressChecks addressChecks() {
-        return addressChecks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FeatureFlags featureFlags() {
-        return featureFlags;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address to(@NonNull MessageFrame frame) {
-        return super.to(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult executeUnchecked(@NonNull MessageFrame frame, @NonNull EVM evm) {
-        return super.execute(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OperationResult execute(@NonNull final MessageFrame frame, @NonNull final EVM evm) {
-        // Call code operations originating from a hook execution are not allowed
-        if (FrameUtils.isHookExecution(frame)) {
-            return new OperationResult(0, ExceptionalHaltReason.INVALID_OPERATION);
-        }
-        return BasicCustomCallOperation.super.executeChecked(frame, evm);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

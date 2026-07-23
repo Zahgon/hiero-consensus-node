@@ -12,10 +12,13 @@ import org.hiero.consensus.gossip.impl.network.communication.NegotiatorBytes;
  * Waits for, and handles, an ACCEPT or REJECT to a protocol initiated by us
  */
 public class WaitForAcceptReject extends NegotiationStateWithDescription {
+
     private final NegotiationProtocols protocols;
+
     private final InputStream byteInput;
 
     private final ProtocolNegotiated negotiated;
+
     private final NegotiationState sleep;
 
     /**
@@ -28,38 +31,15 @@ public class WaitForAcceptReject extends NegotiationStateWithDescription {
      * @param sleep
      * 		the sleep state to transition to if the protocol gets rejected
      */
-    public WaitForAcceptReject(
-            final NegotiationProtocols protocols,
-            final InputStream byteInput,
-            final ProtocolNegotiated negotiated,
-            final NegotiationState sleep) {
+    public WaitForAcceptReject(final NegotiationProtocols protocols, final InputStream byteInput, final ProtocolNegotiated negotiated, final NegotiationState sleep) {
         this.protocols = protocols;
         this.byteInput = byteInput;
         this.negotiated = negotiated;
         this.sleep = sleep;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public NegotiationState transition()
-            throws NegotiationException, NetworkProtocolException, InterruptedException, IOException {
-        final int b = byteInput.read();
-        NegotiatorBytes.checkByte(b);
-        return switch (b) {
-            case NegotiatorBytes.ACCEPT -> {
-                setDescription("received accept, running protocol");
-                yield negotiated.runProtocol(protocols.initiateAccepted());
-            }
-            case NegotiatorBytes.REJECT -> {
-                // peer declined, so initiate failed
-                protocols.initiateFailed();
-                setDescription("received reject, sleeping");
-                yield sleep;
-            }
-            default ->
-                throw new NegotiationException(String.format("Unexpected byte %d, expected ACCEPT or REJECT", b));
-        };
+    public NegotiationState transition() throws NegotiationException, NetworkProtocolException, InterruptedException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.file.impl.schemas.V0490FileSchema.FILE
 import static com.hedera.node.app.service.schedule.impl.schemas.V0490ScheduleSchema.SCHEDULES_BY_ID_STATE_ID;
 import static com.hedera.node.app.service.token.impl.schemas.V0490TokenSchema.ACCOUNTS_STATE_ID;
 import static com.hedera.node.app.service.token.impl.schemas.V0490TokenSchema.TOKENS_STATE_ID;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.FileID;
@@ -47,109 +46,54 @@ public class EntityIdUniquenessValidator implements LeafBytesValidator {
     private static final Logger log = LogManager.getLogger(EntityIdUniquenessValidator.class);
 
     public static final String ENTITY_ID_GROUP = "entityIds";
+
     public static final String ENTITY_ID_UNIQUENESS_NAME = "entityIdUniqueness";
+
     private static final long IMPERMISSIBLE_ENTITY_ID = -1L;
 
     private ReadableKVState<TokenID, Token> tokensState;
+
     private ReadableKVState<AccountID, Account> accountState;
+
     private ReadableKVState<ContractID, Bytecode> smartContractState;
+
     private ReadableKVState<TopicID, Topic> topicState;
+
     private ReadableKVState<FileID, File> fileState;
+
     private ReadableKVState<ScheduleID, Schedule> scheduleState;
 
     private final AtomicLong idCounter = new AtomicLong(0);
+
     private final AtomicLong issuesFound = new AtomicLong(0);
 
     private final ReentrantReadWriteLock cacheLock = new ReentrantReadWriteLock();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getGroup() {
-        return ENTITY_ID_GROUP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull String getName() {
-        return ENTITY_ID_UNIQUENESS_NAME;
+    @NonNull
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void initialize(@NonNull final VirtualMapState state) {
-        this.tokensState = Objects.requireNonNull(
-                state.getReadableStates(TokenService.NAME).get(TOKENS_STATE_ID));
-        this.accountState = Objects.requireNonNull(
-                state.getReadableStates(TokenService.NAME).get(ACCOUNTS_STATE_ID));
-        this.smartContractState = Objects.requireNonNull(
-                state.getReadableStates(ContractService.NAME).get(BYTECODE_STATE_ID));
-        this.topicState = Objects.requireNonNull(
-                state.getReadableStates(ConsensusService.NAME).get(TOPICS_STATE_ID));
-        this.fileState =
-                Objects.requireNonNull(state.getReadableStates(FileService.NAME).get(FILES_STATE_ID));
-        this.scheduleState = Objects.requireNonNull(
-                state.getReadableStates(ScheduleService.NAME).get(SCHEDULES_BY_ID_STATE_ID));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void processLeafBytes(long dataLocation, @NonNull final VirtualLeafBytes<?> leafBytes) {
-        long entityId = IMPERMISSIBLE_ENTITY_ID;
-
-        try {
-            final StateKey key = StateKey.PROTOBUF.parse(leafBytes.keyBytes());
-            switch (key.key().kind()) {
-                case TOKENSERVICE_I_TOKENS -> {
-                    final TokenID tokenId = key.key().as();
-                    entityId = tokenId.tokenNum();
-                }
-                case TOKENSERVICE_I_ACCOUNTS -> {
-                    final AccountID accountId = key.key().as();
-                    entityId = accountId.accountNumOrElse(IMPERMISSIBLE_ENTITY_ID);
-                }
-                case CONTRACTSERVICE_I_BYTECODE -> {
-                    final ContractID contractId = key.key().as();
-                    entityId = contractId.contractNumOrElse(IMPERMISSIBLE_ENTITY_ID);
-                }
-                case CONSENSUSSERVICE_I_TOPICS -> {
-                    final TopicID topicId = key.key().as();
-                    entityId = topicId.topicNum();
-                }
-                case FILESERVICE_I_FILES -> {
-                    final FileID fileId = key.key().as();
-                    entityId = fileId.fileNum();
-                }
-                case SCHEDULESERVICE_I_SCHEDULES_BY_ID -> {
-                    final ScheduleID scheduleId = key.key().as();
-                    entityId = scheduleId.scheduleNum();
-                }
-            }
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
-
-        if (entityId != IMPERMISSIBLE_ENTITY_ID) {
-            checkEntityUniqueness(entityId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() {
-        if (issuesFound.get() != 0) {
-            throw new ValidationException(getName(), String.format("Expected <%d> but was <%d>", 0, issuesFound.get()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void checkEntityUniqueness(long entityId) {
@@ -169,33 +113,22 @@ public class EntityIdUniquenessValidator implements LeafBytesValidator {
             if (token != null) {
                 counter++;
             }
-
-            final Account account =
-                    accountState.get(AccountID.newBuilder().accountNum(entityId).build());
+            final Account account = accountState.get(AccountID.newBuilder().accountNum(entityId).build());
             if (account != null) {
                 counter++;
             }
-
-            final Bytecode contract = smartContractState.get(
-                    ContractID.newBuilder().contractNum(entityId).build());
-
+            final Bytecode contract = smartContractState.get(ContractID.newBuilder().contractNum(entityId).build());
             if (contract != null) {
                 counter++;
             }
-
-            final Topic topic =
-                    topicState.get(TopicID.newBuilder().topicNum(entityId).build());
-
+            final Topic topic = topicState.get(TopicID.newBuilder().topicNum(entityId).build());
             if (topic != null) {
                 counter++;
             }
-
-            final File file =
-                    fileState.get(FileID.newBuilder().fileNum(entityId).build());
+            final File file = fileState.get(FileID.newBuilder().fileNum(entityId).build());
             if (file != null) {
                 counter++;
             }
-
             final Schedule schedule = scheduleState.get(new ScheduleID(0, 0, entityId));
             if (schedule != null) {
                 counter++;
@@ -210,18 +143,16 @@ public class EntityIdUniquenessValidator implements LeafBytesValidator {
                     // if it's a smart contract account, we expect it to have a contract with matching id
                     return;
                 }
-
-                final String errorMessage =
-                        String.format("""
-                                      Entity ID %d is not unique, found %d entities.\s
-                                       Token = %s, \
-                                      \s
-                                       Account = %s,\s
-                                       Contract = %s, \s
-                                       Topic = %s,\s
-                                       File = %s,\s
-                                       Schedule = %s
-                          """, entityId, counter, token, account, contract, topic, file, schedule);
+                final String errorMessage = String.format("""
+                                Entity ID %d is not unique, found %d entities.\s
+                                 Token = %s, \
+                                \s
+                                 Account = %s,\s
+                                 Contract = %s, \s
+                                 Topic = %s,\s
+                                 File = %s,\s
+                                 Schedule = %s
+                    """, entityId, counter, token, account, contract, topic, file, schedule);
                 log.error(errorMessage);
                 issuesFound.incrementAndGet();
             }

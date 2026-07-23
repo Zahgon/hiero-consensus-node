@@ -24,48 +24,14 @@ import org.hiero.consensus.metrics.noop.NoOpMetrics;
  */
 public interface PlatformContext {
 
-    /**
-     * Creates a new instance of the platform context. The instance uses a {@link NoOpMetrics} implementation for
-     * metrics and a {@link NoOpRecycleBin}.
-     * The instance uses the static {@link Time#getCurrent()} call to get the time.
-     *
-     * @apiNote This method is meant for utilities and testing and not for a node's production operation
-     * @param configuration the configuration
-     * @return the platform context
-     */
     @NonNull
     static PlatformContext create(@NonNull final Configuration configuration) {
-        final Metrics metrics = new NoOpMetrics();
-        final PathsConfig pathsConfig = configuration.getConfigData(PathsConfig.class);
-        final FileSystemManager fileSystemManager =
-                new FileSystemManager(pathsConfig.savedStateDir(), pathsConfig.tmpDir());
-        final Time time = Time.getCurrent();
-        return create(configuration, time, metrics, fileSystemManager, new NoOpRecycleBin());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new instance of the platform context.
-     * <p>
-     * The instance uses the static {@link Time#getCurrent()} call to get the time.
-     *
-     * @param configuration     the configuration
-     * @param time              the time
-     * @param metrics           the metrics
-     * @param fileSystemManager the fileSystemManager
-     * @param recycleBin        the recycleBin
-     * @return the platform context
-     */
     @NonNull
-    static PlatformContext create(
-            @NonNull final Configuration configuration,
-            @NonNull final Time time,
-            @NonNull final Metrics metrics,
-            @NonNull final FileSystemManager fileSystemManager,
-            @NonNull final RecycleBin recycleBin) {
-
-        final UncaughtExceptionHandler handler = new PlatformUncaughtExceptionHandler();
-        final ExecutorFactory executorFactory = ExecutorFactory.create("platform", null, handler);
-        return new DefaultPlatformContext(configuration, metrics, time, executorFactory, fileSystemManager, recycleBin);
+    static PlatformContext create(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final Metrics metrics, @NonNull final FileSystemManager fileSystemManager, @NonNull final RecycleBin recycleBin) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

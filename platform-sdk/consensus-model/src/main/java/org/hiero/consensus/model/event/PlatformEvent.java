@@ -3,7 +3,6 @@ package org.hiero.consensus.model.event;
 
 import static org.hiero.base.concurrent.interrupt.Uninterruptable.abortAndLogIfInterrupted;
 import static org.hiero.consensus.model.hashgraph.ConsensusConstants.MIN_TRANS_TIMESTAMP_INCR_NANOS;
-
 import com.hedera.hapi.platform.event.EventConsensusData;
 import com.hedera.hapi.platform.event.EventCore;
 import com.hedera.hapi.platform.event.GossipEvent;
@@ -29,15 +28,27 @@ import org.hiero.consensus.model.transaction.TransactionWrapper;
  * A class used to hold information about an event throughout its lifecycle.
  */
 public class PlatformEvent implements ConsensusEvent, Hashable {
-    private static final EventConsensusData NO_CONSENSUS =
-            new EventConsensusData(null, ConsensusConstants.NO_CONSENSUS_ORDER);
-    /** The gossip event */
+
+    private static final EventConsensusData NO_CONSENSUS = new EventConsensusData(null, ConsensusConstants.NO_CONSENSUS_ORDER);
+
+    /**
+     * The gossip event
+     */
     private final GossipEvent gossipEvent;
-    /** Metadata for an event that can be derived from a GossipEvent */
+
+    /**
+     * Metadata for an event that can be derived from a GossipEvent
+     */
     private final EventMetadata metadata;
-    /** The origin of this event */
+
+    /**
+     * The origin of this event
+     */
     private final EventOrigin origin;
-    /** The time this event was received via gossip */
+
+    /**
+     * The time this event was received via gossip
+     */
     private Instant timeReceived;
 
     /**
@@ -48,8 +59,11 @@ public class PlatformEvent implements ConsensusEvent, Hashable {
      */
     private NodeId senderId;
 
-    /** The consensus data for this event */
+    /**
+     * The consensus data for this event
+     */
     private EventConsensusData consensusData;
+
     /**
      * The consensus timestamp of this event (if it has reached consensus). This is the same timestamp that is stored in
      * {@link #consensusData}, but converted to an {@link Instant}.
@@ -89,21 +103,9 @@ public class PlatformEvent implements ConsensusEvent, Hashable {
      * @param unsignedEvent the unsigned event
      * @param signature     the signature for the event
      */
-    public PlatformEvent(
-            @NonNull final UnsignedEvent unsignedEvent,
-            @NonNull final Bytes signature,
-            @NonNull final EventOrigin origin) {
-        this(
-                new GossipEvent(
-                        Objects.requireNonNull(unsignedEvent, "The unsignedEvent must not be null")
-                                .getEventCore(),
-                        Objects.requireNonNull(signature, "The signature must not be null"),
-                        unsignedEvent.getTransactionsBytes(),
-                        unsignedEvent.getParents()),
-                unsignedEvent.getMetadata(),
-                // for a newly created event, the time received is the same as the time created
-                unsignedEvent.getTimeCreated(),
-                Objects.requireNonNull(origin, "The origin must not be null"));
+    public PlatformEvent(@NonNull final UnsignedEvent unsignedEvent, @NonNull final Bytes signature, @NonNull final EventOrigin origin) {
+        this(new GossipEvent(Objects.requireNonNull(unsignedEvent, "The unsignedEvent must not be null").getEventCore(), Objects.requireNonNull(signature, "The signature must not be null"), unsignedEvent.getTransactionsBytes(), unsignedEvent.getParents()), unsignedEvent.getMetadata(), // for a newly created event, the time received is the same as the time created
+        unsignedEvent.getTimeCreated(), Objects.requireNonNull(origin, "The origin must not be null"));
     }
 
     /**
@@ -113,18 +115,10 @@ public class PlatformEvent implements ConsensusEvent, Hashable {
      * @throws NullPointerException if gossipEvent or any of its fields are null
      */
     public PlatformEvent(@NonNull final GossipEvent gossipEvent, @NonNull final EventOrigin origin) {
-        this(
-                Objects.requireNonNull(gossipEvent, "The gossipEvent must not be null"),
-                new EventMetadata(gossipEvent),
-                Instant.now(),
-                Objects.requireNonNull(origin, "The origin must not be null"));
+        this(Objects.requireNonNull(gossipEvent, "The gossipEvent must not be null"), new EventMetadata(gossipEvent), Instant.now(), Objects.requireNonNull(origin, "The origin must not be null"));
     }
 
-    private PlatformEvent(
-            @NonNull final GossipEvent gossipEvent,
-            @NonNull final EventMetadata metadata,
-            @NonNull final Instant timeReceived,
-            @NonNull final EventOrigin origin) {
+    private PlatformEvent(@NonNull final GossipEvent gossipEvent, @NonNull final EventMetadata metadata, @NonNull final Instant timeReceived, @NonNull final EventOrigin origin) {
         this.gossipEvent = gossipEvent;
         this.metadata = metadata;
         this.origin = origin;
@@ -134,398 +128,201 @@ public class PlatformEvent implements ConsensusEvent, Hashable {
         Objects.requireNonNull(gossipEvent.eventCore(), "The eventCore must not be null");
     }
 
-    /**
-     * Create a copy of this event while populating only the data received via gossip. Consensus data will not be
-     * copied.
-     *
-     * @return a copy of this event
-     */
-    public @NonNull PlatformEvent copyGossipedData() {
-        final PlatformEvent platformEvent = new PlatformEvent(gossipEvent, origin);
-        platformEvent.setHash(getHash());
-        return platformEvent;
+    @NonNull
+    public PlatformEvent copyGossipedData() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The immutable gossip event
-     */
-    public @NonNull GossipEvent getGossipEvent() {
-        return gossipEvent;
+    @NonNull
+    public GossipEvent getGossipEvent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The origin of this event, which indicates where this event came from.
-     *
-     * @return the origin of this event
-     */
-    public @NonNull EventOrigin getOrigin() {
-        return origin;
+    @NonNull
+    public EventOrigin getOrigin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {{ @inheritDoc }}
-     */
     @Override
     @NonNull
     public Bytes getSignature() {
-        return gossipEvent.signature();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the descriptor for the event
-     */
-    public @NonNull EventDescriptorWrapper getDescriptor() {
-        return metadata.getDescriptor();
+    @NonNull
+    public EventDescriptorWrapper getDescriptor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Iterator<Transaction> transactionIterator() {
-        return new TypedIterator<>(metadata.getTransactions().iterator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Instant getTimeCreated() {
-        return metadata.getTimeCreated();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {{@inheritDoc}}
-     */
     @NonNull
     @Override
     public EventCore getEventCore() {
-        return gossipEvent.eventCoreOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public NodeId getCreatorId() {
-        return metadata.getCreatorId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The non-deterministic generation of this event.
-     *
-     * @return the non-deterministic generation of this event. A value of {@link EventConstants#GENERATION_UNDEFINED} if
-     * none has been set yet.
-     */
     public long getNGen() {
-        return nGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if the non-deterministic generation for this event has been set.
-     *
-     * @return {@code true} if the nGen has been set, {@code false} otherwise
-     */
     public boolean hasNGen() {
-        return nGen != NonDeterministicGeneration.GENERATION_UNDEFINED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the non-deterministic generation of this event.
-     *
-     * @param nGen the non-deterministic generation value to set
-     */
     public void setNGen(final long nGen) {
-        this.nGen = nGen;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The sequence number of this event.
-     *
-     * @return the sequence number of this event.
-     */
     public long getSequenceNumber() {
-        return sequenceNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks whether the sequence number for this event has been assigned.
-     *
-     * @return {@code true} if the sequence number is assigned, {@code false} otherwise.
-     */
     public boolean hasSequenceNumber() {
-        return sequenceNumber != UNASSIGNED_SEQUENCE_NUMBER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the sequence number for this event.
-     *
-     * @param sequenceNumber the sequence number to be assigned to this event
-     */
     public void setSequenceNumber(final long sequenceNumber) {
-        this.sequenceNumber = sequenceNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the birth round of the event.
-     *
-     * @return the birth round of the event
-     */
     public long getBirthRound() {
-        return metadata.getBirthRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of transactions this event contains
-     */
     public int getTransactionCount() {
-        return metadata.getTransactions().size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the time this event was received via gossip
-     *
-     * @return the time this event was received
-     */
-    public @NonNull Instant getTimeReceived() {
-        return timeReceived;
+    @NonNull
+    public Instant getTimeReceived() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the time this event was received
-     *
-     * @param timeReceived the time this event was received
-     */
     public void setTimeReceived(@NonNull final Instant timeReceived) {
-        this.timeReceived = timeReceived;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the id of the node which sent us this event
-     *
-     * @return the id of the node which sent us this event
-     */
     @Nullable
     public NodeId getSenderId() {
-        return senderId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the id of the node which sent us this event
-     *
-     * @param senderId the id of the node which sent us this event
-     */
     public void setSenderId(@NonNull final NodeId senderId) {
-        this.senderId = senderId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return this event's consensus data, this will be null if the event has not reached consensus
-     */
     @Nullable
     public EventConsensusData getConsensusData() {
-        return consensusData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the consensus timestamp for this event, this will be null if the event has not reached consensus
-     */
     @Nullable
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Iterator<ConsensusTransaction> consensusTransactionIterator() {
-        return new TypedIterator<>(metadata.getTransactions().iterator());
+    @NonNull
+    public Iterator<ConsensusTransaction> consensusTransactionIterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the consensus order for this event, this will be {@link ConsensusConstants#NO_CONSENSUS_ORDER} if the
-     * event has not reached consensus
-     */
     public long getConsensusOrder() {
-        return consensusData.consensusOrder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the consensus data for this event
-     *
-     * @param consensusData the consensus data for this event
-     */
     public void setConsensusData(@NonNull final EventConsensusData consensusData) {
-        if (this.consensusData != NO_CONSENSUS) {
-            throw new IllegalStateException("Consensus data already set");
-        }
-        Objects.requireNonNull(consensusData, "consensusData");
-        Objects.requireNonNull(consensusData.consensusTimestamp(), "consensusData.consensusTimestamp");
-        this.consensusData = consensusData;
-        this.consensusTimestamp = HapiUtils.asInstant(consensusData.consensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the consensus timestamp on the transaction wrappers for this event. This must be done after the consensus
-     * time is set for this event.
-     *
-     * @param transactionOffsetNanos nanoseconds to add to the event consensus timestamp before the first user
-     *                           transaction, reserving space for preceding and system records
-     */
     public void setConsensusTimestampsOnTransactions(final long transactionOffsetNanos) {
-        if (this.consensusData == NO_CONSENSUS) {
-            throw new IllegalStateException("Consensus data must be set");
-        }
-
-        for (int i = 0; i < metadata.getTransactions().size(); i++) {
-            metadata.getTransactions().get(i).setConsensusTimestamp(getTransactionTime(i, transactionOffsetNanos));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<TransactionWrapper> getTransactions() {
-        return metadata.getTransactions();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the timestamp of the transaction with given index in this event.
-     *
-     * @param transactionIndex   index of the transaction in this event
-     * @param transactionOffsetNanos nanoseconds to add to the event consensus timestamp before the first user
-     *                           transaction, reserving space for preceding and system records
-     * @return timestamp of the given index transaction
-     */
-    public @NonNull Instant getTransactionTime(final int transactionIndex, final long transactionOffsetNanos) {
-        if (consensusTimestamp == null) {
-            throw new IllegalArgumentException("Event is not a consensus event");
-        }
-        if (transactionIndex >= getTransactionCount()) {
-            throw new IllegalArgumentException("Event does not have a transaction with index: " + transactionIndex);
-        }
-        return consensusTimestamp.plusNanos(transactionOffsetNanos + MIN_TRANS_TIMESTAMP_INCR_NANOS * transactionIndex);
+    @NonNull
+    public Instant getTransactionTime(final int transactionIndex, final long transactionOffsetNanos) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signal that all transactions have been prehandled for this event.
-     */
     public void signalPrehandleCompletion() {
-        prehandleCompleted.countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Wait until all transactions have been prehandled for this event.
-     */
     public void awaitPrehandleCompletion() {
-        abortAndLogIfInterrupted(prehandleCompleted::await, "interrupted while waiting for prehandle completion");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the event descriptor for the self parent.
-     *
-     * @return the event descriptor for the self parent
-     */
     @Nullable
     public EventDescriptorWrapper getSelfParent() {
-        return metadata.getSelfParent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the event descriptors for the other parents.
-     *
-     * @return the event descriptors for the other parents
-     */
     @NonNull
     public List<EventDescriptorWrapper> getOtherParents() {
-        return metadata.getOtherParents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the event has other parents.
-     *
-     * @return true if the event has other parents
-     */
     public boolean hasOtherParents() {
-        return metadata.hasOtherParents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** @return a list of all parents, self parent (if any), + all other parents */
     @NonNull
     public List<EventDescriptorWrapper> getAllParents() {
-        return metadata.getAllParents();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        final StringBuilder stringBuilder = new StringBuilder();
-
-        stringBuilder.append(getDescriptor());
-        stringBuilder.append("\n");
-        stringBuilder.append("    sp: ");
-
-        final EventDescriptorWrapper selfParent = getSelfParent();
-        if (selfParent != null) {
-            stringBuilder.append(selfParent);
-        } else {
-            stringBuilder.append("null");
-        }
-        stringBuilder.append("\n");
-
-        int otherParentCount = 0;
-        for (final EventDescriptorWrapper otherParent : getOtherParents()) {
-            stringBuilder.append("    op");
-            stringBuilder.append(otherParentCount);
-            stringBuilder.append(": ");
-            stringBuilder.append(otherParent);
-
-            otherParentCount++;
-            if (otherParentCount != getOtherParents().size()) {
-                stringBuilder.append("\n");
-            }
-        }
-
-        return stringBuilder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object o) {
-        // FUTURE WORK:
-        // this method seems to be exclusively used for testing purposes. if that is the case, it would be better to
-        // have a separate method for testing equality that is only used in the unit tests.
-        if (this == o) {
-            return true;
-        }
-
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
-        final PlatformEvent that = (PlatformEvent) o;
-        return Objects.equals(gossipEvent, that.gossipEvent) && Objects.equals(consensusData, that.consensusData);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the gossiped data of this event is equal to the gossiped data of another event. Ignores the consensus
-     * data.
-     *
-     * @param that the other event
-     * @return true if the gossiped data of this event is equal to the gossiped data of the other event
-     */
     public boolean equalsGossipedData(@NonNull final PlatformEvent that) {
-        return Objects.equals(getEventCore(), that.getEventCore())
-                && Objects.equals(getSignature(), that.getSignature());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return getHash().hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Hash getHash() {
-        return metadata.getHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Iterator<EventDescriptorWrapper> allParentsIterator() {
-        return new TypedIterator<>(metadata.getAllParents().iterator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setHash(final Hash hash) {
-        metadata.setHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

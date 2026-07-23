@@ -10,50 +10,38 @@ import org.hiero.consensus.metrics.IntegerPairAccumulator;
  */
 public class NoOpIntegerPairAccumulator<T> extends AbstractNoOpMetric implements IntegerPairAccumulator<T> {
 
-    private final @NonNull T value;
+    @NonNull
+    private final T value;
 
-    public NoOpIntegerPairAccumulator(final @NonNull MetricConfig<?, ?> config, final @NonNull T value) {
+    public NoOpIntegerPairAccumulator(@NonNull final MetricConfig<?, ?> config, @NonNull final T value) {
         super(config);
         this.value = value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public T get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getLeft() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getRight() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final int leftValue, final int rightValue) {}
+    public void update(final int leftValue, final int rightValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

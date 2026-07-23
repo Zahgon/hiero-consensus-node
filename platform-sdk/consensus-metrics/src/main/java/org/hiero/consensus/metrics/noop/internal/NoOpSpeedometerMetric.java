@@ -10,44 +10,33 @@ import org.hiero.consensus.metrics.SpeedometerMetric;
  */
 public class NoOpSpeedometerMetric extends AbstractNoOpMetric implements SpeedometerMetric {
 
-    public NoOpSpeedometerMetric(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpSpeedometerMetric(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public Double get(final @NonNull ValueType valueType) {
-        return 0.0;
+    public Double get(@NonNull final ValueType valueType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getHalfLife() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final double value) {}
+    public void update(final double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void cycle() {}
+    public void cycle() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

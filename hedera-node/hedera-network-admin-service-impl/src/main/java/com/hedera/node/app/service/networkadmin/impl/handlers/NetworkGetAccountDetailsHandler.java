@@ -15,7 +15,6 @@ import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbj;
 import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.validation.Validations.mustExist;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Duration;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -63,6 +62,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
+
     private final CryptoOpsUsage cryptoOpsUsage;
 
     @Inject
@@ -73,64 +73,24 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
     @Override
     @NonNull
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.accountDetailsOrThrow().headerOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = GetAccountDetailsResponse.newBuilder().header(header);
-        return Response.newBuilder().accountDetails(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final GetAccountDetailsQuery op = context.query().accountDetailsOrThrow();
-
-        // The Account ID must be specified
-        if (!op.hasAccountId()) {
-            throw new PreCheckException(INVALID_ACCOUNT_ID);
-        }
-
-        // The account must exist for that transaction ID
-        final var accountStore = context.createStore(ReadableAccountStore.class);
-        final var account = accountStore.getAliasedAccountById(op.accountIdOrThrow());
-        mustExist(account, INVALID_ACCOUNT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var query = context.query();
-        final var accountStore = context.createStore(ReadableAccountStore.class);
-        final var op = query.accountDetailsOrThrow();
-        final var responseBuilder = GetAccountDetailsResponse.newBuilder();
-        final var account = op.accountIdOrElse(AccountID.DEFAULT);
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        responseBuilder.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var tokensConfig = context.configuration().getConfigData(TokensConfig.class);
-            final var readableTokenStore = context.createStore(ReadableTokenStore.class);
-            final var tokenRelationStore = context.createStore(ReadableTokenRelationStore.class);
-            final var optionalInfo = infoForAccount(
-                    account, accountStore, tokensConfig, readableTokenStore, tokenRelationStore, context.ledgerId());
-
-            if (optionalInfo.isEmpty()) {
-                responseBuilder.header(header.copyBuilder()
-                        .nodeTransactionPrecheckCode(FAIL_INVALID)
-                        .build());
-            } else {
-                optionalInfo.ifPresent(responseBuilder::accountDetails);
-            }
-        }
-
-        return Response.newBuilder().accountDetails(responseBuilder).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -139,13 +99,7 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
      * @param accountStore the account store
      * @return the information about the account
      */
-    private Optional<AccountDetails> infoForAccount(
-            @NonNull final AccountID accountID,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final TokensConfig tokensConfig,
-            @NonNull final ReadableTokenStore readableTokenStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final Bytes ledgerId) {
+    private Optional<AccountDetails> infoForAccount(@NonNull final AccountID accountID, @NonNull final ReadableAccountStore accountStore, @NonNull final TokensConfig tokensConfig, @NonNull final ReadableTokenStore readableTokenStore, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final Bytes ledgerId) {
         final var account = accountStore.getAliasedAccountById(accountID);
         if (account == null) {
             return Optional.empty();
@@ -157,10 +111,8 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
             info.key(account.key());
             info.balance(account.tinybarBalance());
             info.receiverSigRequired(account.receiverSigRequired());
-            info.expirationTime(
-                    Timestamp.newBuilder().seconds(account.expirationSecond()).build());
-            info.autoRenewPeriod(
-                    Duration.newBuilder().seconds(account.autoRenewSeconds()).build());
+            info.expirationTime(Timestamp.newBuilder().seconds(account.expirationSecond()).build());
+            info.autoRenewPeriod(Duration.newBuilder().seconds(account.autoRenewSeconds()).build());
             info.memo(account.memo());
             info.ownedNfts(account.numberOwnedNfts());
             info.maxAutomaticTokenAssociations(account.maxAutoAssociations());
@@ -169,9 +121,7 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
             info.grantedCryptoAllowances(getCryptoGrantedAllowancesList(account));
             info.grantedNftAllowances(getNftGrantedAllowancesList(account));
             info.grantedTokenAllowances(getFungibleGrantedTokenAllowancesList(account));
-
-            final var tokenRels = tokenRelationshipsOf(
-                    tokensConfig.maxRelsPerInfoQuery(), account, readableTokenStore, tokenRelationStore);
+            final var tokenRels = tokenRelationshipsOf(tokensConfig.maxRelsPerInfoQuery(), account, readableTokenStore, tokenRelationStore);
             if (!tokenRels.isEmpty()) {
                 info.tokenRelationships(tokenRels);
             }
@@ -187,21 +137,18 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
      * @param tokenRelationStore the token relationship store
      * @return list of token relationships for the given account
      */
-    private List<TokenRelationship> tokenRelationshipsOf(
-            final long maxRelsPerInfoQuery,
-            @NonNull final Account account,
-            @NonNull final ReadableTokenStore readableTokenStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore) {
+    private List<TokenRelationship> tokenRelationshipsOf(final long maxRelsPerInfoQuery, @NonNull final Account account, @NonNull final ReadableTokenStore readableTokenStore, @NonNull final ReadableTokenRelationStore tokenRelationStore) {
         requireNonNull(account);
         requireNonNull(tokenRelationStore);
         requireNonNull(readableTokenStore);
-
         final var ret = new ArrayList<TokenRelationship>();
         var tokenId = account.headTokenId();
         int count = 0;
         TokenRelation tokenRelation;
-        Token token; // token from readableToken store by tokenID
-        AccountID accountID; // build from accountNumber
+        // token from readableToken store by tokenID
+        Token token;
+        // build from accountNumber
+        AccountID accountID;
         while (tokenId != null && count < maxRelsPerInfoQuery) {
             accountID = account.accountId();
             tokenRelation = tokenRelationStore.get(accountID, tokenId);
@@ -219,27 +166,16 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
         return ret;
     }
 
-    private void addTokenRelation(
-            List<TokenRelationship> ret, Token token, TokenRelation tokenRelation, TokenID tokenId) {
+    private void addTokenRelation(List<TokenRelationship> ret, Token token, TokenRelation tokenRelation, TokenID tokenId) {
         TokenFreezeStatus freezeStatus = FREEZE_NOT_APPLICABLE;
         if (token.hasFreezeKey()) {
             freezeStatus = tokenRelation.frozen() ? FROZEN : UNFROZEN;
         }
-
         TokenKycStatus kycStatus = KYC_NOT_APPLICABLE;
         if (token.hasKycKey()) {
             kycStatus = tokenRelation.kycGranted() ? GRANTED : REVOKED;
         }
-
-        final var tokenRelationship = TokenRelationship.newBuilder()
-                .tokenId(tokenId)
-                .symbol(token.symbol())
-                .balance(tokenRelation.balance())
-                .decimals(token.decimals())
-                .kycStatus(kycStatus)
-                .freezeStatus(freezeStatus)
-                .automaticAssociation(tokenRelation.automaticAssociation())
-                .build();
+        final var tokenRelationship = TokenRelationship.newBuilder().tokenId(tokenId).symbol(token.symbol()).balance(tokenRelation.balance()).decimals(token.decimals()).kycStatus(kycStatus).freezeStatus(freezeStatus).automaticAssociation(tokenRelation.automaticAssociation()).build();
         ret.add(tokenRelationship);
     }
 
@@ -304,29 +240,14 @@ public class NetworkGetAccountDetailsHandler extends PaidQueryHandler {
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var accountStore = queryContext.createStore(ReadableAccountStore.class);
-        final var op = query.accountDetailsOrThrow();
-        final var accountId = op.accountIdOrElse(AccountID.DEFAULT);
-        final var account = accountStore.getAliasedAccountById(accountId);
-
-        return queryContext.feeCalculator().legacyCalculate(sigValueObj -> usageGiven(query, account));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGiven(final com.hedera.hapi.node.transaction.Query query, final Account account) {
         if (account == null) {
             return CONSTANT_FEE_DATA;
         }
-        final var ctx = ExtantCryptoContext.newBuilder()
-                .setCurrentKey(fromPbj(account.key()))
-                .setCurrentMemo(account.memo())
-                .setCurrentExpiry(account.expirationSecond())
-                .setCurrentNumTokenRels(account.numberAssociations())
-                .setCurrentMaxAutomaticAssociations(account.maxAutoAssociations())
-                .setCurrentCryptoAllowances(Collections.emptyMap())
-                .setCurrentTokenAllowances(Collections.emptyMap())
-                .setCurrentApproveForAllNftAllowances(Collections.emptySet())
-                .build();
+        final var ctx = ExtantCryptoContext.newBuilder().setCurrentKey(fromPbj(account.key())).setCurrentMemo(account.memo()).setCurrentExpiry(account.expirationSecond()).setCurrentNumTokenRels(account.numberAssociations()).setCurrentMaxAutomaticAssociations(account.maxAutoAssociations()).setCurrentCryptoAllowances(Collections.emptyMap()).setCurrentTokenAllowances(Collections.emptyMap()).setCurrentApproveForAllNftAllowances(Collections.emptySet()).build();
         return cryptoOpsUsage.cryptoInfoUsage(fromPbj(query), ctx);
     }
 }

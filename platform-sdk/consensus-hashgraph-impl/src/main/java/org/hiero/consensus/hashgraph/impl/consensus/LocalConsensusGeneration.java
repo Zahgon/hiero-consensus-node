@@ -20,43 +20,28 @@ import org.hiero.consensus.model.event.EventDescriptorWrapper;
  * and can be cleared.
  */
 public class LocalConsensusGeneration {
-    /** The generation value that indicates that the event has not been assigned a cGen value. */
+
+    /**
+     * The generation value that indicates that the event has not been assigned a cGen value.
+     */
     public static final int GENERATION_UNDEFINED = 0;
-    /** The generation value that indicates that the event is the first generation of events in the round. */
+
+    /**
+     * The generation value that indicates that the event is the first generation of events in the round.
+     */
     public static final int FIRST_GENERATION = 1;
-    /** Clears the cGen for an event */
+
+    /**
+     * Clears the cGen for an event
+     */
     private static final Consumer<EventImpl> CLEAR_CGEN = e -> e.setCGen(GENERATION_UNDEFINED);
 
-    /**
-     * Assigns the cGen value to the events in the list. The cGen value will be relative to the parents of the event if
-     * the parent is in the list.
-     *
-     * @param events the list of events to assign cGen values to
-     */
     public static void assignCGen(@NonNull final List<EventImpl> events) {
-        Objects.requireNonNull(events);
-        events.sort(Comparator.comparingLong(e -> e.getBaseEvent().getNGen()));
-
-        final Map<EventDescriptorWrapper, EventImpl> parentMap = new HashMap<>();
-        for (final EventImpl event : events) {
-            final int maxParentGen = event.getBaseEvent().getAllParents().stream()
-                    .map(parentMap::get)
-                    .mapToInt(LocalConsensusGeneration::getGeneration)
-                    .max()
-                    .orElse(GENERATION_UNDEFINED);
-            event.setCGen(maxParentGen == GENERATION_UNDEFINED ? FIRST_GENERATION : maxParentGen + 1);
-            parentMap.put(event.getBaseEvent().getDescriptor(), event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the cGen value for the events in the list. The cGen value will be set to {@link #GENERATION_UNDEFINED}.
-     *
-     * @param events the list of events to clear cGen values from
-     */
     public static void clearCGen(@NonNull final List<EventImpl> events) {
-        Objects.requireNonNull(events);
-        events.forEach(CLEAR_CGEN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -45,10 +45,7 @@ import picocli.CommandLine;
  * <p>Output is Prometheus text exposition format with millisecond timestamps:
  * <pre>metric_name{node="0",run="my_run"} 42.5 1710370800000</pre>
  */
-@CommandLine.Command(
-        name = "stats-to-prometheus",
-        mixinStandardHelpOptions = true,
-        description = "Converts stat CSV files to Prometheus exposition format")
+@CommandLine.Command(name = "stats-to-prometheus", mixinStandardHelpOptions = true, description = "Converts stat CSV files to Prometheus exposition format")
 @SubcommandOf(Pcli.class)
 public class StatsToPrometheusCommand extends AbstractCommand {
 
@@ -59,114 +56,33 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     @CommandLine.Parameters(description = "CSV files or directories containing CSV files")
     private List<Path> inputs;
 
-    @CommandLine.Option(
-            names = {"-o", "--output"},
-            description = "Output file. If omitted, writes metrics.txt next to each input CSV.")
+    @CommandLine.Option(names = { "-o", "--output" }, description = "Output file. If omitted, writes metrics.txt next to each input CSV.")
     private Path output;
 
-    @CommandLine.Option(
-            names = {"-n", "--node"},
-            description = "Node ID label override (default: extracted from filename)")
+    @CommandLine.Option(names = { "-n", "--node" }, description = "Node ID label override (default: extracted from filename)")
     private String nodeId;
 
-    @CommandLine.Option(
-            names = {"-r", "--run"},
-            description = "Run name label (default: parent directory name)")
+    @CommandLine.Option(names = { "-r", "--run" }, description = "Run name label (default: parent directory name)")
     private String runName;
 
-    @CommandLine.Option(
-            names = {"-s", "--start-time"},
-            description = "Start time as ISO-8601 or epoch seconds. When the CSV has a time column,"
-                    + " shifts all timestamps so the first row aligns with this value."
-                    + " When there is no time column, used as the base for interval-based timestamps."
-                    + " (e.g. 2026-03-14T05:00:00Z or 1710370800)")
+    @CommandLine.Option(names = { "-s", "--start-time" }, description = "Start time as ISO-8601 or epoch seconds. When the CSV has a time column," + " shifts all timestamps so the first row aligns with this value." + " When there is no time column, used as the base for interval-based timestamps." + " (e.g. 2026-03-14T05:00:00Z or 1710370800)")
     private String startTime;
 
-    @CommandLine.Option(
-            names = {"-i", "--interval"},
-            description = "Seconds between rows when CSV has no time column (default: 3)",
-            defaultValue = "3")
+    @CommandLine.Option(names = { "-i", "--interval" }, description = "Seconds between rows when CSV has no time column (default: 3)", defaultValue = "3")
     private int intervalSeconds;
 
-    @CommandLine.Option(
-            names = {"-m", "--metrics"},
-            description = "Comma-separated metric names to include (default: all)")
+    @CommandLine.Option(names = { "-m", "--metrics" }, description = "Comma-separated metric names to include (default: all)")
     private String metricsFilter;
 
-    @CommandLine.Option(
-            names = {"-f", "--metrics-file"},
-            description = "File with metric names to include, one per line")
+    @CommandLine.Option(names = { "-f", "--metrics-file" }, description = "File with metric names to include, one per line")
     private Path metricsFile;
 
-    @CommandLine.Option(
-            names = {"-l", "--list"},
-            description = "List available metric names and exit")
+    @CommandLine.Option(names = { "-l", "--list" }, description = "List available metric names and exit")
     private boolean listOnly;
 
     @Override
     public Integer call() throws Exception {
-        final List<Path> csvFiles = resolveInputFiles();
-        if (csvFiles.isEmpty()) {
-            System.err.println("No CSV files found.");
-            return 1;
-        }
-
-        // In list mode, just list metrics from the first file
-        if (listOnly) {
-            listMetrics(csvFiles.getFirst());
-            return 0;
-        }
-
-        final Set<String> filterSet = buildFilterSet();
-        final long startEpochSeconds = resolveStartEpoch();
-
-        // Find the earliest timestamp across all CSVs so we can:
-        // 1. Compute a single consistent time shift (when --start-time is provided)
-        // 2. Pad nodes that started later (e.g. after a restart) with a zero-value entry
-        final long earliestTimestampMs = findEarliestTimestamp(csvFiles);
-        // The shift is computed once from the global earliest, so all files use the same offset
-        final long timeShiftMs;
-        if (earliestTimestampMs < Long.MAX_VALUE) {
-            System.err.printf("Earliest CSV timestamp: %d ms%n", earliestTimestampMs);
-            timeShiftMs = startTime != null ? startEpochSeconds * 1000L - earliestTimestampMs : 0;
-        } else {
-            timeShiftMs = 0;
-        }
-
-        if (output != null) {
-            // Single output file for all CSVs
-            try (final BufferedWriter writer =
-                    new BufferedWriter(new FileWriter(output.toFile(), StandardCharsets.UTF_8))) {
-                for (final Path csvFile : csvFiles) {
-                    processFile(csvFile, writer, filterSet, startEpochSeconds, timeShiftMs, true);
-                }
-                writer.write("# EOF\n");
-            }
-            System.err.println("Written to " + output);
-        } else {
-            // Group CSVs by parent directory so multiple CSVs in the same node dir
-            // all accumulate into a single metrics.txt
-            final Map<Path, List<Path>> groups = new LinkedHashMap<>();
-            for (final Path csvFile : csvFiles) {
-                groups.computeIfAbsent(csvFile.getParent(), k -> new ArrayList<>())
-                        .add(csvFile);
-            }
-            for (final var entry : groups.entrySet()) {
-                final Path metricsFile = entry.getKey().resolve("metrics.txt");
-                try (final BufferedWriter writer =
-                        new BufferedWriter(new FileWriter(metricsFile.toFile(), StandardCharsets.UTF_8))) {
-                    boolean paddingDone = false;
-                    for (final Path csvFile : entry.getValue()) {
-                        processFile(csvFile, writer, filterSet, startEpochSeconds, timeShiftMs, !paddingDone);
-                        paddingDone = true;
-                    }
-                    writer.write("# EOF\n");
-                }
-                System.err.println("Written to " + metricsFile);
-            }
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -178,18 +94,14 @@ public class StatsToPrometheusCommand extends AbstractCommand {
         for (final Path input : inputs) {
             if (Files.isDirectory(input)) {
                 try (final Stream<Path> walk = Files.walk(input, 3)) {
-                    walk.filter(Files::isRegularFile)
-                            .filter(p -> {
-                                final String name = p.getFileName().toString();
-                                if (!name.endsWith(".csv")) {
-                                    return false;
-                                }
-                                final Matcher m = CSV_NODE_PATTERN.matcher(name);
-                                return m.matches();
-                            })
-                            .sorted(Comparator.comparing(
-                                    p -> extractNodeNumber(p.getFileName().toString())))
-                            .forEach(result::add);
+                    walk.filter(Files::isRegularFile).filter(p -> {
+                        final String name = p.getFileName().toString();
+                        if (!name.endsWith(".csv")) {
+                            return false;
+                        }
+                        final Matcher m = CSV_NODE_PATTERN.matcher(name);
+                        return m.matches();
+                    }).sorted(Comparator.comparing(p -> extractNodeNumber(p.getFileName().toString()))).forEach(result::add);
                 }
             } else if (Files.isRegularFile(input)) {
                 result.add(input);
@@ -202,8 +114,7 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     private void listMetrics(@NonNull final Path csvFile) throws IOException {
-        try (final BufferedReader reader =
-                new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
+        try (final BufferedReader reader = new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
             final HeaderInfo headerInfo = findHeaders(reader);
             headerInfo.columns.keySet().stream().sorted().forEach(System.out::println);
         }
@@ -213,25 +124,12 @@ public class StatsToPrometheusCommand extends AbstractCommand {
      * @param timeShiftMs  pre-computed shift to apply to all CSV timestamps (0 if no shifting)
      * @param emitPadding  whether to check for and emit a padding row (only for the first file per node)
      */
-    private void processFile(
-            @NonNull final Path csvFile,
-            @NonNull final BufferedWriter writer,
-            final Set<String> filterSet,
-            final long startEpochSeconds,
-            final long timeShiftMs,
-            final boolean emitPadding)
-            throws IOException {
-
+    private void processFile(@NonNull final Path csvFile, @NonNull final BufferedWriter writer, final Set<String> filterSet, final long startEpochSeconds, final long timeShiftMs, final boolean emitPadding) throws IOException {
         final String resolvedNode = resolveNodeId(csvFile);
         final String resolvedRun = resolveRunName(csvFile);
-
         System.err.println("Processing: " + csvFile + " (node=" + resolvedNode + ")");
-
-        try (final BufferedReader reader =
-                new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
-
+        try (final BufferedReader reader = new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
             final HeaderInfo headerInfo = findHeaders(reader);
-
             // Determine which columns to export
             final Map<String, Integer> exportCols;
             if (filterSet != null) {
@@ -249,20 +147,15 @@ public class StatsToPrometheusCommand extends AbstractCommand {
             } else {
                 exportCols = headerInfo.columns;
             }
-
             if (exportCols.isEmpty()) {
                 System.err.println("  No metrics to export, skipping.");
                 return;
             }
-
             System.err.printf("  Exporting %d metrics (run=%s)%n", exportCols.size(), resolvedRun);
-
             final String escapedNode = escapeLabelValue(resolvedNode);
             final String escapedRun = escapeLabelValue(resolvedRun);
-
             final boolean hasTimeColumn = headerInfo.timeColumnIndex >= 0;
             boolean paddingEmitted = !emitPadding;
-
             String line;
             int rowIndex = 0;
             while ((line = reader.readLine()) != null) {
@@ -270,7 +163,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
                 if (values.length < 5) {
                     continue;
                 }
-
                 final long timestampMs;
                 if (hasTimeColumn && headerInfo.timeColumnIndex < values.length) {
                     final long csvTimestampMs = parseTimestamp(values[headerInfo.timeColumnIndex].trim());
@@ -278,16 +170,13 @@ public class StatsToPrometheusCommand extends AbstractCommand {
                 } else {
                     timestampMs = (startEpochSeconds + (long) rowIndex * intervalSeconds) * 1000L;
                 }
-
                 // On the first row of the first file per node, check if this node starts
                 // later than others and emit a padding row at startEpochSeconds to align timelines.
                 if (!paddingEmitted) {
                     paddingEmitted = true;
                     final long paddingTs = startEpochSeconds * 1000L;
                     if (timestampMs - paddingTs > 30_000L) {
-                        System.err.printf(
-                                "  Padding: emitting zero-value row at %d (node starts %ds later)%n",
-                                paddingTs, (timestampMs - paddingTs) / 1000);
+                        System.err.printf("  Padding: emitting zero-value row at %d (node starts %ds later)%n", paddingTs, (timestampMs - paddingTs) / 1000);
                         for (final var padEntry : exportCols.entrySet()) {
                             writer.write(escapeMetricName(padEntry.getKey()));
                             writer.write("{node=\"");
@@ -300,20 +189,17 @@ public class StatsToPrometheusCommand extends AbstractCommand {
                         }
                     }
                 }
-
                 for (final var entry : exportCols.entrySet()) {
                     final String metricName = entry.getKey();
                     final int colIndex = entry.getValue();
                     if (colIndex >= values.length) {
                         continue;
                     }
-
                     final String raw = values[colIndex].trim();
                     final String value = normalizeValue(raw);
                     if (value == null) {
                         continue;
                     }
-
                     writer.write(escapeMetricName(metricName));
                     writer.write("{node=\"");
                     writer.write(escapedNode);
@@ -327,14 +213,13 @@ public class StatsToPrometheusCommand extends AbstractCommand {
                 }
                 rowIndex++;
             }
-
             System.err.printf("  Wrote %d data rows%n", rowIndex);
         }
     }
 
     // --- CSV Parsing ---
-
-    private record HeaderInfo(Map<String, Integer> columns, int timeColumnIndex) {}
+    private record HeaderInfo(Map<String, Integer> columns, int timeColumnIndex) {
+    }
 
     private HeaderInfo findHeaders(@NonNull final BufferedReader reader) throws IOException {
         String line;
@@ -343,9 +228,7 @@ public class StatsToPrometheusCommand extends AbstractCommand {
             // The category row before it has fewer underscores (simple words like "platform", "app").
             final String[] parts = line.split(",", -1);
             if (parts.length > 20) {
-                final long underscoreCount = java.util.Arrays.stream(parts)
-                        .filter(p -> !p.isBlank() && p.contains("_"))
-                        .count();
+                final long underscoreCount = java.util.Arrays.stream(parts).filter(p -> !p.isBlank() && p.contains("_")).count();
                 if (underscoreCount > 200) {
                     final Map<String, Integer> columns = new LinkedHashMap<>();
                     int timeIdx = -1;
@@ -362,12 +245,10 @@ public class StatsToPrometheusCommand extends AbstractCommand {
                 }
             }
         }
-
         throw new IOException("Could not find metric name header row in CSV");
     }
 
     // --- Value normalization ---
-
     private static String normalizeValue(@NonNull final String raw) {
         if (raw.isEmpty()) {
             return null;
@@ -387,7 +268,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     // --- Name escaping ---
-
     private static String escapeMetricName(@NonNull final String name) {
         final StringBuilder sb = new StringBuilder(name.length());
         for (int i = 0; i < name.length(); i++) {
@@ -410,7 +290,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     // --- Earliest-timestamp detection (for padding restarted nodes) ---
-
     private long findEarliestTimestamp(@NonNull final List<Path> csvFiles) {
         long earliest = Long.MAX_VALUE;
         for (final Path csvFile : csvFiles) {
@@ -430,8 +309,7 @@ public class StatsToPrometheusCommand extends AbstractCommand {
      * Reads just enough of a CSV to extract the first data row's timestamp.
      */
     private long peekFirstTimestamp(@NonNull final Path csvFile) throws IOException {
-        try (final BufferedReader reader =
-                new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
+        try (final BufferedReader reader = new BufferedReader(new FileReader(csvFile.toFile(), StandardCharsets.UTF_8))) {
             final HeaderInfo headerInfo = findHeaders(reader);
             if (headerInfo.timeColumnIndex < 0) {
                 return 0;
@@ -452,7 +330,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     // --- Timestamp handling ---
-
     private static final DateTimeFormatter CSV_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss 'UTC'");
 
     private long resolveStartEpoch() {
@@ -479,7 +356,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     // --- Label resolution ---
-
     private static int extractNodeNumber(@NonNull final String fileName) {
         final Matcher m = CSV_NODE_PATTERN.matcher(fileName);
         return m.find() ? Integer.parseInt(m.group(1)) : 0;
@@ -504,7 +380,6 @@ public class StatsToPrometheusCommand extends AbstractCommand {
     }
 
     // --- Filter ---
-
     private Set<String> buildFilterSet() throws IOException {
         if (metricsFilter != null && !metricsFilter.isBlank()) {
             return new HashSet<>(List.of(metricsFilter.split(",")));

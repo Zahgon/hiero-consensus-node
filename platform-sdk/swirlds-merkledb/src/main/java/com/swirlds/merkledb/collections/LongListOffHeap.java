@@ -4,7 +4,6 @@ package com.swirlds.merkledb.collections;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static java.lang.Math.toIntExact;
 import static java.util.Objects.requireNonNullElse;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.merkledb.utilities.MerkleDbFileUtils;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -74,8 +73,7 @@ public final class LongListOffHeap extends AbstractLongList<ByteBuffer> implemen
      *
      * @throws IOException If the file doesn't exist or there was a problem reading the file
      */
-    public LongListOffHeap(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration)
-            throws IOException {
+    public LongListOffHeap(@NonNull final Path file, final long capacity, @NonNull final Configuration configuration) throws IOException {
         super(file, capacity, configuration);
     }
 
@@ -94,168 +92,51 @@ public final class LongListOffHeap extends AbstractLongList<ByteBuffer> implemen
      *
      * @throws IOException If the file doesn't exist or there was a problem reading the file
      */
-    public LongListOffHeap(
-            @NonNull final Path path,
-            final int longsPerChunk,
-            final long capacity,
-            final long reservedBufferSize,
-            @NonNull final Configuration configuration)
-            throws IOException {
+    public LongListOffHeap(@NonNull final Path path, final int longsPerChunk, final long capacity, final long reservedBufferSize, @NonNull final Configuration configuration) throws IOException {
         super(path, longsPerChunk, capacity, reservedBufferSize, configuration);
     }
 
-    /** {@inheritDoc} */
     @Override
-    protected ByteBuffer readChunkData(FileChannel fileChannel, int chunkIndex, int startIndex, int endIndex)
-            throws IOException {
-        final ByteBuffer chunk = createChunk();
-        readDataIntoBuffer(fileChannel, chunkIndex, startIndex, endIndex, chunk);
-        // All chunks (byte buffers) in LongListOffHeap are stored with position == 0 and
-        // limit == capacity. When this list is written to a file, the first and the last
-        // chunk positions and limits are taken care of
-        chunk.clear();
-        return chunk;
+    protected ByteBuffer readChunkData(FileChannel fileChannel, int chunkIndex, int startIndex, int endIndex) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void closeChunk(@NonNull final ByteBuffer directBuffer) {
-        MemoryUtils.closeDirectByteBuffer(directBuffer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void putToChunk(ByteBuffer chunk, int subIndex, long value) {
-        /* The remaining lines below are equivalent to a chunk.put(subIndex, value) call
-        on a heap byte buffer. Since we have instead a direct buffer, we need to, first,
-        get its native memory address from the Buffer.address field; and, second, store
-        the given long at the appropriate offset from that address. */
-        final int subIndexOffset = subIndex * Long.BYTES;
-        MemoryUtils.putLongVolatile(chunk, subIndexOffset, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected boolean putIfEqual(@NonNull ByteBuffer chunk, int subIndex, long oldValue, long newValue) {
-        /* Below would be equivalent to a compareAndSet(subIndex, oldValue, newValue)
-        call on a heap byte buffer, if such a method existed. Since we have instead a
-        direct buffer, we need to, first, get its native memory address from the
-        Buffer.address field; and, second, compare-and-swap the given long at the
-        appropriate offset from that address. */
-        final int subIndexBytes = subIndex * Long.BYTES;
-        return MemoryUtils.compareAndSwapLong(chunk, subIndexBytes, oldValue, newValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write the long data to file, This it is expected to be in one simple block of raw longs.
-     *
-     * @param fc The file channel to write to
-     * @throws IOException if there was a problem writing longs
-     */
     @Override
     protected void writeLongsData(final FileChannel fc) throws IOException {
-        final int totalNumOfChunks = calculateNumberOfChunks(size());
-        final long currentMinValidIndex = minValidIndex.get();
-        final int firstChunkWithDataIndex = toIntExact(currentMinValidIndex / longsPerChunk);
-        // write data
-        final ByteBuffer emptyBuffer = createChunk();
-        try {
-            for (int i = firstChunkWithDataIndex; i < totalNumOfChunks; i++) {
-                final ByteBuffer byteBuffer = chunkList.get(i);
-                final ByteBuffer nonNullBuffer = requireNonNullElse(byteBuffer, emptyBuffer);
-                // Slice so we don't mess with the byte buffer pointers.
-                // Also, the slice size has to be equal to the size of the buffer
-                final ByteBuffer buf = nonNullBuffer.slice(0, nonNullBuffer.limit());
-                if (i == firstChunkWithDataIndex) {
-                    // writing starts from the first valid index in the first valid chunk
-                    final int firstValidIndexInChunk = toIntExact(currentMinValidIndex % longsPerChunk);
-                    buf.position(firstValidIndexInChunk * Long.BYTES);
-                } else {
-                    buf.position(0);
-                }
-                if (i == (totalNumOfChunks - 1)) {
-                    // last array, so set limit to only the data needed
-                    final long bytesWrittenSoFar = (long) memoryChunkSize * i;
-                    final long remainingBytes = size() * Long.BYTES - bytesWrittenSoFar;
-                    buf.limit(toIntExact(remainingBytes));
-                } else {
-                    buf.limit(buf.capacity());
-                }
-                MerkleDbFileUtils.completelyWrite(fc, buf);
-            }
-        } finally {
-            // releasing memory allocated
-            closeChunk(emptyBuffer);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Lookup a long in a data chunk.
-     *
-     * @param chunk     The data chunk
-     * @param subIndex   The sub index of the long in that chunk
-     * @return The stored long value at given index
-     */
     @Override
     protected long lookupInChunk(@NonNull final ByteBuffer chunk, final long subIndex) {
-        try {
-            /* Do a volatile memory read from off-heap memory */
-            return MemoryUtils.getLongVolatile(chunk, subIndex * Long.BYTES);
-        } catch (final IndexOutOfBoundsException e) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "Index out of bounds in lookupInChunk: buf={}, offset={}, subIndex={}",
-                    chunk,
-                    subIndex,
-                    e);
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ByteBuffer createChunk() {
-        final ByteBuffer directBuffer = ByteBuffer.allocateDirect(memoryChunkSize);
-        directBuffer.order(ByteOrder.LITTLE_ENDIAN);
-        return directBuffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Looks up a chunk by {@code chunkIndex} and, if the chunk exists,
-     * zeros values up to {@code elementsToCleanUp} index.
-     *
-     * @param chunk            a chunk to clean up,
-     * @param entriesToCleanUp number of elements to clean up starting with 0 index
-     */
     @Override
-    protected void partialChunkCleanup(
-            @NonNull final ByteBuffer chunk, final boolean leftSide, final long entriesToCleanUp) {
-        if (leftSide) {
-            // cleans up all values up to newMinValidIndex in the first chunk
-            MemoryUtils.setMemory(chunk, 0, entriesToCleanUp * Long.BYTES, (byte) 0);
-        } else {
-            // cleans up all values on the right side of the last chunk
-            final long offset = (longsPerChunk - entriesToCleanUp) * Long.BYTES;
-            MemoryUtils.setMemory(chunk, offset, entriesToCleanUp * Long.BYTES, (byte) 0);
-        }
+    protected void partialChunkCleanup(@NonNull final ByteBuffer chunk, final boolean leftSide, final long entriesToCleanUp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Measures the amount of off-heap memory consumption.
-     * It doesn't guarantee the exact result, there is a chance it may deviate
-     * by a chunk size from the actual amount if this chunk was added or removed while the measurement.
-     *
-     * @return the amount of off-heap memory (in bytes) consumed by the list
-     */
     @Override
     public long getOffHeapConsumption() {
-        int nonEmptyChunkCount = 0;
-        final int chunkListSize = chunkList.length();
-
-        for (int i = 0; i < chunkListSize; i++) {
-            if (chunkList.get(i) != null) {
-                nonEmptyChunkCount++;
-            }
-        }
-
-        return (long) nonEmptyChunkCount * memoryChunkSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

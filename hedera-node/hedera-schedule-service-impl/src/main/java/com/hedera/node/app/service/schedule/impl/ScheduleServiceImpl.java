@@ -4,7 +4,6 @@ package com.hedera.node.app.service.schedule.impl;
 import static com.hedera.node.app.service.schedule.impl.handlers.AbstractScheduleHandler.simpleKeyVerifierFrom;
 import static com.hedera.node.app.service.schedule.impl.handlers.HandlerUtility.childAsOrdinary;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.schedule.Schedule;
 import com.hedera.hapi.node.state.schedule.ScheduledOrder;
 import com.hedera.node.app.service.schedule.ExecutableTxn;
@@ -39,43 +38,31 @@ import java.util.Set;
  * Standard implementation of the {@link ScheduleService} {@link RpcService}.
  */
 public final class ScheduleServiceImpl implements ScheduleService {
+
     private final ScheduleServiceComponent component;
 
     public ScheduleServiceImpl(@NonNull final AppContext appContext) {
         requireNonNull(appContext);
-        component = DaggerScheduleServiceComponent.factory()
-                .create(
-                        appContext.instantSource(),
-                        appContext.throttleFactory(),
-                        appContext.idFactory(),
-                        appContext.feeChargingSupplier());
+        component = DaggerScheduleServiceComponent.factory().create(appContext.instantSource(), appContext.throttleFactory(), appContext.idFactory(), appContext.feeChargingSupplier());
     }
 
     @Override
     public ServiceApiProvider<ScheduleServiceApi> apiProvider() {
-        return component.scheduleServiceApiProvider();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        registry.register(new V0490ScheduleSchema());
-        registry.register(new V0570ScheduleSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return all schedule transaction handlers
-     */
     public ScheduleHandlers handlers() {
-        return component.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ExecutableTxnIterator executableTxns(
-            @NonNull final Instant start, @NonNull final Instant end, @NonNull final StoreFactory storeFactory) {
-        requireNonNull(start);
-        requireNonNull(end);
-        requireNonNull(storeFactory);
-        return new PurgingIterator(start.getEpochSecond(), end.getEpochSecond(), storeFactory);
+    public ExecutableTxnIterator executableTxns(@NonNull final Instant start, @NonNull final Instant end, @NonNull final StoreFactory storeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -85,6 +72,7 @@ public final class ScheduleServiceImpl implements ScheduleService {
      * {@link ExecutableTxnIterator#purgeUntilNext()}.
      */
     private static class PurgingIterator implements ExecutableTxnIterator {
+
         /**
          * No loop should exceed this iteration limit; if that happens, the iterator will throw an unchecked
          * exception to trigger the handle workflow to skip over the interval used to construct this iterator
@@ -93,12 +81,14 @@ public final class ScheduleServiceImpl implements ScheduleService {
          */
         private static final int LOOP_INVARIANT_LIMIT = 86_400 * 100;
 
-        private static final Comparator<ScheduledOrder> ORDER_COMPARATOR =
-                Comparator.comparingLong(ScheduledOrder::expirySecond).thenComparingInt(ScheduledOrder::orderNumber);
+        private static final Comparator<ScheduledOrder> ORDER_COMPARATOR = Comparator.comparingLong(ScheduledOrder::expirySecond).thenComparingInt(ScheduledOrder::orderNumber);
 
         private final long startSecond;
+
         private final long endSecond;
+
         private final StoreFactory storeFactory;
+
         private final WritableScheduleStore scheduleStore;
 
         /**
@@ -151,67 +141,22 @@ public final class ScheduleServiceImpl implements ScheduleService {
 
         @Override
         public boolean hasNext() {
-            return prepNext() != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ExecutableTxn<ScheduleStreamBuilder> next() {
-            if (!nextKnown) {
-                prepNext();
-            }
-            nextKnown = false;
-            if (nextSchedule == null) {
-                throw new NoSuchElementException();
-            }
-            return executableTxnFrom(storeFactory.readableStore(ReadableAccountStore.class), nextSchedule);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void remove() {
-            if (nextOrder == null) {
-                throw new IllegalStateException("remove() called before next()");
-            }
-            if (candidateOrder != null && ORDER_COMPARATOR.compare(candidateOrder, nextOrder) > 0) {
-                throw new IllegalStateException("remove() called twice");
-            }
-            // Pointer to the order whose executable transaction metadata should be purged
-            var order = requireNonNull(previousOrder);
-            int i = LOOP_INVARIANT_LIMIT;
-            while (ORDER_COMPARATOR.compare(order, nextOrder) <= 0) {
-                final var lastOfSecond = scheduleStore.purgeByOrder(order);
-                order = next(order, lastOfSecond);
-                i--;
-                if (i == 0) {
-                    throw new IllegalStateException("Loop invariant limit exceeded during remove() after comparing "
-                            + order + " to " + nextOrder);
-                }
-            }
-            candidateOrder = order;
-            previousOrder = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean purgeUntilNext() {
-            if (!nextKnown) {
-                throw new IllegalStateException("purgeUntilNext() called before hasNext()");
-            }
-            if (previousOrder != null) {
-                var order = previousOrder;
-                final var boundaryOrder = nextOrder != null ? nextOrder : new ScheduledOrder(endSecond + 1, 0);
-                int i = LOOP_INVARIANT_LIMIT;
-                while (ORDER_COMPARATOR.compare(order, boundaryOrder) < 0) {
-                    final var lastOfSecond = scheduleStore.purgeByOrder(order);
-                    order = next(order, lastOfSecond);
-                    i--;
-                    if (i == 0) {
-                        throw new IllegalStateException(
-                                "Loop invariant limit exceeded during purgeUntilNext() after comparing " + order
-                                        + " to " + boundaryOrder);
-                    }
-                }
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -224,7 +169,8 @@ public final class ScheduleServiceImpl implements ScheduleService {
          * executable schedule.
          * @return the next executable transaction to be processed, or null if there are no more
          */
-        private @Nullable ScheduledOrder prepNext() {
+        @Nullable
+        private ScheduledOrder prepNext() {
             if (nextKnown) {
                 return nextOrder;
             }
@@ -263,8 +209,7 @@ public final class ScheduleServiceImpl implements ScheduleService {
                 }
                 i--;
                 if (i == 0) {
-                    throw new IllegalStateException("Loop invariant limit exceeded during prepNext() after comparing "
-                            + order + " expiry second to " + endSecond);
+                    throw new IllegalStateException("Loop invariant limit exceeded during prepNext() after comparing " + order + " expiry second to " + endSecond);
                 }
             }
             nextKnown = true;
@@ -272,32 +217,21 @@ public final class ScheduleServiceImpl implements ScheduleService {
         }
 
         private ScheduledOrder next(@NonNull final ScheduledOrder order, final boolean lastInSecond) {
-            return lastInSecond
-                    ? new ScheduledOrder(order.expirySecond() + 1, 0)
-                    : order.copyBuilder().orderNumber(order.orderNumber() + 1).build();
+            return lastInSecond ? new ScheduledOrder(order.expirySecond() + 1, 0) : order.copyBuilder().orderNumber(order.orderNumber() + 1).build();
         }
     }
 
-    private static ExecutableTxn<ScheduleStreamBuilder> executableTxnFrom(
-            @NonNull final ReadableAccountStore accountStore, @NonNull final Schedule schedule) {
-        return new ExecutableTxn<>(
-                childAsOrdinary(schedule),
-                schedule.payerAccountIdOrThrow(),
-                simpleKeyVerifierFrom(accountStore, schedule.signatories()),
-                Instant.ofEpochSecond(schedule.calculatedExpirationSecond()),
-                ScheduleStreamBuilder.class,
-                builder -> builder.scheduleRef(schedule.scheduleIdOrThrow()));
+    private static ExecutableTxn<ScheduleStreamBuilder> executableTxnFrom(@NonNull final ReadableAccountStore accountStore, @NonNull final Schedule schedule) {
+        return new ExecutableTxn<>(childAsOrdinary(schedule), schedule.payerAccountIdOrThrow(), simpleKeyVerifierFrom(accountStore, schedule.signatories()), Instant.ofEpochSecond(schedule.calculatedExpirationSecond()), ScheduleStreamBuilder.class, builder -> builder.scheduleRef(schedule.scheduleIdOrThrow()));
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        // TODO: add ScheduleCreateWithContractCallFeeCalculator
-        return Set.of(
-                new ScheduleCreateFeeCalculator(), new ScheduleSignFeeCalculator(), new ScheduleDeleteFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<QueryFeeCalculator> queryFeeCalculators() {
-        return Set.of(new ScheduleGetInfoFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,12 +26,7 @@ public class DefaultForkJoinWorkerThread extends ForkJoinWorkerThread {
      * @param preserveThreadLocals whether to preserve thread locals
      * @param onStartup            the runnable to run on startup
      */
-    public DefaultForkJoinWorkerThread(
-            @NonNull final String name,
-            @NonNull final ThreadGroup group,
-            @NonNull final ForkJoinPool pool,
-            final boolean preserveThreadLocals,
-            @Nullable final Runnable onStartup) {
+    public DefaultForkJoinWorkerThread(@NonNull final String name, @NonNull final ThreadGroup group, @NonNull final ForkJoinPool pool, final boolean preserveThreadLocals, @Nullable final Runnable onStartup) {
         super(group, Objects.requireNonNull(pool, "pool must not be null"), preserveThreadLocals);
         Objects.requireNonNull(name, "name must not be null");
         Objects.requireNonNull(group, "group must not be null");
@@ -41,9 +36,6 @@ public class DefaultForkJoinWorkerThread extends ForkJoinWorkerThread {
 
     @Override
     protected void onStart() {
-        super.onStart();
-        if (onStartup != null) {
-            onStartup.run();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

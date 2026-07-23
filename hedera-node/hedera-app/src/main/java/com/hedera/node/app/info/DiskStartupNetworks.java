@@ -3,7 +3,6 @@ package com.hedera.node.app.info;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
-
 import com.hedera.node.app.service.addressbook.AddressBookService;
 import com.hedera.node.app.service.addressbook.impl.ReadableNodeStoreImpl;
 import com.hedera.node.app.service.entityid.EntityIdService;
@@ -38,11 +37,15 @@ import org.hiero.consensus.roster.RosterRetriever;
  * working directory on disk.
  */
 public class DiskStartupNetworks implements StartupNetworks {
+
     private static final Logger log = LogManager.getLogger(DiskStartupNetworks.class);
 
     public static final String ARCHIVE = ".archive";
+
     public static final String GENESIS_NETWORK_JSON = "genesis-network.json";
+
     public static final String OVERRIDE_NETWORK_JSON = "override-network.json";
+
     public static final Pattern ROUND_DIR_PATTERN = Pattern.compile("\\d+");
 
     private final ConfigProvider configProvider;
@@ -56,17 +59,16 @@ public class DiskStartupNetworks implements StartupNetworks {
      * The types of network information that could be exported to disk.
      */
     public enum InfoType {
-        ROSTER,
-        NODE_DETAILS,
+
+        ROSTER, NODE_DETAILS
     }
 
     /**
      * The types of network information that could be exported to disk.
      */
     private enum AssetUse {
-        GENESIS,
-        OVERRIDE,
-        MIGRATION,
+
+        GENESIS, OVERRIDE, MIGRATION
     }
 
     public DiskStartupNetworks(@NonNull final ConfigProvider configProvider) {
@@ -75,138 +77,40 @@ public class DiskStartupNetworks implements StartupNetworks {
 
     @Override
     public Network genesisNetworkOrThrow(@NonNull final Configuration platformConfig) {
-        requireNonNull(platformConfig);
-        final var config = configProvider.getConfiguration();
-        return loadNetwork(AssetUse.GENESIS, config, GENESIS_NETWORK_JSON)
-                .orElseThrow(() -> new IllegalStateException("Genesis network not found"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Network> overrideNetworkFor(final long roundNumber, @NonNull final Configuration platformConfig) {
-        if (roundNumber == 0) {
-            return Optional.empty();
-        }
-        final var config = configProvider.getConfiguration();
-        final var unscopedNetwork = loadNetwork(AssetUse.OVERRIDE, config, OVERRIDE_NETWORK_JSON);
-        if (unscopedNetwork.isPresent()) {
-            return unscopedNetwork;
-        }
-        final var scopedNetwork = loadNetwork(AssetUse.OVERRIDE, config, "" + roundNumber, OVERRIDE_NETWORK_JSON);
-        if (scopedNetwork.isPresent()) {
-            return scopedNetwork;
-        }
-
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Optional<Network> lastUsedOverrideNetwork(Configuration platformConfig) {
-        return Optional.ofNullable(lastOverrideRoundNumber).flatMap(n -> overrideNetworkFor(n, platformConfig));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setOverrideRound(final long roundNumber) {
-        final var config = configProvider.getConfiguration();
-        final var path = networksPath(config, OVERRIDE_NETWORK_JSON);
-        if (Files.exists(path)) {
-            final var roundDir = networksPath(config, "" + roundNumber);
-            final var scopedPath = roundDir.resolve(OVERRIDE_NETWORK_JSON);
-            try {
-                Files.createDirectories(roundDir);
-                Files.move(path, scopedPath);
-                log.info("Moved override network file to {}", scopedPath);
-            } catch (IOException e) {
-                log.warn("Failed to move override network file", e);
-            }
-        }
-        // Even if above code didn't move a data/config/override-network.json to a
-        // data/config/<roundNumber>/override-network.json file, we still need to
-        // track the round number we are applying this override roster in; if not,
-        // when reconnecting from a <roundNumber> state after *already restarting*
-        // from that state we will fail to repeat the post-upgrade transplant
-        // dispatches and hit an ISS immediately after restart
-        lastOverrideRoundNumber = roundNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void archiveStartupNetworks() {
-        if (isArchived) {
-            return;
-        }
-        // We only try to archive once, as it is unlikely any error here would be recoverable
-        isArchived = true;
-        final var config = configProvider.getConfiguration();
-        try {
-            ensureArchiveDir(config);
-        } catch (IOException e) {
-            log.warn("Failed to create archive directory", e);
-            return;
-        }
-        archiveIfPresent(config, GENESIS_NETWORK_JSON);
-        archiveIfPresent(config, OVERRIDE_NETWORK_JSON);
-        try (final var dirStream = Files.list(networksPath(config))) {
-            dirStream
-                    .filter(Files::isDirectory)
-                    .filter(dir -> ROUND_DIR_PATTERN
-                            .matcher(dir.getFileName().toString())
-                            .matches())
-                    .forEach(dir -> {
-                        archiveIfPresent(config, dir.getFileName().toString(), OVERRIDE_NETWORK_JSON);
-                        if (!dir.toFile().delete()) {
-                            log.warn("Failed to delete round override network directory {}", dir);
-                        }
-                    });
-        } catch (IOException e) {
-            log.warn("Failed to list round override network files", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Network migrationNetworkOrThrow(@NonNull final Configuration platformConfig) {
-        requireNonNull(platformConfig);
-        final var config = configProvider.getConfiguration();
-        return loadNetwork(AssetUse.MIGRATION, config, OVERRIDE_NETWORK_JSON)
-                .orElseThrow(() -> new IllegalStateException("Transplant network not found"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes a JSON representation of the {@link Network} information in the given state to a given path.
-     *
-     * @param state the state to write network information from.
-     * @param path the path to write the JSON network information to.
-     */
-    public static void writeNetworkInfo(
-            @NonNull final State state, @NonNull final Path path, @NonNull final Set<InfoType> infoTypes) {
-        requireNonNull(state);
-        final var entityIdStore = new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME));
-        final var nodeStore =
-                new ReadableNodeStoreImpl(state.getReadableStates(AddressBookService.NAME), entityIdStore);
-        final long round = roundOf(state);
-        Optional.ofNullable(RosterRetriever.retrieveActive(state, round)).ifPresent(activeRoster -> {
-            final var network = Network.newBuilder();
-            final List<NodeMetadata> nodeMetadata = new ArrayList<>();
-            activeRoster.rosterEntries().forEach(entry -> {
-                final var node = requireNonNull(nodeStore.get(entry.nodeId()));
-                nodeMetadata.add(new NodeMetadata(
-                        infoTypes.contains(InfoType.ROSTER) ? entry : null,
-                        infoTypes.contains(InfoType.NODE_DETAILS) ? node : null));
-            });
-            network.nodeMetadata(nodeMetadata);
-            tryToExport(network.build(), path);
-        });
+    public static void writeNetworkInfo(@NonNull final State state, @NonNull final Path path, @NonNull final Set<InfoType> infoTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attempts to export the given {@link Network} to the given path.
-     * @param network the network to export
-     * @param path the path to export the network to
-     */
     public static void tryToExport(@NonNull final Network network, @NonNull final Path path) {
-        try (final var fout = Files.newOutputStream(path)) {
-            Network.JSON.write(network, new WritableStreamingData(fout));
-        } catch (IOException e) {
-            log.warn("Failed to write network info", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -218,36 +122,16 @@ public class DiskStartupNetworks implements StartupNetworks {
      * @param segments the path segments of the file to load the network from
      * @return the loaded network, if it was found and successfully loaded
      */
-    private Optional<Network> loadNetwork(
-            @NonNull final AssetUse use, @NonNull final Configuration config, @NonNull final String... segments) {
+    private Optional<Network> loadNetwork(@NonNull final AssetUse use, @NonNull final Configuration config, @NonNull final String... segments) {
         final var path = networksPath(config, segments);
         log.info("Checking for {} network info at {}", use, path.toAbsolutePath());
         final var maybeNetwork = loadNetworkFrom(path);
-        maybeNetwork.ifPresentOrElse(
-                network -> log.info(
-                        "  -> Parsed {} network info for N={} nodes from {}",
-                        use,
-                        network.nodeMetadata().size(),
-                        path.toAbsolutePath()),
-                () -> log.info("  -> N/A"));
+        maybeNetwork.ifPresentOrElse(network -> log.info("  -> Parsed {} network info for N={} nodes from {}", use, network.nodeMetadata().size(), path.toAbsolutePath()), () -> log.info("  -> N/A"));
         return maybeNetwork;
     }
 
-    /**
-     * Attempts to load a {@link Network} from a given file.
-     *
-     * @param path the path to the file to load the network from
-     * @return the loaded network, if it was found and successfully loaded
-     */
     public static Optional<Network> loadNetworkFrom(@NonNull final Path path) {
-        if (Files.exists(path)) {
-            try (final var fin = Files.newInputStream(path)) {
-                return Optional.of(Network.JSON.parseStrict(new ReadableStreamingData(fin)));
-            } catch (Exception e) {
-                log.warn("Failed to load {} network info from {}", path.toAbsolutePath(), e);
-            }
-        }
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -259,8 +143,7 @@ public class DiskStartupNetworks implements StartupNetworks {
         try {
             final var path = Paths.get(basePath.toAbsolutePath().toString(), segments);
             if (Files.exists(path)) {
-                final var archiveSegments =
-                        Stream.concat(Stream.of(ARCHIVE), Stream.of(segments)).toArray(String[]::new);
+                final var archiveSegments = Stream.concat(Stream.of(ARCHIVE), Stream.of(segments)).toArray(String[]::new);
                 final var dest = Paths.get(basePath.toAbsolutePath().toString(), archiveSegments);
                 createIfAbsent(dest.getParent());
                 Files.move(path, dest);

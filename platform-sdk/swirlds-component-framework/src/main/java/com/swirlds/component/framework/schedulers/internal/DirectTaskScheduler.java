@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.schedulers.internal;
 
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerBuilder.UNLIMITED_CAPACITY;
-
 import com.swirlds.component.framework.counters.ObjectCounter;
 import com.swirlds.component.framework.model.TraceableWiringModel;
 import com.swirlds.component.framework.schedulers.TaskScheduler;
@@ -21,7 +20,9 @@ import org.hiero.consensus.metrics.extensions.FractionalTimer;
 public class DirectTaskScheduler<OUT> extends TaskScheduler<OUT> {
 
     private final ObjectCounter onRamp;
+
     private final ObjectCounter offRamp;
+
     private final FractionalTimer busyTimer;
 
     /**
@@ -36,83 +37,41 @@ public class DirectTaskScheduler<OUT> extends TaskScheduler<OUT> {
      * @param busyTimer                a timer that tracks the amount of time the task scheduler is busy
      * @param threadsafe               true if the work scheduled by this object is threadsafe
      */
-    public DirectTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final ObjectCounter onRamp,
-            @NonNull final ObjectCounter offRamp,
-            final boolean squelchingEnabled,
-            @NonNull final FractionalTimer busyTimer,
-            final boolean threadsafe) {
-        super(
-                model,
-                name,
-                threadsafe ? TaskSchedulerType.DIRECT_THREADSAFE : TaskSchedulerType.DIRECT,
-                uncaughtExceptionHandler,
-                false,
-                squelchingEnabled,
-                true);
-
+    public DirectTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final ObjectCounter onRamp, @NonNull final ObjectCounter offRamp, final boolean squelchingEnabled, @NonNull final FractionalTimer busyTimer, final boolean threadsafe) {
+        super(model, name, threadsafe ? TaskSchedulerType.DIRECT_THREADSAFE : TaskSchedulerType.DIRECT, uncaughtExceptionHandler, false, squelchingEnabled, true);
         this.onRamp = Objects.requireNonNull(onRamp);
         this.offRamp = Objects.requireNonNull(offRamp);
         this.busyTimer = Objects.requireNonNull(busyTimer);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return onRamp.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCapacity() {
-        // Direct schedulers have no concept of capacity.
-        return UNLIMITED_CAPACITY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        throw new UnsupportedOperationException("Direct task schedulers do not support flushing");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.onRamp();
-        handleAndOffRamp(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        final boolean accepted = onRamp.attemptOnRamp();
-        if (!accepted) {
-            return false;
-        }
-        handleAndOffRamp(handler, data);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.forceOnRamp();
-        handleAndOffRamp(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

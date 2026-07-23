@@ -6,7 +6,6 @@ import static com.swirlds.state.merkle.StateUtils.getStateKeyForSingleton;
 import static com.swirlds.state.merkle.StateUtils.getStateValueForQueue;
 import static com.swirlds.state.merkle.StateUtils.getStateValueForQueueState;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.state.binary.QueueState;
@@ -53,8 +52,7 @@ public final class VirtualMapQueueHelper<V> {
     /**
      * StateValue codec to store the queue state singleton.
      */
-    public static final StateValueCodec<QueueState> QUEUE_STATE_VALUE_CODEC =
-            new StateValueCodec<>(StateUtils.STATE_VALUE_QUEUE_STATE, QueueStateCodec.INSTANCE);
+    public static final StateValueCodec<QueueState> QUEUE_STATE_VALUE_CODEC = new StateValueCodec<>(StateUtils.STATE_VALUE_QUEUE_STATE, QueueStateCodec.INSTANCE);
 
     /**
      * The unique state ID for this queue.
@@ -80,84 +78,41 @@ public final class VirtualMapQueueHelper<V> {
      * @param valueCodec The queue value codec
      * @param virtualMap The storage mechanism for the queue's data.
      */
-    public VirtualMapQueueHelper(
-            final int stateId, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
+    public VirtualMapQueueHelper(final int stateId, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
         this.stateId = stateId;
         this.stateValueCodec = new StateValueCodec<>(stateId, requireNonNull(valueCodec));
         this.virtualMap = requireNonNull(virtualMap);
     }
 
-    /**
-     * Creates an iterator to traverse the elements in the queue's data source.
-     *
-     * @return An iterator for the elements of the queue.
-     */
     @NonNull
     public Iterator<V> iterateOnDataSource(final long head, final long tail) {
-        return new QueueIterator(head, tail);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves an element from the queue's data store by its index.
-     *
-     * @param index The index of the element to retrieve.
-     * @return The element at the specified index.
-     * @throws IllegalStateException If the element is not found in the store.
-     */
     @NonNull
     public V getFromStore(final long index) {
-        final Bytes stateKey = StateUtils.getStateKeyForQueue(stateId, index);
-        final StateValue<V> stateValue = virtualMap.get(stateKey, stateValueCodec);
-        final V value = stateValue != null ? stateValue.value() : null;
-        if (value == null) {
-            throw new IllegalStateException("Can't find queue element at index " + index + " in the store");
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addToStore(final long tail, final V value) {
-        final Bytes stateKey = getStateKeyForQueue(stateId, tail);
-        final StateValue<V> stateValue = getStateValueForQueue(stateId, value);
-        virtualMap.put(stateKey, stateValue, stateValueCodec);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     public V removeFromStore(final long head) {
-        final Bytes stateKey = getStateKeyForQueue(stateId, head);
-        final StateValue<V> stateValue = virtualMap.remove(stateKey, stateValueCodec);
-        return stateValue != null ? stateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the current state of the queue.
-     *
-     * @return The current state of the queue.
-     */
     public QueueState getState() {
-        final Bytes queueStateKey = getStateKeyForSingleton(stateId);
-        final StateValue<QueueState> queueStateValue = virtualMap.get(queueStateKey, QUEUE_STATE_VALUE_CODEC);
-        return queueStateValue != null ? queueStateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates the state of the queue in the data store.
-     *
-     * @param state The new state to set for the queue.
-     */
     public void updateState(@NonNull final QueueState state) {
-        final Bytes keyBytes = getStateKeyForSingleton(stateId);
-        final StateValue<QueueState> queueStateValue = getStateValueForQueueState(state);
-        virtualMap.put(keyBytes, queueStateValue, QUEUE_STATE_VALUE_CODEC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if a queue is empty.
-     *
-     * @param state the queue state to check
-     * @return {@code true} if the queue is empty, {@code false} otherwise
-     */
     public static boolean isEmpty(@NonNull final QueueState state) {
-        return state.head() == state.tail();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -192,40 +147,18 @@ public final class VirtualMapQueueHelper<V> {
             reset();
         }
 
-        /**
-         * Checks if there are more elements to iterate over.
-         *
-         * @return {@code true} if there are more elements, {@code false} otherwise.
-         */
         @Override
         public boolean hasNext() {
-            return current < limit;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns the next element in the iteration.
-         *
-         * @return The next element in the queue.
-         * @throws NoSuchElementException If no more elements are available.
-         * @throws ConcurrentModificationException If the queue was modified during iteration.
-         */
         @Override
         public V next() {
-            if (current == limit) {
-                throw new NoSuchElementException();
-            }
-            try {
-                return getFromStore(current++);
-            } catch (final IllegalStateException e) {
-                throw new ConcurrentModificationException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Resets the iterator to the starting position.
-         */
         void reset() {
-            current = start;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

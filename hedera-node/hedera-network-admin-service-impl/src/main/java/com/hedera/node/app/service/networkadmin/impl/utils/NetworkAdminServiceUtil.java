@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.networkadmin.impl.utils;
 
 import static java.lang.System.arraycopy;
-
 import com.google.common.primitives.Longs;
 import com.hedera.hapi.node.base.AccountID;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -12,18 +11,14 @@ import org.hiero.base.utility.CommonUtils;
  * Provides utility methods for network admin operations.
  */
 public final class NetworkAdminServiceUtil {
+
     private NetworkAdminServiceUtil() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    /**
-     * Function that converts Account ID to Hexed EVM address.
-     * @param accountId Account ID to be converted
-     * @return Returns string hexed EVM address for the given account ID
-     */
     @NonNull
     public static String asHexedEvmAddress(@NonNull final AccountID accountId) {
-        return CommonUtils.hex(asEvmAddress(accountId.accountNum()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull

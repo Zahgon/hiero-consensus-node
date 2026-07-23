@@ -7,12 +7,16 @@ package com.swirlds.logging.legacy.payload;
 public class ActiveStateThresholdPayload extends AbstractLogPayload {
 
     private String thresholdCategory;
+
     private double currentValue;
+
     private double maximumAllowable;
 
-    public ActiveStateThresholdPayload() {}
+    public ActiveStateThresholdPayload() {
+    }
 
     public enum ThresholdCategory {
+
         /**
          * A limit on the total number of State objects in memory.
          */
@@ -33,57 +37,34 @@ public class ActiveStateThresholdPayload extends AbstractLogPayload {
      * @param maximumAllowable
      * 		the value of the threshold that was violated
      */
-    public ActiveStateThresholdPayload(
-            final String message,
-            final String thresholdCategory,
-            final double currentValue,
-            final double maximumAllowable) {
+    public ActiveStateThresholdPayload(final String message, final String thresholdCategory, final double currentValue, final double maximumAllowable) {
         super(message);
-
         this.thresholdCategory = thresholdCategory;
         this.currentValue = currentValue;
         this.maximumAllowable = maximumAllowable;
     }
 
-    /**
-     * Get the name of the threshold that was violated.
-     */
     public String getThresholdCategory() {
-        return thresholdCategory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the name of the threshold that was violated.
-     */
     public void setThresholdCategory(final String thresholdCategory) {
-        this.thresholdCategory = thresholdCategory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current value which exceeds the threshold.
-     */
     public double getCurrentValue() {
-        return currentValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the current value which exceeds the threshold.
-     */
     public void setCurrentValue(final double currentValue) {
-        this.currentValue = currentValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the configured threshold value.
-     */
     public double getMaximumAllowable() {
-        return maximumAllowable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the configured threshold value.
-     */
     public void setMaximumAllowable(final double maximumAllowable) {
-        this.maximumAllowable = maximumAllowable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

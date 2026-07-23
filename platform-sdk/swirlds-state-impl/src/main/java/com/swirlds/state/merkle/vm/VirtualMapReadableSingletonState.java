@@ -3,7 +3,6 @@ package com.swirlds.state.merkle.vm;
 
 import static com.swirlds.state.merkle.StateUtils.getStateKeyForSingleton;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.state.merkle.StateValue;
@@ -21,7 +20,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class VirtualMapReadableSingletonState<V> extends ReadableSingletonStateBase<V> {
 
-    /** The backing merkle data structure to use */
+    /**
+     * The backing merkle data structure to use
+     */
     @NonNull
     private final VirtualMap virtualMap;
 
@@ -35,23 +36,14 @@ public class VirtualMapReadableSingletonState<V> extends ReadableSingletonStateB
      * @param stateId      the state ID
      * @param virtualMap   the backing merkle data structure to use
      */
-    public VirtualMapReadableSingletonState(
-            final int stateId,
-            @NonNull final String label,
-            @NonNull final Codec<V> valueCodec,
-            @NonNull final VirtualMap virtualMap) {
+    public VirtualMapReadableSingletonState(final int stateId, @NonNull final String label, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
         super(stateId, label);
         this.stateValueCodec = new StateValueCodec<>(stateId, requireNonNull(valueCodec));
         this.virtualMap = requireNonNull(virtualMap);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected V readFromDataSource() {
-        final Bytes key = getStateKeyForSingleton(stateId);
-        final StateValue<V> stateValue = virtualMap.get(key, stateValueCodec);
-        return stateValue != null ? stateValue.value() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

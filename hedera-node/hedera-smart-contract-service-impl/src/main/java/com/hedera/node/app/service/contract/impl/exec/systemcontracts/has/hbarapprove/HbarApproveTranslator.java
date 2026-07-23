@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.has.hbarapprove;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.token.CryptoAllowance;
 import com.hedera.hapi.node.token.CryptoApproveAllowanceTransactionBody;
@@ -28,49 +27,35 @@ import javax.inject.Singleton;
 @Singleton
 public class HbarApproveTranslator extends AbstractCallTranslator<HasCallAttempt> {
 
-    /** Selector for hbarApprove(address,int256) method. */
-    public static final SystemContractMethod HBAR_APPROVE_PROXY = SystemContractMethod.declare(
-                    "hbarApprove(address,int256)", ReturnTypes.INT_64)
-            .withVia(CallVia.PROXY)
-            .withCategories(Category.APPROVAL);
+    /**
+     * Selector for hbarApprove(address,int256) method.
+     */
+    public static final SystemContractMethod HBAR_APPROVE_PROXY = SystemContractMethod.declare("hbarApprove(address,int256)", ReturnTypes.INT_64).withVia(CallVia.PROXY).withCategories(Category.APPROVAL);
 
-    /** Selector for hbarApprove(address,address,int256) method. */
-    public static final SystemContractMethod HBAR_APPROVE = SystemContractMethod.declare(
-                    "hbarApprove(address,address,int256)", ReturnTypes.INT_64)
-            .withCategories(Category.APPROVAL);
+    /**
+     * Selector for hbarApprove(address,address,int256) method.
+     */
+    public static final SystemContractMethod HBAR_APPROVE = SystemContractMethod.declare("hbarApprove(address,address,int256)", ReturnTypes.INT_64).withCategories(Category.APPROVAL);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public HbarApproveTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public HbarApproveTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HAS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(HBAR_APPROVE, HBAR_APPROVE_PROXY);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
-        requireNonNull(attempt);
-
-        return attempt.isMethod(HBAR_APPROVE, HBAR_APPROVE_PROXY);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HasCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public Call callFrom(@NonNull final HasCallAttempt attempt) {
-        requireNonNull(attempt);
-
-        if (attempt.isSelector(HBAR_APPROVE)) {
-            return new HbarApproveCall(attempt, bodyForApprove(attempt));
-        } else if (attempt.isSelector(HBAR_APPROVE_PROXY)) {
-            return new HbarApproveCall(attempt, bodyForApproveProxy(attempt));
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -79,7 +64,6 @@ public class HbarApproveTranslator extends AbstractCallTranslator<HasCallAttempt
         final var call = HBAR_APPROVE.decodeCall(attempt.inputBytes());
         var owner = attempt.addressIdConverter().convert(call.get(0));
         var spender = attempt.addressIdConverter().convert(call.get(1));
-
         return bodyOf(cryptoApproveTransactionBody(owner, spender, call.get(2)));
     }
 
@@ -87,34 +71,21 @@ public class HbarApproveTranslator extends AbstractCallTranslator<HasCallAttempt
     private TransactionBody bodyForApproveProxy(@NonNull final HasCallAttempt attempt) {
         requireNonNull(attempt);
         final var call = HBAR_APPROVE_PROXY.decodeCall(attempt.inputBytes());
-        final var owner = attempt.redirectAccount() == null
-                ? attempt.senderId()
-                : attempt.redirectAccount().accountId();
+        final var owner = attempt.redirectAccount() == null ? attempt.senderId() : attempt.redirectAccount().accountId();
         final var spender = attempt.addressIdConverter().convert(call.get(0));
-
         return bodyOf(cryptoApproveTransactionBody(owner, spender, call.get(1)));
     }
 
     @NonNull
-    private CryptoApproveAllowanceTransactionBody cryptoApproveTransactionBody(
-            @NonNull final AccountID owner, @NonNull final AccountID operatorId, @NonNull final BigInteger amount) {
+    private CryptoApproveAllowanceTransactionBody cryptoApproveTransactionBody(@NonNull final AccountID owner, @NonNull final AccountID operatorId, @NonNull final BigInteger amount) {
         requireNonNull(owner);
         requireNonNull(operatorId);
         requireNonNull(amount);
-        return CryptoApproveAllowanceTransactionBody.newBuilder()
-                .cryptoAllowances(CryptoAllowance.newBuilder()
-                        .owner(owner)
-                        .spender(operatorId)
-                        .amount(amount.longValueExact())
-                        .build())
-                .build();
+        return CryptoApproveAllowanceTransactionBody.newBuilder().cryptoAllowances(CryptoAllowance.newBuilder().owner(owner).spender(operatorId).amount(amount.longValueExact()).build()).build();
     }
 
     @NonNull
-    private TransactionBody bodyOf(
-            @NonNull final CryptoApproveAllowanceTransactionBody approveAllowanceTransactionBody) {
-        return TransactionBody.newBuilder()
-                .cryptoApproveAllowance(approveAllowanceTransactionBody)
-                .build();
+    private TransactionBody bodyOf(@NonNull final CryptoApproveAllowanceTransactionBody approveAllowanceTransactionBody) {
+        return TransactionBody.newBuilder().cryptoApproveAllowance(approveAllowanceTransactionBody).build();
     }
 }

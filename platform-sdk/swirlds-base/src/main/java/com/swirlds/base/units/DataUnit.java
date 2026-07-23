@@ -2,13 +2,13 @@
 package com.swirlds.base.units;
 
 import static com.swirlds.base.units.UnitConstants.BYTES_TO_BITS;
-
 import com.swirlds.base.units.internal.UnitConverter;
 
 /**
  * Units for measurements of data quantity.
  */
 public enum DataUnit implements Unit<DataUnit> {
+
     UNIT_BITS(1, "bit", "b"),
     UNIT_BYTES(BYTES_TO_BITS, "byte", "B"),
     UNIT_KILOBYTES(1024, "kilobyte", "KB"),
@@ -20,7 +20,9 @@ public enum DataUnit implements Unit<DataUnit> {
     private static final UnitConverter<DataUnit> converter = new UnitConverter<>(DataUnit.values());
 
     private final int conversionFactor;
+
     private final String name;
+
     private final String abbreviation;
 
     DataUnit(final int conversionFactor, final String name, final String abbreviation) {
@@ -29,59 +31,38 @@ public enum DataUnit implements Unit<DataUnit> {
         this.abbreviation = abbreviation;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SimplifiedQuantity<DataUnit> simplify(final double quantity) {
-        return converter.simplify(quantity, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final double quantity, final DataUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final long quantity, final DataUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getConversionFactor() {
-        return conversionFactor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPluralName() {
-        return name + "s";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getAbbreviation() {
-        return abbreviation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

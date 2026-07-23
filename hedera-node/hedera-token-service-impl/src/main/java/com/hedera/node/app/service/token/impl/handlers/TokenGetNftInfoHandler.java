@@ -10,7 +10,6 @@ import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.NftID;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -41,6 +40,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenGetNftInfoHandler extends PaidQueryHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -51,57 +51,24 @@ public class TokenGetNftInfoHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.tokenGetNftInfoOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = TokenGetNftInfoResponse.newBuilder().header(requireNonNull(header));
-        return Response.newBuilder().tokenGetNftInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var query = context.query();
-        final var nftStore = context.createStore(ReadableNftStore.class);
-        final var op = query.tokenGetNftInfoOrThrow();
-        final var nftId = op.nftIDOrThrow();
-        validateTruePreCheck(nftId.hasTokenId(), INVALID_TOKEN_ID);
-        validateTruePreCheck(nftId.serialNumber() > 0, INVALID_TOKEN_NFT_SERIAL_NUMBER);
-
-        final var nft = nftStore.get(nftId.tokenIdOrThrow(), nftId.serialNumber());
-        validateFalsePreCheck(nft == null, INVALID_NFT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var query = context.query();
-        final var nftStore = context.createStore(ReadableNftStore.class);
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var op = query.tokenGetNftInfoOrThrow();
-        final var response = TokenGetNftInfoResponse.newBuilder();
-        final var nftId = op.nftIDOrElse(NftID.DEFAULT);
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        response.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var optionalInfo = infoForNft(nftId, nftStore, tokenStore, context.ledgerId());
-            if (optionalInfo.isPresent()) {
-                response.nft(optionalInfo.get());
-            } else {
-                response.header(ResponseHeader.newBuilder()
-                        .nodeTransactionPrecheckCode(INVALID_NFT_ID)
-                        .cost(0)); // from mono service, need to validate in the future
-            }
-        }
-
-        return Response.newBuilder().tokenGetNftInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Returns the {@link TokenNftInfo} for the given {@link NftID} if it exists.
      *
@@ -115,29 +82,17 @@ public class TokenGetNftInfoHandler extends PaidQueryHandler {
      * the ledger ID to surface in the query response
      * @return the {@link TokenNftInfo} for the given {@link NftID} if it exists
      */
-    private Optional<TokenNftInfo> infoForNft(
-            @NonNull final NftID nftId,
-            @NonNull final ReadableNftStore readableNftStore,
-            @NonNull final ReadableTokenStore readableTokenStore,
-            @NonNull final Bytes ledgerId) {
+    private Optional<TokenNftInfo> infoForNft(@NonNull final NftID nftId, @NonNull final ReadableNftStore readableNftStore, @NonNull final ReadableTokenStore readableTokenStore, @NonNull final Bytes ledgerId) {
         requireNonNull(nftId);
         requireNonNull(readableNftStore);
         requireNonNull(readableTokenStore);
         requireNonNull(ledgerId);
-
         final var nft = readableNftStore.get(nftId.tokenIdOrThrow(), nftId.serialNumber());
         final var token = requireNonNull(readableTokenStore.get(nftId.tokenIdOrThrow()));
         if (nft == null) {
             return Optional.empty();
         } else {
-            final var info = TokenNftInfo.newBuilder()
-                    .ledgerId(ledgerId)
-                    .nftID(nftId)
-                    .accountID(nft.ownerIdOrElse(token.treasuryAccountIdOrThrow()))
-                    .creationTime(nft.mintTime())
-                    .metadata(nft.metadata())
-                    .spenderId(nft.spenderId())
-                    .build();
+            final var info = TokenNftInfo.newBuilder().ledgerId(ledgerId).nftID(nftId).accountID(nft.ownerIdOrElse(token.treasuryAccountIdOrThrow())).creationTime(nft.mintTime()).metadata(nft.metadata()).spenderId(nft.spenderId()).build();
             return Optional.of(info);
         }
     }
@@ -145,19 +100,12 @@ public class TokenGetNftInfoHandler extends PaidQueryHandler {
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var nftStore = queryContext.createStore(ReadableNftStore.class);
-        final var op = query.tokenGetNftInfoOrThrow();
-        final var nftId = op.nftIDOrThrow();
-        final var nft = nftStore.get(nftId);
-
-        return queryContext.feeCalculator().legacyCalculate(sigValueObj -> usageGiven(query, nft));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGiven(final com.hedera.hapi.node.transaction.Query query, final Nft nft) {
         if (nft != null) {
-            final var estimate = TokenGetNftInfoUsage.newEstimate(CommonPbjConverters.fromPbj(query))
-                    .givenMetadata(nft.metadata().toString());
+            final var estimate = TokenGetNftInfoUsage.newEstimate(CommonPbjConverters.fromPbj(query)).givenMetadata(nft.metadata().toString());
             return estimate.get();
         } else {
             return CONSTANT_FEE_DATA;

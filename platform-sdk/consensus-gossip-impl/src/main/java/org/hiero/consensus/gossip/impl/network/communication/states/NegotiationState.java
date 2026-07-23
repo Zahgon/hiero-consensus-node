@@ -10,6 +10,7 @@ import org.hiero.consensus.gossip.impl.network.communication.NegotiationExceptio
  */
 @FunctionalInterface
 public interface NegotiationState {
+
     /**
      * Transitions to the next negotiation state
      *
@@ -23,13 +24,9 @@ public interface NegotiationState {
      * @throws IOException
      * 		if an IO error occurs with the connection used
      */
-    NegotiationState transition()
-            throws NegotiationException, NetworkProtocolException, InterruptedException, IOException;
+    NegotiationState transition() throws NegotiationException, NetworkProtocolException, InterruptedException, IOException;
 
-    /**
-     * @return a human-readable description of the last transition this state was involved in
-     */
     default String getLastTransitionDescription() {
-        return "NO DESCRIPTION";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

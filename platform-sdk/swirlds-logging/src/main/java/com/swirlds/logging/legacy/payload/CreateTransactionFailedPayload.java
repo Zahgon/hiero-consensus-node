@@ -5,6 +5,7 @@ package com.swirlds.logging.legacy.payload;
  * This payload is logged by an application when it attempts and fails to create a transaction.
  */
 public class CreateTransactionFailedPayload extends AbstractLogPayload {
+
     private String transactionType;
 
     public CreateTransactionFailedPayload(final String transactionType) {
@@ -13,10 +14,10 @@ public class CreateTransactionFailedPayload extends AbstractLogPayload {
     }
 
     public String getTransactionType() {
-        return transactionType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTransactionType(final String transactionType) {
-        this.transactionType = transactionType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

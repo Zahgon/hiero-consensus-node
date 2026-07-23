@@ -9,11 +9,9 @@ import com.hedera.node.app.hapi.utils.throttles.LeakyBucketDeterministicThrottle
  * @param amount the amount of gas used
  */
 public record BucketThrottleUsage(LeakyBucketDeterministicThrottle throttle, long amount) implements ThrottleUsage {
-    /**
-     * Reclaim the used capacity from the throttle.
-     */
+
     @Override
     public void reclaimCapacity() {
-        throttle.leakUnusedGasPreviouslyReserved(amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

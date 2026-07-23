@@ -18,41 +18,31 @@ import org.hiero.consensus.model.transaction.ScopedSystemTransaction;
  * It's useful for auxiliary code that doesn't handle new transactions (State Editor, State commands, Event Recovery workflow, etc.).
  */
 public enum NoOpConsensusStateEventHandler implements ConsensusStateEventHandler {
+
     NO_OP_CONSENSUS_STATE_EVENT_HANDLER;
 
     @Override
-    public void onPreHandle(
-            @NonNull Event event,
-            @NonNull State state,
-            @NonNull Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactionCallback) {
-        // no-op
+    public void onPreHandle(@NonNull Event event, @NonNull State state, @NonNull Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactionCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onHandleConsensusRound(
-            @NonNull Round round,
-            @NonNull State state,
-            @NonNull Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactionCallback) {
-        // no-op
+    public void onHandleConsensusRound(@NonNull Round round, @NonNull State state, @NonNull Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactionCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean onSealConsensusRound(@NonNull Round round, @NonNull State state) {
-        // no-op
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onStateInitialized(
-            @NonNull final State state,
-            @NonNull final Platform platform,
-            @NonNull final InitTrigger trigger,
-            @Nullable final SemanticVersion previousVersion) {
-        // no-op
+    public void onStateInitialized(@NonNull final State state, @NonNull final Platform platform, @NonNull final InitTrigger trigger, @Nullable final SemanticVersion previousVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNewRecoveredState(@NonNull State recoveredState) {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

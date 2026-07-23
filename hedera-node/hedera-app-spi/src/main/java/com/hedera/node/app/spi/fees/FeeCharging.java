@@ -2,7 +2,6 @@
 package com.hedera.node.app.spi.fees;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -17,10 +16,12 @@ import java.util.function.ObjLongConsumer;
  * A strategy for validating and charging fees for a transaction.
  */
 public interface FeeCharging {
+
     /**
      * The result of validating a charging scenario.
      */
     interface Validation {
+
         /**
          * Whether the creator of the transaction did its due diligence on the solvency and
          * willingness of the payer account in the charging scenario.
@@ -33,11 +34,8 @@ public interface FeeCharging {
         @Nullable
         ResponseCodeEnum maybeErrorStatus();
 
-        /**
-         * Returns the error status or throws an exception if the error status is null.
-         */
         default ResponseCodeEnum errorStatusOrThrow() {
-            return requireNonNull(maybeErrorStatus());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -52,19 +50,13 @@ public interface FeeCharging {
      * @param category the category of the transaction
      * @return the result of the validation
      */
-    Validation validate(
-            @NonNull Account payer,
-            @NonNull AccountID creatorId,
-            @NonNull Fees fees,
-            @NonNull TransactionBody body,
-            boolean isDuplicate,
-            @NonNull HederaFunctionality function,
-            @Deprecated @NonNull HandleContext.TransactionCategory category);
+    Validation validate(@NonNull Account payer, @NonNull AccountID creatorId, @NonNull Fees fees, @NonNull TransactionBody body, boolean isDuplicate, @NonNull HederaFunctionality function, @Deprecated @NonNull HandleContext.TransactionCategory category);
 
     /**
      * A context in which fees may actually be charged.
      */
     interface Context {
+
         /**
          * The primary payer account id for the context.
          * @return the payer account id
@@ -98,11 +90,7 @@ public interface FeeCharging {
          * @param cb if not null, a callback to accept fee disbursements
          * @return the total fees charged
          */
-        Fees charge(
-                @NonNull AccountID payerId,
-                @NonNull Fees fees,
-                @NonNull AccountID nodeAccountId,
-                @Nullable ObjLongConsumer<AccountID> cb);
+        Fees charge(@NonNull AccountID payerId, @NonNull Fees fees, @NonNull AccountID nodeAccountId, @Nullable ObjLongConsumer<AccountID> cb);
 
         /**
          * Refunds the given fees to the given account from the given node account (and, implicitly,
@@ -130,15 +118,8 @@ public interface FeeCharging {
         HandleContext.TransactionCategory category();
     }
 
-    /**
-     * Charges the fees for the given validation to the primary payer in the given context.
-     * @param ctx the context in which fees may be charged
-     * @param validation the validation of the charging scenario
-     * @param fees the fees to be charged to the primary payer
-     * @return the total fees charged
-     */
     default Fees charge(@NonNull Context ctx, @NonNull Validation validation, @NonNull Fees fees) {
-        return charge(ctx.payerId(), ctx, validation, fees);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -151,13 +132,8 @@ public interface FeeCharging {
      */
     Fees charge(@NonNull AccountID payerId, @NonNull Context ctx, @NonNull Validation validation, @NonNull Fees fees);
 
-    /**
-     * Refunds the fees for the given validation in the given context.
-     * @param ctx the context in which fees may be refunded
-     * @param fees the fees to be refunded
-     */
     default void refund(@NonNull Context ctx, @NonNull Fees fees) {
-        refund(ctx.payerId(), ctx, fees);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -168,27 +144,15 @@ public interface FeeCharging {
      */
     void refund(@NonNull AccountID payerId, @NonNull Context ctx, @NonNull Fees fees);
 
-    /**
-     * Whether the dispatch context should bypass this strategy when charging handler-assessed fees.
-     */
     default boolean bypassForExtraHandlerCharges() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signals the charging strategy should take any compensating actions for a dispatch rollback.
-     */
     default void rollback() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a customized fee charging context appropriate for the strategy.
-     * @param ctx the base dispatch context
-     * @return a customized context, if needed
-     */
     default Context customized(@NonNull final Context ctx) {
-        requireNonNull(ctx);
-        return ctx;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

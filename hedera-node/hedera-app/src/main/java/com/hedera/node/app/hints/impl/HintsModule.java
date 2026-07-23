@@ -2,7 +2,6 @@
 package com.hedera.node.app.hints.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hints.handlers.CrsPublicationHandler;
 import com.hedera.node.app.hints.handlers.HintsHandlers;
 import com.hedera.node.app.hints.handlers.HintsKeyPublicationHandler;
@@ -24,13 +23,15 @@ import javax.inject.Singleton;
 
 @Module
 public interface HintsModule {
+
     String HINTS_SIGNINGS = "hinTS signings";
+
     String RSA_SIGNINGS = "RSA signings";
 
     @Provides
     @Singleton
     static Supplier<NodeInfo> provideSelfNodeInfoSupplier(@NonNull final AppContext appContext) {
-        return requireNonNull(appContext).selfNodeInfoSupplier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
@@ -40,24 +41,19 @@ public interface HintsModule {
     @Provides
     @Singleton
     static Supplier<Configuration> provideConfigSupplier(@NonNull final AppContext appContext) {
-        return requireNonNull(appContext).configSupplier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @Named(HINTS_SIGNINGS)
     static ConcurrentMap<Bytes, BlockHashSigning> providePendingSignatures() {
-        return new ConcurrentHashMap<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static HintsHandlers provideHintsHandlers(
-            @NonNull final HintsKeyPublicationHandler keyPublicationHandler,
-            @NonNull final HintsPreprocessingVoteHandler preprocessingVoteHandler,
-            @NonNull final HintsPartialSignatureHandler partialSignatureHandler,
-            @NonNull final CrsPublicationHandler crsPublicationHandler) {
-        return new HintsHandlers(
-                keyPublicationHandler, preprocessingVoteHandler, partialSignatureHandler, crsPublicationHandler);
+    static HintsHandlers provideHintsHandlers(@NonNull final HintsKeyPublicationHandler keyPublicationHandler, @NonNull final HintsPreprocessingVoteHandler preprocessingVoteHandler, @NonNull final HintsPartialSignatureHandler partialSignatureHandler, @NonNull final CrsPublicationHandler crsPublicationHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

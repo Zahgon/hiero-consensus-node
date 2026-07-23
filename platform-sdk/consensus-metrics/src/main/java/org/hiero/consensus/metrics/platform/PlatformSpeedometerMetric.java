@@ -33,51 +33,32 @@ public class PlatformSpeedometerMetric extends AbstractDistributionMetric implem
         this.speedometer = new StatsSpeedometer(halfLife, time);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @SuppressWarnings("removal")
     @Override
     public StatsBuffered getStatsBuffered() {
-        return speedometer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("removal")
     @Override
     public void update(final double value) {
-        speedometer.update(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void cycle() {
-        update(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("removal")
     @Override
     public double get() {
-        return speedometer.getCyclesPerSecond();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("halfLife", halfLife)
-                .append("value", get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

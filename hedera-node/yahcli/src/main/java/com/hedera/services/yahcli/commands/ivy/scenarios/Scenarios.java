@@ -2,49 +2,54 @@
 package com.hedera.services.yahcli.commands.ivy.scenarios;
 
 public class Scenarios {
+
     FileScenario file;
+
     CryptoScenario crypto;
+
     ContractScenario contract;
+
     ConsensusScenario consensus;
+
     StakingScenario staking;
 
     public CryptoScenario getCrypto() {
-        return crypto;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCrypto(CryptoScenario crypto) {
-        this.crypto = crypto;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FileScenario getFile() {
-        return file;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFile(FileScenario file) {
-        this.file = file;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ContractScenario getContract() {
-        return contract;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setContract(ContractScenario contract) {
-        this.contract = contract;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConsensusScenario getConsensus() {
-        return consensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StakingScenario getStaking() {
-        return staking;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setStaking(StakingScenario staking) {
-        this.staking = staking;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setConsensus(ConsensusScenario consensus) {
-        this.consensus = consensus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

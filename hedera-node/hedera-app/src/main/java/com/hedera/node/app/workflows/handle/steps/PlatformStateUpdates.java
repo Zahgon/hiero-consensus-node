@@ -3,7 +3,6 @@ package com.hedera.node.app.workflows.handle.steps;
 
 import static com.hedera.node.app.service.networkadmin.impl.schemas.V0490FreezeSchema.FREEZE_TIME_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
@@ -53,93 +52,13 @@ public class PlatformStateUpdates {
         this.rosterExportHelper = requireNonNull(rosterExportHelper);
     }
 
-    /**
-     * Checks whether the given transaction body is a freeze transaction and eventually
-     * notifies the registered facility.
-     *
-     * @param state  the current state
-     * @param txBody the transaction body
-     * @param config the configuration
-     */
-    public void handleTxBody(
-            @NonNull final State state, @NonNull final TransactionBody txBody, @NonNull final Configuration config) {
-        requireNonNull(state, "state must not be null");
-        requireNonNull(txBody, "txBody must not be null");
-        requireNonNull(config, "config must not be null");
-
-        if (txBody.hasFreeze()) {
-            final var freezeType = txBody.freezeOrThrow().freezeType();
-            final var platformStateStore =
-                    new WritablePlatformStateStore(state.getWritableStates(PlatformStateService.NAME));
-            switch (freezeType) {
-                case UNKNOWN_FREEZE_TYPE, TELEMETRY_UPGRADE -> {
-                    // No-op
-                }
-                case FREEZE_UPGRADE, FREEZE_ONLY -> {
-                    logger.info("Transaction freeze of type {} detected", freezeType);
-                    // Copy freeze time to platform state
-                    final var states = state.getReadableStates(FreezeService.NAME);
-                    final ReadableSingletonState<Timestamp> freezeTimeState = states.getSingleton(FREEZE_TIME_STATE_ID);
-                    final var freezeTime = requireNonNull(freezeTimeState.get());
-                    final var freezeTimeInstant = Instant.ofEpochSecond(freezeTime.seconds(), freezeTime.nanos());
-                    logger.info("Freeze time will be {}", freezeTimeInstant);
-                    platformStateStore.setFreezeTime(freezeTimeInstant);
-                }
-                case FREEZE_ABORT -> {
-                    logger.info("Aborting freeze");
-                    platformStateStore.setFreezeTime(null);
-                }
-                case PREPARE_UPGRADE -> {
-                    final var networkAdminConfig = config.getConfigData(NetworkAdminConfig.class);
-                    // Even if using the roster lifecycle, we only set the candidate roster at PREPARE_UPGRADE if
-                    // TSS machinery is not creating candidate rosters and keying them at stake period boundaries
-                    final var entityIdStore =
-                            new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME));
-                    if (networkAdminConfig.createCandidateRosterOnPrepareUpgrade()) {
-                        final var nodeStore = new ReadableNodeStoreImpl(
-                                state.getReadableStates(AddressBookService.NAME), entityIdStore);
-                        final var rosterStore = new WritableRosterStore(state.getWritableStates(RosterService.NAME));
-                        final var entityCounters =
-                                new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME));
-                        final var stakingInfoStore = new ReadableStakingInfoStoreImpl(
-                                state.getReadableStates(TokenService.NAME), entityCounters);
-
-                        // Get a candidate roster with the latest weights
-                        var candidateRoster = nodeStore.snapshotOfFutureRoster(stakingInfoStore.weightFunction());
-                        // Ensure we don't have a candidate roster with all zero weights by preserving
-                        // weights from the current roster when no HBAR is staked to any node
-                        if (hasZeroWeight(candidateRoster)) {
-                            candidateRoster =
-                                    assignWeights(candidateRoster, requireNonNull(rosterStore.getActiveRoster()));
-                        }
-                        logger.info("Candidate roster with updated weights is {}", candidateRoster);
-                        boolean rosterAccepted = false;
-                        try {
-                            rosterStore.putCandidateRoster(candidateRoster);
-                            rosterAccepted = true;
-                        } catch (Exception e) {
-                            logger.warn("Candidate roster was rejected", e);
-                        }
-                        if (rosterAccepted) {
-                            // If the candidate roster needs to be exported, export the file
-                            if (networkAdminConfig.exportCandidateRoster()) {
-                                doExport(candidateRoster, networkAdminConfig);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    public void handleTxBody(@NonNull final State state, @NonNull final TransactionBody txBody, @NonNull final Configuration config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Roster assignWeights(@NonNull final Roster to, @NonNull final Roster from) {
-        final Map<Long, Long> fromWeights =
-                from.rosterEntries().stream().collect(Collectors.toMap(RosterEntry::nodeId, RosterEntry::weight));
-        return new Roster(to.rosterEntries().stream()
-                .map(entry -> entry.copyBuilder()
-                        .weight(fromWeights.getOrDefault(entry.nodeId(), 0L))
-                        .build())
-                .toList());
+        final Map<Long, Long> fromWeights = from.rosterEntries().stream().collect(Collectors.toMap(RosterEntry::nodeId, RosterEntry::weight));
+        return new Roster(to.rosterEntries().stream().map(entry -> entry.copyBuilder().weight(fromWeights.getOrDefault(entry.nodeId(), 0L)).build()).toList());
     }
 
     private boolean hasZeroWeight(@NonNull final Roster roster) {

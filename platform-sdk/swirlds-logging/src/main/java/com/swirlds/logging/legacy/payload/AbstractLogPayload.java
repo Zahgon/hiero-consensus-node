@@ -28,36 +28,23 @@ public abstract class AbstractLogPayload implements LogPayload {
         mapper.registerModule(new JavaTimeModule());
     }
 
-    public AbstractLogPayload() {}
+    public AbstractLogPayload() {
+    }
 
     public AbstractLogPayload(final String message) {
         setMessage(message);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @JsonIgnore
     @Override
     public final String getMessage() {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @JsonIgnore
     @Override
     public final void setMessage(String message) {
-        if (message.indexOf('{') != -1) {
-            throw new IllegalArgumentException(
-                    """
-                    The character '{' is not permitted in the message field.
-                    Illegal message: "%s"
-                    """
-                            .formatted(message));
-        }
-        this.message = message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -71,41 +58,19 @@ public abstract class AbstractLogPayload implements LogPayload {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @JsonIgnore
     @Override
     public final String toString() {
-        return message + " " + serializeData() + " " + getMessageIdentifier(this.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param c
-     * 		the class of the payload
-     * @return the unique string that is used to identify this message
-     */
     @JsonIgnore
     public static String getMessageIdentifier(Class<? extends AbstractLogPayload> c) {
-        return "[" + c.getName() + "]";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extract the payload type from a string. Safe to call on strings that may not have proper formatting.
-     *
-     * @param data
-     * 		a (potentially) formatted string
-     * @return the type if it is present in the string, otherwise return "".
-     */
     public static String extractPayloadType(final String data) {
-        try {
-            // The payload type is written at the end of the string between "[]" brackets
-            final int startIndex = data.lastIndexOf('[') + 1;
-            final int endIndex = data.lastIndexOf(']');
-            return data.substring(startIndex, endIndex);
-        } catch (IndexOutOfBoundsException ignored) {
-            return "";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -146,28 +111,7 @@ public abstract class AbstractLogPayload implements LogPayload {
         }
     }
 
-    /**
-     * Parse a payload into a requested data type.
-     *
-     * @param type
-     * 		the type that the payload is expected to have. Caller is expected to verify this before
-     * 		attempting to parse.
-     * @param data
-     * 		a payload in serialized form
-     * @param <T>
-     * 		the implementation of the {@link LogPayload}
-     * @return the parsed payload
-     */
     public static <T extends LogPayload> T parsePayload(final Class<T> type, final String data) {
-        T payload;
-        try {
-            payload = mapper.treeToValue(extractJsonData(data), type);
-        } catch (JsonProcessingException e) {
-            throw new PayloadParsingException("Unable to map json data onto object", e);
-        }
-
-        payload.setMessage(extractMessage(data));
-
-        return payload;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

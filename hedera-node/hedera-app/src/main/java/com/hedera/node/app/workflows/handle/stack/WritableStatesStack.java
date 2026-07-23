@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.stack;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.ReadableStates;
 import com.swirlds.state.spi.WritableKVState;
 import com.swirlds.state.spi.WritableQueueState;
@@ -22,6 +21,7 @@ import java.util.Set;
 public class WritableStatesStack implements WritableStates {
 
     private final SavepointStackImpl stack;
+
     private final String statesName;
 
     /**
@@ -36,54 +36,42 @@ public class WritableStatesStack implements WritableStates {
         this.statesName = requireNonNull(serviceName, "serviceName must not be null");
     }
 
-    /**
-     * Returns the current {@link WritableStates} in the stack. Package-private, because it should only be called by
-     * {@link WritableKVStateStack} {@link WritableSingletonStateStack}, and {@link WritableQueueStateStack}.
-     *
-     * @return the current {@link ReadableStates} in the stack
-     */
     @NonNull
     WritableStates getCurrent() {
-        return stack.peek().state().getWritableStates(statesName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the root {@link ReadableStates} of the stack. Package-private, because it should only be called by
-     * {@link WritableKVStateStack}.
-     *
-     * @return the root {@link ReadableStates} of the stack
-     */
     @NonNull
     ReadableStates getRoot() {
-        return stack.rootStates(statesName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public <K, V> WritableKVState<K, V> get(final int stateId) {
-        return new WritableKVStateStack<>(this, stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public <T> WritableSingletonState<T> getSingleton(final int stateId) {
-        return new WritableSingletonStateStack<>(this, stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <E> WritableQueueState<E> getQueue(final int stateId) {
-        return new WritableQueueStateStack<>(this, stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean contains(final int stateId) {
-        return getCurrent().contains(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<Integer> stateIds() {
-        return getCurrent().stateIds();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

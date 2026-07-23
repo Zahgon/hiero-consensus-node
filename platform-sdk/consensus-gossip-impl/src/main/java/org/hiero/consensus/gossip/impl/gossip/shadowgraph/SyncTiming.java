@@ -7,6 +7,7 @@ package org.hiero.consensus.gossip.impl.gossip.shadowgraph;
  * gossip performance.
  */
 public class SyncTiming {
+
     /**
      * number of time points to record = {number of time intervals} + 1
      */
@@ -17,45 +18,20 @@ public class SyncTiming {
      */
     private final long[] t = new long[NUM_TIME_POINTS];
 
-    /**
-     * Set the 0th time point
-     */
     public void start() {
-        t[0] = now();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Record the ith time point
-     *
-     * @param i
-     * 		the ith time point to record
-     */
     public void setTimePoint(final int i) {
-        t[i] = now();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the ith time point
-     *
-     * @param i
-     * 		the index of the time point
-     * @return the ith recorded time point
-     */
     public long getTimePoint(final int i) {
-        return t[i];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the difference between two time points
-     *
-     * @param end
-     * 		the ending point
-     * @param start
-     * 		the starting point
-     * @return the difference
-     */
     public long getPointDiff(final int end, final int start) {
-        return t[end] - t[start];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

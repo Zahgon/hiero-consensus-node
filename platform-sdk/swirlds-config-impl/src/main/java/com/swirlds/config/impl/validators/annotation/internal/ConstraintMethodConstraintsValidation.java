@@ -18,23 +18,15 @@ public class ConstraintMethodConstraintsValidation implements ConfigValidator {
 
     @Override
     public Stream<ConfigViolation> validate(final Configuration configuration) {
-        return ConfigReflectionUtils.getAllMatchingPropertiesForConstraintAnnotation(
-                        ConstraintMethod.class, configuration)
-                .stream()
-                .map(property -> execute(configuration, property))
-                .filter(Objects::nonNull);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static ConfigViolation execute(
-            final Configuration configuration,
-            final ConfigReflectionUtils.AnnotatedProperty<ConstraintMethod, ?> annotatedProperty) {
+    private static ConfigViolation execute(final Configuration configuration, final ConfigReflectionUtils.AnnotatedProperty<ConstraintMethod, ?> annotatedProperty) {
         try {
             final String methodName = annotatedProperty.annotation().value();
-            final Class<Record> recordType =
-                    (Class<Record>) annotatedProperty.component().getDeclaringRecord();
+            final Class<Record> recordType = (Class<Record>) annotatedProperty.component().getDeclaringRecord();
             final Object recordInstance = configuration.getConfigData(recordType);
-            final Method method =
-                    annotatedProperty.component().getDeclaringRecord().getMethod(methodName, Configuration.class);
+            final Method method = annotatedProperty.component().getDeclaringRecord().getMethod(methodName, Configuration.class);
             final Object violation = method.invoke(recordInstance, configuration);
             if (violation == null) {
                 return null;
@@ -42,10 +34,7 @@ public class ConstraintMethodConstraintsValidation implements ConfigValidator {
             if (violation instanceof ConfigViolation configViolation) {
                 return configViolation;
             }
-            throw new IllegalStateException("Validation failed since method '" + methodName + " in record '"
-                    + recordType + "' does not " + "follow"
-                    + " " + "the definition pattern 'public " + ConfigViolation.class.getName() + " method("
-                    + Configuration.class.getName() + " config)'");
+            throw new IllegalStateException("Validation failed since method '" + methodName + " in record '" + recordType + "' does not " + "follow" + " " + "the definition pattern 'public " + ConfigViolation.class.getName() + " method(" + Configuration.class.getName() + " config)'");
         } catch (final Exception e) {
             throw new IllegalStateException("Validation failed!", e);
         }

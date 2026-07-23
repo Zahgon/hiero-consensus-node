@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.stack.savepoints;
 
 import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategory.PRECEDING;
-
 import com.hedera.node.app.spi.workflows.HandleContext;
 import com.hedera.node.app.state.WrappedState;
 import com.hedera.node.app.workflows.handle.stack.BuilderSink;
@@ -15,6 +14,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * or following capacity.
  */
 public class FirstChildSavepoint extends AbstractSavepoint {
+
     private final HandleContext.TransactionCategory txnCategory;
 
     /**
@@ -23,23 +23,13 @@ public class FirstChildSavepoint extends AbstractSavepoint {
      * @param parentSink the parent sink
      * @param txnCategory the transaction category
      */
-    public FirstChildSavepoint(
-            @NonNull final WrappedState state,
-            @NonNull final BuilderSink parentSink,
-            @NonNull final HandleContext.TransactionCategory txnCategory) {
-        super(
-                state,
-                parentSink,
-                txnCategory == PRECEDING ? parentSink.precedingCapacity() : parentSink.followingCapacity());
+    public FirstChildSavepoint(@NonNull final WrappedState state, @NonNull final BuilderSink parentSink, @NonNull final HandleContext.TransactionCategory txnCategory) {
+        super(state, parentSink, txnCategory == PRECEDING ? parentSink.precedingCapacity() : parentSink.followingCapacity());
         this.txnCategory = txnCategory;
     }
 
     @Override
     void commitBuilders() {
-        if (txnCategory == PRECEDING) {
-            flushPreceding(parent);
-        } else {
-            flushFollowing(parent);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

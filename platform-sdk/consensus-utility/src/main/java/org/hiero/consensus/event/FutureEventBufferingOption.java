@@ -8,6 +8,7 @@ import org.hiero.consensus.model.hashgraph.EventWindow;
  * Specifies the option for buffering future events with the {@link FutureEventBuffer}.
  */
 public enum FutureEventBufferingOption {
+
     /**
      * Buffer events that are greater the pending consensus round.
      */
@@ -17,29 +18,11 @@ public enum FutureEventBufferingOption {
      */
     EVENT_BIRTH_ROUND;
 
-    /**
-     * Returns the oldest birth round to buffer for the given event window.
-     *
-     * @param eventWindow the event window
-     * @return the oldest round to buffer
-     */
     public long getOldestRoundToBuffer(@NonNull final EventWindow eventWindow) {
-        return switch (this) {
-            case PENDING_CONSENSUS_ROUND -> eventWindow.getPendingConsensusRound() + 1;
-            case EVENT_BIRTH_ROUND -> eventWindow.newEventBirthRound() + 1;
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the maximum birth round for events that can be released from the buffer.
-     *
-     * @param eventWindow the event window
-     * @return the maximum releasable round
-     */
     public long getMaximumReleasableRound(@NonNull final EventWindow eventWindow) {
-        return switch (this) {
-            case PENDING_CONSENSUS_ROUND -> eventWindow.getPendingConsensusRound();
-            case EVENT_BIRTH_ROUND -> eventWindow.newEventBirthRound();
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

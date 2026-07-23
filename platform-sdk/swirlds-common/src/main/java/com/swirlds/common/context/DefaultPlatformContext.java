@@ -17,10 +17,15 @@ import org.hiero.consensus.io.RecycleBin;
 public final class DefaultPlatformContext implements PlatformContext {
 
     private final Configuration configuration;
+
     private final Metrics metrics;
+
     private final Time time;
+
     private final ExecutorFactory executorFactory;
+
     private final FileSystemManager fileSystemManager;
+
     private final RecycleBin recycleBin;
 
     /**
@@ -33,13 +38,7 @@ public final class DefaultPlatformContext implements PlatformContext {
      * @param fileSystemManager the fileSystemManager
      * @param recycleBin        the recycleBin
      */
-    public DefaultPlatformContext(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final ExecutorFactory executorFactory,
-            @NonNull final FileSystemManager fileSystemManager,
-            @NonNull final RecycleBin recycleBin) {
+    public DefaultPlatformContext(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final ExecutorFactory executorFactory, @NonNull final FileSystemManager fileSystemManager, @NonNull final RecycleBin recycleBin) {
         this.configuration = Objects.requireNonNull(configuration, "configuration must not be null");
         this.metrics = Objects.requireNonNull(metrics, "metrics must not be null");
         this.time = Objects.requireNonNull(time, "time must not be null");
@@ -48,48 +47,39 @@ public final class DefaultPlatformContext implements PlatformContext {
         this.recycleBin = Objects.requireNonNull(recycleBin, "recycleBin must not be null");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Configuration getConfiguration() {
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Metrics getMetrics() {
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Time getTime() {
-        return time;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FileSystemManager getFileSystemManager() {
-        return fileSystemManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public ExecutorFactory getExecutorFactory() {
-        return executorFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public RecycleBin getRecycleBin() {
-        return recycleBin;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

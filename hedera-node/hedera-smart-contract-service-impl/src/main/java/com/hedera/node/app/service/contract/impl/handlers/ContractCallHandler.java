@@ -10,7 +10,6 @@ import static com.hedera.node.app.spi.validation.Validations.mustExist;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.node.app.hapi.utils.fee.SigValueObj;
 import com.hedera.node.app.hapi.utils.fee.SmartContractFeeBuilder;
@@ -39,6 +38,7 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
  */
 @Singleton
 public class ContractCallHandler extends AbstractContractTransactionHandler {
+
     /**
      * Constructs a {@link ContractCallHandler} with the given {@link Provider} and {@link GasCalculator}.
      *
@@ -46,74 +46,29 @@ public class ContractCallHandler extends AbstractContractTransactionHandler {
      * @param gasCalculator the gas calculator to be used
      */
     @Inject
-    public ContractCallHandler(
-            @NonNull final Provider<TransactionComponent.Factory> provider,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final ContractServiceComponent component) {
+    public ContractCallHandler(@NonNull final Provider<TransactionComponent.Factory> provider, @NonNull final GasCalculator gasCalculator, @NonNull final EntityIdFactory entityIdFactory, @NonNull final ContractServiceComponent component) {
         super(provider, gasCalculator, entityIdFactory, component);
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        // Create the transaction-scoped component
-        final var component = getTransactionComponent(context, CONTRACT_CALL);
-
-        // Run its in-scope transaction and get the outcome
-        final var outcome = component.contextTransactionProcessor().call();
-
-        // Assemble the appropriate top-level record for the result
-        final var streamBuilder = context.savepointStack().getBaseBuilder(ContractCallStreamBuilder.class);
-        outcome.addCallDetailsTo(streamBuilder, context, entityIdFactory);
-
-        throwIfUnsuccessfulCall(
-                outcome,
-                new EthereumTransactionRollbackHandler(
-                        outcome, component.hederaOperations().gasChargingEvents()),
-                streamBuilder,
-                context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) {
-        // No non-payer signatures to verify
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        try {
-            final var txn = context.body();
-            final var op = txn.contractCallOrThrow();
-            mustExist(op.contractID(), INVALID_CONTRACT_ID);
-            if (op.contractID().hasEvmAddress()) {
-                final var evmAddress = op.contractID().evmAddressOrThrow();
-                validateTruePreCheck(evmAddress.length() == EVM_ADDRESS_LENGTH_AS_INT, INVALID_CONTRACT_ID);
-                // call to zero address make no sense, and we are not supporting it
-                validateFalsePreCheck(
-                        Arrays.equals(ConstantUtils.ZERO_ADDRESS_BYTE_ARRAY, evmAddress.toByteArray()),
-                        INVALID_CONTRACT_ID);
-            } else if (op.contractID().hasContractNum()) {
-                final var contractId = op.contractID();
-                // call to zero address make no sense, and we are not supporting it
-                validateFalsePreCheck(ConstantUtils.ZERO_CONTRACT_ID.equals(contractId), INVALID_CONTRACT_ID);
-            }
-
-            // TODO: Revisit baselineGas with Pectra support epic
-            final var intrinsicGas = gasCalculator.transactionIntrinsicGasCost(
-                    Bytes.wrap(op.functionParameters().toByteArray()), false, 0L);
-            validateTruePreCheck(op.gas() >= intrinsicGas, INSUFFICIENT_GAS);
-        } catch (@NonNull final Exception e) {
-            bumpExceptionMetrics(CONTRACT_CALL, e);
-            throw e;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected /*abstract*/ @NonNull FeeData getFeeMatrices(
-            @NonNull final SmartContractFeeBuilder usageEstimator,
-            @NonNull final com.hederahashgraph.api.proto.java.TransactionBody txBody,
-            @NonNull final SigValueObj sigValObj) {
-        return usageEstimator.getContractCallTxFeeMatrices(txBody, sigValObj);
+    /*abstract*/
+    @NonNull
+    protected FeeData getFeeMatrices(@NonNull final SmartContractFeeBuilder usageEstimator, @NonNull final com.hederahashgraph.api.proto.java.TransactionBody txBody, @NonNull final SigValueObj sigValObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

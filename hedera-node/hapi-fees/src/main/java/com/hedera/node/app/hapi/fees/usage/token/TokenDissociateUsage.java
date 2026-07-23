@@ -6,23 +6,21 @@ import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.TransactionBody;
 
 public class TokenDissociateUsage extends TokenTxnUsage<TokenDissociateUsage> {
+
     private TokenDissociateUsage(TransactionBody tokenOp, TxnUsageEstimator usageEstimator) {
         super(tokenOp, usageEstimator);
     }
 
     public static TokenDissociateUsage newEstimate(TransactionBody tokenOp, TxnUsageEstimator usageEstimator) {
-        return new TokenDissociateUsage(tokenOp, usageEstimator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     TokenDissociateUsage self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData get() {
-        var op = this.op.getTokenDissociate();
-        addEntityBpt();
-        op.getTokensList().forEach(t -> addEntityBpt());
-        return usageEstimator.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

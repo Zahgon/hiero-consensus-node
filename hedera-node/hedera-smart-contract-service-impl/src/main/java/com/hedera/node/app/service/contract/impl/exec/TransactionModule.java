@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec;
 
 import static com.hedera.node.app.service.contract.impl.hevm.HederaEvmVersion.EVM_VERSIONS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.SubType;
@@ -54,160 +53,107 @@ import java.time.Instant;
 import java.util.Map;
 import org.hyperledger.besu.evm.code.CodeFactory;
 
-@Module(includes = {TransactionConfigModule.class, TransactionInitialStateModule.class})
+@Module(includes = { TransactionConfigModule.class, TransactionInitialStateModule.class })
 public interface TransactionModule {
+
     @Provides
     @TransactionScope
-    static TransactionProcessor provideTransactionProcessor(
-            @NonNull final ContractsConfig contractsConfig,
-            @NonNull final Map<HederaEvmVersion, TransactionProcessor> processors) {
-        return processors.get(EVM_VERSIONS.get(contractsConfig.evmVersion()));
+    static TransactionProcessor provideTransactionProcessor(@NonNull final ContractsConfig contractsConfig, @NonNull final Map<HederaEvmVersion, TransactionProcessor> processors) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static FeatureFlags provideFeatureFlags(@NonNull final TransactionProcessor processor) {
-        return processor.featureFlags();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
-    static TinybarValues provideTinybarValues(
-            @TopLevelResourcePrices @NonNull final FunctionalityResourcePrices topLevelResourcePrices,
-            @ChildTransactionResourcePrices @NonNull final FunctionalityResourcePrices childTransactionResourcePrices,
-            @NonNull final ExchangeRate exchangeRate) {
-        return TinybarValues.forTransactionWith(exchangeRate, topLevelResourcePrices, childTransactionResourcePrices);
+    static TinybarValues provideTinybarValues(@TopLevelResourcePrices @NonNull final FunctionalityResourcePrices topLevelResourcePrices, @ChildTransactionResourcePrices @NonNull final FunctionalityResourcePrices childTransactionResourcePrices, @NonNull final ExchangeRate exchangeRate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
-    static SystemContractGasCalculator provideSystemContractGasCalculator(
-            @NonNull final HandleContext context,
-            @NonNull final CanonicalDispatchPrices canonicalDispatchPrices,
-            @NonNull final TinybarValues tinybarValues) {
-        return new SystemContractGasCalculator(
-                tinybarValues, canonicalDispatchPrices, (body, payerId) -> context.dispatchComputeFees(
-                                body, payerId, ComputeDispatchFeesAsTopLevel.NO)
-                        .totalFee());
+    static SystemContractGasCalculator provideSystemContractGasCalculator(@NonNull final HandleContext context, @NonNull final CanonicalDispatchPrices canonicalDispatchPrices, @NonNull final TinybarValues tinybarValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static Instant provideConsensusTime(@NonNull final HandleContext context) {
-        return requireNonNull(context).consensusNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     @TopLevelResourcePrices
-    static FunctionalityResourcePrices provideTopLevelResourcePrices(
-            @NonNull final HederaFunctionality functionality, @NonNull final HandleContext context) {
-        return context.resourcePriceCalculator().resourcePricesFor(functionality, SubType.DEFAULT);
+    static FunctionalityResourcePrices provideTopLevelResourcePrices(@NonNull final HederaFunctionality functionality, @NonNull final HandleContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     @ChildTransactionResourcePrices
     static FunctionalityResourcePrices provideChildTransactionResourcePrices(@NonNull final HandleContext context) {
-        return context.resourcePriceCalculator().resourcePricesFor(HederaFunctionality.CONTRACT_CALL, SubType.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static ExchangeRate provideExchangeRate(@NonNull final Instant now, @NonNull final HandleContext context) {
-        return context.exchangeRateInfo().activeRate(now);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Nullable
     @TransactionScope
-    static HydratedEthTxData maybeProvideHydratedEthTxData(
-            @NonNull final HandleContext context,
-            @NonNull final EthereumCallDataHydration hydration,
-            @NonNull final HederaConfig hederaConfig,
-            @NonNull @InitialState final ReadableFileStore fileStore) {
-        final var body = context.body();
-        return body.hasEthereumTransaction()
-                ? hydration.tryToHydrate(body.ethereumTransactionOrThrow(), fileStore, hederaConfig.firstUserEntity())
-                : null;
+    static HydratedEthTxData maybeProvideHydratedEthTxData(@NonNull final HandleContext context, @NonNull final EthereumCallDataHydration hydration, @NonNull final HederaConfig hederaConfig, @NonNull @InitialState final ReadableFileStore fileStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the top-level transaction is an {@code EthereumTransaction}, provides an ECDSA {@link Key} with
-     * the public key of the sender address; otherwise returns {@code null}.
-     *
-     * @param ethTxSigsCache the cache of Ethereum transaction signatures
-     * @param hydratedEthTxData the hydrated Ethereum transaction data, if this is an {@code EthereumTransaction}
-     * @return the ECDSA {@link Key} with the public key of the sender address, or {@code null}
-     */
     @Provides
     @Nullable
     @TransactionScope
-    static Key provideSenderEcdsaKey(
-            @NonNull final EthTxSigsCache ethTxSigsCache, @Nullable final HydratedEthTxData hydratedEthTxData) {
-        if (hydratedEthTxData != null && hydratedEthTxData.isAvailable()) {
-            final var ethTxSigs = ethTxSigsCache.computeIfAbsent(hydratedEthTxData.ethTxDataOrThrow());
-            return Key.newBuilder()
-                    .ecdsaSecp256k1(Bytes.wrap(ethTxSigs.publicKey()))
-                    .build();
-        } else {
-            return null;
-        }
+    static Key provideSenderEcdsaKey(@NonNull final EthTxSigsCache ethTxSigsCache, @Nullable final HydratedEthTxData hydratedEthTxData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static EvmActionTracer provideEvmActionTracer() {
-        return new EvmActionTracer(new ActionStack());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
-    static HederaEvmContext provideHederaEvmContext(
-            @NonNull final HandleContext context,
-            @NonNull final TinybarValues tinybarValues,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaOperations hederaOperations,
-            @NonNull final HederaEvmBlocks hederaEvmBlocks,
-            @NonNull final PendingCreationMetadataRef pendingCreationMetadataRef) {
-        return new HederaEvmContext(
-                hederaOperations.gasPriceInTinybars(),
-                false,
-                hederaEvmBlocks,
-                tinybarValues,
-                systemContractGasCalculator,
-                context.savepointStack().getBaseBuilder(ContractOperationStreamBuilder.class),
-                pendingCreationMetadataRef);
+    static HederaEvmContext provideHederaEvmContext(@NonNull final HandleContext context, @NonNull final TinybarValues tinybarValues, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaOperations hederaOperations, @NonNull final HederaEvmBlocks hederaEvmBlocks, @NonNull final PendingCreationMetadataRef pendingCreationMetadataRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static AttributeValidator provideAttributeValidator(@NonNull final HandleContext context) {
-        return context.attributeValidator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static ExpiryValidator provideExpiryValidator(@NonNull final HandleContext context) {
-        return context.expiryValidator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static NetworkInfo provideNetworkInfo(@NonNull final HandleContext context) {
-        return context.networkInfo();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
-    static HederaWorldUpdater.Enhancement provideEnhancement(
-            @NonNull final HederaOperations operations,
-            @NonNull final HederaNativeOperations nativeOperations,
-            @NonNull final SystemContractOperations systemContractOperations) {
-        requireNonNull(operations);
-        requireNonNull(nativeOperations);
-        requireNonNull(systemContractOperations);
-        return new HederaWorldUpdater.Enhancement(operations.begin(), nativeOperations, systemContractOperations);
+    static HederaWorldUpdater.Enhancement provideEnhancement(@NonNull final HederaOperations operations, @NonNull final HederaNativeOperations nativeOperations, @NonNull final SystemContractOperations systemContractOperations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
@@ -220,8 +166,7 @@ public interface TransactionModule {
 
     @Binds
     @TransactionScope
-    SystemContractOperations bindSystemContractOperations(
-            HandleSystemContractOperations handleSystemContractOperations);
+    SystemContractOperations bindSystemContractOperations(HandleSystemContractOperations handleSystemContractOperations);
 
     @Binds
     @TransactionScope
@@ -229,14 +174,7 @@ public interface TransactionModule {
 
     @Provides
     @TransactionScope
-    static EvmFrameStateFactory provideEvmFrameStateFactory(
-            @NonNull final EvmFrameStates evmFrameStates,
-            @NonNull final CodeFactory codeFactory,
-            @NonNull final HederaOperations operations,
-            @NonNull final HederaNativeOperations nativeOperations) {
-        // If this EVM tx is for a hook, the factory returned here will
-        // create "hook-aware" EvmFrameState's that e.g. return the executing
-        // hook contract's bytecode from address 0x16d
-        return evmFrameStates.from(operations, nativeOperations, codeFactory);
+    static EvmFrameStateFactory provideEvmFrameStateFactory(@NonNull final EvmFrameStates evmFrameStates, @NonNull final CodeFactory codeFactory, @NonNull final HederaOperations operations, @NonNull final HederaNativeOperations nativeOperations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

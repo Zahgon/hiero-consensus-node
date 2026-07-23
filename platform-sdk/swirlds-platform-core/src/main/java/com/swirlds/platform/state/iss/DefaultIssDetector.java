@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.SIGNED_STATE;
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
 import static com.swirlds.logging.legacy.LogMarker.STATE_HASH;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.hedera.hapi.platform.event.StateSignatureTransaction;
@@ -48,8 +47,12 @@ public class DefaultIssDetector implements IssDetector {
 
     private static final Logger logger = LogManager.getLogger(DefaultIssDetector.class);
 
-    private final SequenceMap<Long /* round */, RoundHashValidator> roundData;
-    /** Signatures for rounds in the future */
+    private final SequenceMap<Long, RoundHashValidator> /* round */
+    roundData;
+
+    /**
+     * Signatures for rounds in the future
+     */
     private final SequenceSet<ScopedSystemTransaction<StateSignatureTransaction>> savedSignatures;
 
     private long previousRound = -1;
@@ -110,35 +113,21 @@ public class DefaultIssDetector implements IssDetector {
      * @param ignoredRound a round that should not be validated. Set to {@link #DO_NOT_IGNORE_ROUNDS} if all rounds
      * should be validated.
      */
-    public DefaultIssDetector(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final Roster roster,
-            final boolean ignorePreconsensusSignatures,
-            final long ignoredRound,
-            final long latestFreezeRound) {
+    public DefaultIssDetector(@NonNull final PlatformContext platformContext, @NonNull final Roster roster, final boolean ignorePreconsensusSignatures, final long ignoredRound, final long latestFreezeRound) {
         Objects.requireNonNull(platformContext);
-
-        final ConsensusConfig consensusConfig =
-                platformContext.getConfiguration().getConfigData(ConsensusConfig.class);
+        final ConsensusConfig consensusConfig = platformContext.getConfiguration().getConfigData(ConsensusConfig.class);
         final StateConfig stateConfig = platformContext.getConfiguration().getConfigData(StateConfig.class);
-
         final Duration timeBetweenIssLogs = Duration.ofSeconds(stateConfig.secondsBetweenIssLogs());
         lackingSignaturesRateLimiter = new RateLimiter(platformContext.getTime(), timeBetweenIssLogs);
         selfIssRateLimiter = new RateLimiter(platformContext.getTime(), timeBetweenIssLogs);
         catastrophicIssRateLimiter = new RateLimiter(platformContext.getTime(), timeBetweenIssLogs);
-
         this.roster = Objects.requireNonNull(roster);
-
-        this.roundData = new StandardSequenceMap<>(
-                -consensusConfig.roundsNonAncient(), consensusConfig.roundsNonAncient(), x -> x);
-        this.savedSignatures = new StandardSequenceSet<>(
-                0, consensusConfig.roundsNonAncient(), s -> s.transaction().round());
-
+        this.roundData = new StandardSequenceMap<>(-consensusConfig.roundsNonAncient(), consensusConfig.roundsNonAncient(), x -> x);
+        this.savedSignatures = new StandardSequenceSet<>(0, consensusConfig.roundsNonAncient(), s -> s.transaction().round());
         this.ignorePreconsensusSignatures = ignorePreconsensusSignatures;
         if (ignorePreconsensusSignatures) {
             logger.info(STARTUP.getMarker(), "State signatures from the preconsensus event stream will be ignored.");
         }
-
         this.ignoredRound = ignoredRound;
         if (ignoredRound != DO_NOT_IGNORE_ROUNDS) {
             logger.warn(STARTUP.getMarker(), "No ISS detection will be performed for round {}", ignoredRound);
@@ -147,12 +136,9 @@ public class DefaultIssDetector implements IssDetector {
         this.latestFreezeRound = latestFreezeRound;
     }
 
-    /**
-     * This method is called once all preconsensus events have been replayed.
-     */
     @Override
     public void signalEndOfPreconsensusReplay() {
-        replayingPreconsensusStream = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -182,12 +168,9 @@ public class DefaultIssDetector implements IssDetector {
     @NonNull
     private List<IssNotification> shiftRoundDataWindow(final long roundNumber) {
         if (roundNumber <= previousRound) {
-            throw new IllegalArgumentException(
-                    "previous round was " + previousRound + ", can't decrease round to " + roundNumber);
+            throw new IllegalArgumentException("previous round was " + previousRound + ", can't decrease round to " + roundNumber);
         }
-
         final long oldestRoundToValidate = roundNumber - roundData.getSequenceNumberCapacity() + 1;
-
         final List<RoundHashValidator> removedRounds = new ArrayList<>();
         if (roundNumber != previousRound + 1) {
             // We are either loading the first state at boot time, or we had a reconnect that caused us to skip some
@@ -197,74 +180,21 @@ public class DefaultIssDetector implements IssDetector {
         } else {
             roundData.shiftWindow(oldestRoundToValidate, (k, v) -> removedRounds.add(v));
         }
-
         previousRound = roundNumber;
-        roundData.put(
-                roundNumber, new RoundHashValidator(roundNumber, RosterUtils.computeTotalWeight(roster), issMetrics));
-
-        return removedRounds.stream()
-                .map(this::handleRemovedRound)
-                .filter(Objects::nonNull)
-                .toList();
+        roundData.put(roundNumber, new RoundHashValidator(roundNumber, RosterUtils.computeTotalWeight(roster), issMetrics));
+        return removedRounds.stream().map(this::handleRemovedRound).filter(Objects::nonNull).toList();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    public List<IssNotification> handleStateSignatureTransactions(
-            @NonNull final Collection<ScopedSystemTransaction<StateSignatureTransaction>> systemTransactions) {
-        final List<IssNotification> issNotifications = new ArrayList<>();
-        // The state signatures in the queue may be for state hashes of different rounds.
-        // Iterate through them and handle each individually.
-        for (final ScopedSystemTransaction<StateSignatureTransaction> transaction : systemTransactions) {
-            final StateSignatureTransaction signaturePayload = transaction.transaction();
-            final long round = signaturePayload.round();
-
-            // If the signature is for a state hash that this component is already tracking, apply it now.
-            // Otherwise, save it for later.
-            if (round < savedSignatures.getFirstSequenceNumberInWindow()) {
-                final IssNotification issNotification = handlePostconsensusSignature(transaction);
-                if (issNotification != null) {
-                    issNotifications.add(issNotification);
-                }
-            } else {
-                savedSignatures.add(transaction);
-            }
-        }
-        return issNotifications;
+    public List<IssNotification> handleStateSignatureTransactions(@NonNull final Collection<ScopedSystemTransaction<StateSignatureTransaction>> systemTransactions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called when a round has been completed.
-     * <p>
-     * Expects the state to have been reserved by the caller for this method. This method will release the state
-     * reservation when it is done with it.
-     *
-     * @param reservedSignedState the reserved state to be handled
-     * @return a list of ISS notifications, or null if no ISS occurred
-     */
     @Override
     @Nullable
     public List<IssNotification> handleState(@NonNull final ReservedSignedState reservedSignedState) {
-        try (reservedSignedState) {
-            final SignedState state = reservedSignedState.get();
-            final long roundNumber = state.getRound();
-
-            final List<IssNotification> issNotifications = new ArrayList<>(shiftRoundDataWindow(roundNumber));
-
-            // Apply any signatures we collected previously that are for this round
-            issNotifications.addAll(applySignaturesAndShiftWindow(roundNumber));
-
-            final IssNotification selfHashCheckResult =
-                    checkSelfStateHash(roundNumber, state.getState().getHash());
-            if (selfHashCheckResult != null) {
-                issNotifications.add(selfHashCheckResult);
-            }
-
-            return issNotifications.isEmpty() ? null : issNotifications;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -276,10 +206,8 @@ public class DefaultIssDetector implements IssDetector {
     @NonNull
     private List<IssNotification> applySignaturesAndShiftWindow(final long roundNumber) {
         // Apply any signatures we collected previously that are for the current round
-        final List<IssNotification> issNotifications = new ArrayList<>(
-                handlePostconsensusSignatures(savedSignatures.getEntriesWithSequenceNumber(roundNumber)));
+        final List<IssNotification> issNotifications = new ArrayList<>(handlePostconsensusSignatures(savedSignatures.getEntriesWithSequenceNumber(roundNumber)));
         savedSignatures.shiftWindow(roundNumber + 1);
-
         return issNotifications;
     }
 
@@ -292,28 +220,21 @@ public class DefaultIssDetector implements IssDetector {
     @Nullable
     private IssNotification handleRemovedRound(@NonNull final RoundHashValidator roundHashValidator) {
         final boolean justDecided = roundHashValidator.outOfTime();
-
         final StringBuilder sb = new StringBuilder();
         roundHashValidator.getHashFinder().writePartitionData(sb);
         logger.info(STATE_HASH.getMarker(), sb);
-
         if (justDecided) {
             final HashValidityStatus status = roundHashValidator.getStatus();
-            if (status == HashValidityStatus.CATASTROPHIC_ISS
-                    || status == HashValidityStatus.CATASTROPHIC_LACK_OF_DATA) {
-
-                final IssNotification notification =
-                        maybeCreateIssNotification(roundHashValidator.getRound(), IssType.CATASTROPHIC_ISS);
+            if (status == HashValidityStatus.CATASTROPHIC_ISS || status == HashValidityStatus.CATASTROPHIC_LACK_OF_DATA) {
+                final IssNotification notification = maybeCreateIssNotification(roundHashValidator.getRound(), IssType.CATASTROPHIC_ISS);
                 if (notification != null) {
                     handleCatastrophic(roundHashValidator);
                 }
-
                 return notification;
             } else if (status == HashValidityStatus.LACK_OF_DATA) {
                 handleLackOfData(roundHashValidator);
             } else {
-                throw new IllegalStateException(
-                        "Unexpected hash validation status " + status + ", should have decided prior to now");
+                throw new IllegalStateException("Unexpected hash validation status " + status + ", should have decided prior to now");
             }
         }
         return null;
@@ -326,16 +247,11 @@ public class DefaultIssDetector implements IssDetector {
      * @return a list of ISS notifications, which may be empty, but will not contain null
      */
     @NonNull
-    private List<IssNotification> handlePostconsensusSignatures(
-            final List<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactions) {
+    private List<IssNotification> handlePostconsensusSignatures(final List<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTransactions) {
         if (stateSignatureTransactions == null) {
             return List.of();
         }
-
-        return stateSignatureTransactions.stream()
-                .map(this::handlePostconsensusSignature)
-                .filter(Objects::nonNull)
-                .toList();
+        return stateSignatureTransactions.stream().map(this::handlePostconsensusSignature).filter(Objects::nonNull).toList();
     }
 
     /**
@@ -352,42 +268,33 @@ public class DefaultIssDetector implements IssDetector {
      * @return an ISS notification, or null if no ISS occurred
      */
     @Nullable
-    private IssNotification handlePostconsensusSignature(
-            @NonNull final ScopedSystemTransaction<StateSignatureTransaction> transaction) {
+    private IssNotification handlePostconsensusSignature(@NonNull final ScopedSystemTransaction<StateSignatureTransaction> transaction) {
         final NodeId signerId = transaction.submitterId();
         final StateSignatureTransaction signaturePayload = transaction.transaction();
-
         if (ignorePreconsensusSignatures && replayingPreconsensusStream) {
             // We are still replaying preconsensus events, and we are configured to ignore signatures during replay
             return null;
         }
-
         if (transaction.eventBirthRound() <= latestFreezeRound) {
             // this is a signature from a different software version, ignore it
             return null;
         }
-
         final RosterEntry node = RosterUtils.getRosterEntryOrNull(roster, signerId.id());
-
         if (node == null) {
             // we don't care about nodes not in the address book
             return null;
         }
-
         if (signaturePayload.round() == ignoredRound) {
             // This round is intentionally ignored.
             return null;
         }
-
         final RoundHashValidator roundValidator = roundData.get(signaturePayload.round());
         if (roundValidator == null) {
             // We are being asked to validate a signature from the far future or far past, or a round that has already
             // been decided.
             return null;
         }
-
-        final boolean decided =
-                roundValidator.reportHashFromNetwork(signerId, node.weight(), new Hash(signaturePayload.hash()));
+        final boolean decided = roundValidator.reportHashFromNetwork(signerId, node.weight(), new Hash(signaturePayload.hash()));
         if (decided) {
             return checkValidity(roundValidator);
         }
@@ -405,10 +312,8 @@ public class DefaultIssDetector implements IssDetector {
     private IssNotification checkSelfStateHash(final long round, @NonNull final Hash hash) {
         final RoundHashValidator roundHashValidator = roundData.get(round);
         if (roundHashValidator == null) {
-            throw new IllegalStateException(
-                    "Hash reported for round " + round + ", but that round is not being tracked");
+            throw new IllegalStateException("Hash reported for round " + round + ", but that round is not being tracked");
         }
-
         final boolean decided = roundHashValidator.reportSelfHash(hash);
         if (decided) {
             return checkValidity(roundHashValidator);
@@ -416,46 +321,10 @@ public class DefaultIssDetector implements IssDetector {
         return null;
     }
 
-    /**
-     * Called when an overriding state is obtained, i.e. via reconnect or state loading.
-     * <p>
-     * Expects the input state to have been reserved by the caller for this method. This method will release the state
-     * reservation when it is done with it.
-     *
-     * @param state the state that was loaded
-     * @return a list of ISS notifications, or null if no ISS occurred
-     */
     @Override
     @Nullable
     public List<IssNotification> overridingState(@NonNull final ReservedSignedState state) {
-        try (state) {
-            final long roundNumber = state.get().getRound();
-            // this is not practically possible for an ISS to occur for hashes before the state provided
-            // in this method. Even if it were to happen, on a reconnect, we are receiving a new state that is fully
-            // signed, so any ISSs in the past should be ignored. so we will ignore any ISSs from removed rounds
-            shiftRoundDataWindow(roundNumber);
-
-            // Apply any signatures we collected previously that are for this round. It is not practically
-            // possible for there to be any signatures stored up for this state, but there is no harm in
-            // applying any that exist since we are now tracking this state.
-            final List<IssNotification> issNotifications = applySignaturesAndShiftWindow(roundNumber);
-
-            final Hash stateHash = state.get().getState().getHash();
-            final IssNotification issNotification = checkSelfStateHash(roundNumber, stateHash);
-            if (issNotification != null) {
-                issNotifications.add(issNotification);
-            }
-
-            if (issNotifications.isEmpty()) {
-                return null;
-            } else {
-                logger.warn(
-                        SIGNED_STATE.getMarker(),
-                        "An ISS was detected for an overriding state for round {}. This should not be possible.",
-                        roundNumber);
-                return issNotifications;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -467,34 +336,34 @@ public class DefaultIssDetector implements IssDetector {
     @Nullable
     private IssNotification checkValidity(@NonNull final RoundHashValidator roundValidator) {
         final long round = roundValidator.getRound();
-
-        return switch (roundValidator.getStatus()) {
-            case VALID -> {
-                if (roundValidator.hasDisagreement()) {
-                    yield maybeCreateIssNotification(round, IssType.OTHER_ISS);
+        return switch(roundValidator.getStatus()) {
+            case VALID ->
+                {
+                    if (roundValidator.hasDisagreement()) {
+                        yield maybeCreateIssNotification(round, IssType.OTHER_ISS);
+                    }
+                    yield null;
                 }
-                yield null;
-            }
-            case SELF_ISS -> {
-                final IssNotification notification = maybeCreateIssNotification(round, IssType.SELF_ISS);
-                if (notification != null) {
-                    handleSelfIss(roundValidator);
+            case SELF_ISS ->
+                {
+                    final IssNotification notification = maybeCreateIssNotification(round, IssType.SELF_ISS);
+                    if (notification != null) {
+                        handleSelfIss(roundValidator);
+                    }
+                    yield notification;
                 }
-                yield notification;
-            }
-            case CATASTROPHIC_ISS -> {
-                final IssNotification notification = maybeCreateIssNotification(round, IssType.CATASTROPHIC_ISS);
-                if (notification != null) {
-                    handleCatastrophic(roundValidator);
+            case CATASTROPHIC_ISS ->
+                {
+                    final IssNotification notification = maybeCreateIssNotification(round, IssType.CATASTROPHIC_ISS);
+                    if (notification != null) {
+                        handleCatastrophic(roundValidator);
+                    }
+                    yield notification;
                 }
-                yield notification;
-            }
             case UNDECIDED ->
-                throw new IllegalStateException(
-                        "status is undecided, but method reported a decision, round = " + round);
+                throw new IllegalStateException("status is undecided, but method reported a decision, round = " + round);
             case LACK_OF_DATA ->
-                throw new IllegalStateException(
-                        "a decision that we lack data should only be possible once time runs out, round = " + round);
+                throw new IllegalStateException("a decision that we lack data should only be possible once time runs out, round = " + round);
             default ->
                 throw new IllegalStateException("unhandled case " + roundValidator.getStatus() + ", round = " + round);
         };
@@ -509,26 +378,13 @@ public class DefaultIssDetector implements IssDetector {
         final long round = roundHashValidator.getRound();
         final Hash selfHash = roundHashValidator.getSelfStateHash();
         final Hash consensusHash = roundHashValidator.getConsensusHash();
-
         final long skipCount = selfIssRateLimiter.getDeniedRequests();
         if (selfIssRateLimiter.requestAndTrigger()) {
-
             final StringBuilder sb = new StringBuilder();
-            sb.append("Invalid State Signature (ISS): this node has the wrong hash for round ")
-                    .append(round)
-                    .append(".\n");
-
+            sb.append("Invalid State Signature (ISS): this node has the wrong hash for round ").append(round).append(".\n");
             roundHashValidator.getHashFinder().writePartitionData(sb);
             writeSkippedLogCount(sb, skipCount);
-
-            logger.fatal(
-                    EXCEPTION.getMarker(),
-                    new IssPayload(
-                            sb.toString(),
-                            round,
-                            Mnemonics.generateMnemonic(selfHash),
-                            Mnemonics.generateMnemonic(consensusHash),
-                            false));
+            logger.fatal(EXCEPTION.getMarker(), new IssPayload(sb.toString(), round, Mnemonics.generateMnemonic(selfHash), Mnemonics.generateMnemonic(consensusHash), false));
         }
     }
 
@@ -538,22 +394,16 @@ public class DefaultIssDetector implements IssDetector {
      * @param roundHashValidator information about the round, including the signatures that were gathered
      */
     private void handleCatastrophic(@NonNull final RoundHashValidator roundHashValidator) {
-
         final long round = roundHashValidator.getRound();
         final ConsensusHashFinder hashFinder = roundHashValidator.getHashFinder();
         final Hash selfHash = roundHashValidator.getSelfStateHash();
-
         final long skipCount = catastrophicIssRateLimiter.getDeniedRequests();
         if (catastrophicIssRateLimiter.requestAndTrigger()) {
-
             final StringBuilder sb = new StringBuilder();
             sb.append("Catastrophic Invalid State Signature (ISS)\n");
-            sb.append("Due to divergence in state hash between many network members, "
-                    + "this network is incapable of continued operation without human intervention.\n");
-
+            sb.append("Due to divergence in state hash between many network members, " + "this network is incapable of continued operation without human intervention.\n");
             hashFinder.writePartitionData(sb);
             writeSkippedLogCount(sb, skipCount);
-
             final String mnemonic = selfHash == null ? "null" : Mnemonics.generateMnemonic(selfHash);
             logger.fatal(EXCEPTION.getMarker(), new IssPayload(sb.toString(), round, mnemonic, "", true));
         }
@@ -569,21 +419,16 @@ public class DefaultIssDetector implements IssDetector {
         if (!lackingSignaturesRateLimiter.requestAndTrigger()) {
             return;
         }
-
         final long round = roundHashValidator.getRound();
         final ConsensusHashFinder hashFinder = roundHashValidator.getHashFinder();
         final Hash selfHash = roundHashValidator.getSelfStateHash();
-
         final StringBuilder sb = new StringBuilder();
-        sb.append("Unable to collect enough data to determine the consensus hash for round ")
-                .append(round)
-                .append(".\n");
+        sb.append("Unable to collect enough data to determine the consensus hash for round ").append(round).append(".\n");
         if (selfHash == null) {
             sb.append("No self hash was computed. This is highly unusual.\n");
         }
         hashFinder.writePartitionData(sb);
         writeSkippedLogCount(sb, skipCount);
-
         logger.warn(STATE_HASH.getMarker(), sb);
     }
 
@@ -592,11 +437,7 @@ public class DefaultIssDetector implements IssDetector {
      */
     private static void writeSkippedLogCount(@NonNull final StringBuilder sb, final long skipCount) {
         if (skipCount > 0) {
-            sb.append("This condition has been triggered ")
-                    .append(skipCount)
-                    .append(" time(s) over the last ")
-                    .append(Duration.ofMinutes(1).toSeconds())
-                    .append("seconds.");
+            sb.append("This condition has been triggered ").append(skipCount).append(" time(s) over the last ").append(Duration.ofMinutes(1).toSeconds()).append("seconds.");
         }
     }
 }

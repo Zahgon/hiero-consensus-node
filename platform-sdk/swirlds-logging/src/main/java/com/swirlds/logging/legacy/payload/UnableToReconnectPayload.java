@@ -8,7 +8,8 @@ public class UnableToReconnectPayload extends AbstractLogPayload {
 
     private long nodeId;
 
-    public UnableToReconnectPayload() {}
+    public UnableToReconnectPayload() {
+    }
 
     public UnableToReconnectPayload(final String message, final long nodeId) {
         super(message);
@@ -16,10 +17,10 @@ public class UnableToReconnectPayload extends AbstractLogPayload {
     }
 
     public long getNodeId() {
-        return nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNodeId(int nodeId) {
-        this.nodeId = nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

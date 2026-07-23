@@ -12,6 +12,7 @@ import org.hyperledger.besu.evm.processor.AbstractMessageProcessor;
  * treatment to missing and/or system addresses.)
  */
 public interface AddressChecks {
+
     /**
      * Returns {@code true} if the given address is present in the given frame. This could mean the address is
      * a precompile; or a user-space account whose priority address is the given address; or a token "address"
@@ -41,16 +42,8 @@ public interface AddressChecks {
      */
     boolean isNonUserAccount(@NonNull Address address);
 
-    /**
-     * A convenience method to check if the given address is completely missing from the given frame. (I.e.,
-     * neither a system account nor present in the sense of {@link AddressChecks#isPresent(Address, MessageFrame)}.)
-     *
-     * @param address the address to check
-     * @param frame the frame to check
-     * @return whether the address is missing from the frame
-     */
     default boolean isNeitherSystemNorPresent(@NonNull Address address, @NonNull MessageFrame frame) {
-        return !isSystemAccount(address) && !isPresent(address, frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

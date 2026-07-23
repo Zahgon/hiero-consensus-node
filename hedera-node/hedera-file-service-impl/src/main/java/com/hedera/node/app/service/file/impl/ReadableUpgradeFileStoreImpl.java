@@ -3,7 +3,6 @@ package com.hedera.node.app.service.file.impl;
 
 import static com.hedera.node.app.service.file.impl.schemas.V0490FileSchema.FILES_STATE_ID;
 import static com.hedera.node.app.service.file.impl.schemas.V0490FileSchema.UPGRADE_DATA_STATE_KEY_PATTERN;
-
 import com.hedera.hapi.node.base.FileID;
 import com.hedera.hapi.node.state.file.File;
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
@@ -27,7 +26,9 @@ import java.util.Objects;
  */
 public class ReadableUpgradeFileStoreImpl implements ReadableUpgradeFileStore {
 
-    /** The underlying data storage class that holds the file data. */
+    /**
+     * The underlying data storage class that holds the file data.
+     */
     private final ReadableStates states;
 
     private final ReadableKVState<FileID, File> upgradeFileState;
@@ -45,28 +46,12 @@ public class ReadableUpgradeFileStoreImpl implements ReadableUpgradeFileStore {
     @Override
     @Nullable
     public File peek(final FileID fileID) {
-        return upgradeFileState.get(fileID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Bytes getFull(final FileID fileID) throws IOException {
-        ByteArrayOutputStream collector = new ByteArrayOutputStream();
-        final String stateKey =
-                UPGRADE_DATA_STATE_KEY_PATTERN.formatted(fileID.fileNum()).toUpperCase();
-        final int stateId = SingletonType.valueOf(stateKey).protoOrdinal();
-        final ReadableQueueState<ProtoBytes> upgradeState = Objects.requireNonNull(states.getQueue(stateId));
-        final Bytes fullContents;
-        if (upgradeFileState.get(fileID) != null) {
-            final var iterator = upgradeState.iterator();
-            while (iterator.hasNext()) {
-                final var file = iterator.next();
-                collector.write(file.value().toByteArray());
-            }
-            fullContents = Bytes.wrap(collector.toByteArray());
-        } else {
-            fullContents = Bytes.EMPTY;
-        }
-        return fullContents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

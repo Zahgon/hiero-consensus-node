@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.creator.impl.rules;
 
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.OVERLOADED;
-
 import com.swirlds.config.api.Configuration;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
@@ -28,38 +27,25 @@ public class BackpressureRule implements EventCreationRule {
      * @param configuration        provides the configuration for the event creator
      * @param eventIntakeQueueSize provides the size of the event intake queue
      */
-    public BackpressureRule(
-            @NonNull final Configuration configuration, @NonNull final LongSupplier eventIntakeQueueSize) {
-
+    public BackpressureRule(@NonNull final Configuration configuration, @NonNull final LongSupplier eventIntakeQueueSize) {
         final EventCreationConfig eventCreationConfig = configuration.getConfigData(EventCreationConfig.class);
-
         eventIntakeThrottle = eventCreationConfig.eventIntakeThrottle();
-
         this.eventIntakeQueueSize = Objects.requireNonNull(eventIntakeQueueSize);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEventCreationPermitted() {
-        return eventIntakeQueueSize.getAsLong() < eventIntakeThrottle;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventWasCreated() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EventCreationStatus getEventCreationStatus() {
-        return OVERLOADED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

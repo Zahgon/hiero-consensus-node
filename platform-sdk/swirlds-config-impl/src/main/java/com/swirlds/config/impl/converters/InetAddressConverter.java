@@ -13,17 +13,9 @@ import java.util.Objects;
  */
 public class InetAddressConverter implements ConfigConverter<InetAddress> {
 
-    /**
-     * {{@inheritDoc}}
-     */
     @Nullable
     @Override
     public InetAddress convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        Objects.requireNonNull(value, "value must not be null");
-        try {
-            return InetAddress.getByName(value);
-        } catch (UnknownHostException e) {
-            throw new IllegalArgumentException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

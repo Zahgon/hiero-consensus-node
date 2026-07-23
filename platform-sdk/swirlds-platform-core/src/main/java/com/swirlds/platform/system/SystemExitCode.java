@@ -2,6 +2,7 @@
 package com.swirlds.platform.system;
 
 public enum SystemExitCode {
+
     NO_ERROR(0),
     /**
      * Configuration error.
@@ -45,10 +46,10 @@ public enum SystemExitCode {
     }
 
     public int getExitCode() {
-        return exitCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isError() {
-        return exitCode != 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

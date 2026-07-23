@@ -38,6 +38,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 class ConverterService implements ConfigLifecycle {
+
     private final Map<Class<?>, ConfigConverter<?>> converters;
 
     private boolean initialized = false;
@@ -87,107 +88,35 @@ class ConverterService implements ConfigLifecycle {
 
     @Nullable
     <T> T convert(@Nullable final String value, @NonNull final Class<T> targetClass) {
-        throwIfNotInitialized();
-        Objects.requireNonNull(targetClass, "targetClass must not be null");
-        if (value == null) {
-            return null;
-        }
-        if (Objects.equals(targetClass, String.class)) {
-            return (T) value;
-        }
-        final ConfigConverter<T> converter = getOrAdConverter(targetClass);
-
-        if (converter == null) {
-            throw new IllegalArgumentException("No converter defined for type '" + targetClass + "'");
-        }
-        try {
-            return converter.convert(value);
-        } catch (final Exception ex) {
-            throw new IllegalArgumentException("Can not convert to '" + targetClass + "'", ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Associates a {@code ConfigConverter} to a {@code Class} so each conversion of that type is performed by the
-     * converter. Additional converters registeration for a single type will be ignored.
-     *
-     * @throws IllegalStateException if {@code ConverterService} instance is already initialized
-     * @throws NullPointerException if any of the following parameters are {@code null}.
-     *     <ul>
-     *       <li>{@code converterType}</li>
-     *       <li>{@code converter}</li>
-     *     </ul>
-     */
     <T> void addConverter(@NonNull final Class<T> converterType, @NonNull final ConfigConverter<T> converter) {
-        throwIfInitialized();
-        Objects.requireNonNull(converterType, "converterType must not be null");
-        Objects.requireNonNull(converter, "converter must not be null");
-
-        if (converters.containsKey(converterType)) {
-            if (initialized) {
-                throw new IllegalStateException("Converter for type '" + converterType + "' already registered");
-            } else {
-                return;
-            }
-        }
-
-        this.converters.put(converterType, converter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void clear() {
-        this.converters.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init() {
-        throwIfInitialized();
-        // Primitives
-        addConverter(Integer.TYPE, INTEGER_CONVERTER);
-        addConverter(Long.TYPE, LONG_CONVERTER);
-        addConverter(Double.TYPE, DOUBLE_CONVERTER);
-        addConverter(Float.TYPE, FLOAT_CONVERTER);
-        addConverter(Short.TYPE, SHORT_CONVERTER);
-        addConverter(Byte.TYPE, BYTE_CONVERTER);
-        addConverter(Boolean.TYPE, BOOLEAN_CONVERTER);
-
-        addConverter(String.class, STRING_CONVERTER);
-        addConverter(Integer.class, INTEGER_CONVERTER);
-        addConverter(Long.class, LONG_CONVERTER);
-        addConverter(Double.class, DOUBLE_CONVERTER);
-        addConverter(Float.class, FLOAT_CONVERTER);
-        addConverter(Short.class, SHORT_CONVERTER);
-        addConverter(Byte.class, BYTE_CONVERTER);
-        addConverter(Boolean.class, BOOLEAN_CONVERTER);
-        addConverter(BigDecimal.class, BIG_DECIMAL_CONVERTER);
-        addConverter(BigInteger.class, BIG_INTEGER_CONVERTER);
-        addConverter(URL.class, URL_CONVERTER);
-        addConverter(URI.class, URI_CONVERTER);
-        addConverter(Path.class, PATH_CONVERTER);
-        addConverter(File.class, FILE_CONVERTER);
-        addConverter(ZonedDateTime.class, ZONED_DATE_TIME_CONVERTER);
-        addConverter(Duration.class, DURATION_CONVERTER);
-        addConverter(ChronoUnit.class, CHRONO_UNIT_CONVERTER);
-        addConverter(InetAddress.class, INET_ADDRESS_CONFIG_CONVERTER);
-
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        this.converters.clear();
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     <T> ConfigConverter<T> getConverterForType(@NonNull final Class<T> valueType) {
-        throwIfNotInitialized();
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        return getOrAdConverter(valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -200,10 +129,9 @@ class ConverterService implements ConfigLifecycle {
      *       <li>{@code null} otherwise</li>
      *     </ul>
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     private <T> ConfigConverter<T> getOrAdConverter(@NonNull Class<T> valueType) {
         ConfigConverter<T> converter = (ConfigConverter<T>) converters.get(valueType);
-
         if (converter == null && valueType.isEnum()) {
             return (ConfigConverter<T>) converters.computeIfAbsent(valueType, c -> new EnumConverter(c));
         }

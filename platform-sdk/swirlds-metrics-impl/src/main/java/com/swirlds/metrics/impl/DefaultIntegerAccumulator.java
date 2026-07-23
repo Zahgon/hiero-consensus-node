@@ -2,7 +2,6 @@
 package com.swirlds.metrics.impl;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.IntegerAccumulator;
 import com.swirlds.metrics.api.snapshot.Snapshot.SnapshotEntry;
@@ -18,7 +17,9 @@ import java.util.function.IntSupplier;
 public class DefaultIntegerAccumulator extends AbstractMetric implements IntegerAccumulator {
 
     private final AtomicInteger container;
+
     private final IntBinaryOperator accumulator;
+
     private final IntSupplier initializer;
 
     public DefaultIntegerAccumulator(@NonNull final Config config) {
@@ -29,55 +30,34 @@ public class DefaultIntegerAccumulator extends AbstractMetric implements Integer
         this.container = new AtomicInteger(this.initializer.getAsInt());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getInitialValue() {
-        return initializer.getAsInt();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        return List.of(new SnapshotEntry(VALUE, container.getAndSet(initializer.getAsInt())));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int get() {
-        return container.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final int other) {
-        container.accumulateAndGet(other, accumulator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        container.set(initializer.getAsInt());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("value", get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

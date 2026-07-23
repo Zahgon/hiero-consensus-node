@@ -7,7 +7,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.UNKNOWN;
 import static com.hedera.hapi.util.HapiUtils.TIMESTAMP_COMPARATOR;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.base.Timestamp;
@@ -35,6 +34,7 @@ import java.util.Set;
  * transaction. The receipt will no longer be "UNKNOWN" unless an unhandled exception occurred.
  */
 public interface RecordCache {
+
     /**
      * For mono-service fidelity, records with these statuses do not prevent valid transactions with
      * the same id from reaching consensus and being handled.
@@ -50,50 +50,26 @@ public interface RecordCache {
      */
     // nested ternary expressions
     @SuppressWarnings("java:S3358")
-    Comparator<TransactionRecord> RECORD_COMPARATOR = Comparator.<TransactionRecord, ResponseCodeEnum>comparing(
-                    rec -> rec.receiptOrThrow().status(),
-                    (a, b) -> NODE_FAILURES.contains(a) == NODE_FAILURES.contains(b)
-                            ? 0
-                            : (NODE_FAILURES.contains(b) ? -1 : 1))
-            .thenComparing(rec -> rec.consensusTimestampOrElse(Timestamp.DEFAULT), TIMESTAMP_COMPARATOR);
+    Comparator<TransactionRecord> RECORD_COMPARATOR = Comparator.<TransactionRecord, ResponseCodeEnum>comparing(rec -> rec.receiptOrThrow().status(), (a, b) -> NODE_FAILURES.contains(a) == NODE_FAILURES.contains(b) ? 0 : (NODE_FAILURES.contains(b) ? -1 : 1)).thenComparing(rec -> rec.consensusTimestampOrElse(Timestamp.DEFAULT), TIMESTAMP_COMPARATOR);
 
-    /**
-     * Returns true if the two transaction IDs are equal in all fields except for the nonce.
-     * @param aTxnId the first transaction ID
-     * @param bTxnId the second transaction ID
-     * @return true if the two transaction IDs are equal in all fields except for the nonce
-     */
     static boolean matchesExceptNonce(@NonNull final TransactionID aTxnId, @NonNull final TransactionID bTxnId) {
-        requireNonNull(aTxnId);
-        requireNonNull(bTxnId);
-        return aTxnId.accountIDOrElse(AccountID.DEFAULT).equals(bTxnId.accountIDOrElse(AccountID.DEFAULT))
-                && aTxnId.transactionValidStartOrElse(Timestamp.DEFAULT)
-                        .equals(bTxnId.transactionValidStartOrElse(Timestamp.DEFAULT))
-                && aTxnId.scheduled() == bTxnId.scheduled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the second transaction ID is a child of the first.
-     * @param aTxnId the first transaction ID
-     * @param bTxnId the second transaction ID
-     * @return true if the second transaction ID is a child of the first
-     */
     static boolean isChild(@NonNull final TransactionID aTxnId, @NonNull final TransactionID bTxnId) {
-        requireNonNull(aTxnId);
-        requireNonNull(bTxnId);
-        return aTxnId.nonce() == 0 && bTxnId.nonce() != 0 && matchesExceptNonce(aTxnId, bTxnId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Just the receipts for a source of one or more {@link TransactionID}s instead of the full records.
      */
     interface ReceiptSource {
+
         /**
          * This receipt is returned whenever we know there is a transaction pending (i.e. we have a history for a
          * transaction ID), but we do not yet have a record for it.
          */
-        TransactionReceipt PENDING_RECEIPT =
-                TransactionReceipt.newBuilder().status(UNKNOWN).build();
+        TransactionReceipt PENDING_RECEIPT = TransactionReceipt.newBuilder().status(UNKNOWN).build();
 
         /**
          * The "priority" receipt for the transaction id, if known; or {@link ReceiptSource#PENDING_RECEIPT} if there are no
@@ -145,10 +121,7 @@ public interface RecordCache {
      * @param records Every {@link TransactionRecord} handled for every user transaction that came to consensus
      * @param childRecords The list of child records
      */
-    record History(
-            @NonNull Set<Long> nodeIds,
-            @NonNull List<TransactionRecord> records,
-            @NonNull List<TransactionRecord> childRecords) {
+    record History(@NonNull Set<Long> nodeIds, @NonNull List<TransactionRecord> records, @NonNull List<TransactionRecord> childRecords) {
 
         /**
          * Create a new {@link History} instance with empty lists.
@@ -157,54 +130,27 @@ public interface RecordCache {
             this(new HashSet<>(), new ArrayList<>(), new ArrayList<>());
         }
 
-        /**
-         * Gets the primary record, that is, the record associated with the user transaction itself. This record
-         * will be associated with a transaction ID with a nonce of 0 and no parent consensus timestamp.
-         *
-         * @return The primary record, if there is one.
-         */
         @Nullable
         public TransactionRecord userTransactionRecord() {
-            return records.isEmpty() ? null : sortedRecords().getFirst();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull TransactionReceipt priorityReceipt() {
-            return records.isEmpty()
-                    ? ReceiptSource.PENDING_RECEIPT
-                    : sortedRecords().getFirst().receiptOrThrow();
+        @NonNull
+        public TransactionReceipt priorityReceipt() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Gets the list of all duplicate records, as a view. Should the list of records change, this view will reflect
-         * those changes.
-         *
-         * @return The list of all duplicate records.
-         */
         @NonNull
         public List<TransactionRecord> duplicateRecords() {
-            return records.isEmpty() ? emptyList() : sortedRecords().subList(1, records.size());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Gets the number of duplicate records.
-         *
-         * @return The number of duplicate records.
-         */
         public int duplicateCount() {
-            return records.isEmpty() ? 0 : records.size() - 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns a list of all records, ordered by consensus timestamp. Some elements of {@link #childRecords} may
-         * come before those in {@link #records}, while some may come after some elements in {@link #records}.
-         *
-         * @return The list of all records, ordered by consensus timestamp.
-         */
         public List<TransactionRecord> orderedRecords() {
-            final var ordered = new ArrayList<>(records);
-            ordered.addAll(childRecords);
-            ordered.sort(RECORD_COMPARATOR);
-            return ordered;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private List<TransactionRecord> sortedRecords() {

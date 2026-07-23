@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.networkadmin.impl.WritableFreezeStore.
 import static com.hedera.node.app.service.networkadmin.impl.schemas.V0490FreezeSchema.FREEZE_TIME_STATE_ID;
 import static com.hedera.node.app.service.networkadmin.impl.schemas.V0490FreezeSchema.UPGRADE_FILE_HASH_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
 import com.hedera.node.app.service.networkadmin.ReadableFreezeStore;
@@ -20,11 +19,15 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  */
 public class ReadableFreezeStoreImpl implements ReadableFreezeStore {
 
-    /** The underlying data storage classes that hold the freeze state data. */
+    /**
+     * The underlying data storage classes that hold the freeze state data.
+     */
     private final ReadableSingletonState<Timestamp> freezeTime;
 
-    /** The underlying data storage class that holds the prepared update file hash.
-     * May be null if no prepared update file has been set. */
+    /**
+     * The underlying data storage class that holds the prepared update file hash.
+     * May be null if no prepared update file has been set.
+     */
     private final ReadableSingletonState<ProtoBytes> updateFileHash;
 
     /**
@@ -40,12 +43,12 @@ public class ReadableFreezeStoreImpl implements ReadableFreezeStore {
     @Override
     @Nullable
     public Timestamp freezeTime() {
-        return freezeTime.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Bytes updateFileHash() {
-        return effectiveUpdateFileHash(updateFileHash.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

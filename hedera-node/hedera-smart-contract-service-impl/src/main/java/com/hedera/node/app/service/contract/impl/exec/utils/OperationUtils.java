@@ -5,7 +5,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import org.hyperledger.besu.evm.frame.MessageFrame;
 
 public class OperationUtils {
+
     public static boolean isDeficientGas(@NonNull final MessageFrame frame, @NonNull final long cost) {
-        return frame.getRemainingGas() < cost;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

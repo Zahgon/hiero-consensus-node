@@ -2,7 +2,6 @@
 package com.swirlds.state.spi;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.*;
@@ -16,10 +15,14 @@ import java.util.concurrent.ConcurrentMap;
  */
 public abstract class WritableKVStateBase<K, V> extends ReadableKVStateBase<K, V> implements WritableKVState<K, V> {
 
-    /** A map of all modified values buffered in this mutable state */
+    /**
+     * A map of all modified values buffered in this mutable state
+     */
     private final Map<K, V> modifications;
 
-    /** A list of listeners to be notified of changes to the state */
+    /**
+     * A list of listeners to be notified of changes to the state
+     */
     private final List<KVChangeListener<K, V>> listeners = new ArrayList<>();
 
     /**
@@ -39,8 +42,7 @@ public abstract class WritableKVStateBase<K, V> extends ReadableKVStateBase<K, V
      * @param label The state label
      * @param modifications A map that is used to init the cache.
      */
-    protected WritableKVStateBase(
-            final int stateId, @NonNull final String label, @NonNull final Map<K, V> modifications) {
+    protected WritableKVStateBase(final int stateId, @NonNull final String label, @NonNull final Map<K, V> modifications) {
         super(stateId, label);
         this.modifications = Objects.requireNonNull(modifications);
     }
@@ -52,104 +54,53 @@ public abstract class WritableKVStateBase<K, V> extends ReadableKVStateBase<K, V
      * @param label The state label
      * @param modifications A map that is used to init the cache.
      * @param readCache A concurrent map that is used to init the read cache.
-     *
-     *
      */
     // This constructor is used by some consumers of the API that are outside of this repository.
     @SuppressWarnings("unused")
-    protected WritableKVStateBase(
-            final int stateId,
-            @NonNull final String label,
-            @NonNull final Map<K, V> modifications,
-            @NonNull ConcurrentMap<K, V> readCache) {
+    protected WritableKVStateBase(final int stateId, @NonNull final String label, @NonNull final Map<K, V> modifications, @NonNull ConcurrentMap<K, V> readCache) {
         super(stateId, label, readCache);
         this.modifications = Objects.requireNonNull(modifications);
     }
 
-    /**
-     * Register a listener to be notified of changes to the state on {@link #commit()}. We do not support unregistering
-     * a listener, as the lifecycle of a {@link WritableKVState} is scoped to the set of mutations made to a state in a
-     * round; and there is no use case where an application would only want to be notified of a subset of those changes.
-     *
-     * @param listener the listener to register
-     */
     public void registerListener(@NonNull final KVChangeListener<K, V> listener) {
-        requireNonNull(listener);
-        listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flushes all changes into the underlying data store. This method should <strong>ONLY</strong>
-     * be called by the code that created the {@link WritableKVStateBase} instance or owns it. Don't
-     * cast and commit unless you own the instance!
-     */
     public void commit() {
-        for (final var entry : modifications.entrySet()) {
-            final var key = entry.getKey();
-            final var value = entry.getValue();
-            if (value == null) {
-                removeFromDataSource(key);
-                listeners.forEach(listener -> listener.mapDeleteChange(key));
-            } else {
-                putIntoDataSource(key, value);
-                listeners.forEach(listener -> listener.mapUpdateChange(key, value));
-            }
-        }
-        reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Clears the set of modified keys and removed keys. Equivalent semantically to a "rollback"
-     * operation.
-     */
     @Override
     public final void reset() {
-        super.reset();
-        modifications.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     @Nullable
     public final V get(@NonNull K key) {
-        // If there is a modification, then we've already done a "put" or "remove"
-        // and should return based on the modification
-        if (modifications.containsKey(key)) {
-            return modifications.get(key);
-        } else {
-            return super.get(key);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Nullable
     @Override
     public V getOriginalValue(@NonNull K key) {
-        return super.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public final void put(@NonNull final K key, @NonNull final V value) {
-        Objects.requireNonNull(key);
-        Objects.requireNonNull(value);
-        modifications.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public final void remove(@NonNull final K key) {
-        Objects.requireNonNull(key);
-        modifications.put(key, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @NonNull
     @Override
     public final Set<K> modifiedKeys() {
-        return modifications.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -171,11 +122,9 @@ public abstract class WritableKVStateBase<K, V> extends ReadableKVStateBase<K, V
         final var sizeOfBackingMap = sizeOfDataSource();
         int numAdditions = 0;
         int numRemovals = 0;
-
         for (final var mod : modifications.entrySet()) {
             boolean isPresentInBackingMap = readFromDataSource(mod.getKey()) != null;
             boolean isRemovedInMod = mod.getValue() == null;
-
             if (isPresentInBackingMap && isRemovedInMod) {
                 numRemovals++;
             } else if (!isPresentInBackingMap && !isRemovedInMod) {

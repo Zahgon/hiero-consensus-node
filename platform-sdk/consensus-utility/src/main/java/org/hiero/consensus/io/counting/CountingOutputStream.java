@@ -2,7 +2,6 @@
 package org.hiero.consensus.io.counting;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -17,6 +16,7 @@ import org.hiero.consensus.io.counting.internal.ThreadSafeByteCounter;
 public class CountingOutputStream extends OutputStream {
 
     private final OutputStream outputStream;
+
     private final ModifiableByteCounter countingResult;
 
     /**
@@ -27,51 +27,31 @@ public class CountingOutputStream extends OutputStream {
      */
     public CountingOutputStream(@NonNull final OutputStream outputStream, @NonNull final CounterType counterType) {
         this.outputStream = requireNonNull(outputStream);
-        this.countingResult =
-                counterType == CounterType.THREAD_SAFE ? new ThreadSafeByteCounter() : new FastByteCounter();
+        this.countingResult = counterType == CounterType.THREAD_SAFE ? new ThreadSafeByteCounter() : new FastByteCounter();
     }
 
-    /**
-     * Get the counting result. This method can be called at any time to get the current count of bytes written to the stream.
-     *
-     * @return the counting result
-     */
     @NonNull
     public ByteCounter byteCounter() {
-        return countingResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void write(final int b) throws IOException {
-        outputStream.write(b);
-        countingResult.addToCount(1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void write(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
-        outputStream.write(bytes, offset, length);
-        countingResult.addToCount(length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() throws IOException {
-        outputStream.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() throws IOException {
-        outputStream.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

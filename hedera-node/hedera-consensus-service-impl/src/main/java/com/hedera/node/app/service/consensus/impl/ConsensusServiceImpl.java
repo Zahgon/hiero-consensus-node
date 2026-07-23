@@ -27,20 +27,16 @@ public final class ConsensusServiceImpl implements ConsensusService {
 
     @Override
     public void registerSchemas(@NonNull SchemaRegistry registry) {
-        registry.register(new V0490ConsensusSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        return Set.of(
-                new ConsensusCreateTopicFeeCalculator(),
-                new ConsensusDeleteTopicFeeCalculator(),
-                new ConsensusUpdateTopicFeeCalculator(),
-                new ConsensusSubmitMessageFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<QueryFeeCalculator> queryFeeCalculators() {
-        return Set.of(new ConsensusGetTopicInfoFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

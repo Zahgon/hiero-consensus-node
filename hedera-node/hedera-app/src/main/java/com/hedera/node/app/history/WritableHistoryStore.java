@@ -2,7 +2,6 @@
 package com.hedera.node.app.history;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.history.HistoryProof;
 import com.hedera.hapi.node.state.history.HistoryProofConstruction;
@@ -25,6 +24,7 @@ import java.util.function.Consumer;
  * Provides write access to the {@link HistoryService} state.
  */
 public interface WritableHistoryStore extends ReadableHistoryStore {
+
     /**
      * If there is a known construction matching the active rosters, returns it; otherwise, null.
      * @param activeRosters the active rosters
@@ -32,8 +32,7 @@ public interface WritableHistoryStore extends ReadableHistoryStore {
      * @param tssConfig the TSS configuration
      */
     @NonNull
-    HistoryProofConstruction getOrCreateConstruction(
-            @NonNull ActiveRosters activeRosters, @NonNull Instant now, @NonNull TssConfig tssConfig);
+    HistoryProofConstruction getOrCreateConstruction(@NonNull ActiveRosters activeRosters, @NonNull Instant now, @NonNull TssConfig tssConfig);
 
     /**
      * Includes the given proof key for the given node, assigning the given adoption time if the key
@@ -118,18 +117,7 @@ public interface WritableHistoryStore extends ReadableHistoryStore {
      */
     void updateWrapsSigningState(long constructionId, @NonNull Consumer<WrapsSigningState.Builder> spec);
 
-    /**
-     * Advances the WRAPS signing phase to the given phase and grace period end time.
-     * @param constructionId the construction ID
-     * @param phase the phase
-     * @param gracePeriodEndTime the grace period end time
-     */
-    default void advanceWrapsSigningPhase(
-            final long constructionId, @NonNull final WrapsPhase phase, @Nullable final Instant gracePeriodEndTime) {
-        requireNonNull(phase);
-        updateWrapsSigningState(constructionId, builder -> builder.phase(phase)
-                .gracePeriodEndTime(Optional.ofNullable(gracePeriodEndTime)
-                        .map(HapiUtils::asTimestamp)
-                        .orElse(Timestamp.DEFAULT)));
+    default void advanceWrapsSigningPhase(final long constructionId, @NonNull final WrapsPhase phase, @Nullable final Instant gracePeriodEndTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

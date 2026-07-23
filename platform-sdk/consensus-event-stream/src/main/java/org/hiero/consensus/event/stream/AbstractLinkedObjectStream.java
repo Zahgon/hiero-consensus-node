@@ -12,55 +12,35 @@ import org.hiero.base.crypto.SerializableHashable;
  * @param <T>
  * 		type of the objects to be processed by this stream
  */
-public abstract class AbstractLinkedObjectStream<T extends RunningHashable & SerializableHashable>
-        implements LinkedObjectStream<T> {
+public abstract class AbstractLinkedObjectStream<T extends RunningHashable & SerializableHashable> implements LinkedObjectStream<T> {
 
     private LinkedObjectStream<T> nextStream;
 
-    protected AbstractLinkedObjectStream() {}
+    protected AbstractLinkedObjectStream() {
+    }
 
     protected AbstractLinkedObjectStream(final LinkedObjectStream<T> nextStream) {
         this();
         this.nextStream = nextStream;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRunningHash(final Hash hash) {
-        if (nextStream != null) {
-            nextStream.setRunningHash(hash);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addObject(T t) {
-        if (nextStream != null) {
-            nextStream.addObject(Objects.requireNonNull(t));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        if (nextStream != null) {
-            nextStream.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        if (nextStream != null) {
-            nextStream.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

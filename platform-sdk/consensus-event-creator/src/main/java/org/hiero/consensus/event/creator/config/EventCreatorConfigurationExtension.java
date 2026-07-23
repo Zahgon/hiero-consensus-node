@@ -11,20 +11,14 @@ import java.util.Set;
  */
 public class EventCreatorConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(EventCreationConfig.class, EventCreationWiringConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<ConverterPair<?>> getConverters() {
-        return Set.of(new ConverterPair<>(TaskSchedulerConfiguration.class, TaskSchedulerConfiguration::parse));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

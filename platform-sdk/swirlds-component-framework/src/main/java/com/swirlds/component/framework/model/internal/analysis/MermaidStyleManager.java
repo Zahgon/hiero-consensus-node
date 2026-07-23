@@ -13,21 +13,20 @@ import java.util.Map;
  */
 public class MermaidStyleManager {
 
-    private final Map<String /* full style string */, String /* style name */> styleToStyleName = new HashMap<>();
-    private final Map<String /* style name */, String /* full style string */> styleNameToStyle = new HashMap<>();
-    private final Map<String /* style name */, List<String> /* classes with style */> styleNameToClasses =
-            new HashMap<>();
+    private final Map<String, String> /* full style string */
+    /* style name */
+    styleToStyleName = new HashMap<>();
 
-    /**
-     * Register a style string. Will be attached to a vertex with the given base name at a later time.
-     *
-     * @param name  the name of the vertex with the style
-     * @param style the style string
-     */
+    private final Map<String, String> /* style name */
+    /* full style string */
+    styleNameToStyle = new HashMap<>();
+
+    private final Map<String, List<String>> /* style name */
+    /* classes with style */
+    styleNameToClasses = new HashMap<>();
+
     public void registerStyle(@NonNull final String name, @NonNull final String style) {
-        final String styleName = styleToStyleName.computeIfAbsent(style, this::generateShortStyleName);
-        styleNameToStyle.put(styleName, style);
-        styleNameToClasses.computeIfAbsent(styleName, x -> new ArrayList<>()).add(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -41,28 +40,7 @@ public class MermaidStyleManager {
         return "s" + styleToStyleName.size();
     }
 
-    /**
-     * Render the styles to the given string builder.
-     *
-     * @param sb the string builder
-     */
     public void render(@NonNull final StringBuilder sb) {
-        styleNameToStyle.keySet().stream().sorted().forEachOrdered(styleName -> {
-            sb.append("classDef ")
-                    .append(styleName)
-                    .append(" ")
-                    .append(styleNameToStyle.get(styleName))
-                    .append("\n");
-            sb.append("class ");
-            final List<String> classNames = styleNameToClasses.get(styleName);
-            Collections.sort(classNames);
-            for (int i = 0; i < classNames.size(); i++) {
-                sb.append(classNames.get(i));
-                if (i < classNames.size() - 1) {
-                    sb.append(",");
-                }
-            }
-            sb.append(" ").append(styleName).append("\n");
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

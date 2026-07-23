@@ -55,10 +55,8 @@ public class CryptoEngine implements Cryptography {
      */
     public CryptoEngine() {
         this.digestProvider = new DigestProvider();
-
         this.ed25519VerificationProvider = new Ed25519VerificationProvider();
         this.ecdsaSecp256k1VerificationProvider = new EcdsaSecp256k1VerificationProvider();
-
         this.serializationDigestProvider = new SerializationDigestProvider();
         this.runningHashProvider = new RunningHashProvider();
     }
@@ -70,124 +68,60 @@ public class CryptoEngine implements Cryptography {
      * @param provider  the underlying provider to be used
      * @return true if the signature is valid; otherwise false
      */
-    private static boolean verifySyncInternal(
-            final TransactionSignature signature,
-            final OperationProvider<TransactionSignature, Void, Boolean, ?, SignatureType> provider) {
+    private static boolean verifySyncInternal(final TransactionSignature signature, final OperationProvider<TransactionSignature, Void, Boolean, ?, SignatureType> provider) {
         final boolean isValid;
-
         try {
             isValid = provider.compute(signature, signature.getSignatureType());
             signature.setSignatureStatus(isValid ? VerificationStatus.VALID : VerificationStatus.INVALID);
         } catch (final NoSuchAlgorithmException ex) {
             throw new CryptographyException(ex, LogMarker.EXCEPTION);
         }
-
         return isValid;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Hash digestSync(@NonNull final byte[] message) {
-        return new Hash(digestSyncInternal(message, digestProvider), DEFAULT_DIGEST_TYPE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public byte[] digestBytesSync(@NonNull final SelfSerializable serializable) {
-        Objects.requireNonNull(serializable, "serializable must not be null");
-        try {
-            return serializationDigestProvider.compute(serializable, DEFAULT_DIGEST_TYPE);
-        } catch (final NoSuchAlgorithmException ex) {
-            throw new CryptographyException(ex, LogMarker.EXCEPTION);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash digestSync(@NonNull final SerializableHashable serializableHashable, final boolean setHash) {
-        final Hash hash = new Hash(digestBytesSync(serializableHashable), DEFAULT_DIGEST_TYPE);
-        if (setHash) {
-            serializableHashable.setHash(hash);
-        }
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public byte[] digestBytesSync(@NonNull final byte[] message) {
-        return digestSyncInternal(message, digestProvider);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean verifySync(@NonNull final TransactionSignature signature) {
-        if (signature.getSignatureType() == SignatureType.ECDSA_SECP256K1) {
-            return verifySyncInternal(signature, ecdsaSecp256k1VerificationProvider);
-        } else {
-            return verifySyncInternal(signature, ed25519VerificationProvider);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean verifySync(@NonNull final List<TransactionSignature> signatures) {
-        boolean finalOutcome = true;
-
-        OperationProvider<TransactionSignature, Void, Boolean, ?, SignatureType> provider;
-        for (final TransactionSignature signature : signatures) {
-            if (signature.getSignatureType() == SignatureType.ECDSA_SECP256K1) {
-                provider = ecdsaSecp256k1VerificationProvider;
-            } else {
-                provider = ed25519VerificationProvider;
-            }
-
-            if (!verifySyncInternal(signature, provider)) {
-                finalOutcome = false;
-            }
-        }
-
-        return finalOutcome;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public boolean verifySync(
-            @NonNull final byte[] data,
-            @NonNull final byte[] signature,
-            @NonNull final byte[] publicKey,
-            @NonNull final SignatureType signatureType) {
-        if (signatureType == SignatureType.ECDSA_SECP256K1) {
-            return ecdsaSecp256k1VerificationProvider.compute(data, signature, publicKey, signatureType);
-        } else {
-            return ed25519VerificationProvider.compute(data, signature, publicKey, signatureType);
-        }
+    public boolean verifySync(@NonNull final byte[] data, @NonNull final byte[] signature, @NonNull final byte[] publicKey, @NonNull final SignatureType signatureType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Hash calcRunningHash(@NonNull final Hash runningHash, @NonNull final Hash newHashToAdd) {
-        try {
-            return runningHashProvider.compute(runningHash, newHashToAdd, Cryptography.DEFAULT_DIGEST_TYPE);
-        } catch (final NoSuchAlgorithmException e) {
-            throw new CryptographyException(e, LogMarker.EXCEPTION);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Common private utility method for performing synchronous digest computations.
      *
@@ -195,7 +129,8 @@ public class CryptoEngine implements Cryptography {
      * @param provider the underlying provider to be used
      * @return the cryptographic hash for the given message contents
      */
-    private @NonNull byte[] digestSyncInternal(@NonNull final byte[] message, @NonNull final DigestProvider provider) {
+    @NonNull
+    private byte[] digestSyncInternal(@NonNull final byte[] message, @NonNull final DigestProvider provider) {
         Objects.requireNonNull(message, "message must not be null");
         Objects.requireNonNull(provider, "provider must not be null");
         try {

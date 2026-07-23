@@ -15,7 +15,9 @@ import org.apache.commons.lang3.tuple.Pair;
  * This enforces all required buckets per function must pass.
  */
 public class ThrottleReqsManager {
+
     private final boolean[] passedReq;
+
     private final List<Pair<DeterministicThrottle, Integer>> allReqs;
 
     public ThrottleReqsManager(List<Pair<DeterministicThrottle, Integer>> allReqs) {
@@ -24,45 +26,18 @@ public class ThrottleReqsManager {
     }
 
     public boolean allReqsMetAt(Instant now, @Nullable final List<ThrottleUsage> throttleUsages) {
-        return allVerboseReqsMetAt(now, 0, null, throttleUsages);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean allReqsMetAt(
-            Instant now,
-            int nTransactions,
-            ScaleFactor scaleFactor,
-            @Nullable final List<ThrottleUsage> throttleUsages) {
-        return allVerboseReqsMetAt(now, nTransactions, scaleFactor, throttleUsages);
+    public boolean allReqsMetAt(Instant now, int nTransactions, ScaleFactor scaleFactor, @Nullable final List<ThrottleUsage> throttleUsages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given a number of logical transactions that had their requirements satisfied by this manager
-     * at an earlier time, undoes the claimed capacity for those transactions.
-     *
-     * <p>We need this to support "reclaiming" capacity in the frontend throttles after an expensive
-     * operation (like a {@link com.hedera.hapi.node.base.HederaFunctionality#CRYPTO_TRANSFER} that
-     * does an auto-creation):
-     * <ol>
-     *     <li>Passes the frontend throttle check, using capacity in the buckets there; and,</li>
-     *     <li>Fails at consensus, thus <I>not</I> using network capacity for the expensive operation in the end.</li>
-     * </ol>
-     *
-     * @param nTransactions the number of transactions to undo
-     */
     public void undoClaimedReqsFor(int nTransactions) {
-        for (int i = 0; i < passedReq.length; i++) {
-            final var req = allReqs.get(i);
-            final var opsRequired = req.getRight();
-            final var bucket = req.getLeft();
-            bucket.leakCapacity(nTransactions * opsRequired * BucketThrottle.capacityUnitsPerTxn());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean allVerboseReqsMetAt(
-            Instant now,
-            int nTransactions,
-            ScaleFactor scaleFactor,
-            @Nullable final List<ThrottleUsage> throttleUsages) {
+    private boolean allVerboseReqsMetAt(Instant now, int nTransactions, ScaleFactor scaleFactor, @Nullable final List<ThrottleUsage> throttleUsages) {
         var allPassed = true;
         for (int i = 0; i < passedReq.length; i++) {
             var req = allReqs.get(i);
@@ -76,16 +51,15 @@ public class ThrottleReqsManager {
             }
             allPassed &= passedReq[i];
         }
-
         return allPassed;
     }
 
     public List<DeterministicThrottle> managedThrottles() {
-        return allReqs.stream().map(Pair::getLeft).toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String asReadableRequirements() {
-        return "min{" + allReqs.stream().map(this::readable).collect(Collectors.joining(", ")) + "}";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String readable(Pair<DeterministicThrottle, Integer> req) {

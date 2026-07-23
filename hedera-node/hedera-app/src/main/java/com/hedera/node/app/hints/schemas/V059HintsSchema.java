@@ -3,7 +3,6 @@ package com.hedera.node.app.hints.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.swirlds.state.lifecycle.StateMetadata.computeLabel;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.hints.HintsKeySet;
@@ -36,49 +35,39 @@ import java.util.Set;
  */
 public class V059HintsSchema extends Schema<SemanticVersion> {
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().minor(59).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().minor(59).build();
 
     public static final String HINTS_KEY_SETS_KEY = "HINTS_KEY_SETS";
-    public static final int HINTS_KEY_SETS_STATE_ID =
-            StateKey.KeyOneOfType.HINTSSERVICE_I_HINTS_KEY_SETS.protoOrdinal();
+
+    public static final int HINTS_KEY_SETS_STATE_ID = StateKey.KeyOneOfType.HINTSSERVICE_I_HINTS_KEY_SETS.protoOrdinal();
+
     public static final String HINTS_KEY_SETS_STATE_LABEL = computeLabel(HintsService.NAME, HINTS_KEY_SETS_KEY);
 
     public static final String ACTIVE_HINTS_CONSTRUCTION_KEY = "ACTIVE_HINTS_CONSTRUCTION";
-    public static final int ACTIVE_HINTS_CONSTRUCTION_STATE_ID =
-            SingletonType.HINTSSERVICE_I_ACTIVE_HINTS_CONSTRUCTION.protoOrdinal();
-    public static final String ACTIVE_HINTS_CONSTRUCTION_STATE_LABEL =
-            computeLabel(HintsService.NAME, ACTIVE_HINTS_CONSTRUCTION_KEY);
+
+    public static final int ACTIVE_HINTS_CONSTRUCTION_STATE_ID = SingletonType.HINTSSERVICE_I_ACTIVE_HINTS_CONSTRUCTION.protoOrdinal();
+
+    public static final String ACTIVE_HINTS_CONSTRUCTION_STATE_LABEL = computeLabel(HintsService.NAME, ACTIVE_HINTS_CONSTRUCTION_KEY);
 
     public static final String NEXT_HINTS_CONSTRUCTION_KEY = "NEXT_HINTS_CONSTRUCTION";
-    public static final int NEXT_HINTS_CONSTRUCTION_STATE_ID =
-            SingletonType.HINTSSERVICE_I_NEXT_HINTS_CONSTRUCTION.protoOrdinal();
-    public static final String NEXT_HINTS_CONSTRUCTION_STATE_LABEL =
-            computeLabel(HintsService.NAME, NEXT_HINTS_CONSTRUCTION_KEY);
+
+    public static final int NEXT_HINTS_CONSTRUCTION_STATE_ID = SingletonType.HINTSSERVICE_I_NEXT_HINTS_CONSTRUCTION.protoOrdinal();
+
+    public static final String NEXT_HINTS_CONSTRUCTION_STATE_LABEL = computeLabel(HintsService.NAME, NEXT_HINTS_CONSTRUCTION_KEY);
 
     public static final String PREPROCESSING_VOTES_KEY = "PREPROCESSING_VOTES";
-    public static final int PREPROCESSING_VOTES_STATE_ID =
-            StateKey.KeyOneOfType.HINTSSERVICE_I_PREPROCESSING_VOTES.protoOrdinal();
-    public static final String PREPROCESSING_VOTES_STATE_LABEL =
-            computeLabel(HintsService.NAME, PREPROCESSING_VOTES_KEY);
+
+    public static final int PREPROCESSING_VOTES_STATE_ID = StateKey.KeyOneOfType.HINTSSERVICE_I_PREPROCESSING_VOTES.protoOrdinal();
+
+    public static final String PREPROCESSING_VOTES_STATE_LABEL = computeLabel(HintsService.NAME, PREPROCESSING_VOTES_KEY);
 
     public V059HintsSchema() {
         super(VERSION, SEMANTIC_VERSION_COMPARATOR);
     }
 
     @Override
-    public @NonNull Set<StateDefinition> statesToCreate() {
-        return Set.of(
-                StateDefinition.singleton(
-                        ACTIVE_HINTS_CONSTRUCTION_STATE_ID, ACTIVE_HINTS_CONSTRUCTION_KEY, HintsConstruction.PROTOBUF),
-                StateDefinition.singleton(
-                        NEXT_HINTS_CONSTRUCTION_STATE_ID, NEXT_HINTS_CONSTRUCTION_KEY, HintsConstruction.PROTOBUF),
-                StateDefinition.keyValue(
-                        HINTS_KEY_SETS_STATE_ID, HINTS_KEY_SETS_KEY, HintsPartyId.PROTOBUF, HintsKeySet.PROTOBUF),
-                StateDefinition.keyValue(
-                        PREPROCESSING_VOTES_STATE_ID,
-                        PREPROCESSING_VOTES_KEY,
-                        PreprocessingVoteId.PROTOBUF,
-                        PreprocessingVote.PROTOBUF));
+    @NonNull
+    public Set<StateDefinition> statesToCreate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

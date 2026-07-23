@@ -19,71 +19,50 @@ public abstract class AbstractNoOpMetric implements SnapshotableMetric {
         this.config = config;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getCategory() {
-        return config.getCategory();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getName() {
-        return config.getName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getDescription() {
-        return config.getDescription();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getUnit() {
-        return config.getUnit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getFormat() {
-        return config.getFormat();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EnumSet<ValueType> getValueTypes() {
-        return EnumSet.noneOf(ValueType.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

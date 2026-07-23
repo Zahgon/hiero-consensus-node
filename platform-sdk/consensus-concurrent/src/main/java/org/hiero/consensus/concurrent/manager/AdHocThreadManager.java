@@ -13,57 +13,35 @@ public final class AdHocThreadManager implements ThreadManager {
 
     private static final AdHocThreadManager STATIC_THREAD_MANAGER = new AdHocThreadManager();
 
-    /**
-     * Get the static ad hoc thread manager. This manager does not complain about lifecycle violations.
-     *
-     * @return a thread manager that is always willing to create threads regardless of lifecycle
-     */
     public static ThreadManager getStaticThreadManager() {
-        return STATIC_THREAD_MANAGER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private AdHocThreadManager() {}
+    private AdHocThreadManager() {
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Thread createThread(final ThreadGroup threadGroup, final Runnable runnable) {
-        return new Thread(threadGroup, runnable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ThreadFactory createThreadFactory(final String component, final String threadName) {
-        return new ThreadConfiguration(this)
-                .setComponent(component)
-                .setThreadName(threadName)
-                .buildFactory();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LifecyclePhase getLifecyclePhase() {
-        return LifecyclePhase.STARTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

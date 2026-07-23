@@ -4,7 +4,6 @@ package com.hedera.node.app.info;
 import static com.hedera.node.app.info.NodeInfoImpl.fromRosterEntry;
 import static com.hedera.node.app.service.addressbook.impl.schemas.V053AddressBookSchema.NODES_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.addressbook.Node;
 import com.hedera.hapi.node.state.common.EntityNumber;
@@ -40,8 +39,11 @@ import org.apache.logging.log4j.Logger;
 public class StateNetworkInfo implements NetworkInfo {
 
     private static final Logger log = LogManager.getLogger(StateNetworkInfo.class);
+
     private final long selfId;
+
     private final Bytes ledgerId;
+
     /**
      * The active roster, used to limit exposed node info to the active set of nodes.
      */
@@ -73,20 +75,12 @@ public class StateNetworkInfo implements NetworkInfo {
      * @param configProvider the configuration provider to retrieve the ledger ID from
      * @param genesisNetworkSupplier the supplier for the genesis network
      */
-    public StateNetworkInfo(
-            final long selfId,
-            @Nullable final State state,
-            @NonNull final Roster roster,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final Supplier<Network> genesisNetworkSupplier) {
+    public StateNetworkInfo(final long selfId, @Nullable final State state, @NonNull final Roster roster, @NonNull final ConfigProvider configProvider, @NonNull final Supplier<Network> genesisNetworkSupplier) {
         requireNonNull(configProvider);
         this.activeRoster = requireNonNull(roster);
         this.genesisNetworkSupplier = requireNonNull(genesisNetworkSupplier);
         this.configuration = configProvider.getConfiguration();
-        this.ledgerId = configProvider
-                .getConfiguration()
-                .getConfigData(LedgerConfig.class)
-                .id();
+        this.ledgerId = configProvider.getConfiguration().getConfigData(LedgerConfig.class).id();
         this.nodeInfos = nodeInfosFrom(state);
         this.selfId = selfId;
     }
@@ -94,35 +88,35 @@ public class StateNetworkInfo implements NetworkInfo {
     @NonNull
     @Override
     public Bytes ledgerId() {
-        return ledgerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public NodeInfo selfNodeInfo() {
-        return nodeInfos.get(selfId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<NodeInfo> addressBook() {
-        return List.copyOf(nodeInfos.values());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public NodeInfo nodeInfo(final long nodeId) {
-        return nodeInfos.get(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean containsNode(final long nodeId) {
-        return nodeInfos.containsKey(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateFrom(@NonNull final State state) {
-        nodeInfos = nodeInfosFrom(state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -139,20 +133,11 @@ public class StateNetworkInfo implements NetworkInfo {
             final var network = genesisNetworkSupplier.get();
             for (final var metadata : network.nodeMetadata()) {
                 final var node = metadata.nodeOrThrow();
-                final var nodeInfo = new NodeInfoImpl(
-                        node.nodeId(),
-                        node.accountIdOrThrow(),
-                        node.weight(),
-                        node.gossipEndpoint(),
-                        node.gossipCaCertificate(),
-                        node.serviceEndpoint(),
-                        node.declineReward(),
-                        node.grpcCertificateHash().length() > 0 ? node.grpcCertificateHash() : null);
+                final var nodeInfo = new NodeInfoImpl(node.nodeId(), node.accountIdOrThrow(), node.weight(), node.gossipEndpoint(), node.gossipCaCertificate(), node.serviceEndpoint(), node.declineReward(), node.grpcCertificateHash().length() > 0 ? node.grpcCertificateHash() : null);
                 nodeInfos.put(node.nodeId(), nodeInfo);
             }
         } else {
-            final ReadableKVState<EntityNumber, Node> nodes =
-                    state.getReadableStates(AddressBookService.NAME).get(NODES_STATE_ID);
+            final ReadableKVState<EntityNumber, Node> nodes = state.getReadableStates(AddressBookService.NAME).get(NODES_STATE_ID);
             final var hederaConfig = configuration.getConfigData(HederaConfig.class);
             for (final var rosterEntry : activeRoster.rosterEntries()) {
                 // At genesis the node store is derived from the roster, hence must have info for every
@@ -165,15 +150,7 @@ public class StateNetworkInfo implements NetworkInfo {
                     // version of the software
                     nodeInfos.put(rosterEntry.nodeId(), NodeInfoImpl.fromRosterWithCurrentMetadata(rosterEntry, node));
                 } else {
-                    nodeInfos.put(
-                            rosterEntry.nodeId(),
-                            fromRosterEntry(
-                                    rosterEntry,
-                                    AccountID.newBuilder()
-                                            .shardNum(hederaConfig.shard())
-                                            .realmNum(hederaConfig.realm())
-                                            .accountNum(rosterEntry.nodeId() + 3)
-                                            .build()));
+                    nodeInfos.put(rosterEntry.nodeId(), fromRosterEntry(rosterEntry, AccountID.newBuilder().shardNum(hederaConfig.shard()).realmNum(hederaConfig.realm()).accountNum(rosterEntry.nodeId() + 3).build()));
                     log.error("Roster includes a node {} that is not found in node store", rosterEntry.nodeId());
                 }
             }

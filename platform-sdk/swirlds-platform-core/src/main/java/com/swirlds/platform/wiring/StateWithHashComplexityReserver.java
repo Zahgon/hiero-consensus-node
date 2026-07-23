@@ -24,49 +24,33 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  *
  * @param name the name of the reserver
  */
-public record StateWithHashComplexityReserver(@NonNull String name)
-        implements AdvancedTransformation<TransactionHandlerResult, StateWithHashComplexity> {
+public record StateWithHashComplexityReserver(@NonNull String name) implements AdvancedTransformation<TransactionHandlerResult, StateWithHashComplexity> {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public StateWithHashComplexity transform(@NonNull final TransactionHandlerResult transactionHandlerResult) {
-        return transactionHandlerResult.stateWithHashComplexity().makeAdditionalReservation(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void inputCleanup(@NonNull final TransactionHandlerResult transactionHandlerResult) {
-        transactionHandlerResult.stateWithHashComplexity().reservedSignedState().close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void outputCleanup(@NonNull final StateWithHashComplexity stateWithHashComplexity) {
-        stateWithHashComplexity.reservedSignedState().close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getTransformerName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getTransformerInputName() {
-        return "non null state with hash complexity";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

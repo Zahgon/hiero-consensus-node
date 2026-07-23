@@ -21,7 +21,7 @@ public class ClasspathFileConfigSource extends AbstractFileConfigSource {
      * @param filePath the properties file
      * @throws IOException if the file can not be loaded or parsed
      */
-    public ClasspathFileConfigSource(final @NonNull Path filePath) throws IOException {
+    public ClasspathFileConfigSource(@NonNull final Path filePath) throws IOException {
         super(filePath);
     }
 
@@ -32,19 +32,13 @@ public class ClasspathFileConfigSource extends AbstractFileConfigSource {
      * @param ordinal  the ordinal of the config source
      * @throws IOException if the file can not be loaded or parsed
      */
-    public ClasspathFileConfigSource(final @NonNull Path filePath, final int ordinal) throws IOException {
+    public ClasspathFileConfigSource(@NonNull final Path filePath, final int ordinal) throws IOException {
         super(filePath, ordinal);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     protected BufferedReader getReader() {
-        final InputStream inputStream =
-                Thread.currentThread().getContextClassLoader().getResourceAsStream(filePath.toString());
-        Objects.requireNonNull(inputStream, "Could not load properties from classpath resource " + filePath);
-        return new BufferedReader(new InputStreamReader(inputStream));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

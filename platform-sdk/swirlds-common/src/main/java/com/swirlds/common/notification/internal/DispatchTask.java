@@ -16,35 +16,20 @@ public class DispatchTask<L extends Listener<N>, N extends Notification> impleme
         if (notification == null) {
             throw new IllegalArgumentException("notification");
         }
-
         this.notification = notification;
         this.callback = callback;
     }
 
     public N getNotification() {
-        return notification;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Consumer<NotificationResult<N>> getCallback() {
-        return callback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(final DispatchTask<L, N> that) {
-        final int EQUAL = 0;
-        final int GREATER_THAN = 1;
-
-        if (this == that) {
-            return EQUAL;
-        }
-
-        if (that == null) {
-            return GREATER_THAN;
-        }
-
-        return Long.compare(this.notification.getSequence(), that.notification.getSequence());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

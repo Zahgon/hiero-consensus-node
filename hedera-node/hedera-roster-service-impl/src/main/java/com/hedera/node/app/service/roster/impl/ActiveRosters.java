@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -50,6 +49,7 @@ import org.hiero.consensus.roster.ReadableRosterStore;
  * </ol>
  */
 public class ActiveRosters {
+
     private static final int HEX_PREFIX_LENGTH = 6;
 
     private final Phase phase;
@@ -58,12 +58,14 @@ public class ActiveRosters {
     private final Bytes sourceRosterHash;
 
     private final Bytes targetRosterHash;
+
     private final Function<Bytes, Roster> lookup;
 
     /**
      * The phase of the {@link RosterServiceImpl} in which these active rosters are being used.
      */
     public enum Phase {
+
         /**
          * The {@link RosterServiceImpl} is in the bootstrap phase.
          */
@@ -75,179 +77,70 @@ public class ActiveRosters {
         /**
          * The {@link RosterServiceImpl} is in a handoff phase.
          */
-        HANDOFF,
+        HANDOFF
     }
 
-    /**
-     * Returns the active rosters, <i>scoped in the correct phase</i>, for a given context.
-     * @param rosterStore the roster store
-     * @param historyEnabled whether TSS history is enabled
-     * @param activeHintsInProgress whether an {@code ACTIVE} hinTS construction is in progress
-     * @param activeProofInProgress whether an {@code ACTIVE} history proof construction is in progress
-     * @return the active rosters for the given roster store
-     */
-    public static ActiveRosters from(
-            @NonNull final ReadableRosterStore rosterStore,
-            final boolean historyEnabled,
-            @NonNull final BooleanSupplier activeHintsInProgress,
-            @Nullable final BooleanSupplier activeProofInProgress) {
-        requireNonNull(activeHintsInProgress);
-        final var currentRosterHash = requireNonNull(rosterStore.getCurrentRosterHash());
-        // Set at either a stake period boundary with weight rotation; or on handling a PREPARE_UPGRADE
-        var candidateRosterHash = rosterStore.getCandidateRosterHash();
-        // Ignore a candidate roster hash if the ACTIVE TSS constructions are still in progress
-        if (candidateRosterHash != null) {
-            if (activeHintsInProgress.getAsBoolean()
-                    || (historyEnabled && requireNonNull(activeProofInProgress).getAsBoolean())) {
-                candidateRosterHash = null;
-            }
-        }
-        if (candidateRosterHash == null) {
-            if (rosterStore.getPreviousRosterHash() == null
-                    || (historyEnabled && requireNonNull(activeProofInProgress).getAsBoolean())) {
-                return new ActiveRosters(Phase.BOOTSTRAP, currentRosterHash, currentRosterHash, rosterStore::get);
-            } else {
-                return new ActiveRosters(Phase.HANDOFF, null, currentRosterHash, rosterStore::get);
-            }
-        } else {
-            return new ActiveRosters(Phase.TRANSITION, currentRosterHash, candidateRosterHash, rosterStore::get);
-        }
+    public static ActiveRosters from(@NonNull final ReadableRosterStore rosterStore, final boolean historyEnabled, @NonNull final BooleanSupplier activeHintsInProgress, @Nullable final BooleanSupplier activeProofInProgress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private ActiveRosters(
-            @NonNull final Phase phase,
-            @Nullable final Bytes sourceRosterHash,
-            @NonNull final Bytes targetRosterHash,
-            @NonNull final Function<Bytes, Roster> lookup) {
+    private ActiveRosters(@NonNull final Phase phase, @Nullable final Bytes sourceRosterHash, @NonNull final Bytes targetRosterHash, @NonNull final Function<Bytes, Roster> lookup) {
         this.phase = requireNonNull(phase);
         this.lookup = requireNonNull(lookup);
         this.sourceRosterHash = sourceRosterHash;
         this.targetRosterHash = requireNonNull(targetRosterHash);
     }
 
-    /**
-     * Returns the phase of the {@link RosterServiceImpl} in which these active rosters are being used.
-     */
     public Phase phase() {
-        return phase;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the related roster with the given hash, if one exists.
-     *
-     * @param rosterHash the hash of the roster to find
-     */
-    public @Nullable Roster findRelatedRoster(@NonNull final Bytes rosterHash) {
-        return lookup.apply(rosterHash);
+    @Nullable
+    public Roster findRelatedRoster(@NonNull final Bytes rosterHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the current roster hash.
-     */
-    public @NonNull Bytes currentRosterHash() {
-        return switch (phase) {
-            case BOOTSTRAP, HANDOFF -> targetRosterHash;
-            case TRANSITION -> requireNonNull(sourceRosterHash);
-        };
+    @NonNull
+    public Bytes currentRosterHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assuming the {@link RosterServiceImpl} is in a transition phase, returns the source roster hash.
-     *
-     * @throws IllegalStateException if the {@link RosterServiceImpl} is not in a transition phase
-     */
-    public @NonNull Bytes sourceRosterHash() {
-        return switch (phase) {
-            case BOOTSTRAP, TRANSITION -> requireNonNull(sourceRosterHash);
-            case HANDOFF -> throw new IllegalStateException("No source roster hash in handoff phase");
-        };
+    @NonNull
+    public Bytes sourceRosterHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assuming the {@link RosterServiceImpl} is in a transition phase, returns the target roster hash.
-     *
-     * @throws IllegalStateException if the {@link RosterServiceImpl} is not in a transition phase
-     */
-    public @NonNull Bytes targetRosterHash() {
-        return switch (phase) {
-            case BOOTSTRAP, TRANSITION -> targetRosterHash;
-            case HANDOFF -> throw new IllegalStateException("No target roster hash in handoff phase");
-        };
+    @NonNull
+    public Bytes targetRosterHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assuming the {@link RosterServiceImpl} is in a transition phase, returns the target roster.
-     *
-     * @throws IllegalStateException if the {@link RosterServiceImpl} is not in a transition phase
-     */
-    public @NonNull Roster targetRoster() {
-        return switch (phase) {
-            case BOOTSTRAP, TRANSITION -> lookup.apply(targetRosterHash);
-            case HANDOFF -> throw new IllegalStateException("No target roster in handoff phase");
-        };
+    @NonNull
+    public Roster targetRoster() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the current roster.
-     */
-    public @NonNull Roster currentRoster() {
-        return lookup.apply(currentRosterHash());
+    @NonNull
+    public Roster currentRoster() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assuming the {@link RosterServiceImpl} is in a transition phase, returns the transition weights
-     * from the source roster to the target roster.
-     *
-     * @param sourceWeights the source weights, if they are not to be derived from the source roster
-     * @throws IllegalStateException if the {@link RosterServiceImpl} is in a handoff phase
-     */
     public RosterTransitionWeights transitionWeights(@Nullable final SortedMap<Long, Long> sourceWeights) {
-        return switch (phase) {
-            case BOOTSTRAP, TRANSITION ->
-                new RosterTransitionWeights(
-                        sourceWeights != null ? sourceWeights : weightsFrom(lookup.apply(sourceRosterHash)),
-                        weightsFrom(lookup.apply(targetRosterHash)));
-            case HANDOFF -> throw new IllegalStateException("No target roster in handoff phase");
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Assuming the {@link RosterServiceImpl} is in a transition phase, returns the possibly empty set of
-     * node IDs that were removed from the source roster in the target roster.
-     */
     public SortedSet<Long> removedNodeIds() {
-        return switch (phase) {
-            case BOOTSTRAP, TRANSITION -> {
-                final var targetNodeIds = lookup.apply(targetRosterHash).rosterEntries().stream()
-                        .map(RosterEntry::nodeId)
-                        .collect(toSet());
-                yield lookup.apply(sourceRosterHash).rosterEntries().stream()
-                        .map(RosterEntry::nodeId)
-                        .filter(o -> !targetNodeIds.contains(o))
-                        .collect(toCollection(TreeSet::new));
-            }
-            case HANDOFF -> throw new IllegalStateException("No target roster in handoff phase");
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "ActiveRosters{" + "phase="
-                + phase + ", source="
-                + Optional.ofNullable(sourceRosterHash)
-                        .map(ActiveRosters::toHex)
-                        .orElse("<NONE>") + ", target="
-                + toHex(targetRosterHash) + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the weights of the nodes in the given roster in a map.
-     * @param roster the roster
-     * @return the weights of the nodes in the roster
-     */
-    public static @NonNull SortedMap<Long, Long> weightsFrom(@NonNull final Roster roster) {
-        return requireNonNull(roster).rosterEntries().stream()
-                .collect(toMap(RosterEntry::nodeId, RosterEntry::weight, (a, b) -> a, TreeMap::new));
+    @NonNull
+    public static SortedMap<Long, Long> weightsFrom(@NonNull final Roster roster) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String toHex(@NonNull final Bytes bytes) {

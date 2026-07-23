@@ -12,11 +12,8 @@ import java.time.format.DateTimeFormatter;
  */
 public final class ZonedDateTimeConverter implements ConfigConverter<ZonedDateTime> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ZonedDateTime convert(@NonNull final String value) throws IllegalArgumentException {
-        return ZonedDateTime.parse(value, DateTimeFormatter.ISO_DATE_TIME);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
-
 import com.hedera.hapi.node.base.HookId;
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.contract.SlotValue;
@@ -25,19 +24,19 @@ import java.util.Set;
 public class V065ContractSchema extends Schema<SemanticVersion> {
 
     private static final int MAX_EVM_HOOK_STORAGE = 1_000_000;
+
     private static final int MAX_EVM_HOOK_STATES = 50_000;
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(65).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(65).build();
 
     public static final String EVM_HOOK_STATES_KEY = "EVM_HOOK_STATES";
-    public static final int EVM_HOOK_STATES_STATE_ID =
-            StateKey.KeyOneOfType.CONTRACTSERVICE_I_EVM_HOOK_STATES.protoOrdinal();
+
+    public static final int EVM_HOOK_STATES_STATE_ID = StateKey.KeyOneOfType.CONTRACTSERVICE_I_EVM_HOOK_STATES.protoOrdinal();
 
     // IMPORTANT: Cannot change literal for LambdaSStore -> HookStore name change without breaking the state def ids
     public static final String EVM_HOOK_STORAGE_KEY = "LAMBDA_STORAGE";
-    public static final int EVM_HOOK_STORAGE_STATE_ID =
-            StateKey.KeyOneOfType.CONTRACTSERVICE_I_EVM_HOOK_STORAGE.protoOrdinal();
+
+    public static final int EVM_HOOK_STORAGE_STATE_ID = StateKey.KeyOneOfType.CONTRACTSERVICE_I_EVM_HOOK_STORAGE.protoOrdinal();
 
     public V065ContractSchema() {
         super(VERSION, SEMANTIC_VERSION_COMPARATOR);
@@ -46,10 +45,6 @@ public class V065ContractSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(
-                StateDefinition.keyValue(
-                        EVM_HOOK_STATES_STATE_ID, EVM_HOOK_STATES_KEY, HookId.PROTOBUF, EvmHookState.PROTOBUF),
-                StateDefinition.keyValue(
-                        EVM_HOOK_STORAGE_STATE_ID, EVM_HOOK_STORAGE_KEY, EvmHookSlotKey.PROTOBUF, SlotValue.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

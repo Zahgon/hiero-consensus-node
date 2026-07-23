@@ -10,11 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class FloatConverter implements ConfigConverter<Float> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Float convert(@NonNull final String value) throws IllegalArgumentException {
-        return Float.valueOf(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

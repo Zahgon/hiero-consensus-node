@@ -23,55 +23,34 @@ public final class DoubleCounter extends SettableMetric<DoubleSupplier, DoubleCo
         super(builder);
     }
 
-    /**
-     * Create a metric key for a {@link DoubleCounter} with the given name.<br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the metric key
-     */
     @NonNull
     public static MetricKey<DoubleCounter> key(@NonNull String name) {
-        return MetricKey.of(name, DoubleCounter.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link DoubleCounter} with the given metric key.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull MetricKey<DoubleCounter> key) {
-        return new Builder(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link DoubleCounter} with the given metric name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull String name) {
-        return builder(key(name));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Measurement createMeasurement(@NonNull DoubleSupplier initializer) {
-        return new Measurement(initializer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected MeasurementSnapshot createMeasurementSnapshot(
-            @NonNull Measurement measurement, @NonNull LabelValues labelValues) {
-        return new DoubleMeasurementSnapshot(labelValues, measurement::get);
+    protected MeasurementSnapshot createMeasurementSnapshot(@NonNull Measurement measurement, @NonNull LabelValues labelValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(Measurement measurement) {
-        measurement.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -85,31 +64,15 @@ public final class DoubleCounter extends SettableMetric<DoubleSupplier, DoubleCo
             super(MetricType.COUNTER, key, MetricUtils.DOUBLE_ZERO_INIT);
         }
 
-        /**
-         * Set the initial value for the gauge and any measurement within this metric.
-         *
-         * @param defaultInitValue the initial value for any measurement within this metric
-         * @throws IllegalArgumentException if the given value is negative
-         * @return this builder
-         */
         @NonNull
         public Builder setDefaultInitValue(double defaultInitValue) {
-            if (defaultInitValue < 0.0) {
-                throw new IllegalArgumentException(
-                        "Default initial value for counter must be non-negative, but was: " + defaultInitValue);
-            }
-            return setDefaultInitializer(MetricUtils.asSupplier(defaultInitValue));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link DoubleCounter} metric.
-         *
-         * @return this builder
-         */
         @NonNull
         @Override
         protected DoubleCounter buildMetric() {
-            return new DoubleCounter(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -120,6 +83,7 @@ public final class DoubleCounter extends SettableMetric<DoubleSupplier, DoubleCo
     public static final class Measurement {
 
         private final DoubleSupplier initializer;
+
         private final DoubleAdder container = new DoubleAdder();
 
         private Measurement(@NonNull DoubleSupplier initializer) {
@@ -127,38 +91,20 @@ public final class DoubleCounter extends SettableMetric<DoubleSupplier, DoubleCo
             increment(initializer.getAsDouble());
         }
 
-        /**
-         * Increment the counter by the given non-negative value.
-         *
-         * @param value the value to increment by, must be non-negative
-         * @throws IllegalArgumentException if the given value is negative
-         */
         public void increment(double value) {
-            if (value < 0.0) {
-                throw new IllegalArgumentException("Increment value must be non-negative, but was: " + value);
-            }
-            if (value != 0.0) {
-                container.add(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Increment the counter by {@code 1.0}.
-         */
         public void increment() {
-            container.add(1.0);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the current value
-         */
         public double get() {
-            return container.sum();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void reset() {
-            container.reset();
-            increment(initializer.getAsDouble());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

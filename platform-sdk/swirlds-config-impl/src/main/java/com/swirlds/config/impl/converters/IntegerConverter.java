@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class IntegerConverter implements ConfigConverter<Integer> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Integer convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Integer.valueOf(value.replace("_", ""));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package com.swirlds.platform.health.clock;
 
 import static com.swirlds.base.formatting.StringFormattingUtils.addLine;
 import static com.swirlds.platform.health.OSHealthCheckUtils.reportHeader;
-
 import com.swirlds.platform.health.OSHealthCheckConfig;
 
 /**
@@ -11,12 +10,11 @@ import com.swirlds.platform.health.OSHealthCheckConfig;
  */
 public final class OSClockSpeedSourceChecker {
 
-    private OSClockSpeedSourceChecker() {}
+    private OSClockSpeedSourceChecker() {
+    }
 
-    public static boolean performClockSourceSpeedCheck(
-            final StringBuilder sb, final OSHealthCheckConfig osHealthConfig) {
-        final OSClockSourceSpeedCheck.Report clockSourceSpeed = OSClockSourceSpeedCheck.execute();
-        return appendReport(sb, clockSourceSpeed, osHealthConfig.minClockCallsPerSec());
+    public static boolean performClockSourceSpeedCheck(final StringBuilder sb, final OSHealthCheckConfig osHealthConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -30,15 +28,10 @@ public final class OSClockSpeedSourceChecker {
      * 		the minimum number of clock calls per second required for the check to pass
      * @return {@code true} if the check passed, {@code false} otherwise
      */
-    private static boolean appendReport(
-            final StringBuilder sb, OSClockSourceSpeedCheck.Report clockReport, final long minClockCallsPerSec) {
+    private static boolean appendReport(final StringBuilder sb, OSClockSourceSpeedCheck.Report clockReport, final long minClockCallsPerSec) {
         if (clockReport.callsPerSec() < minClockCallsPerSec) {
             reportHeader(sb, OSClockSourceSpeedCheck.Report.name(), false);
-            addLine(
-                    sb,
-                    String.format(
-                            "OS clock source is too slow. Calls/sec Minimum: %d, Achieved: %d",
-                            minClockCallsPerSec, clockReport.callsPerSec()));
+            addLine(sb, String.format("OS clock source is too slow. Calls/sec Minimum: %d, Achieved: %d", minClockCallsPerSec, clockReport.callsPerSec()));
             return false;
         }
         reportHeader(sb, OSClockSourceSpeedCheck.Report.name(), true);

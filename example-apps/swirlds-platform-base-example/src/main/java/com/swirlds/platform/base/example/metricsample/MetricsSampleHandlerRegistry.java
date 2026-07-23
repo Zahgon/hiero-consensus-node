@@ -15,17 +15,12 @@ import java.util.function.Consumer;
  */
 public class MetricsSampleHandlerRegistry implements HttpHandlerRegistry {
 
-    record UpdateGauge(double value) {}
+    record UpdateGauge(double value) {
+    }
 
     @Override
     @NonNull
-    public Set<HttpHandlerDefinition> handlers(final @NonNull BaseContext context) {
-        DoubleGauge gauge = context.metrics().getOrCreate(new DoubleGauge.Config("sample", "test_gauge"));
-
-        Consumer<UpdateGauge> updateGauge = body -> {
-            gauge.set(body.value);
-        };
-
-        return Set.of(new PostTriggerHandler<>("metrics/updateGauge", context, UpdateGauge.class, updateGauge));
+    public Set<HttpHandlerDefinition> handlers(@NonNull final BaseContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,16 +10,8 @@ import java.util.Set;
  */
 public class UtilityConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(
-                BasicConfig.class,
-                EventConfig.class,
-                FallenBehindConfig.class,
-                PathsConfig.class,
-                RecycleBinConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

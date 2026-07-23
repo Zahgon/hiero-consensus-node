@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.schedule.impl.handlers.HandlerUtility.
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ScheduleID;
 import com.hedera.hapi.node.base.SubType;
@@ -42,6 +41,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ScheduleSignHandler extends AbstractScheduleHandler implements TransactionHandler {
+
     private final ScheduleOpsUsage scheduleOpsUsage = new ScheduleOpsUsage();
 
     @Inject
@@ -51,96 +51,31 @@ public class ScheduleSignHandler extends AbstractScheduleHandler implements Tran
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var body = context.body();
-        requireNonNull(body);
-        validateTruePreCheck(body.hasScheduleSign(), INVALID_TRANSACTION_BODY);
-        final var op = body.scheduleSignOrThrow();
-        validateTruePreCheck(op.hasScheduleID(), INVALID_SCHEDULE_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().scheduleSignOrThrow();
-        final var scheduleStore = context.createStore(ReadableScheduleStore.class);
-        final var schedulingConfig = context.configuration().getConfigData(SchedulingConfig.class);
-        final boolean isLongTermEnabled = schedulingConfig.longTermEnabled();
-        final var schedule = getValidated(op.scheduleIDOrThrow(), scheduleStore, isLongTermEnabled);
-        final var requiredKeys = getRequiredKeys(schedule, context::allKeysForTransaction);
-        context.optionalKey(requiredKeys.payerKey());
-        context.optionalKeys(requiredKeys.requiredNonPayerKeys());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var op = context.body().scheduleSignOrThrow();
-        final var scheduleStore = context.storeFactory().writableStore(WritableScheduleStore.class);
-        // Non-final because we may update signatories and/or mark it as executed before putting it back
-        var schedule = scheduleStore.get(op.scheduleIDOrThrow());
-
-        final var consensusNow = context.consensusNow();
-        final var schedulingConfig = context.configuration().getConfigData(SchedulingConfig.class);
-        final boolean isLongTermEnabled = schedulingConfig.longTermEnabled();
-        final var validationResult = validate(schedule, consensusNow, isLongTermEnabled);
-        validateTrue(isMaybeExecutable(validationResult), validationResult);
-
-        // With all validations done, we update the signatories on the schedule
-        final var transactionKeys = getTransactionKeysOrThrow(schedule, context::allKeysForTransaction);
-        final var requiredKeys = allRequiredKeys(transactionKeys);
-        final var signatories = schedule.signatories();
-        final var newSignatories =
-                newSignatories(context.keyVerifier().authorizingSimpleKeys(), signatories, requiredKeys);
-        schedule = schedule.copyBuilder().signatories(newSignatories).build();
-        if (isLongTermEnabled && schedule.waitForExpiry()) {
-            validateTrue(!newSignatories.equals(signatories), NO_NEW_VALID_SIGNATURES);
-            scheduleStore.put(schedule);
-        } else {
-            if (tryToExecuteSchedule(context, schedule, requiredKeys, validationResult, isLongTermEnabled)) {
-                scheduleStore.put(markedExecuted(schedule, consensusNow));
-            } else {
-                validateTrue(!newSignatories.equals(signatories), NO_NEW_VALID_SIGNATURES);
-                scheduleStore.put(schedule);
-            }
-        }
-        context.savepointStack()
-                .getBaseBuilder(ScheduleStreamBuilder.class)
-                .scheduledTransactionID(transactionIdForScheduled(schedule));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var body = feeContext.body();
-        final var scheduleStore = feeContext.readableStore(ReadableScheduleStore.class);
-        final var schedule = scheduleStore.get(
-                body.scheduleSignOrElse(ScheduleSignTransactionBody.DEFAULT).scheduleIDOrElse(ScheduleID.DEFAULT));
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> usageGiven(
-                        fromPbj(body),
-                        sigValueObj,
-                        schedule,
-                        feeContext
-                                .configuration()
-                                .getConfigData(LedgerConfig.class)
-                                .scheduleTxExpiryTimeSecs()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private FeeData usageGiven(
-            @NonNull final com.hederahashgraph.api.proto.java.TransactionBody txn,
-            @NonNull final SigValueObj svo,
-            @Nullable final Schedule schedule,
-            final long scheduledTxExpiryTimeSecs) {
+    private FeeData usageGiven(@NonNull final com.hederahashgraph.api.proto.java.TransactionBody txn, @NonNull final SigValueObj svo, @Nullable final Schedule schedule, final long scheduledTxExpiryTimeSecs) {
         final var sigUsage = new SigUsage(svo.getTotalSigCount(), svo.getSignatureSize(), svo.getPayerAcctSigCount());
         if (schedule != null) {
             return scheduleOpsUsage.scheduleSignUsage(txn, sigUsage, schedule.calculatedExpirationSecond());
         } else {
-            final long latestExpiry =
-                    txn.getTransactionID().getTransactionValidStart().getSeconds() + scheduledTxExpiryTimeSecs;
+            final long latestExpiry = txn.getTransactionID().getTransactionValidStart().getSeconds() + scheduledTxExpiryTimeSecs;
             return scheduleOpsUsage.scheduleSignUsage(txn, sigUsage, latestExpiry);
         }
     }

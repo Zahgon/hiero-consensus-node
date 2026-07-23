@@ -3,7 +3,6 @@ package com.swirlds.platform.state.hashlogger;
 
 import static com.swirlds.logging.legacy.LogMarker.STATE_HASH;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.getInfoString;
-
 import com.swirlds.common.context.PlatformContext;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
@@ -25,9 +24,14 @@ public class DefaultHashLogger implements HashLogger {
     private static final Logger logger = LogManager.getLogger(DefaultHashLogger.class);
 
     private static final MessageFactory MESSAGE_FACTORY = ParameterizedMessageFactory.INSTANCE;
+
     private final AtomicLong lastRoundLogged = new AtomicLong(-1);
+
     private final int depth;
-    private final Logger logOutput; // NOSONAR: selected logger to output to.
+
+    // NOSONAR: selected logger to output to.
+    private final Logger logOutput;
+
     private final boolean isEnabled;
 
     /**
@@ -52,36 +56,8 @@ public class DefaultHashLogger implements HashLogger {
         this.logOutput = Objects.requireNonNull(logOutput);
     }
 
-    /**
-     * Delegates extraction and logging of the signed state's hashes
-     *
-     * @param reservedState the signed state to retrieve hash information from and log.
-     */
     public void logHashes(@NonNull final ReservedSignedState reservedState) {
-        try (reservedState) {
-            if (!isEnabled) {
-                return;
-            }
-
-            final SignedState signedState = reservedState.get();
-
-            final long currentRound = signedState.getRound();
-            final long prevRound = lastRoundLogged.getAndUpdate(value -> Math.max(value, currentRound));
-
-            if (prevRound >= 0 && currentRound - prevRound > 1) {
-                // One or more rounds skipped.
-                logOutput.info(
-                        STATE_HASH.getMarker(),
-                        () -> MESSAGE_FACTORY.newMessage(
-                                "*** Several rounds skipped. Round received {}. Previously received {}.",
-                                currentRound,
-                                prevRound));
-            }
-
-            if (currentRound > prevRound) {
-                logOutput.info(STATE_HASH.getMarker(), () -> generateLogMessage(signedState));
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -93,9 +69,8 @@ public class DefaultHashLogger implements HashLogger {
     @NonNull
     private Message generateLogMessage(@NonNull final SignedState signedState) {
         final String platformInfo = getInfoString(signedState.getState());
-
         return MESSAGE_FACTORY.newMessage("""
-                        State Info, round = {}:
-                        {}""", signedState.getRound(), platformInfo);
+            State Info, round = {}:
+            {}""", signedState.getRound(), platformInfo);
     }
 }

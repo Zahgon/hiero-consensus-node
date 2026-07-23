@@ -3,7 +3,6 @@ package com.hedera.node.app.service.networkadmin.impl.handlers;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.QueryHeader;
 import com.hedera.hapi.node.base.ResponseHeader;
 import com.hedera.hapi.node.transaction.Query;
@@ -24,6 +23,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class NetworkTransactionGetFastRecordHandler extends FreeQueryHandler {
+
     @Inject
     public NetworkTransactionGetFastRecordHandler() {
         // Exists for injection
@@ -31,28 +31,21 @@ public class NetworkTransactionGetFastRecordHandler extends FreeQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.transactionGetFastRecordOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = TransactionGetFastRecordResponse.newBuilder().header(header);
-        return Response.newBuilder().transactionGetFastRecord(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        throw new PreCheckException(NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        // this code should never be executed, as validate() should fail before we get here
-        requireNonNull(context);
-        requireNonNull(header);
-        throw new UnsupportedOperationException(NOT_SUPPORTED.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

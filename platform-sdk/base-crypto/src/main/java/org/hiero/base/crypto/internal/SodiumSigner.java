@@ -11,6 +11,7 @@ import org.hiero.base.crypto.BytesSigner;
  * A {@link BytesSigner} implementation that uses libsodium to sign data using the Ed25519 algorithm.
  */
 public class SodiumSigner implements BytesSigner {
+
     private final byte[] sodiumSecretKey;
 
     /**
@@ -30,13 +31,8 @@ public class SodiumSigner implements BytesSigner {
     }
 
     @Override
-    public @NonNull Bytes sign(@NonNull final Bytes data) {
-        final byte[] signature = new byte[Sign.BYTES];
-        final boolean signed =
-                SodiumJni.SODIUM.cryptoSignDetached(signature, data.toByteArray(), data.length(), sodiumSecretKey);
-        if (!signed) {
-            throw new RuntimeException("Failed to sign data using Ed25519 with Sodium");
-        }
-        return Bytes.wrap(signature);
+    @NonNull
+    public Bytes sign(@NonNull final Bytes data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

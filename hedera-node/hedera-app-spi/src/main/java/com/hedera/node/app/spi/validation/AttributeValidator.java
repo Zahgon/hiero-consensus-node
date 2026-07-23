@@ -3,7 +3,6 @@ package com.hedera.node.app.spi.validation;
 
 import static com.hedera.node.app.hapi.utils.keys.KeyUtils.IMMUTABILITY_SENTINEL_KEY;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.hapi.utils.keys.KeyUtils;
@@ -17,6 +16,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * attributes like memos or keys.
  */
 public interface AttributeValidator {
+
     int MAX_NESTED_KEY_LEVELS = 15;
 
     /**
@@ -60,24 +60,11 @@ public interface AttributeValidator {
      */
     void validateAutoRenewPeriod(long autoRenewPeriod);
 
-    /**
-     * Validates if immutable entity with the key
-     *
-     * @param key the key to validate
-     * @return true if immutable entity with the key
-     */
     static boolean isImmutableKey(@NonNull Key key) {
-        requireNonNull(key);
-        return key.hasKeyList() && key.equals(IMMUTABILITY_SENTINEL_KEY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if the given key is a key removal, if it is set as {@link KeyUtils#IMMUTABILITY_SENTINEL_KEY}.
-     * @param source the key to check
-     * @return true if the key is a key removal, false otherwise
-     */
     static boolean isKeyRemoval(@NonNull final Key source) {
-        requireNonNull(source);
-        return isImmutableKey(source);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

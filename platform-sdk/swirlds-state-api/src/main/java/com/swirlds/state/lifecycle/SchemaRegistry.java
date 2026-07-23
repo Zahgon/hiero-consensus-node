@@ -10,18 +10,9 @@ import java.util.Collection;
  * @param <V> - version type
  */
 public interface SchemaRegistry<V> {
-    /**
-     * Register the given array of {@link Schema}s.
-     *
-     * @param schemas The schemas to register. Cannot contain nulls or be null.
-     * @return a reference to this registry instance
-     */
-    default SchemaRegistry<V> registerAll(@NonNull Schema<V>... schemas) {
-        for (final var s : schemas) {
-            register(s);
-        }
 
-        return this;
+    default SchemaRegistry<V> registerAll(@NonNull Schema<V>... schemas) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -32,17 +23,7 @@ public interface SchemaRegistry<V> {
      */
     SchemaRegistry<V> register(@NonNull Schema<V> schema);
 
-    /**
-     * Register the given array of {@link Schema}s.
-     *
-     * @param schemas The schemas to register. Cannot contain nulls or be null.
-     * @return a reference to this registry instance
-     */
     default SchemaRegistry<V> registerAll(@NonNull Collection<Schema<V>> schemas) {
-        for (final var s : schemas) {
-            register(s);
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

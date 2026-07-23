@@ -9,11 +9,8 @@ import org.hiero.consensus.pcli.utility.ParameterizedClass;
  */
 public abstract class AbstractCommand extends ParameterizedClass implements Callable<Integer> {
 
-    /**
-     * A default call method. Only needs to be overridden by commands with no subcommands.
-     */
     @Override
     public Integer call() throws Exception {
-        throw buildParameterException("no subcommand provided");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

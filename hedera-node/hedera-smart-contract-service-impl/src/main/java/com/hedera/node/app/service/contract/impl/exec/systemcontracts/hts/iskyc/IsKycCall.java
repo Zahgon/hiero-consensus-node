@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.com
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.iskyc.IsKycTranslator.IS_KYC;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.accountNumberForEvmReference;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -22,51 +21,31 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 public class IsKycCall extends AbstractNonRevertibleTokenViewCall {
+
     private final Address account;
+
     private final boolean isStaticCall;
 
-    public IsKycCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final boolean isStaticCall,
-            @Nullable final Token token,
-            @NonNull final Address account) {
+    public IsKycCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final boolean isStaticCall, @Nullable final Token token, @NonNull final Address account) {
         super(gasCalculator, enhancement, token);
         this.account = requireNonNull(account);
         this.isStaticCall = isStaticCall;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull PricedResult resultOfViewingToken(@NonNull final Token token) {
-        requireNonNull(token);
-        final var accountNum = accountNumberForEvmReference(account, nativeOperations());
-        if (accountNum < 0) {
-            return gasOnly(
-                    fullResultsFor(INVALID_ACCOUNT_ID, gasCalculator.viewGasRequirement(), false),
-                    INVALID_ACCOUNT_ID,
-                    true);
-        }
-        var tokenRel = nativeOperations()
-                .getTokenRelation(
-                        nativeOperations().entityIdFactory().newAccountId(accountNum),
-                        nativeOperations()
-                                .entityIdFactory()
-                                .newTokenId(token.tokenIdOrThrow().tokenNum()));
-        var result = tokenRel != null && tokenRel.kycGranted();
-        return gasOnly(fullResultsFor(SUCCESS, gasCalculator.viewGasRequirement(), result), SUCCESS, true);
+    @NonNull
+    protected PricedResult resultOfViewingToken(@NonNull final Token token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected @NonNull FullResult viewCallResultWith(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return fullResultsFor(status, gasRequirement, false);
+    @NonNull
+    protected FullResult viewCallResultWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FullResult fullResultsFor(
-            @NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean isKyc) {
+    @NonNull
+    private FullResult fullResultsFor(@NonNull final ResponseCodeEnum status, final long gasRequirement, final boolean isKyc) {
         // For backwards compatibility, we need to revert here per issue #8746.
         if (isStaticCall && status != SUCCESS) {
             return revertResult(status, 0);

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.TokenID;
 import com.hedera.hapi.node.state.token.Token;
 import com.hedera.node.app.hapi.utils.EntityType;
@@ -23,7 +22,10 @@ import java.util.Set;
  * This class is not complete, it will be extended with other methods like remove, update etc.,
  */
 public class WritableTokenStore extends ReadableTokenStoreImpl {
-    /** The underlying data storage class that holds the token data. */
+
+    /**
+     * The underlying data storage class that holds the token data.
+     */
     private final WritableKVState<TokenID, Token> tokenState;
 
     private final WritableEntityCounters entityCounters;
@@ -33,72 +35,35 @@ public class WritableTokenStore extends ReadableTokenStoreImpl {
      *
      * @param states The state to use.
      */
-    public WritableTokenStore(
-            @NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
+    public WritableTokenStore(@NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
         super(states, entityCounters);
         this.tokenState = states.get(V0490TokenSchema.TOKENS_STATE_ID);
         this.entityCounters = entityCounters;
     }
 
-    /**
-     * Persists an updated {@link Token} into the state, as well as exporting its ID to the transaction
-     * receipt.
-     *
-     * @param token - the token persisted
-     */
     public void put(@NonNull final Token token) {
-        Objects.requireNonNull(token);
-        requireNotDefault(token.tokenId());
-        tokenState.put(token.tokenId(), Objects.requireNonNull(token));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Persists a new {@link Token} into the state. It also increments the entity counts for
-     * {@link EntityType#TOKEN}.
-     * @param token
-     */
     public void putAndIncrementCount(@NonNull final Token token) {
-        put(token);
-        entityCounters.incrementEntityTypeCount(EntityType.TOKEN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of tokens in the state.
-     * @return the number of tokens in the state
-     */
     public long sizeOfState() {
-        return entityCounters.getCounterFor(EntityType.TOKEN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the set of tokens modified in existing state.
-     * @return the set of tokens modified in existing state
-     */
     @NonNull
     public Set<TokenID> modifiedTokens() {
-        return tokenState.modifiedKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the original value associated with the given tokenId before any modifications were made to
-     * it. The returned value will be {@code null} if the tokenId does not exist.
-     *
-     * @param tokenId The tokenId.
-     * @return The original value, or null if there is no such tokenId in the state
-     */
     @Nullable
     public Token getOriginalValue(@NonNull final TokenID tokenId) {
-        requireNonNull(tokenId);
-        return tokenState.getOriginalValue(tokenId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if the given tokenId is not the default tokenId. If it is, throws an {@link IllegalArgumentException}.
-     * @param tokenId The tokenId to check.
-     */
     public static void requireNotDefault(@NonNull final TokenID tokenId) {
-        if (tokenId.equals(TokenID.DEFAULT)) {
-            throw new IllegalArgumentException("Token ID cannot be default");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

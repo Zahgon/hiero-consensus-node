@@ -18,44 +18,17 @@ public final class Loggers {
      */
     private static final EmergencyLogger EMERGENCY_LOGGER = EmergencyLoggerProvider.getEmergencyLogger();
 
-    /**
-     * Returns a {@link Logger} instance with the given name.
-     *
-     * @param name the name of the logger
-     * @return a {@link Logger} instance with the given name
-     */
     @NonNull
     public static Logger getLogger(@NonNull final String name) {
-        if (name == null) {
-            EMERGENCY_LOGGER.logNPE("name");
-            return getLogger("");
-        }
-        return DefaultLoggingSystem.getInstance().getLogger(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a {@link Logger} instance for the given class. The name of the logger is the fully qualified name of the
-     * class.
-     *
-     * @param clazz the class for which a logger should be returned
-     * @return a {@link Logger} instance for the given class
-     */
     @NonNull
     public static Logger getLogger(@NonNull final Class<?> clazz) {
-        if (clazz == null) {
-            EMERGENCY_LOGGER.logNPE("clazz");
-            return getLogger("");
-        }
-        return getLogger(clazz.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Starts the logging system. This method should be called before any logging is done. It is not necessary to call
-     * this method, but it is recommended to do so.
-     *
-     * @return {@code true} if the logging system was successfully initialized, {@code false} otherwise
-     */
     public static boolean init() {
-        return DefaultLoggingSystem.getInstance().isInitialized();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

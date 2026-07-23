@@ -19,38 +19,19 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Provides {@link TokenServiceApi} instances.
  */
 public enum TokenServiceApiProvider implements ServiceApiProvider<TokenServiceApi> {
-    /** The singleton instance. */
+
+    /**
+     * The singleton instance.
+     */
     TOKEN_SERVICE_API_PROVIDER;
 
     @Override
     public String serviceName() {
-        return TokenService.NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public TokenServiceApi newInstance(
-            @NonNull final Configuration configuration,
-            @NonNull final WritableStates writableStates,
-            @NonNull final WritableEntityCounters entityCounters,
-            @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
-        return new TokenServiceApiImpl(
-                configuration,
-                writableStates,
-                op -> {
-                    final var assessor = new CustomFeeAssessmentStep(op);
-                    try {
-                        final var result = assessor.assessFees(
-                                new ReadableTokenStoreImpl(writableStates, entityCounters),
-                                new ReadableTokenRelationStoreImpl(writableStates, entityCounters),
-                                configuration,
-                                new ReadableAccountStoreImpl(writableStates, entityCounters),
-                                AccountID::hasAlias);
-                        return !result.assessedCustomFees().isEmpty();
-                    } catch (Exception ignore) {
-                        return false;
-                    }
-                },
-                entityCounters,
-                nodeFeeAccumulator);
+    public TokenServiceApi newInstance(@NonNull final Configuration configuration, @NonNull final WritableStates writableStates, @NonNull final WritableEntityCounters entityCounters, @NonNull final NodeFeeAccumulator nodeFeeAccumulator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

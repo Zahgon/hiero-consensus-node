@@ -32,37 +32,20 @@ public final class ShadowgraphReservation implements AutoCloseable {
         reservationCount = new AtomicInteger(1);
     }
 
-    /**
-     * Increments the number of reservations on this ancient indicator.
-     */
     public void incrementReservations() {
-        reservationCount.incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of current reservations for this ancient indicator.
-     *
-     * @return number of reservations
-     */
     public int getReservationCount() {
-        return reservationCount.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        reservationCount.decrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the ancient indicator that this instance tracks reservations for. The returned value is always zero or
-     * greater.
-     *
-     * @return the ancient indicator that is reserved
-     */
     public long getReservedThreshold() {
-        return reservedThreshold;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

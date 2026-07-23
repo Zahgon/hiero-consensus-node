@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.node.app.service.token.impl.schemas.V0610TokenSchema.NODE_REWARDS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.token.NodeRewards;
 import com.hedera.node.app.service.token.ReadableNodeRewardsStore;
 import com.swirlds.state.spi.ReadableSingletonState;
@@ -31,6 +30,6 @@ public class ReadableNodeRewardsStoreImpl implements ReadableNodeRewardsStore {
 
     @Override
     public NodeRewards get() {
-        return requireNonNull(nodeRewardsState.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

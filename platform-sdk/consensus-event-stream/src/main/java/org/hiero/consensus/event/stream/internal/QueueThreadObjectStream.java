@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.stream.internal;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import java.util.Queue;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -40,18 +39,12 @@ public class QueueThreadObjectStream<T extends RunningHashable> implements Linke
      */
     QueueThreadObjectStream(final QueueThreadObjectStreamConfiguration<T> configuration) {
         this.nextStream = configuration.getForwardTo();
-        queueThread = configuration
-                .getQueueThreadConfiguration()
-                .setHandler(this::handle)
-                .build();
+        queueThread = configuration.getQueueThreadConfiguration().setHandler(this::handle).build();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRunningHash(final Hash hash) {
-        nextStream.setRunningHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -61,114 +54,58 @@ public class QueueThreadObjectStream<T extends RunningHashable> implements Linke
         nextStream.addObject(item);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addObject(final T t) {
-        try {
-            queueThread.put(t);
-        } catch (InterruptedException e) {
-            logger.error(EXCEPTION.getMarker(), "interrupted while attempting to add object to stream");
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        queueThread.clear();
-        nextStream.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        queueThread.stop();
-        nextStream.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start the thread.
-     */
     public void start() {
-        queueThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Causes the thread to finish the current call to doWork() and to then block. Thread remains blocked
-     * until {@link #resume()} is called.
-     */
     public void pause() throws InterruptedException {
-        queueThread.pause();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method can be called to resume work on the thread after a {@link #pause()} call.
-     */
     public void resume() {
-        queueThread.resume();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Join the thread. Equivalent to {@link Thread#join()}.
-     *
-     * @throws InterruptedException
-     * 		if interrupted before join is complete
-     */
     public void join() throws InterruptedException {
-        queueThread.join();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Join the thread. Equivalent to {@link Thread#join(long)}.
-     *
-     * @throws InterruptedException
-     * 		if interrupted before join is complete
-     */
     public void join(long millis) throws InterruptedException {
-        queueThread.join(millis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Join the thread. Equivalent to {@link Thread#join(long, int)}.
-     *
-     * @throws InterruptedException
-     * 		if interrupted before join is complete
-     */
     public void join(long millis, int nanos) throws InterruptedException {
-        queueThread.join(millis, nanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attempt to gracefully stop the thread.
-     */
     public void stop() {
-        queueThread.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Interrupt this thread.
-     */
     public void interrupt() {
-        queueThread.interrupt();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this thread is currently alive.
-     */
     public boolean isAlive() {
-        return queueThread.isAlive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the underlying queue.
-     */
     public Queue<T> getQueue() {
-        return queueThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

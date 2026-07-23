@@ -5,7 +5,6 @@ import static com.hedera.pbj.runtime.ProtoParserTools.TAG_FIELD_OFFSET;
 import static com.hedera.statevalidation.util.ConfigUtils.MAX_OBJ_PER_FILE;
 import static com.hedera.statevalidation.util.ConfigUtils.PRETTY_PRINT_ENABLED;
 import static com.hedera.statevalidation.util.ConfigUtils.getVirtualMapValueParseMaxSizeBytes;
-
 import com.hedera.hapi.platform.state.SingletonType;
 import com.hedera.hapi.platform.state.StateKey;
 import com.hedera.hapi.platform.state.StateValue;
@@ -52,32 +51,28 @@ public class SortedJsonExporter {
     public static final String SINGLE_STATE_TMPL = "%s_%s_%d.json";
 
     private final File resultDir;
+
     private final VirtualMapState state;
+
     private final long suppliedFirstLeafPath;
+
     private final long suppliedLastLeafPath;
+
     private final ExecutorService executorService;
+
     private final Map<Integer, Set<Pair<Long, Bytes>>> keysByExpectedStateIds;
+
     private final Map<Integer, Pair<String, String>> nameByStateId;
 
     private final AtomicLong objectsProcessed = new AtomicLong(0);
+
     private long totalNumber;
 
-    public SortedJsonExporter(
-            @NonNull final File resultDir,
-            @NonNull final VirtualMapState state,
-            @Nullable final String serviceName,
-            @Nullable final String stateKey,
-            long suppliedFirstLeafPath,
-            long suppliedLastLeafPath) {
+    public SortedJsonExporter(@NonNull final File resultDir, @NonNull final VirtualMapState state, @Nullable final String serviceName, @Nullable final String stateKey, long suppliedFirstLeafPath, long suppliedLastLeafPath) {
         this(resultDir, state, List.of(Pair.of(serviceName, stateKey)), suppliedFirstLeafPath, suppliedLastLeafPath);
     }
 
-    public SortedJsonExporter(
-            @NonNull final File resultDir,
-            @NonNull final VirtualMapState state,
-            @NonNull final List<Pair<String, String>> serviceNameStateKeyList,
-            long suppliedFirstLeafPath,
-            long suppliedLastLeafPath) {
+    public SortedJsonExporter(@NonNull final File resultDir, @NonNull final VirtualMapState state, @NonNull final List<Pair<String, String>> serviceNameStateKeyList, long suppliedFirstLeafPath, long suppliedLastLeafPath) {
         this.resultDir = resultDir;
         this.state = state;
         this.keysByExpectedStateIds = new HashMap<>();
@@ -85,22 +80,22 @@ public class SortedJsonExporter {
         this.executorService = Executors.newVirtualThreadPerTaskExecutor();
         this.suppliedFirstLeafPath = suppliedFirstLeafPath;
         this.suppliedLastLeafPath = suppliedLastLeafPath;
-
         serviceNameStateKeyList.forEach(p -> {
             final int stateId = StateUtils.stateIdFor(p.left(), p.right());
             final Comparator<Pair<Long, Bytes>> comparator;
             if (stateId < StateKey.KeyOneOfType.RECORDCACHE_I_TRANSACTION_RECEIPTS.protoOrdinal()) {
                 comparator = (key1, key2) -> {
                     ReadableSequentialData keyData1 = key1.right().toReadableSequentialData();
-                    keyData1.readVarInt(false); // read tag
-                    keyData1.readVarInt(false); // read value
-
+                    // read tag
+                    keyData1.readVarInt(false);
+                    // read value
+                    keyData1.readVarInt(false);
                     ReadableSequentialData keyData2 = key2.right().toReadableSequentialData();
-                    keyData2.readVarInt(false); // read tag
-                    keyData2.readVarInt(false); // read value
-
-                    return keyData1.readBytes((int) keyData1.remaining())
-                            .compareTo(keyData2.readBytes((int) keyData2.remaining()));
+                    // read tag
+                    keyData2.readVarInt(false);
+                    // read value
+                    keyData2.readVarInt(false);
+                    return keyData1.readBytes((int) keyData1.remaining()).compareTo(keyData2.readBytes((int) keyData2.remaining()));
                 };
             } else {
                 comparator = (key1, key2) -> {
@@ -128,55 +123,30 @@ public class SortedJsonExporter {
     }
 
     public void export() {
-        final long startTimestamp = System.currentTimeMillis();
-        final VirtualMap vm = state.getRoot();
-        totalNumber = vm.size();
-        log.debug("Collecting keys from the state...");
-        collectKeys(vm);
-        keysByExpectedStateIds.forEach((key, values) -> {
-            if (values.isEmpty()) {
-                Pair<String, String> namePair = nameByStateId.get(key);
-                log.debug("No valid keys found in state {}.{}", namePair.left(), namePair.right());
-            }
-        });
-
-        List<CompletableFuture<Void>> futures = traverseVmInParallel();
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-        log.debug("Export time: {} seconds.", (System.currentTimeMillis() - startTimestamp) / 1000);
-        executorService.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void collectKeys(@NonNull final VirtualMap vm) {
         final VirtualMapMetadata metadata = vm.getMetadata();
-
         // define the first path and last path
         long firstLeafPath;
         long lastLeafPath;
-
         if (suppliedFirstLeafPath != -1) {
-            if (suppliedFirstLeafPath < metadata.getFirstLeafPath()
-                    || suppliedFirstLeafPath > metadata.getLastLeafPath()) {
-                throw new IllegalArgumentException("The supplied first leaf path (" + suppliedFirstLeafPath
-                        + ") must be within the range of actual leaf paths in the state ["
-                        + metadata.getFirstLeafPath() + ", " + metadata.getLastLeafPath() + "].");
+            if (suppliedFirstLeafPath < metadata.getFirstLeafPath() || suppliedFirstLeafPath > metadata.getLastLeafPath()) {
+                throw new IllegalArgumentException("The supplied first leaf path (" + suppliedFirstLeafPath + ") must be within the range of actual leaf paths in the state [" + metadata.getFirstLeafPath() + ", " + metadata.getLastLeafPath() + "].");
             }
             firstLeafPath = suppliedFirstLeafPath;
         } else {
             firstLeafPath = metadata.getFirstLeafPath();
         }
-
         if (suppliedLastLeafPath != -1) {
-            if (suppliedLastLeafPath > metadata.getLastLeafPath()
-                    || suppliedLastLeafPath < metadata.getFirstLeafPath()) {
-                throw new IllegalArgumentException("The supplied last leaf path (" + suppliedLastLeafPath
-                        + ") must be within the range of actual leaf paths in the state ["
-                        + metadata.getFirstLeafPath() + ", " + metadata.getLastLeafPath() + "].");
+            if (suppliedLastLeafPath > metadata.getLastLeafPath() || suppliedLastLeafPath < metadata.getFirstLeafPath()) {
+                throw new IllegalArgumentException("The supplied last leaf path (" + suppliedLastLeafPath + ") must be within the range of actual leaf paths in the state [" + metadata.getFirstLeafPath() + ", " + metadata.getLastLeafPath() + "].");
             }
             lastLeafPath = suppliedLastLeafPath;
         } else {
             lastLeafPath = metadata.getLastLeafPath();
         }
-
         LongStream.range(firstLeafPath, lastLeafPath + 1).parallel().forEach(path -> {
             VirtualLeafBytes leafRecord = null;
             try {
@@ -216,15 +186,13 @@ public class SortedJsonExporter {
                 final String fileName = String.format(SINGLE_STATE_TMPL, namePair.left(), namePair.right(), i + 1);
                 final int firstBatchIndex = i * MAX_OBJ_PER_FILE;
                 final int lastBatchIndex = Math.min((i + 1) * MAX_OBJ_PER_FILE, keys.size() - 1);
-                futures.add(CompletableFuture.runAsync(
-                        () -> processRange(keys, fileName, firstBatchIndex, lastBatchIndex), executorService));
+                futures.add(CompletableFuture.runAsync(() -> processRange(keys, fileName, firstBatchIndex, lastBatchIndex), executorService));
             }
         }
         return futures;
     }
 
-    private void processRange(
-            @NonNull final List<Pair<Long, Bytes>> keys, @NonNull final String fileName, int start, int end) {
+    private void processRange(@NonNull final List<Pair<Long, Bytes>> keys, @NonNull final String fileName, int start, int end) {
         final VirtualMap vm = state.getRoot();
         final File file = new File(resultDir, fileName);
         boolean emptyFile = true;
@@ -237,35 +205,15 @@ public class SortedJsonExporter {
                 final StateValue stateValue;
                 try {
                     stateKey = StateKey.PROTOBUF.parse(keyBytes);
-                    stateValue = StateValue.PROTOBUF.parse(
-                            valueBytes.toReadableSequentialData(),
-                            false,
-                            false,
-                            Codec.DEFAULT_MAX_DEPTH,
-                            getVirtualMapValueParseMaxSizeBytes());
+                    stateValue = StateValue.PROTOBUF.parse(valueBytes.toReadableSequentialData(), false, false, Codec.DEFAULT_MAX_DEPTH, getVirtualMapValueParseMaxSizeBytes());
                     if (stateKey.key().kind().equals(StateKey.KeyOneOfType.SINGLETON)) {
-                        JsonUtils.write(
-                                writer,
-                                "{\"v\":%s}\n".formatted(StateUtils.valueToJson(stateValue.value())),
-                                PRETTY_PRINT_ENABLED);
-                    } else if (stateKey.key().value() instanceof Long) { // queue
-                        JsonUtils.write(
-                                writer,
-                                "{\"i\":%s, \"v\":%s}\n"
-                                        .formatted(stateKey.key().value(), StateUtils.valueToJson(stateValue.value())),
-                                PRETTY_PRINT_ENABLED);
-                    } else { // kv
-                        JsonUtils.write(
-                                writer,
-                                "{\"k\":\"%s\", \"v\":\"%s\"}\n"
-                                        .formatted(
-                                                StateUtils.keyToJson(stateKey.key())
-                                                        .replace("\\", "\\\\")
-                                                        .replace("\"", "\\\""),
-                                                StateUtils.valueToJson(stateValue.value())
-                                                        .replace("\\", "\\\\")
-                                                        .replace("\"", "\\\"")),
-                                PRETTY_PRINT_ENABLED);
+                        JsonUtils.write(writer, "{\"v\":%s}\n".formatted(StateUtils.valueToJson(stateValue.value())), PRETTY_PRINT_ENABLED);
+                    } else if (stateKey.key().value() instanceof Long) {
+                        // queue
+                        JsonUtils.write(writer, "{\"i\":%s, \"v\":%s}\n".formatted(stateKey.key().value(), StateUtils.valueToJson(stateValue.value())), PRETTY_PRINT_ENABLED);
+                    } else {
+                        // kv
+                        JsonUtils.write(writer, "{\"k\":\"%s\", \"v\":\"%s\"}\n".formatted(StateUtils.keyToJson(stateKey.key()).replace("\\", "\\\\").replace("\"", "\\\""), StateUtils.valueToJson(stateValue.value()).replace("\\", "\\\\").replace("\"", "\\\"")), PRETTY_PRINT_ENABLED);
                     }
                     emptyFile = false;
                 } catch (ParseException e) {
@@ -279,7 +227,6 @@ public class SortedJsonExporter {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
         if (emptyFile) {
             file.delete();
         }

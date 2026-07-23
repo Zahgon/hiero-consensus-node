@@ -17,7 +17,9 @@ import java.util.Objects;
 public class HeartbeatTask implements Runnable {
 
     private final Time time;
+
     private final Duration period;
+
     private final StandardOutputWire<Instant> outputWire;
 
     /**
@@ -29,44 +31,25 @@ public class HeartbeatTask implements Runnable {
      * @param period           the period of the heartbeat
      * @param exceptionHandler the handler for uncaught exceptions thrown by the heartbeat task
      */
-    public HeartbeatTask(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final Time time,
-            @NonNull final Duration period,
-            @NonNull final UncaughtExceptionHandler exceptionHandler) {
+    public HeartbeatTask(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final Time time, @NonNull final Duration period, @NonNull final UncaughtExceptionHandler exceptionHandler) {
         this.time = Objects.requireNonNull(time);
         this.period = Objects.requireNonNull(period);
         Objects.requireNonNull(name);
-
         this.outputWire = new StandardOutputWire<>(model, name, exceptionHandler);
     }
 
-    /**
-     * Get the period of the heartbeat.
-     *
-     * @return the period of the heartbeat
-     */
     @NonNull
     public Duration getPeriod() {
-        return period;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire. Produces an Instant with the current time at the specified rate.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<Instant> getOutputWire() {
-        return outputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Produce a single heartbeat.
-     */
     @Override
     public void run() {
-        outputWire.forward(time.now());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

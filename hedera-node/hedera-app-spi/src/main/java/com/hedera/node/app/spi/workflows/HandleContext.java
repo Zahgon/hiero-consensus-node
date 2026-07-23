@@ -2,7 +2,6 @@
 package com.hedera.node.app.spi.workflows;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -45,10 +44,12 @@ import java.util.function.Consumer;
  */
 @SuppressWarnings("UnusedReturnValue")
 public interface HandleContext {
+
     /**
      * Category of the current transaction.
      */
     enum TransactionCategory {
+
         /**
          * A transaction submitted by a user via HAPI or by a node via {@link com.hedera.node.app.spi.AppContext.Gossip}.
          */
@@ -79,6 +80,7 @@ public interface HandleContext {
      * Enumerates the possible kinds of limits on preceding transaction records.
      */
     enum PrecedingTransactionCategory {
+
         /**
          * No limit on preceding transactions, true at genesis since there are no previous consensus
          * times to collide with.
@@ -99,6 +101,7 @@ public interface HandleContext {
      * be used to pass additional information to the targeted handlers.
      */
     class DispatchMetadata {
+
         public static final DispatchMetadata EMPTY_METADATA = new DispatchMetadata(Map.of());
 
         private final Map<Type, Object> metadata;
@@ -122,51 +125,24 @@ public interface HandleContext {
             this.metadata = new HashMap<>(Map.of(type, value));
         }
 
-        /**
-         * Adds or updates a metadata entry.
-         *
-         * @param type the metadata key
-         * @param value the metadata value
-         */
         public <T> void putMetadata(@NonNull final Type type, @NonNull final T value) {
-            metadata.put(type, value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Retrieves the metadata value associated with the given key.
-         *
-         * @param type the metadata key
-         * @param javaType the Java type of the metadata value
-         * @return the metadata value, if present
-         */
-        public <T> @Nullable T getMetadataIfPresent(@NonNull final Type type, @NonNull final Class<T> javaType) {
-            requireNonNull(type);
-            requireNonNull(javaType);
-            final var v = metadata.get(type);
-            if (v == null) {
-                return null;
-            } else {
-                return javaType.cast(v);
-            }
+        @Nullable
+        public <T> T getMetadataIfPresent(@NonNull final Type type, @NonNull final Class<T> javaType) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Retrieves the metadata value associated with the given key.
-         *
-         * @param type the metadata key
-         * @param javaType the Java type of the metadata value
-         * @return the metadata value, if present
-         */
         public <T> Optional<T> getMetadata(@NonNull final Type type, @NonNull final Class<T> javaType) {
-            requireNonNull(type);
-            requireNonNull(javaType);
-            return Optional.ofNullable(metadata.get(type)).map(javaType::cast);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
          * Enumerates the possible types of dispatch metadata.
          */
         public enum Type {
+
             /**
              * The fixed fee of a transaction.
              */
@@ -220,14 +196,8 @@ public interface HandleContext {
     @NonNull
     AccountID payer();
 
-    /**
-     * Attempts to charge the payer in this context the given amount of tinybar.
-     *
-     * @param amount the amount to charge
-     * @return true if the entire amount was successfully charged, false otherwise
-     */
     default boolean tryToChargePayer(final long amount) {
-        return tryToCharge(payer(), amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -322,8 +292,7 @@ public interface HandleContext {
      * @throws PreCheckException If there is a problem with the nested transaction
      */
     @NonNull
-    TransactionKeys allKeysForTransaction(@NonNull TransactionBody nestedTxn, @NonNull AccountID payerForNested)
-            throws PreCheckException;
+    TransactionKeys allKeysForTransaction(@NonNull TransactionBody nestedTxn, @NonNull AccountID payerForNested) throws PreCheckException;
 
     /**
      * Returns the {@link KeyVerifier} which can be used to verify signatures.
@@ -368,10 +337,7 @@ public interface HandleContext {
      * @param computeDispatchFeesAsTopLevel for mono fidelity, whether to compute fees as a top-level transaction
      * @return the calculated fees
      */
-    Fees dispatchComputeFees(
-            @NonNull TransactionBody txBody,
-            @NonNull AccountID syntheticPayerId,
-            @NonNull ComputeDispatchFeesAsTopLevel computeDispatchFeesAsTopLevel);
+    Fees dispatchComputeFees(@NonNull TransactionBody txBody, @NonNull AccountID syntheticPayerId, @NonNull ComputeDispatchFeesAsTopLevel computeDispatchFeesAsTopLevel);
 
     /**
      * Dispatches a child transaction with the given options.
@@ -407,6 +373,7 @@ public interface HandleContext {
      * state changes that were introduced afterward.
      */
     interface SavepointStack {
+
         /**
          * Create a savepoint manually.
          * <p>
@@ -475,8 +442,7 @@ public interface HandleContext {
          * @throws IllegalArgumentException if the record builder type is unknown to the app
          */
         @NonNull
-        <T> T addRemovableChildRecordBuilder(
-                @NonNull Class<T> recordBuilderClass, @NonNull HederaFunctionality functionality);
+        <T> T addRemovableChildRecordBuilder(@NonNull Class<T> recordBuilderClass, @NonNull HederaFunctionality functionality);
 
         /**
          * For each stream builder in this stack other than the base builder, invokes the given consumer
@@ -511,8 +477,8 @@ public interface HandleContext {
      * internal to the EVM which are only constrained by gas.
      */
     enum ConsensusThrottling {
-        ON,
-        OFF
+
+        ON, OFF
     }
 
     /**

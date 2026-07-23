@@ -16,68 +16,37 @@ public final class SystemEnvironmentConfigSource implements ConfigSource {
 
     private static SystemEnvironmentConfigSource instance;
 
-    private SystemEnvironmentConfigSource() {}
-
-    /**
-     * Returns the singleton.
-     *
-     * @return the singleton
-     */
-    public static SystemEnvironmentConfigSource getInstance() {
-        if (instance == null) {
-            synchronized (SystemEnvironmentConfigSource.class) {
-                if (instance != null) {
-                    return instance;
-                }
-                instance = new SystemEnvironmentConfigSource();
-            }
-        }
-        return instance;
+    private SystemEnvironmentConfigSource() {
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    public static SystemEnvironmentConfigSource getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        return System.getenv().keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getValue(@NonNull final String propertyName) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        if (!getPropertyNames().contains(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is not defined");
-        }
-        return System.getenv(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOrdinal() {
-        return ConfigSourceOrdinalConstants.SYSTEM_ENVIRONMENT_ORDINAL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

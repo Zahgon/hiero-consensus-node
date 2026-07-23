@@ -18,76 +18,56 @@ import org.hiero.consensus.model.hashgraph.Round;
 public class StreamedRound implements Round {
 
     private final List<CesEvent> events;
+
     private final long roundNumber;
+
     private final Instant consensusTimestamp;
+
     private final Roster consensusRoster;
 
-    public StreamedRound(
-            @NonNull final Roster consensusRoster,
-            @NonNull final List<CesEvent> events,
-            final long roundNumber,
-            final long transactionOffsetNanos) {
+    public StreamedRound(@NonNull final Roster consensusRoster, @NonNull final List<CesEvent> events, final long roundNumber, final long transactionOffsetNanos) {
         this.events = events;
         this.roundNumber = roundNumber;
-        events.stream()
-                .map(CesEvent::getPlatformEvent)
-                .forEach(e -> e.setConsensusTimestampsOnTransactions(transactionOffsetNanos));
+        events.stream().map(CesEvent::getPlatformEvent).forEach(e -> e.setConsensusTimestampsOnTransactions(transactionOffsetNanos));
         consensusTimestamp = events.get(events.size() - 1).getPlatformEvent().getConsensusTimestamp();
         this.consensusRoster = Objects.requireNonNull(consensusRoster);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Iterator<ConsensusEvent> iterator() {
-        return new TypedIterator<>(events.iterator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull List<CesEvent> getEvents() {
-        return events;
+    @NonNull
+    public List<CesEvent> getEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getRoundNum() {
-        return roundNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEmpty() {
-        return events.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getEventCount() {
-        return events.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Roster getConsensusRoster() {
-        return consensusRoster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

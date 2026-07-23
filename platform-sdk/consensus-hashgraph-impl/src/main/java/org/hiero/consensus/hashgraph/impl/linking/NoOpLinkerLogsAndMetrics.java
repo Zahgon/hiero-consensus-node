@@ -11,16 +11,14 @@ import org.hiero.consensus.model.event.PlatformEvent;
  * A no-operation implementation of {@link LinkerLogsAndMetrics} that does nothing.
  */
 public class NoOpLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
-    /** The singleton instance */
-    private static final LinkerLogsAndMetrics SINGLETON = new NoOpLinkerLogsAndMetrics();
 
     /**
-     * Get an instance of the no-op linker logs and metrics.
-     *
-     * @return an instance
+     * The singleton instance
      */
+    private static final LinkerLogsAndMetrics SINGLETON = new NoOpLinkerLogsAndMetrics();
+
     public static LinkerLogsAndMetrics getInstance() {
-        return SINGLETON;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private NoOpLinkerLogsAndMetrics() {
@@ -28,25 +26,27 @@ public class NoOpLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
     }
 
     @Override
-    public void childHasMissingParent(
-            @NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor) {}
+    public void childHasMissingParent(@NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void parentHasIncorrectBirthRound(
-            @NonNull final PlatformEvent child,
-            @NonNull final EventDescriptorWrapper parentDescriptor,
-            @NonNull final EventImpl candidateParent) {}
+    public void parentHasIncorrectBirthRound(@NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor, @NonNull final EventImpl candidateParent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void childTimeIsNotAfterSelfParentTime(
-            @NonNull final PlatformEvent child,
-            @NonNull final EventImpl candidateParent,
-            @NonNull final Instant parentTimeCreated,
-            @NonNull final Instant childTimeCreated) {}
+    public void childTimeIsNotAfterSelfParentTime(@NonNull final PlatformEvent child, @NonNull final EventImpl candidateParent, @NonNull final Instant parentTimeCreated, @NonNull final Instant childTimeCreated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void eventLinked() {}
+    public void eventLinked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void eventUnlinked() {}
+    public void eventUnlinked() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

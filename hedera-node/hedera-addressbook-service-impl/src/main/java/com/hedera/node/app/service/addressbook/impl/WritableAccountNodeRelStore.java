@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.addressbook.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.platform.state.NodeId;
 import com.swirlds.state.spi.WritableKVState;
@@ -27,36 +26,14 @@ public class WritableAccountNodeRelStore extends ReadableAccountNodeRelStoreImpl
 
     @Override
     protected WritableKVState<AccountID, NodeId> accountNodeRelState() {
-        return super.accountNodeRelState();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Associates a node with an account by storing the relationship in the state and increments
-     * the entity count for the NODE entity type.
-     *
-     * <p>This method calls {@link #put(AccountID, Long)} to store the account-node relationship
-     * and then increments the entity type count to track the number of nodes in the system.
-     *
-     * @param accountId The account identifier to associate with the node
-     * @param nodeId The node identifier to associate with the account
-     */
     public void put(@NonNull final AccountID accountId, @NonNull Long nodeId) {
-        requireNonNull(accountId);
-        requireNonNull(nodeId);
-        accountNodeRelState().put(accountId, NodeId.newBuilder().id(nodeId).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes all node associations for the specified account from the state.
-     *
-     * <p>This method deletes any node ID list associated with the given account ID,
-     * effectively removing all relationships between the account and any nodes.
-     *
-     * @param accountId The account identifier whose node relationships should be removed
-     * @throws NullPointerException if accountId is null
-     */
     public void remove(@NonNull final AccountID accountId) {
-        requireNonNull(accountId);
-        accountNodeRelState().remove(accountId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

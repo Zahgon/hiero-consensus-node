@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.transactions.TxnVerbs.atomicBatch;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
 import com.hedera.services.bdd.spec.props.MapPropertySource;
@@ -23,28 +22,27 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class SendSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(SendSuite.class);
 
     private final ConfigManager configManager;
+
     private final String memo;
+
     private final String beneficiary;
 
     @Nullable
     private final String denomination;
 
     private final boolean schedule;
+
     private final boolean batch;
+
     private final long unitsToSend;
+
     private final AtomicReference<ScheduleID> scheduleId = new AtomicReference<>();
 
-    public SendSuite(
-            final ConfigManager configManager,
-            final String beneficiary,
-            final long unitsToSend,
-            final String memo,
-            @Nullable final String denomination,
-            final boolean schedule,
-            final boolean batch) {
+    public SendSuite(final ConfigManager configManager, final String beneficiary, final long unitsToSend, final String memo, @Nullable final String denomination, final boolean schedule, final boolean batch) {
         this.memo = memo;
         this.configManager = configManager;
         this.beneficiary = beneficiary;
@@ -56,46 +54,19 @@ public class SendSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doSend());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AtomicReference<ScheduleID> getScheduleId() {
-        return scheduleId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> doSend() {
-        HapiTxnOp<?> transfer;
-        if (denomination == null) {
-            transfer = TxnVerbs.cryptoTransfer(
-                            HapiCryptoTransfer.tinyBarsFromTo(HapiSuite.DEFAULT_PAYER, beneficiary, unitsToSend))
-                    .memo(memo)
-                    .signedBy(HapiSuite.DEFAULT_PAYER);
-        } else {
-            final var fqDenomination = Utils.extractEntity(
-                    configManager.shard().getShardNum(), configManager.realm().getRealmNum(), denomination);
-            transfer = TxnVerbs.cryptoTransfer(TokenMovement.moving(unitsToSend, fqDenomination)
-                            .between(HapiSuite.DEFAULT_PAYER, beneficiary))
-                    .memo(memo)
-                    .signedBy(HapiSuite.DEFAULT_PAYER);
-        }
-
-        // flag that transferred as parameter to schedule a transaction or to execute right away
-        if (schedule) {
-            transfer = TxnVerbs.scheduleCreate("original", transfer)
-                    .exposingCreatedIdTo(scheduleId::set)
-                    .logged();
-        }
-        if (batch) {
-            transfer = atomicBatch(transfer.batchKey(DEFAULT_PAYER));
-        }
-
-        final var spec = new HapiSpec(
-                "DoSend", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {transfer});
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

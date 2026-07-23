@@ -18,7 +18,6 @@ import static com.hedera.node.app.hapi.utils.keys.KeyUtils.isEmpty;
 import static com.hedera.node.app.spi.fees.Fees.CONSTANT_FEE_DATA;
 import static com.hedera.node.app.spi.validation.Validations.mustExist;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Duration;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -53,6 +52,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -63,64 +63,32 @@ public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.consensusGetTopicInfoOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = ConsensusGetTopicInfoResponse.newBuilder().header(header);
-        return Response.newBuilder().consensusGetTopicInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean requiresNodePayment(@NonNull ResponseType responseType) {
-        return responseType == ANSWER_ONLY || responseType == ANSWER_STATE_PROOF;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean needsAnswerOnlyCost(@NonNull ResponseType responseType) {
-        return COST_ANSWER == responseType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var query = context.query();
-        final var topicStore = context.createStore(ReadableTopicStore.class);
-        final ConsensusGetTopicInfoQuery op = query.consensusGetTopicInfoOrThrow();
-        if (op.hasTopicID()) {
-            // The topic must exist
-            final var topic = topicStore.getTopic(op.topicIDOrElse(TopicID.DEFAULT));
-            mustExist(topic, INVALID_TOPIC_ID);
-            if (topic.deleted()) {
-                throw new PreCheckException(INVALID_TOPIC_ID);
-            }
-        } else {
-            throw new PreCheckException(INVALID_TOPIC_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var query = context.query();
-        final var topicStore = context.createStore(ReadableTopicStore.class);
-        final var op = query.consensusGetTopicInfoOrThrow();
-        final var response = ConsensusGetTopicInfoResponse.newBuilder();
-        final var topic = op.topicIDOrElse(TopicID.DEFAULT);
-        response.topicID(topic);
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        response.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var optionalInfo = infoForTopic(topic, topicStore, context.ledgerId());
-            optionalInfo.ifPresent(response::topicInfo);
-        }
-
-        return Response.newBuilder().consensusGetTopicInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -131,10 +99,7 @@ public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
      * @param ledgerId the ledger id to surface in the query response
      * @return the information about the topic
      */
-    private Optional<ConsensusTopicInfo> infoForTopic(
-            @NonNull final TopicID topicID,
-            @NonNull final ReadableTopicStore topicStore,
-            @NonNull final Bytes ledgerId) {
+    private Optional<ConsensusTopicInfo> infoForTopic(@NonNull final TopicID topicID, @NonNull final ReadableTopicStore topicStore, @NonNull final Bytes ledgerId) {
         final var meta = topicStore.getTopic(topicID);
         if (meta == null) {
             return Optional.empty();
@@ -143,16 +108,20 @@ public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
             info.memo(meta.memo());
             info.runningHash(meta.runningHash());
             info.sequenceNumber(meta.sequenceNumber());
-            info.expirationTime(
-                    Timestamp.newBuilder().seconds(meta.expirationSecond()).build());
-            if (!isEmpty(meta.adminKey())) info.adminKey(meta.adminKey());
-            if (!isEmpty(meta.submitKey())) info.submitKey(meta.submitKey());
+            info.expirationTime(Timestamp.newBuilder().seconds(meta.expirationSecond()).build());
+            if (!isEmpty(meta.adminKey()))
+                info.adminKey(meta.adminKey());
+            if (!isEmpty(meta.submitKey()))
+                info.submitKey(meta.submitKey());
             info.autoRenewPeriod(Duration.newBuilder().seconds(meta.autoRenewPeriod()));
-            if (meta.hasAutoRenewAccountId()) info.autoRenewAccount(meta.autoRenewAccountId());
-            if (meta.hasFeeScheduleKey()) info.feeScheduleKey(meta.feeScheduleKey());
-            if (!meta.feeExemptKeyList().isEmpty()) info.feeExemptKeyList(meta.feeExemptKeyList());
-            if (!meta.customFees().isEmpty()) info.customFees(meta.customFees());
-
+            if (meta.hasAutoRenewAccountId())
+                info.autoRenewAccount(meta.autoRenewAccountId());
+            if (meta.hasFeeScheduleKey())
+                info.feeScheduleKey(meta.feeScheduleKey());
+            if (!meta.feeExemptKeyList().isEmpty())
+                info.feeExemptKeyList(meta.feeExemptKeyList());
+            if (!meta.customFees().isEmpty())
+                info.customFees(meta.customFees());
             info.ledgerId(ledgerId);
             return Optional.of(info.build());
         }
@@ -161,14 +130,7 @@ public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
     @NonNull
     @Override
     public Fees computeFees(@NonNull QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var topicStore = queryContext.createStore(ReadableTopicStore.class);
-        final var op = query.consensusGetTopicInfoOrThrow();
-        final var topicId = op.topicIDOrElse(TopicID.DEFAULT);
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        final var topic = topicStore.getTopic(topicId);
-
-        return queryContext.feeCalculator().legacyCalculate(ignored -> usageGivenTypeAndTopic(topic, responseType));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private FeeData usageGivenTypeAndTopic(@Nullable final Topic topic, @NonNull final ResponseType responseType) {
@@ -176,31 +138,13 @@ public class ConsensusGetTopicInfoHandler extends PaidQueryHandler {
         if (topic == null) {
             return CONSTANT_FEE_DATA;
         }
-        final var bpr = BASIC_QUERY_RES_HEADER
-                + getStateProofSize(CommonPbjConverters.fromPbjResponseType(responseType))
-                + BASIC_ENTITY_ID_SIZE
-                + getTopicInfoSize(topic);
-        final var feeMatrices = FeeComponents.newBuilder()
-                .setBpt(BASIC_QUERY_HEADER + BASIC_ENTITY_ID_SIZE)
-                .setVpt(0)
-                .setRbh(0)
-                .setSbh(0)
-                .setGas(0)
-                .setTv(0)
-                .setBpr(bpr)
-                .setSbpr(0)
-                .build();
+        final var bpr = BASIC_QUERY_RES_HEADER + getStateProofSize(CommonPbjConverters.fromPbjResponseType(responseType)) + BASIC_ENTITY_ID_SIZE + getTopicInfoSize(topic);
+        final var feeMatrices = FeeComponents.newBuilder().setBpt(BASIC_QUERY_HEADER + BASIC_ENTITY_ID_SIZE).setVpt(0).setRbh(0).setSbh(0).setGas(0).setTv(0).setBpr(bpr).setSbpr(0).build();
         return getQueryFeeDataMatrices(feeMatrices);
     }
 
     private static int getTopicInfoSize(@NonNull final Topic topic) {
         /* Three longs in a topic representation: sequenceNumber, expirationTime, autoRenewPeriod */
-        return TX_HASH_SIZE
-                + 3 * LONG_SIZE
-                + computeVariableSizedFieldsUsage(
-                        CommonPbjConverters.fromPbj(topic.adminKeyOrElse(Key.DEFAULT)),
-                        CommonPbjConverters.fromPbj(topic.submitKeyOrElse(Key.DEFAULT)),
-                        topic.memo(),
-                        topic.hasAutoRenewAccountId());
+        return TX_HASH_SIZE + 3 * LONG_SIZE + computeVariableSizedFieldsUsage(CommonPbjConverters.fromPbj(topic.adminKeyOrElse(Key.DEFAULT)), CommonPbjConverters.fromPbj(topic.submitKeyOrElse(Key.DEFAULT)), topic.memo(), topic.hasAutoRenewAccountId());
     }
 }

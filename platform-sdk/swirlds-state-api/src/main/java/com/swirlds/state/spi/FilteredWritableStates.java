@@ -11,7 +11,9 @@ import java.util.Set;
  */
 public class FilteredWritableStates extends FilteredReadableStates implements WritableStates {
 
-    /** The {@link WritableStates} to delegate to */
+    /**
+     * The {@link WritableStates} to delegate to
+     */
     private final WritableStates delegate;
 
     /**
@@ -28,34 +30,22 @@ public class FilteredWritableStates extends FilteredReadableStates implements Wr
     @NonNull
     @Override
     public <K, V> WritableKVState<K, V> get(final int stateId) {
-        if (!contains(stateId)) {
-            throw new IllegalArgumentException("Could not find k/v state ID " + stateId);
-        }
-
-        return delegate.get(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T> WritableSingletonState<T> getSingleton(final int stateId) {
-        if (!contains(stateId)) {
-            throw new IllegalArgumentException("Could not find singleton state ID " + stateId);
-        }
-
-        return delegate.getSingleton(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <E> WritableQueueState<E> getQueue(final int stateId) {
-        if (!contains(stateId)) {
-            throw new IllegalArgumentException("Could not find queue state ID " + stateId);
-        }
-
-        return delegate.getQueue(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public WritableStates getDelegate() {
-        return delegate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

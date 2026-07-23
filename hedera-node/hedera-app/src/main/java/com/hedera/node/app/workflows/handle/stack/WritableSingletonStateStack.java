@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.stack;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.WritableSingletonState;
 import com.swirlds.state.spi.WritableStates;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -25,6 +24,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public class WritableSingletonStateStack<T> implements WritableSingletonState<T> {
 
     private final WritableStatesStack writableStatesStack;
+
     private final int stateId;
 
     /**
@@ -49,27 +49,27 @@ public class WritableSingletonStateStack<T> implements WritableSingletonState<T>
 
     @Override
     public int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public T get() {
-        return getCurrent().get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isRead() {
-        return getCurrent().isRead();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void put(@Nullable final T value) {
-        getCurrent().put(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isModified() {
-        return getCurrent().isModified();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

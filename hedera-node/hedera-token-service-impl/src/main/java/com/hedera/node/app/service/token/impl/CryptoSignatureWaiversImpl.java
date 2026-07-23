@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -20,6 +19,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoSignatureWaiversImpl implements CryptoSignatureWaivers {
+
     private final Authorizer authorizer;
 
     /**
@@ -33,20 +33,11 @@ public class CryptoSignatureWaiversImpl implements CryptoSignatureWaivers {
 
     @Override
     public boolean isTargetAccountSignatureWaived(final TransactionBody cryptoUpdateTxn, final AccountID payer) {
-        return authorizer.hasPrivilegedAuthorization(payer, HederaFunctionality.CRYPTO_UPDATE, cryptoUpdateTxn)
-                == SystemPrivilege.AUTHORIZED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isNewKeySignatureWaived(final TransactionBody cryptoUpdateTxn, final AccountID payer) {
-        final var isAuthorized =
-                authorizer.hasPrivilegedAuthorization(payer, HederaFunctionality.CRYPTO_UPDATE, cryptoUpdateTxn)
-                        == SystemPrivilege.AUTHORIZED;
-        if (!isAuthorized) {
-            return false;
-        } else {
-            final var targetNum = cryptoUpdateTxn.cryptoUpdateAccountOrThrow().accountIDToUpdateOrThrow();
-            return !authorizer.isTreasury(targetNum);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

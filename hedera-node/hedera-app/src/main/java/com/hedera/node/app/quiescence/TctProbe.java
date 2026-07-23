@@ -8,7 +8,6 @@ import static com.hedera.node.app.records.BlockRecordService.EPOCH;
 import static com.hedera.node.app.service.token.api.StakingRewardsApi.epochSecondAtStartOfPeriod;
 import static com.hedera.node.app.service.token.api.StakingRewardsApi.stakePeriodAt;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.blockstream.BlockStreamInfo;
 import com.hedera.hapi.util.HapiUtils;
 import com.hedera.node.app.blocks.BlockStreamService;
@@ -38,8 +37,11 @@ import java.util.Optional;
  * </ol>
  */
 public class TctProbe {
+
     private final int maxConsecutiveScheduleSecondsToProbe;
+
     private final long stakePeriodMins;
+
     private final State state;
 
     @Nullable
@@ -57,81 +59,27 @@ public class TctProbe {
     @Nullable
     private Instant lastHandledConsensusTime;
 
-    public TctProbe(
-            final int maxConsecutiveScheduleSecondsToProbe, final long stakePeriodMins, @NonNull final State state) {
+    public TctProbe(final int maxConsecutiveScheduleSecondsToProbe, final long stakePeriodMins, @NonNull final State state) {
         this.maxConsecutiveScheduleSecondsToProbe = maxConsecutiveScheduleSecondsToProbe;
         this.stakePeriodMins = stakePeriodMins;
         this.state = requireNonNull(state);
     }
 
-    /**
-     * Probes its {@link State} for the earliest target consensus timestamp (TCT) that marks where quiescence should
-     * end, no matter if user transactions remain dormant.
-     * @return the earliest TCT or {@code null} if there is no TCT discovered yet
-     */
-    public @Nullable Instant findTct() {
-        if (nextFreezeTime == null) {
-            nextFreezeTime = Optional.ofNullable(
-                            new ReadableFreezeStoreImpl(state.getReadableStates(FreezeServiceImpl.NAME)).freezeTime())
-                    .map(HapiUtils::asInstant)
-                    .orElse(Instant.EPOCH);
-        }
-        if (stakePeriodMins > 0) {
-            if (nextStakePeriodStart == null) {
-                final long currentStakePeriod = stakePeriodAt(lastHandledConsensusTime(), stakePeriodMins);
-                nextStakePeriodStart =
-                        Instant.ofEpochSecond(epochSecondAtStartOfPeriod(currentStakePeriod + 1, stakePeriodMins));
-            }
-        } else {
-            nextStakePeriodStart = Instant.EPOCH;
-        }
-        if (nextScheduledSecond == null || nextScheduledSecondCouldBeNewNearestTct()) {
-            if (nextScheduledSecond == null) {
-                nextScheduledSecond = lastHandledConsensusTime();
-            }
-            final var readableScheduleStore = new ReadableScheduleStoreImpl(
-                    state.getReadableStates(ScheduleService.NAME),
-                    new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME)));
-            for (int i = 0; i < maxConsecutiveScheduleSecondsToProbe; i++) {
-                final var counts = readableScheduleStore.scheduledCountsAt(nextScheduledSecond.getEpochSecond());
-                if (counts != null && counts.numberProcessed() < counts.numberScheduled()) {
-                    nearestTct = nextScheduledSecond;
-                    break;
-                }
-                nextScheduledSecond = nextScheduledSecond.plusSeconds(1);
-            }
-        }
-        if (nearestTct == null) {
-            requireNonNull(nextFreezeTime);
-            requireNonNull(nextStakePeriodStart);
-            nearestTct = Collections.min(List.of(nextStakePeriodStart, nextFreezeTime));
-        }
-        return nearestTct;
+    @Nullable
+    public Instant findTct() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the block stream info from the given state.
-     *
-     * @param state the state
-     * @param inGenesisBlock true if the state is still in the genesis block
-     * @return the block stream info
-     */
-    public static @NonNull BlockStreamInfo blockStreamInfoFrom(@NonNull final State state, boolean inGenesisBlock) {
-        final var blockStreamInfoState = state.getReadableStates(BlockStreamService.NAME)
-                .<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID);
-        final var blockStreamInfo = blockStreamInfoState.get();
-        if (blockStreamInfo == null && inGenesisBlock) {
-            return GENESIS_BLOCK_STREAM_INFO;
-        } else {
-            return requireNonNull(blockStreamInfo);
-        }
+    @NonNull
+    public static BlockStreamInfo blockStreamInfoFrom(@NonNull final State state, boolean inGenesisBlock) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull Instant lastHandledConsensusTime() {
+    @NonNull
+    private Instant lastHandledConsensusTime() {
         if (lastHandledConsensusTime == null) {
             // Always use permissive genesis block strategy when probing for TCT in quiescence
-            lastHandledConsensusTime =
-                    asInstant(blockStreamInfoFrom(state, true).lastHandleTimeOrElse(EPOCH));
+            lastHandledConsensusTime = asInstant(blockStreamInfoFrom(state, true).lastHandleTimeOrElse(EPOCH));
         }
         return lastHandledConsensusTime;
     }

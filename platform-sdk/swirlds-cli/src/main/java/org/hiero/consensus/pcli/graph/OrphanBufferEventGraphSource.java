@@ -29,10 +29,14 @@ import org.hiero.consensus.orphan.DefaultOrphanBuffer;
 public class OrphanBufferEventGraphSource implements EventGraphSource {
 
     private final EventGraphSource underlyingSource;
+
     private final PbjStreamHasher eventHasher;
+
     private final DefaultOrphanBuffer orphanBuffer;
 
-    /** Buffer of events released from orphan buffer ready to be returned. */
+    /**
+     * Buffer of events released from orphan buffer ready to be returned.
+     */
     private final LinkedList<PlatformEvent> releasedEventsBuffer;
 
     /**
@@ -41,34 +45,22 @@ public class OrphanBufferEventGraphSource implements EventGraphSource {
      * @param underlyingSource  the underlying source providing raw events
      * @param context           platform context for configuration and metrics
      */
-    public OrphanBufferEventGraphSource(
-            @NonNull final EventGraphSource underlyingSource, @NonNull final PlatformContext context) {
-
+    public OrphanBufferEventGraphSource(@NonNull final EventGraphSource underlyingSource, @NonNull final PlatformContext context) {
         this.underlyingSource = underlyingSource;
         this.eventHasher = new PbjStreamHasher();
         this.orphanBuffer = new DefaultOrphanBuffer(context.getMetrics(), new NoOpIntakeEventCounter());
         this.releasedEventsBuffer = new LinkedList<>();
     }
 
-    /**
-     * @return non-ancient, non-orphaned events in topological order, hashed, with ngen computed and parents linked.
-     */
     @Override
     @NonNull
     public PlatformEvent next() {
-        storeOneIntoBufferIfPossible();
-
-        if (releasedEventsBuffer.isEmpty()) {
-            throw new java.util.NoSuchElementException("No more events available");
-        }
-
-        return releasedEventsBuffer.removeFirst();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasNext() {
-        storeOneIntoBufferIfPossible();
-        return !releasedEventsBuffer.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,26 +79,14 @@ public class OrphanBufferEventGraphSource implements EventGraphSource {
      */
     private void processNextEvent() {
         final PlatformEvent event = underlyingSource.next();
-
         // Hash the event
         eventHasher.hashEvent(event);
-
         // Process through orphan buffer - may release events with linked parents
         final List<PlatformEvent> releasedEvents = orphanBuffer.handleEvent(event);
         releasedEventsBuffer.addAll(releasedEvents);
     }
 
-    /**
-     * Updates the event window in the underlying orphan buffer.
-     * This allows the orphan buffer to filter out ancient events.
-     *
-     * <p>Any events released by the orphan buffer as a result of the event window update
-     * are added to the internal buffer and will be returned by subsequent calls to {@link #next()}.
-     *
-     * @param eventWindow the new event window
-     */
     public void setEventWindow(@NonNull final EventWindow eventWindow) {
-        final List<PlatformEvent> releasedEvents = orphanBuffer.setEventWindow(eventWindow);
-        releasedEventsBuffer.addAll(releasedEvents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

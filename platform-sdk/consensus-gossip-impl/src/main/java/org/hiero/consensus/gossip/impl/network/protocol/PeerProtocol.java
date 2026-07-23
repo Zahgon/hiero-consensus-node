@@ -22,12 +22,8 @@ public interface PeerProtocol extends ProtocolRunnable {
      */
     boolean shouldInitiate();
 
-    /**
-     * If this protocol returns true for {@link #shouldInitiate()} but negotiation fails prior to
-     * {@link #runProtocol(Connection)} being called then this method is invoked.
-     */
     default void initiateFailed() {
-        // Override if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -43,12 +39,8 @@ public interface PeerProtocol extends ProtocolRunnable {
      */
     boolean shouldAccept();
 
-    /**
-     * If this protocol returns true for {@link #shouldAccept()} but negotiation fails prior to
-     * {@link #runProtocol(Connection)} being called then this method is invoked.
-     */
     default void acceptFailed() {
-        // Override if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -64,8 +56,7 @@ public interface PeerProtocol extends ProtocolRunnable {
      */
     boolean acceptOnSimultaneousInitiate();
 
-    /** @return a string name representing this protocol */
     default String getProtocolName() {
-        return this.getClass().getSimpleName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

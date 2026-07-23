@@ -16,31 +16,30 @@ public record DiskDataItem(Type type, Bytes bytes, long location) {
      * MerkleDB data file types used in the validation pipeline.
      */
     public enum Type {
-        /** Path to Key/Value - contains {@code VirtualLeafBytes} */
+
+        /**
+         * Path to Key/Value - contains {@code VirtualLeafBytes}
+         */
         P2KV,
-        /** Chunk ID to Chunk - contains {@code VirtualHashChunk} */
+        /**
+         * Chunk ID to Chunk - contains {@code VirtualHashChunk}
+         */
         ID2C,
-        /** Key to Path - contains HDHM {@code Bucket} entries */
+        /**
+         * Key to Path - contains HDHM {@code Bucket} entries
+         */
         K2P,
-        /** Sentinel value signaling processor threads to terminate */
+        /**
+         * Sentinel value signaling processor threads to terminate
+         */
         TERMINATOR
     }
 
-    /**
-     * Creates a terminator item to signal processor thread shutdown.
-     *
-     * @return a poison pill item
-     */
     public static DiskDataItem poisonPill() {
-        return new DiskDataItem(Type.TERMINATOR, Bytes.EMPTY, -1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if this item signals thread termination.
-     *
-     * @return true if this is a poison pill
-     */
     public boolean isPoisonPill() {
-        return type == Type.TERMINATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

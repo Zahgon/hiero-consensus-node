@@ -30,7 +30,7 @@ public interface Hts0x16cTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideTokenTypeTranslator(@NonNull final TokenTypeTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -38,7 +38,7 @@ public interface Hts0x16cTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideCreateTranslator(@NonNull final CreateTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -46,43 +46,39 @@ public interface Hts0x16cTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideUpdateKeysTranslator(@NonNull final UpdateKeysTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideUpdateTokenCommonTranslator(
-            @NonNull final UpdateTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideUpdateTokenCommonTranslator(@NonNull final UpdateTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideUpdateNFTsMetadataTranslator(
-            @NonNull final UpdateNFTsMetadataTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideUpdateNFTsMetadataTranslator(@NonNull final UpdateNFTsMetadataTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideFungibleTokenInfoTranslator(
-            @NonNull final FungibleTokenInfoTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideFungibleTokenInfoTranslator(@NonNull final FungibleTokenInfoTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HtsTranslators")
-    static CallTranslator<HtsCallAttempt> provideNonFungibleTokenInfoTranslator(
-            @NonNull final NftTokenInfoTranslator translator) {
-        return translator;
+    static CallTranslator<HtsCallAttempt> provideNonFungibleTokenInfoTranslator(@NonNull final NftTokenInfoTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -90,7 +86,7 @@ public interface Hts0x16cTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideTokenInfoTranslator(@NonNull final TokenInfoTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -98,6 +94,6 @@ public interface Hts0x16cTranslatorsModule {
     @IntoSet
     @Named("HtsTranslators")
     static CallTranslator<HtsCallAttempt> provideTokenKeyTranslator(@NonNull final TokenKeyTranslator translator) {
-        return translator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

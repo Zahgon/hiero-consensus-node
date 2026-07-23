@@ -12,60 +12,49 @@ import java.util.TreeMap;
  * the lowest and highest observed block numbers.
  */
 final class WrappedRecordHashesIndex {
-    record GapRange(long startInclusive, long endInclusive) {}
+
+    record GapRange(long startInclusive, long endInclusive) {
+    }
 
     private long lowest = -1;
+
     private long highest = -1;
+
     private final TreeMap<Long, Long> intervals = new TreeMap<>();
+
     private final Set<GapRange> loggedGaps = new HashSet<>(8);
 
     long lowestBlock() {
-        return lowest;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long highestBlock() {
-        return highest;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean hasGaps() {
-        return intervals.size() > 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void reset() {
-        lowest = -1;
-        highest = -1;
-        intervals.clear();
-        loggedGaps.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns {@code true} if the given block number is already present in this index.
-     */
     boolean contains(final long blockNumber) {
-        if (blockNumber < 0) return false;
-        final var floor = intervals.floorEntry(blockNumber);
-        return floor != null && floor.getValue() >= blockNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void add(final long blockNumber) {
-        addIntervalPoint(blockNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     List<GapRange> addAndGetNewGaps(final long blockNumber) {
-        addIntervalPoint(blockNumber);
-        final var allGaps = computeGaps();
-        final var newOnes = new ArrayList<GapRange>();
-        for (final var gap : allGaps) {
-            if (loggedGaps.add(gap)) {
-                newOnes.add(gap);
-            }
-        }
-        return newOnes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void addIntervalPoint(final long b) {
-        if (b < 0) return;
-
+        if (b < 0)
+            return;
         // Already covered?
         final var floor = intervals.floorEntry(b);
         if (floor != null && floor.getValue() >= b) {
@@ -73,16 +62,13 @@ final class WrappedRecordHashesIndex {
             highest = Math.max(highest, floor.getValue());
             return;
         }
-
         long start = b;
         long end = b;
-
         // Merge with left-adjacent interval
         if (floor != null && floor.getValue() + 1 == b) {
             start = floor.getKey();
             intervals.remove(floor.getKey());
         }
-
         // Merge with right-adjacent (and any subsequent) intervals
         var ceiling = intervals.ceilingEntry(b);
         while (ceiling != null && ceiling.getKey() - 1 <= end) {
@@ -90,16 +76,14 @@ final class WrappedRecordHashesIndex {
             intervals.remove(ceiling.getKey());
             ceiling = intervals.ceilingEntry(b);
         }
-
         intervals.put(start, end);
-
         lowest = (lowest == -1) ? start : Math.min(lowest, start);
         highest = Math.max(highest, end);
     }
 
     private List<GapRange> computeGaps() {
-        if (intervals.size() <= 1) return List.of();
-
+        if (intervals.size() <= 1)
+            return List.of();
         final var gaps = new ArrayList<GapRange>();
         Long prevEnd = null;
         for (final var e : intervals.entrySet()) {

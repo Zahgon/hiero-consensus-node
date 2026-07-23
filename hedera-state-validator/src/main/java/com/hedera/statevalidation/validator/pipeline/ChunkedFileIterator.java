@@ -4,7 +4,6 @@ package com.hedera.statevalidation.validator.pipeline;
 import static com.hedera.pbj.runtime.ProtoParserTools.TAG_FIELD_OFFSET;
 import static com.swirlds.merkledb.files.DataFileCommon.FIELD_DATAFILE_ITEMS;
 import static com.swirlds.merkledb.files.DataFileCommon.FIELD_DATAFILE_METADATA;
-
 import com.hedera.pbj.runtime.ProtoConstants;
 import com.hedera.pbj.runtime.io.ReadableSequentialData;
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
@@ -52,34 +51,65 @@ import java.util.concurrent.atomic.AtomicLong;
  * @see com.swirlds.merkledb.files.DataFileReader
  */
 public class ChunkedFileIterator implements AutoCloseable {
-    /** File channel used for reading the data file and positioning within the byte range */
+
+    /**
+     * File channel used for reading the data file and positioning within the byte range
+     */
     private final FileChannel channel;
-    /** The file metadata providing file index for data location calculation */
+
+    /**
+     * The file metadata providing file index for data location calculation
+     */
     private final DataFileMetadata metadata;
 
-    /** Hash chunk height. It is read from {@link VirtualMapConfig#hashChunkHeight()} */
+    /**
+     * Hash chunk height. It is read from {@link VirtualMapConfig#hashChunkHeight()}
+     */
     private final int hashChunkHeight;
 
-    /** The starting byte offset in the file for this chunk, adjusted to the nearest valid data item boundary */
+    /**
+     * The starting byte offset in the file for this chunk, adjusted to the nearest valid data item boundary
+     */
     private long startByte;
-    /** The ending byte offset in the file for this chunk (exclusive) */
+
+    /**
+     * The ending byte offset in the file for this chunk (exclusive)
+     */
     private final long endByte;
 
-    /** The type of data items in this file, used for boundary validation when starting mid-file */
+    /**
+     * The type of data items in this file, used for boundary validation when starting mid-file
+     */
     private final DiskDataItem.Type dataType;
 
-    /** Buffer size in bytes for both boundary scanning and stream reading operations */
+    /**
+     * Buffer size in bytes for both boundary scanning and stream reading operations
+     */
     private final int bufferSizeBytes;
 
-    /** Buffered input stream this iterator is reading from */
+    /**
+     * Buffered input stream this iterator is reading from
+     */
     private BufferedInputStream bufferedInputStream;
-    /** Readable sequential data on top of the buffered input stream */
+
+    /**
+     * Readable sequential data on top of the buffered input stream
+     */
     private ReadableSequentialData in;
-    /** Buffer that is reused for reading each data item */
+
+    /**
+     * Buffer that is reused for reading each data item
+     */
     private BufferedData dataItemBuffer;
-    /** The offset in bytes from start of file to the beginning of the current data item */
+
+    /**
+     * The offset in bytes from start of file to the beginning of the current data item
+     */
     private long currentDataItemFilePosition;
-    /** True if this iterator has been closed */
+
+    /**
+     * True if this iterator has been closed
+     */
     private boolean closed = false;
 
     /**
@@ -98,35 +128,21 @@ public class ChunkedFileIterator implements AutoCloseable {
      * @param totalBoundarySearchTime atomic counter to accumulate boundary search time in milliseconds
      * @throws IOException if there was a problem opening the file or finding a valid boundary
      */
-    public ChunkedFileIterator(
-            @NonNull final Path path,
-            @NonNull final DataFileMetadata metadata,
-            int hashChunkHeight,
-            @NonNull final Type dataType,
-            long startByte,
-            long endByte,
-            int bufferSizeBytes,
-            @NonNull final AtomicLong totalBoundarySearchTime)
-            throws IOException {
+    public ChunkedFileIterator(@NonNull final Path path, @NonNull final DataFileMetadata metadata, int hashChunkHeight, @NonNull final Type dataType, long startByte, long endByte, int bufferSizeBytes, @NonNull final AtomicLong totalBoundarySearchTime) throws IOException {
         this.channel = FileChannel.open(path, StandardOpenOption.READ);
         try {
             this.metadata = metadata;
             this.hashChunkHeight = hashChunkHeight;
-
             this.startByte = startByte;
             this.endByte = endByte;
-
             this.dataType = dataType;
-
             this.bufferSizeBytes = bufferSizeBytes;
-
             if (startByte > 0) {
                 // Find boundary, then adjust startByte
                 final long startTime = System.currentTimeMillis();
                 this.startByte += findBoundaryOffset();
                 totalBoundarySearchTime.addAndGet(System.currentTimeMillis() - startTime);
             }
-
             // Position channel and open streams
             channel.position(this.startByte);
             openStreams();
@@ -141,84 +157,25 @@ public class ChunkedFileIterator implements AutoCloseable {
         }
     }
 
-    /**
-     * Advance to the next data item within this chunk's byte range.
-     *
-     * @return true if a data item was read, or false if the end of the chunk has been reached
-     * @throws IOException if there was a problem reading from the file
-     * @throws IllegalStateException if the iterator has been closed
-     * @throws IllegalArgumentException if an unknown data file field is encountered
-     */
     public boolean next() throws IOException {
-        if (closed) {
-            throw new IllegalStateException("Cannot read from a closed iterator");
-        }
-
-        while (in.hasRemaining()) {
-            currentDataItemFilePosition = startByte + in.position();
-
-            if (currentDataItemFilePosition >= endByte) {
-                return false;
-            }
-
-            final int tag = in.readVarInt(false);
-            final int fieldNum = tag >> TAG_FIELD_OFFSET;
-
-            if (fieldNum == FIELD_DATAFILE_ITEMS.number()) {
-                final int dataItemSize = in.readVarInt(false);
-                dataItemBuffer = fillBuffer(dataItemSize);
-                return true;
-            } else if (fieldNum == FIELD_DATAFILE_METADATA.number()) {
-                final int metadataSize = in.readVarInt(false);
-                in.skip(metadataSize);
-            } else {
-                throw new IllegalArgumentException("Unknown data file field: " + tag);
-            }
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current data item's data. This is a shared buffer and must NOT be leaked from
-     * the call site or modified directly.
-     *
-     * @return buffer containing the data item bytes, or null if the iterator has been closed
-     *         or is in the before-first or after-last states
-     */
     public BufferedData getDataItemData() {
-        return dataItemBuffer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the data location (file index + byte offset) for the current data item.
-     *
-     * @return current data item location encoded as a long value
-     */
     public long getDataItemDataLocation() {
-        return DataFileCommon.dataLocation(metadata.getIndex(), currentDataItemFilePosition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the iterator, releasing all resources including the file channel and streams.
-     *
-     * @throws IOException if this resource cannot be closed
-     */
     @Override
     public void close() throws IOException {
-        if (!closed) {
-            closed = true;
-            dataItemBuffer = null;
-            if (bufferedInputStream != null) {
-                bufferedInputStream.close();
-            }
-            channel.close();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // Private methods
-
     /**
      * Opens buffered input streams on top of the file channel for sequential reading.
      */
@@ -242,41 +199,30 @@ public class ChunkedFileIterator implements AutoCloseable {
         // Use buffer to minimize disk I/O and channel repositioning
         // It should account for boundary + full data item to validate its proto schema
         final ByteBuffer scanBuffer = ByteBuffer.allocate(bufferSizeBytes);
-
         // Read large chunk at current position
         int bytesRead = MerkleDbFileUtils.completelyRead(channel, scanBuffer, startByte);
         if (bytesRead <= 0) {
             throw new IOException("No valid data item boundary found in chunk");
         }
-
         scanBuffer.flip();
         final BufferedData bufferData = BufferedData.wrap(scanBuffer);
-
         // Scan through buffer looking for valid boundary
         while (bufferData.hasRemaining()) {
             final long positionInBuffer = bufferData.position();
-
             try {
                 final int tag = bufferData.readVarInt(false);
                 final int fieldNum = tag >> TAG_FIELD_OFFSET;
-
-                if ((fieldNum == FIELD_DATAFILE_ITEMS.number())
-                        && ((tag & ProtoConstants.TAG_WIRE_TYPE_MASK)
-                                == ProtoConstants.WIRE_TYPE_DELIMITED.ordinal())) {
+                if ((fieldNum == FIELD_DATAFILE_ITEMS.number()) && ((tag & ProtoConstants.TAG_WIRE_TYPE_MASK) == ProtoConstants.WIRE_TYPE_DELIMITED.ordinal())) {
                     final int dataItemSize = bufferData.readVarInt(false);
                     final long dataStartPosition = bufferData.position();
-
                     if (dataItemSize > 0 && (dataStartPosition + dataItemSize <= bufferData.limit())) {
                         bufferData.limit(dataStartPosition + dataItemSize);
-
                         if (isValidDataItem(bufferData)) {
                             return positionInBuffer;
                         }
-
                         bufferData.limit(bytesRead);
                     }
                 }
-
                 // Not found, advance by 1 byte
                 bufferData.position(positionInBuffer + 1);
             } catch (final Exception e) {
@@ -284,7 +230,6 @@ public class ChunkedFileIterator implements AutoCloseable {
                 bufferData.position(positionInBuffer + 1);
             }
         }
-
         throw new IOException("No valid data item boundary found in chunk");
     }
 
@@ -299,15 +244,17 @@ public class ChunkedFileIterator implements AutoCloseable {
             if (!buffer.hasRemaining()) {
                 return false;
             }
-
-            return switch (dataType) {
+            return switch(dataType) {
                 // Parsing without exception means valid data
-                case ID2C -> validateVirtualHashChunk(buffer);
-                case P2KV -> validateVirtualLeafBytes(buffer);
-                case K2P -> validateBucket(buffer);
-                default -> false;
+                case ID2C ->
+                    validateVirtualHashChunk(buffer);
+                case P2KV ->
+                    validateVirtualLeafBytes(buffer);
+                case K2P ->
+                    validateBucket(buffer);
+                default ->
+                    false;
             };
-
         } catch (final Exception e) {
             // Any parsing exception means invalid data
             return false;
@@ -360,19 +307,16 @@ public class ChunkedFileIterator implements AutoCloseable {
         if (bytesToRead <= 0) {
             throw new IOException("Malformed data, requested bytes: " + bytesToRead);
         }
-
         // Create or resize the buffer if necessary
         if (dataItemBuffer == null || dataItemBuffer.capacity() < bytesToRead) {
             dataItemBuffer = BufferedData.allocate(bytesToRead);
         }
-
         dataItemBuffer.position(0);
         dataItemBuffer.limit(bytesToRead);
         final long bytesRead = in.readBytes(dataItemBuffer);
         if (bytesRead != bytesToRead) {
             throw new IOException("Couldn't read " + bytesToRead + " bytes, only read " + bytesRead);
         }
-
         dataItemBuffer.position(0);
         return dataItemBuffer;
     }

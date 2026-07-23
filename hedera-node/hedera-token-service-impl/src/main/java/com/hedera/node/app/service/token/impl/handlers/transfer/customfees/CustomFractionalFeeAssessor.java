@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.token.impl.handlers.transfer.customfee
 import static com.hedera.node.app.service.token.impl.handlers.transfer.customfees.AdjustmentUtils.safeFractionMultiply;
 import static com.hedera.node.app.service.token.impl.handlers.transfer.customfees.CustomFeeExemptions.isPayerExempt;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.token.Token;
 import com.hedera.hapi.node.transaction.AssessedCustomFee;
@@ -35,6 +34,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CustomFractionalFeeAssessor {
+
     private final CustomFixedFeeAssessor fixedFeeAssessor;
 
     /**
@@ -59,96 +59,8 @@ public class CustomFractionalFeeAssessor {
      */
     // Suppressing the warning about using two "continue" statements
     @SuppressWarnings("java:S135")
-    public void assessFractionalFees(
-            @NonNull final Token token, @NonNull final AccountID sender, @NonNull final AssessmentResult result) {
-        final var denom = token.tokenIdOrThrow();
-
-        final var nonMutableInputTokenTransfers = result.getImmutableInputTokenAdjustments();
-        // get the initial units for this token change from given input.
-        // This is needed to see the fraction of the adjustment to be charged as custom fee
-        final var initialAdjustment = nonMutableInputTokenTransfers.get(denom).get(sender);
-        // custom fees can't be assessed for credits
-        validateTrue(initialAdjustment < 0, CUSTOM_FEE_MUST_BE_POSITIVE);
-
-        long unitsLeft = -initialAdjustment;
-        final var creditsForToken = getFungibleTokenCredits(nonMutableInputTokenTransfers.get(denom));
-        for (final var fee : token.customFees()) {
-            final var collector = fee.feeCollectorAccountId();
-            // If the collector 0.0.C for a fractional fee is trying to send X units to
-            // a receiver 0.0.R, then we want to let all X units go to 0.0.R, instead of
-            // reclaiming some fraction of them
-            if (!fee.fee().kind().equals(CustomFee.FeeOneOfType.FRACTIONAL_FEE) || sender.equals(collector)) {
-                continue;
-            }
-            final var filteredOriginalCredits = filteredByExemptCredits(creditsForToken, token, fee);
-            if (filteredOriginalCredits.isEmpty()) {
-                continue;
-            }
-            final var fractionalFee = fee.fractionalFeeOrThrow();
-            if (fractionalFee.netOfTransfers()) {
-                // Assess net-of-transfers relative to the initial debit amount, not the amount of non-exempt credits
-                long assessedAmount = netOfTransferAmountOwed(-initialAdjustment, fractionalFee);
-                final var addedFee =
-                        asFixedFee(assessedAmount, denom, fee.feeCollectorAccountId(), fee.allCollectorsAreExempt());
-                fixedFeeAssessor.assessFixedFee(token, sender, addedFee, result);
-            } else {
-                final long totalDebits;
-                final long nonExemptCredits;
-                try {
-                    totalDebits =
-                            getNonExemptTokenDebits(nonMutableInputTokenTransfers.get(denom), token, fee)
-                                    .values()
-                                    .stream()
-                                    .mapToLong(Long::longValue)
-                                    .reduce(0L, Math::addExact);
-                    nonExemptCredits = filteredOriginalCredits.values().stream()
-                            .mapToLong(Long::longValue)
-                            .reduce(0L, Math::addExact);
-                } catch (Exception e) {
-                    throw new HandleException(CUSTOM_FEE_OUTSIDE_NUMERIC_RANGE);
-                }
-                // Assess fee relative to the proportion of total debits that this debit accounted for
-                final var nonNetAssessment = assessNonNetOfTransferForDebit(
-                        -initialAdjustment, totalDebits, nonExemptCredits, fractionalFee);
-                long assessedAmount = nonNetAssessment.amount();
-                final var map =
-                        result.getMutableInputBalanceAdjustments().computeIfAbsent(denom, ADJUSTMENTS_MAP_FACTORY);
-                final var filteredRemainingCredits = filteredByExemptCredits(map, token, fee);
-                // This has the side effect of reducing the filtered credits map
-                final var reclaimResult = reclaim(assessedAmount, filteredRemainingCredits);
-                final var unreclaimedAmount = reclaimResult.unreclaimedAmount();
-                if (nonNetAssessment.isMinimum() && unreclaimedAmount > 0) {
-                    throw new HandleException(INSUFFICIENT_SENDER_ACCOUNT_BALANCE_FOR_CUSTOM_FEE);
-                }
-                if (unreclaimedAmount == assessedAmount) {
-                    // Nothing to do here, the fee rounded down to zero
-                    continue;
-                }
-                final long collectedAmount = assessedAmount - unreclaimedAmount;
-                unitsLeft -= collectedAmount;
-                validateTrue(unitsLeft >= 0, INSUFFICIENT_SENDER_ACCOUNT_BALANCE_FOR_CUSTOM_FEE);
-                // Adjust mutable input map with the updated credits
-                map.putAll(filteredRemainingCredits);
-                // And update the collector's credit with the collected amount
-                map.merge(collector, collectedAmount, AdjustmentUtils::addExactOrThrow);
-                result.getMutableInputBalanceAdjustments().put(denom, map);
-
-                final var finalEffPayerNums = filteredOriginalCredits.keySet();
-                final var finalEffPayerNumsArray = new AccountID[finalEffPayerNums.size()];
-
-                // Add assessed custom fees to the result. This is needed to build transaction record
-                // If there are multiple payers, record the details in the result. This is needed to construct
-                // custom fee proposed transfers with hooks
-                result.addItemizedAssessedFee(
-                        AssessedCustomFee.newBuilder()
-                                .effectivePayerAccountId(finalEffPayerNums.toArray(finalEffPayerNumsArray))
-                                .feeCollectorAccountId(collector)
-                                .tokenId(denom)
-                                .amount(collectedAmount)
-                                .build(),
-                        reclaimResult.paidByPayer());
-            }
-        }
+    public void assessFractionalFees(@NonNull final Token token, @NonNull final AccountID sender, @NonNull final AssessmentResult result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,8 +72,7 @@ public class CustomFractionalFeeAssessor {
      * @param fee the custom fee
      * @return the filtered credits whose payer is not exempt from custom fee
      */
-    private Map<AccountID, Long> filteredByExemptCredits(
-            @NonNull final Map<AccountID, Long> adjustments, @NonNull final Token token, @NonNull final CustomFee fee) {
+    private Map<AccountID, Long> filteredByExemptCredits(@NonNull final Map<AccountID, Long> adjustments, @NonNull final Token token, @NonNull final CustomFee fee) {
         final var filteredCredits = new LinkedHashMap<AccountID, Long>();
         for (final var entry : adjustments.entrySet()) {
             final var account = entry.getKey();
@@ -173,39 +84,11 @@ public class CustomFractionalFeeAssessor {
         return filteredCredits;
     }
 
-    public record NonNetAssessment(long amount, boolean isMinimum) {}
+    public record NonNetAssessment(long amount, boolean isMinimum) {
+    }
 
-    /**
-     * Calculates the amount owned to be paid as fractional custom fee.
-     *
-     * @param activeDebit the debit triggering the fractional fee assessment
-     * @param totalDebits the total debits for the token type with the fee in the transaction
-     * @param nonExemptCredits units transferred in the transaction
-     * @param fractionalFee the fractional fee
-     * @return the amount owned to be paid as fractional custom fee
-     */
-    public NonNetAssessment assessNonNetOfTransferForDebit(
-            final long activeDebit,
-            final long totalDebits,
-            final long nonExemptCredits,
-            @NonNull final FractionalFee fractionalFee) {
-        final long numerator = fractionalFee.fractionalAmountOrThrow().numerator();
-        final long denominator = fractionalFee.fractionalAmountOrThrow().denominator();
-        long nominalFee;
-        boolean isMinimum = false;
-        try {
-            nominalFee = safeFractionMultiply(numerator, denominator, nonExemptCredits);
-        } catch (final ArithmeticException e) {
-            throw new HandleException(CUSTOM_FEE_OUTSIDE_NUMERIC_RANGE);
-        }
-        long effectiveFee = Math.max(nominalFee, fractionalFee.minimumAmount());
-        if (effectiveFee > nominalFee) {
-            isMinimum = true;
-        }
-        if (fractionalFee.maximumAmount() > 0) {
-            effectiveFee = Math.min(effectiveFee, fractionalFee.maximumAmount());
-        }
-        return new NonNetAssessment(safeFractionMultiply(activeDebit, totalDebits, effectiveFee), isMinimum);
+    public NonNetAssessment assessNonNetOfTransferForDebit(final long activeDebit, final long totalDebits, final long nonExemptCredits, @NonNull final FractionalFee fractionalFee) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -240,13 +123,11 @@ public class CustomFractionalFeeAssessor {
     private ReclaimResult reclaim(final long amount, @NonNull final Map<AccountID, Long> credits) {
         long availableToReclaim = 0L;
         try {
-            availableToReclaim =
-                    credits.values().stream().mapToLong(Long::longValue).reduce(0L, Math::addExact);
+            availableToReclaim = credits.values().stream().mapToLong(Long::longValue).reduce(0L, Math::addExact);
         } catch (final ArithmeticException e) {
             throw new HandleException(CUSTOM_FEE_OUTSIDE_NUMERIC_RANGE);
         }
         final long amountToReclaim = Math.min(amount, availableToReclaim);
-
         long amountReclaimed = 0L;
         final var paidByPayer = new LinkedHashMap<AccountID, Long>();
         for (final var entry : credits.entrySet()) {
@@ -292,5 +173,6 @@ public class CustomFractionalFeeAssessor {
      * @param unreclaimedAmount the amount that could not be reclaimed
      * @param paidByPayer a map of amounts paid by each payer
      */
-    private record ReclaimResult(long unreclaimedAmount, Map<AccountID, Long> paidByPayer) {}
+    private record ReclaimResult(long unreclaimedAmount, Map<AccountID, Long> paidByPayer) {
+    }
 }

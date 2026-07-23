@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.swirlds.common.merkle.synchronization.streams.AsyncOutputStream;
 import com.swirlds.virtualmap.internal.Path;
@@ -30,7 +29,9 @@ public class LearnerPullVirtualTreeSendTask {
     private static final String NAME = "reconnect-learner-sender";
 
     private final StandardWorkGroup workGroup;
+
     private final AsyncOutputStream out;
+
     private final LearnerPullVirtualTreeView view;
 
     // Number of requests sent to teacher / responses expected from the teacher. Increased in
@@ -54,12 +55,7 @@ public class LearnerPullVirtualTreeSendTask {
      * @param tasksDone
      *      the counter to decrease when this task is finished
      */
-    public LearnerPullVirtualTreeSendTask(
-            final StandardWorkGroup workGroup,
-            final AsyncOutputStream out,
-            final LearnerPullVirtualTreeView view,
-            final AtomicLong responsesExpected,
-            final AtomicInteger tasksDone) {
+    public LearnerPullVirtualTreeSendTask(final StandardWorkGroup workGroup, final AsyncOutputStream out, final LearnerPullVirtualTreeView view, final AtomicLong responsesExpected, final AtomicInteger tasksDone) {
         this.workGroup = workGroup;
         this.out = out;
         this.view = view;
@@ -67,11 +63,8 @@ public class LearnerPullVirtualTreeSendTask {
         this.tasksDone = tasksDone;
     }
 
-    /**
-     * Start the background thread that sends requests to the teacher.
-     */
     void exec() {
-        workGroup.execute(NAME, this::run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

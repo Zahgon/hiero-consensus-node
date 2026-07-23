@@ -8,26 +8,16 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Listens to various events that occur during the hashing process.
  */
 public interface VirtualHashListener {
-    /**
-     * Called when starting a new fresh hash operation.
-     *
-     * @param firstLeafPath
-     *      The first leaf path in the virtual tree
-     * @param lastLeafPath
-     *      The last leaf path in the virtual tree
-     */
-    default void onHashingStarted(final long firstLeafPath, final long lastLeafPath) {}
 
-    /**
-     * Called after each hash chunk is hashed. This is called between
-     * {@link #onHashingStarted(long, long)} and {@link #onHashingCompleted()}.
-     *
-     * @param chunk Non-null hash chunk
-     */
-    default void onHashChunkHashed(@NonNull final VirtualHashChunk chunk) {}
+    default void onHashingStarted(final long firstLeafPath, final long lastLeafPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Called when all hashing has completed.
-     */
-    default void onHashingCompleted() {}
+    default void onHashChunkHashed(@NonNull final VirtualHashChunk chunk) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onHashingCompleted() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

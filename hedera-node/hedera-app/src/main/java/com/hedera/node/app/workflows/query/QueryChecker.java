@@ -13,7 +13,6 @@ import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbj;
 import static com.hedera.node.app.spi.fees.util.FeeUtils.feeResultToFees;
 import static com.hedera.node.app.workflows.handle.dispatch.DispatchValidator.WorkflowCheck.NOT_INGEST;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -51,12 +50,19 @@ import javax.inject.Singleton;
 public class QueryChecker {
 
     private final Authorizer authorizer;
+
     private final CryptoTransferHandler cryptoTransferHandler;
+
     private final SolvencyPreCheck solvencyPreCheck;
+
     private final ExpiryValidation expiryValidation;
+
     private final FeeManager feeManager;
+
     private final TransactionDispatcher dispatcher;
+
     private final IngestChecker ingestChecker;
+
     private final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator;
 
     /**
@@ -73,15 +79,7 @@ public class QueryChecker {
      * @throws NullPointerException if one of the arguments is {@code null}
      */
     @Inject
-    public QueryChecker(
-            @NonNull final Authorizer authorizer,
-            @NonNull final CryptoTransferHandler cryptoTransferHandler,
-            @NonNull final SolvencyPreCheck solvencyPreCheck,
-            @NonNull final ExpiryValidation expiryValidation,
-            @NonNull final FeeManager feeManager,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final IngestChecker ingestChecker,
-            @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator) {
+    public QueryChecker(@NonNull final Authorizer authorizer, @NonNull final CryptoTransferHandler cryptoTransferHandler, @NonNull final SolvencyPreCheck solvencyPreCheck, @NonNull final ExpiryValidation expiryValidation, @NonNull final FeeManager feeManager, @NonNull final TransactionDispatcher dispatcher, @NonNull final IngestChecker ingestChecker, @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator) {
         this.authorizer = requireNonNull(authorizer);
         this.cryptoTransferHandler = requireNonNull(cryptoTransferHandler);
         this.solvencyPreCheck = requireNonNull(solvencyPreCheck);
@@ -92,177 +90,19 @@ public class QueryChecker {
         this.synchronizedThrottleAccumulator = requireNonNull(synchronizedThrottleAccumulator);
     }
 
-    /**
-     * Validates the {@link HederaFunctionality#CRYPTO_TRANSFER} that is contained in a query
-     *
-     * @param accountStore the {@link ReadableAccountStore} used to access accounts
-     * @param transactionInfo the {@link TransactionInfo} that contains all data about the transaction
-     * @param configuration the {@link Configuration} for accessing config data
-     * @throws PreCheckException if validation fails
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
-    public void validateCryptoTransfer(
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final TransactionInfo transactionInfo,
-            @NonNull final Configuration configuration)
-            throws PreCheckException {
-        requireNonNull(accountStore);
-        requireNonNull(transactionInfo);
-        requireNonNull(configuration);
-
-        if (transactionInfo.functionality() != CRYPTO_TRANSFER) {
-            throw new PreCheckException(INSUFFICIENT_TX_FEE);
-        }
-        final var txBody = transactionInfo.txBody();
-        final var pureChecksContext = new PureChecksContextImpl(txBody, dispatcher);
-        cryptoTransferHandler.pureChecks(pureChecksContext);
-
-        for (final var accountAmount :
-                txBody.cryptoTransferOrThrow().transfersOrThrow().accountAmounts()) {
-            final var accountID = accountAmount.accountIDOrElse(AccountID.DEFAULT);
-            final var amount = accountAmount.amount();
-
-            // Only check sender accounts (negative amounts)
-            // Skip the payer account as it's already validated by IngestChecker
-            if (amount < 0 && !Objects.equals(accountID, transactionInfo.payerID())) {
-                final var account = accountStore.getAliasedAccountById(accountID);
-                if (account == null) {
-                    throw new PreCheckException(INVALID_ACCOUNT_ID);
-                }
-                ingestChecker.verifyAccountSignature(transactionInfo, account, configuration);
-            }
-        }
+    public void validateCryptoTransfer(@NonNull final ReadableAccountStore accountStore, @NonNull final TransactionInfo transactionInfo, @NonNull final Configuration configuration) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates the account balances needed in a query
-     *
-     * @param accountStore the {@link ReadableAccountStore} used to access accounts
-     * @param txInfo the {@link TransactionInfo} of the {@link HederaFunctionality#CRYPTO_TRANSFER}
-     * @param nodePayment node payment amount
-     * @param transferTxnFee crypto transfer transaction fee
-     * @throws PreCheckException if validation fails
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
-    public void validateAccountBalances(
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final TransactionInfo txInfo,
-            @NonNull final Account payer,
-            final long nodePayment,
-            final long transferTxnFee)
-            throws PreCheckException {
-        requireNonNull(accountStore);
-        requireNonNull(txInfo);
-        requireNonNull(payer);
-
-        final var payerID = txInfo.payerID();
-        final var nodeAccountID = txInfo.txBody().nodeAccountIDOrThrow();
-        final var transfers =
-                txInfo.txBody().cryptoTransferOrThrow().transfersOrThrow().accountAmounts();
-
-        // FUTURE: Currently we check the solvency twice: once with and once without service fees (in IngestChecker)
-        // https://github.com/hashgraph/hedera-services/issues/8356
-        solvencyPreCheck.checkSolvency(txInfo, payer, new Fees(transferTxnFee, 0, 0), NOT_INGEST);
-
-        if (transfers.isEmpty()) {
-            throw new PreCheckException(INVALID_ACCOUNT_AMOUNTS);
-        }
-
-        boolean nodeReceivesSome = false;
-        for (final var transfer : transfers) {
-            final var accountID = transfer.accountIDOrThrow();
-            final var amount = transfer.amount();
-            // Need to figure out, what is special about this and replace with a constant
-            if (amount == Long.MIN_VALUE) {
-                throw new PreCheckException(INVALID_ACCOUNT_AMOUNTS);
-            }
-
-            // Only check non-payer accounts
-            if (!Objects.equals(accountID, payerID)) {
-
-                final var account = accountStore.getAccountById(accountID);
-                if (account == null) {
-                    throw new PreCheckException(ACCOUNT_ID_DOES_NOT_EXIST);
-                }
-
-                // The balance only needs to be checked for sent amounts (= negative values)
-                if (amount < 0 && (account.tinybarBalance()) < -amount) {
-                    // FUTURE: Expiry should probably be checked earlier
-                    expiryValidation.checkAccountExpiry(account);
-                    throw new InsufficientBalanceException(INSUFFICIENT_PAYER_BALANCE, -amount);
-                }
-
-                // Make sure the node receives enough
-                if (amount >= 0 && nodeAccountID.equals(accountID)) {
-                    nodeReceivesSome = true;
-                    if (amount < nodePayment) {
-                        throw new InsufficientBalanceException(INSUFFICIENT_TX_FEE, nodePayment);
-                    }
-                }
-            }
-            // this will happen just if it is a payer
-            else if (amount < 0 && (payer.tinybarBalance() - transferTxnFee) < -amount) {
-                throw new InsufficientBalanceException(INSUFFICIENT_PAYER_BALANCE, -amount + transferTxnFee);
-            }
-        }
-
-        if (!nodeReceivesSome) {
-            throw new PreCheckException(INVALID_RECEIVING_NODE_ACCOUNT);
-        }
+    public void validateAccountBalances(@NonNull final ReadableAccountStore accountStore, @NonNull final TransactionInfo txInfo, @NonNull final Account payer, final long nodePayment, final long transferTxnFee) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks the permission required for a query
-     *
-     * @param payer the {@link AccountID} of the payer and whose permissions are checked
-     * @param functionality the {@link HederaFunctionality} of the query
-     * @throws PreCheckException if permissions are not sufficient
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
-    public void checkPermissions(@NonNull final AccountID payer, @NonNull final HederaFunctionality functionality)
-            throws PreCheckException {
-        requireNonNull(payer);
-        requireNonNull(functionality);
-
-        if (!authorizer.isAuthorized(payer, functionality)) {
-            throw new PreCheckException(NOT_SUPPORTED);
-        }
+    public void checkPermissions(@NonNull final AccountID payer, @NonNull final HederaFunctionality functionality) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Estimates the fees for a payment (CryptoTransfer) in a query
-     *
-     * @param storeFactory the {@link ReadableStoreFactory} used to access stores
-     * @param transactionInfo the {@link TransactionInfo} of the {@link HederaFunctionality#CRYPTO_TRANSFER}
-     * @param payerKey the {@link Key} of the payer
-     * @param configuration the current {@link Configuration}
-     * @return the estimated fees
-     */
-    public long estimateTxFees(
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final Instant consensusTime,
-            @NonNull final TransactionInfo transactionInfo,
-            @NonNull final Key payerKey,
-            @NonNull final Configuration configuration) {
-        final var feeContext = new IngestFeeContext(
-                consensusTime,
-                transactionInfo,
-                payerKey,
-                transactionInfo.payerID(),
-                feeManager,
-                storeFactory,
-                configuration,
-                authorizer,
-                // Signatures aren't applicable to queries
-                -1,
-                dispatcher,
-                synchronizedThrottleAccumulator);
-        if (configuration.getConfigData(FeesConfig.class).simpleFeesEnabled()) {
-            final var transferFeeResult = requireNonNull(feeManager.getSimpleFeeCalculator())
-                    .calculateTxFee(transactionInfo.txBody(), new SimpleFeeContextImpl(feeContext, null));
-            final var fees = feeResultToFees(transferFeeResult, fromPbj(feeContext.activeRate()));
-            return fees.totalFee();
-        }
-        return cryptoTransferHandler.calculateFees(feeContext).totalFee();
+    public long estimateTxFees(@NonNull final ReadableStoreFactory storeFactory, @NonNull final Instant consensusTime, @NonNull final TransactionInfo transactionInfo, @NonNull final Key payerKey, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

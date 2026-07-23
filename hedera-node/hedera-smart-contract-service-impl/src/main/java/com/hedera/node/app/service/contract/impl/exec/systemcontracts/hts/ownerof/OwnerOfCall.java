@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.headlongAddressOf;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -25,39 +24,22 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * Implements the token redirect {@code ownerOf()} call of the HTS system contract.
  */
 public class OwnerOfCall extends AbstractNftViewCall {
+
     private static final long TREASURY_OWNER_NUM = 0L;
 
-    public OwnerOfCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull HederaWorldUpdater.Enhancement enhancement,
-            @Nullable final Token token,
-            final long serialNo) {
+    public OwnerOfCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull HederaWorldUpdater.Enhancement enhancement, @Nullable final Token token, final long serialNo) {
         super(gasCalculator, enhancement, token, serialNo);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull PricedResult resultOfViewingNft(@NonNull final Token token, @NonNull final Nft nft) {
-        requireNonNull(token);
-        requireNonNull(nft);
-        final long ownerNum = getOwnerAccountNum(nft, token);
-        final var gasRequirement = gasCalculator.viewGasRequirement();
-        final var owner = nativeOperations()
-                .getAccount(enhancement.nativeOperations().entityIdFactory().newAccountId(ownerNum));
-        if (owner == null) {
-            return gasOnly(revertResult(INVALID_ACCOUNT_ID, gasRequirement), INVALID_ACCOUNT_ID, true);
-        } else {
-            final var output =
-                    OwnerOfTranslator.OWNER_OF.getOutputs().encode(Tuple.singleton(headlongAddressOf(owner)));
-            return gasOnly(successResult(output, gasRequirement), SUCCESS, true);
-        }
+    @NonNull
+    protected PricedResult resultOfViewingNft(@NonNull final Token token, @NonNull final Nft nft) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected ResponseCodeEnum missingNftStatus() {
-        return INVALID_TOKEN_NFT_SERIAL_NUMBER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long getOwnerAccountNum(@NonNull final Nft nft, @NonNull final Token token) {

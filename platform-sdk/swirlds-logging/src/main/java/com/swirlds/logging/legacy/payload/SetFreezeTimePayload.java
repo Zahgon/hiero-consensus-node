@@ -8,10 +8,13 @@ import java.time.Instant;
  */
 public class SetFreezeTimePayload extends AbstractLogPayload {
 
-    /** the time when the freeze starts */
+    /**
+     * the time when the freeze starts
+     */
     private Instant freezeTime;
 
-    public SetFreezeTimePayload() {}
+    public SetFreezeTimePayload() {
+    }
 
     public SetFreezeTimePayload(final Instant freezeTime) {
         super("Set freeze time");
@@ -19,10 +22,10 @@ public class SetFreezeTimePayload extends AbstractLogPayload {
     }
 
     public Instant getFreezeTime() {
-        return freezeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFreezeTime(Instant freezeTime) {
-        this.freezeTime = freezeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

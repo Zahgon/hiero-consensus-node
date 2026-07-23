@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_ACCOUNT_ID;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_TRANSFER_ACCOUNT_ID;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.TRANSFER_ACCOUNT_SAME_AS_DELETE_ACCOUNT;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
@@ -32,6 +31,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoDeleteHandler implements TransactionHandler {
+
     private final CryptoFeeBuilder usageEstimator = new CryptoFeeBuilder();
 
     /**
@@ -44,53 +44,22 @@ public class CryptoDeleteHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.cryptoDeleteOrThrow();
-
-        if (!op.hasDeleteAccountID() || !op.hasTransferAccountID()) {
-            throw new PreCheckException(ACCOUNT_ID_DOES_NOT_EXIST);
-        }
-
-        if (op.deleteAccountIDOrThrow().equals(op.transferAccountIDOrThrow())) {
-            throw new PreCheckException(TRANSFER_ACCOUNT_SAME_AS_DELETE_ACCOUNT);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().cryptoDeleteOrThrow();
-        final var deleteAccountId = op.deleteAccountIDOrElse(AccountID.DEFAULT);
-        final var transferAccountId = op.transferAccountIDOrElse(AccountID.DEFAULT);
-        context.requireKeyOrThrow(deleteAccountId, INVALID_ACCOUNT_ID)
-                .requireKeyIfReceiverSigRequired(transferAccountId, INVALID_TRANSFER_ACCOUNT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) {
-        requireNonNull(context);
-        final var op = context.body().cryptoDeleteOrThrow();
-        final var accountNodeRelStore = context.storeFactory().readableStore(ReadableAccountNodeRelStore.class);
-        context.storeFactory()
-                .serviceApi(TokenServiceApi.class)
-                .deleteAndTransfer(
-                        op.deleteAccountIDOrThrow(),
-                        op.transferAccountIDOrThrow(),
-                        context.expiryValidator(),
-                        context.savepointStack().getBaseBuilder(CryptoDeleteStreamBuilder.class),
-                        accountNodeRelStore);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var body = feeContext.body();
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj ->
-                        usageEstimator.getCryptoDeleteTxFeeMatrices(CommonPbjConverters.fromPbj(body), sigValueObj));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

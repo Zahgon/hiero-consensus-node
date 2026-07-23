@@ -27,18 +27,18 @@ public class SystemExitPayload extends AbstractLogPayload {
     }
 
     public String getReason() {
-        return reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setReason(final String reason) {
-        this.reason = reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getCode() {
-        return code;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCode(final int code) {
-        this.code = code;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

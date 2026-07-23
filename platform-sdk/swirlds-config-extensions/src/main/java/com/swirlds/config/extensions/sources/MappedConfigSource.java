@@ -43,16 +43,23 @@ import org.apache.logging.log4j.Logger;
  * @see ConfigMapping
  */
 public class MappedConfigSource implements ConfigSource {
+
     private static final String PROPERTY_NOT_FOUND = "Property '{}' not found in original config source";
+
     private static final String PROPERTY_ALREADY_DEFINED = "Property '%s' already defined";
+
     private static final String DUPLICATE_PROPERTY = "Property '{}' already found in original config source";
+
     private static final String PROPERTY_ALREADY_MAPPED = "Property '%s' has already a mapping defined";
+
     private static final Logger logger = LogManager.getLogger(MappedConfigSource.class);
 
     private final ConfigSource wrappedSource;
 
     private final Queue<ConfigMapping> configMappings;
+
     private final Map<String, String> properties;
+
     private final Map<String, List<String>> listProperties;
 
     /**
@@ -67,46 +74,18 @@ public class MappedConfigSource implements ConfigSource {
         listProperties = new HashMap<>();
     }
 
-    /**
-     * Adds the mappedName {@code 'mappedName'<->'originalName'}.
-     *
-     * @param mappedName   the mappedName name
-     * @param originalName the original name
-     */
     public void addMapping(@NonNull final String mappedName, @NonNull final String originalName) {
-        addMapping(new ConfigMapping(mappedName, originalName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the mappedName {@code 'mappedName'<->'originalName'}.
-     *
-     * @param configMapping defined mapping
-     */
     public void addMapping(@NonNull final ConfigMapping configMapping) {
-        Objects.requireNonNull(configMapping, "configMapping must not be null");
-
-        if (configMappings.stream()
-                .map(ConfigMapping::mappedName)
-                .anyMatch(m -> Objects.equals(m, configMapping.mappedName()))) {
-            throw new IllegalArgumentException(PROPERTY_ALREADY_DEFINED.formatted(configMapping.mappedName()));
-        }
-
-        if (configMappings.stream()
-                .map(ConfigMapping::originalName)
-                .anyMatch(o -> Objects.equals(o, configMapping.originalName()))) {
-            throw new IllegalArgumentException(PROPERTY_ALREADY_MAPPED.formatted(configMapping.originalName()));
-        }
-
-        configMappings.add(configMapping);
-        properties.clear();
-        listProperties.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void generateMapping() {
         if (!properties.isEmpty() || !listProperties.isEmpty()) {
             return;
         }
-
         final Map<String, String> internalProperties = new HashMap<>();
         final Map<String, List<String>> internalListProperties = new HashMap<>();
         wrappedSource.getPropertyNames().forEach(propertyName -> {
@@ -116,18 +95,14 @@ public class MappedConfigSource implements ConfigSource {
                 internalProperties.put(propertyName, wrappedSource.getValue(propertyName));
             }
         });
-
         final Map<String, String> mappedProperties = new HashMap<>();
         final Map<String, List<String>> mappedListProperties = new HashMap<>();
-
         configMappings.forEach(configMapping -> {
             final String mappedName = configMapping.mappedName();
             final String originalName = configMapping.originalName();
-
             if (internalProperties.containsKey(mappedName) || internalListProperties.containsKey(mappedName)) {
                 logger.warn(DUPLICATE_PROPERTY, mappedName);
-            } else if (!internalProperties.containsKey(originalName)
-                    && !internalListProperties.containsKey(originalName)) {
+            } else if (!internalProperties.containsKey(originalName) && !internalListProperties.containsKey(originalName)) {
                 logger.warn(PROPERTY_NOT_FOUND, originalName);
             } else {
                 if (wrappedSource.isListProperty(originalName)) {
@@ -138,7 +113,6 @@ public class MappedConfigSource implements ConfigSource {
                 logger.debug("Added config mapping: {}", configMapping);
             }
         });
-
         properties.putAll(internalProperties);
         properties.putAll(mappedProperties);
         listProperties.putAll(internalListProperties);
@@ -148,47 +122,28 @@ public class MappedConfigSource implements ConfigSource {
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        generateMapping();
-        return Stream.concat(properties.keySet().stream(), listProperties.keySet().stream())
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public String getValue(@NonNull final String propertyName) throws NoSuchElementException {
-        generateMapping();
-        Objects.requireNonNull(propertyName, "propertyName must not be null");
-        if (isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is a list property");
-        }
-
-        return properties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        generateMapping();
-        Objects.requireNonNull(propertyName, "propertyName must not be null");
-        return listProperties.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        generateMapping();
-        Objects.requireNonNull(propertyName, "propertyName must not be null");
-        if (!isListProperty(propertyName)) {
-            throw new NoSuchElementException("Property " + propertyName + " is not a list property");
-        }
-
-        return listProperties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOrdinal() {
-        return wrappedSource.getOrdinal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

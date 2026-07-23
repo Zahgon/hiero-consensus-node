@@ -3,7 +3,6 @@ package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.swirlds.base.time.Time;
 import com.swirlds.common.io.exceptions.MerkleSerializationException;
@@ -34,12 +33,17 @@ public class TeacherPullVirtualTreeReceiveTask {
     private static final String NAME = "reconnect-teacher-receiver";
 
     private final StandardWorkGroup workGroup;
+
     private final AsyncInputStream in;
+
     private final AsyncOutputStream out;
+
     private final TeacherPullVirtualTreeView view;
+
     private final AtomicInteger tasksDone;
 
     private final RateLimiter rateLimiter;
+
     private final int sleepNanos;
 
     /**
@@ -52,20 +56,12 @@ public class TeacherPullVirtualTreeReceiveTask {
      * @param out                   the output stream
      * @param view                  an object that interfaces with the subtree
      */
-    public TeacherPullVirtualTreeReceiveTask(
-            @NonNull final Time time,
-            @NonNull final ReconnectConfig reconnectConfig,
-            final StandardWorkGroup workGroup,
-            final AsyncInputStream in,
-            final AsyncOutputStream out,
-            final TeacherPullVirtualTreeView view,
-            final AtomicInteger tasksDone) {
+    public TeacherPullVirtualTreeReceiveTask(@NonNull final Time time, @NonNull final ReconnectConfig reconnectConfig, final StandardWorkGroup workGroup, final AsyncInputStream in, final AsyncOutputStream out, final TeacherPullVirtualTreeView view, final AtomicInteger tasksDone) {
         this.workGroup = workGroup;
         this.in = in;
         this.out = out;
         this.view = view;
         this.tasksDone = tasksDone;
-
         final int maxRate = reconnectConfig.teacherMaxNodesPerSecond();
         if (maxRate > 0) {
             rateLimiter = new RateLimiter(time, maxRate);
@@ -76,11 +72,8 @@ public class TeacherPullVirtualTreeReceiveTask {
         }
     }
 
-    /**
-     * Start the thread that sends lessons and queries to the learner.
-     */
     void exec() {
-        workGroup.execute(NAME, this::run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,8 +106,7 @@ public class TeacherPullVirtualTreeReceiveTask {
                     Thread.sleep(0, 1);
                     continue;
                 }
-                final PullVirtualTreeRequest request =
-                        PullVirtualTreeRequest.parseFrom(BufferedData.wrap(requestBytes));
+                final PullVirtualTreeRequest request = PullVirtualTreeRequest.parseFrom(BufferedData.wrap(requestBytes));
                 requestCounter++;
                 if (request.path() == Path.INVALID_PATH) {
                     logger.info(RECONNECT.getMarker(), "Teaching is complete as requested by the learner");
@@ -126,25 +118,18 @@ public class TeacherPullVirtualTreeReceiveTask {
                 final Hash teacherHash = view.loadHash(path);
                 // The only valid scenario, when teacherHash may be null, is the empty tree
                 if ((teacherHash == null) && (path != 0)) {
-                    throw new MerkleSerializationException(
-                            "Cannot load node hash (bad request from learner?), path=" + path);
+                    throw new MerkleSerializationException("Cannot load node hash (bad request from learner?), path=" + path);
                 }
                 final boolean isClean = (teacherHash == null) || teacherHash.equals(learnerHash);
                 final VirtualLeafBytes<?> leafData = (!isClean && view.isLeaf(path)) ? view.loadLeaf(path) : null;
                 final long firstLeafPath = view.getReconnectState().getFirstLeafPath();
                 final long lastLeafPath = view.getReconnectState().getLastLeafPath();
-                final PullVirtualTreeResponse response =
-                        new PullVirtualTreeResponse(path, isClean, firstLeafPath, lastLeafPath, leafData);
+                final PullVirtualTreeResponse response = new PullVirtualTreeResponse(path, isClean, firstLeafPath, lastLeafPath, leafData);
                 out.sendAsync(serializeMessage(response));
             }
             final long end = System.currentTimeMillis();
             final double requestRate = (end == start) ? 0.0 : (double) requestCounter / (end - start);
-            logger.info(
-                    RECONNECT.getMarker(),
-                    "Teacher task: duration={}ms, requests={}, rate={}",
-                    end - start,
-                    requestCounter,
-                    requestRate);
+            logger.info(RECONNECT.getMarker(), "Teacher task: duration={}ms, requests={}, rate={}", end - start, requestCounter, requestRate);
         } catch (final InterruptedException ex) {
             logger.warn(RECONNECT.getMarker(), "Teacher task is interrupted");
             Thread.currentThread().interrupt();

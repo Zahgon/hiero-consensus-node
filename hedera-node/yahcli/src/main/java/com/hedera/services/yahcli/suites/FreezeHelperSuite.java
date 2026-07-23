@@ -17,9 +17,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class FreezeHelperSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(FreezeHelperSuite.class);
 
     private final Instant freezeStartTime;
+
     private final boolean isAbort;
 
     private final ConfigManager configManager;
@@ -32,25 +34,19 @@ public class FreezeHelperSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doFreeze());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> doFreeze() {
-        final var spec =
-                new HapiSpec("DoFreeze", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    requestedFreezeOp()
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiSpecOperation requestedFreezeOp() {
-        return isAbort
-                ? UtilVerbs.freezeAbort().noLogging().yahcliLogging()
-                : UtilVerbs.freezeOnly().startingAt(freezeStartTime).noLogging();
+        return isAbort ? UtilVerbs.freezeAbort().noLogging().yahcliLogging() : UtilVerbs.freezeOnly().startingAt(freezeStartTime).noLogging();
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

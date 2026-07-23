@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.props.MapPropertySource;
@@ -22,10 +21,13 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class SysFileDownloadSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(SysFileDownloadSuite.class);
 
     private final String destDir;
+
     private final ConfigManager configManager;
+
     private final String[] sysFilesToDownload;
 
     public SysFileDownloadSuite(String destDir, ConfigManager configManager, String[] sysFilesToDownload) {
@@ -36,38 +38,26 @@ public class SysFileDownloadSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(downloadSysFiles());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> downloadSysFiles() {
-        long[] targets = Utils.rationalized(sysFilesToDownload);
-        final var spec = new HapiSpec(
-                "downloadSysFiles",
-                new MapPropertySource(configManager.asSpecConfig()),
-                Arrays.stream(targets).mapToObj(this::appropriateQuery).toArray(HapiSpecOperation[]::new));
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiGetFileContents appropriateQuery(final long fileNum) {
-        final String fid = asEntityString(
-                configManager.shard().getShardNum(), configManager.realm().getRealmNum(), fileNum);
+        final String fid = asEntityString(configManager.shard().getShardNum(), configManager.realm().getRealmNum(), fileNum);
         if (Utils.isSpecialFile(fileNum)) {
             final String fqLoc = Utils.specialFileLoc(destDir, fileNum);
-            return QueryVerbs.getFileContents(fid)
-                    .alertingPre(configManager.output()::downloadBeginning)
-                    .alertingPost(configManager.output()::downloadEnding)
-                    .saveTo(fqLoc);
+            return QueryVerbs.getFileContents(fid).alertingPre(configManager.output()::downloadBeginning).alertingPost(configManager.output()::downloadEnding).saveTo(fqLoc);
         }
         final SysFileSerde<String> serde = StandardSerdes.SYS_FILE_SERDES.get(fileNum);
         final String fqLoc = destDir + File.separator + serde.preferredFileName();
-        return QueryVerbs.getFileContents(fid)
-                .alertingPre(configManager.output()::downloadBeginning)
-                .alertingPost(configManager.output()::downloadEnding)
-                .saveReadableTo(serde::fromRawFile, fqLoc);
+        return QueryVerbs.getFileContents(fid).alertingPre(configManager.output()::downloadBeginning).alertingPost(configManager.output()::downloadEnding).saveReadableTo(serde::fromRawFile, fqLoc);
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

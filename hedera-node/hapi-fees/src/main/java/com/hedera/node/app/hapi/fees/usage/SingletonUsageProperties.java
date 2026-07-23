@@ -5,20 +5,21 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_ENTITY_ID_SIZE
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.LONG_SIZE;
 
 public enum SingletonUsageProperties implements UsageProperties {
+
     USAGE_PROPERTIES;
 
     @Override
     public int accountAmountBytes() {
-        return LONG_SIZE + BASIC_ENTITY_ID_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int nftTransferBytes() {
-        return LONG_SIZE + 2 * BASIC_ENTITY_ID_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long legacyReceiptStorageSecs() {
-        return 180;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

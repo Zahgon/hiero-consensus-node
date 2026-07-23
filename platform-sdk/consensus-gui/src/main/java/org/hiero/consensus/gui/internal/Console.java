@@ -34,51 +34,39 @@ public class Console {
 
     private final boolean headless;
 
-    /** the window holding the console */
+    /**
+     * the window holding the console
+     */
     private final JFrame window;
 
-    /** the heading text at the top */
+    /**
+     * the heading text at the top
+     */
     private final JTextArea heading;
 
-    /** the main body text below the heading */
+    /**
+     * the main body text below the heading
+     */
     private final JTextArea textArea;
 
-    /** the scroll pane containing textArea and heading */
+    /**
+     * the scroll pane containing textArea and heading
+     */
     private final JScrollPane scrollPane;
 
-    /** max number of characters stored stored. Older text is deleted. */
+    /**
+     * max number of characters stored stored. Older text is deleted.
+     */
     private static final int MAX_SIZE = 50 * 1024;
 
-    private static final int DEFAULT_FONT_SIZE = 12; // 14 is good for for windows
+    // 14 is good for for windows
+    private static final int DEFAULT_FONT_SIZE = 12;
 
     private class ConsoleStream extends ByteArrayOutputStream {
+
         @Override
         public synchronized void flush() {
-            String str = toString();
-            reset();
-            if (str.equals("")) {
-                return;
-            }
-            str = textArea.getText() + str;
-            int n = (int) (MAX_SIZE_PERCENTAGE * MAX_SIZE);
-            if (str.length() > n) {
-                int i = str.lastIndexOf("\r", str.length() - n);
-                i = Math.max(i, str.lastIndexOf("\n", str.length() - n));
-                i = Math.max(i, 0);
-                i = Math.max(i, str.length() - MAX_SIZE);
-                str = str.substring(i);
-            }
-            textArea.setText(str);
-
-            final JScrollBar bar = scrollPane.getVerticalScrollBar();
-            // the position of a scrollbar handle (its value) is at most maxScroll.
-            // this could have used textArea.getHeight() instead of bar.getMaximum().
-            int maxScroll = bar.getMaximum() - bar.getModel().getExtent();
-            // If the user scrolls to the bottom (or near it), then be sticky, and
-            // stay at the exact bottom.
-            if (maxScroll - bar.getValue() < .1 * bar.getMaximum()) {
-                bar.setValue(maxScroll);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -100,19 +88,17 @@ public class Console {
             heading.setEditable(false);
             heading.setBackground(Color.BLACK);
             heading.setForeground(Color.WHITE);
-
             textArea = new JTextArea(10, 40);
             textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, fontSize));
             textArea.setEditable(false);
             textArea.setBackground(Color.BLACK);
             textArea.setForeground(Color.WHITE);
-
             scrollPane = new JScrollPane();
             scrollPane.setViewportView(textArea);
             scrollPane.setColumnHeaderView(heading);
             scrollPane.setBackground(Color.BLACK);
-
-            window = new JFrame(name); // create a new window
+            // create a new window
+            window = new JFrame(name);
             window.setBackground(Color.BLACK);
             window.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
             window.setBackground(Color.DARK_GRAY);
@@ -121,64 +107,24 @@ public class Console {
             window.requestFocusInWindow();
             window.setBounds(winRect);
             window.setVisible(visible);
-
             out = new PrintStream(new ConsoleStream(), true);
             headless = false;
         }
     }
 
-    /**
-     * put the given text at the top of the console, above the region that scrolls
-     *
-     * @param headingText
-     * 		the text to display at the top
-     */
     public void setHeading(final String headingText) {
-        if (headless) {
-            throw new IllegalStateException("Heading can not be defined in headless mode!");
-        }
-        heading.setText(headingText);
-        heading.revalidate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the specified key listener to receive key events from this console.
-     *
-     * @param listener
-     * 		the key listener.
-     */
     public synchronized void addKeyListener(final KeyListener listener) {
-        if (headless) {
-            throw new IllegalStateException("KeyListener can not be added in headless mode!");
-        }
-        window.addKeyListener(listener);
-        heading.addKeyListener(listener);
-        scrollPane.addKeyListener(listener);
-        textArea.addKeyListener(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * set if the window holding console is visible
-     *
-     * @param visible
-     * 		whether the window holding console is visible
-     */
     public void setVisible(boolean visible) {
-        if (headless) {
-            throw new IllegalStateException("Visible state can not be changed in headless mode!");
-        }
-        window.setVisible(visible);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * get window holding the console
-     *
-     * @return window holding console
-     */
     public JFrame getWindow() {
-        if (headless) {
-            throw new IllegalStateException("No window accessible in headless mode!");
-        }
-        return window;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

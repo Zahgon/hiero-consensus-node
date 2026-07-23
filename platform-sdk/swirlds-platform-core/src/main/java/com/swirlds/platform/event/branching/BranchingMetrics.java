@@ -12,16 +12,16 @@ import org.hiero.consensus.metrics.SpeedometerMetric;
  */
 public class BranchingMetrics {
 
-    private static final SpeedometerMetric.Config BRANCHING_EVENT_SPEEDOMETER_CONFIG =
-            new SpeedometerMetric.Config("platform", "branchingEvents").withUnit("hz");
+    private static final SpeedometerMetric.Config BRANCHING_EVENT_SPEEDOMETER_CONFIG = new SpeedometerMetric.Config("platform", "branchingEvents").withUnit("hz");
+
     private final SpeedometerMetric branchingEvents;
 
-    private static final LongGauge.Config BRANCHING_NODE_COUNT_CONFIG =
-            new LongGauge.Config("platform", "branchingNodeCount").withUnit("count");
+    private static final LongGauge.Config BRANCHING_NODE_COUNT_CONFIG = new LongGauge.Config("platform", "branchingNodeCount").withUnit("count");
+
     private final LongGauge branchingNodeCount;
 
-    private static final DoubleGauge.Config BRANCHING_WEIGHT_FRACTION_CONFIG =
-            new DoubleGauge.Config("platform", "branchingWeightFraction").withUnit("fraction");
+    private static final DoubleGauge.Config BRANCHING_WEIGHT_FRACTION_CONFIG = new DoubleGauge.Config("platform", "branchingWeightFraction").withUnit("fraction");
+
     private final DoubleGauge branchingWeightFraction;
 
     /**
@@ -35,28 +35,15 @@ public class BranchingMetrics {
         branchingWeightFraction = platformContext.getMetrics().getOrCreate(BRANCHING_WEIGHT_FRACTION_CONFIG);
     }
 
-    /**
-     * Report that a branching event has been detected.
-     */
     public void reportBranchingEvent() {
-        branchingEvents.cycle();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the number nodes with a non-ancient branching event.
-     *
-     * @param count the number of nodes
-     */
     public void reportBranchingNodeCount(final int count) {
-        branchingNodeCount.set(count);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the fraction of nodes (by weight) with a non-ancient branching event.
-     *
-     * @param fraction the fraction
-     */
     public void reportBranchingWeightFraction(final double fraction) {
-        branchingWeightFraction.set(fraction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

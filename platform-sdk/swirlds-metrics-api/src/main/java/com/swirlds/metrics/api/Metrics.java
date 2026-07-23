@@ -2,7 +2,6 @@
 package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.state.Startable;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -21,7 +20,9 @@ import java.util.Objects;
 public interface Metrics extends Startable {
 
     String INTERNAL_CATEGORY = "internal";
+
     String PLATFORM_CATEGORY = "platform";
+
     String INFO_CATEGORY = "platform:info";
 
     /**
@@ -36,7 +37,7 @@ public interface Metrics extends Startable {
      * 		if one of the parameters is {@code null}
      */
     @Nullable
-    Metric getMetric(final @NonNull String category, final @NonNull String name);
+    Metric getMetric(@NonNull final String category, @NonNull final String name);
 
     /**
      * Get all metrics with the given category.
@@ -56,7 +57,7 @@ public interface Metrics extends Startable {
      * 		if {@code category} is {@code null}
      */
     @NonNull
-    Collection<Metric> findMetricsByCategory(final @NonNull String category);
+    Collection<Metric> findMetricsByCategory(@NonNull final String category);
 
     /**
      * Get a list of all metrics that are currently registered.
@@ -71,33 +72,13 @@ public interface Metrics extends Startable {
     @NonNull
     Collection<Metric> getAll();
 
-    /**
-     * Get the value of a metric directly. Calling this method is equivalent to calling
-     * {@code getMetric(category, name).get(Metric.ValueType.VALUE)}
-     *
-     * @param category
-     * 		the category of the wanted category
-     * @param name
-     * 		the name of the wanted category
-     * @return the {@code value} of the {@link Metric}, if one is found, {@code null} otherwise
-     * @throws NullPointerException
-     * 		if one of the parameters is {@code null}
-     */
     @Nullable
-    default Object getValue(final @NonNull String category, final @NonNull String name) {
-        Objects.requireNonNull(category, "category must not be null");
-        Objects.requireNonNull(name, "name must not be null");
-        final Metric metric = getMetric(category, name);
-        return metric != null ? metric.get(VALUE) : null;
+    default Object getValue(@NonNull final String category, @NonNull final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets all metrics
-     */
     default void resetAll() {
-        for (final Metric metric : getAll()) {
-            metric.reset();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -114,7 +95,8 @@ public interface Metrics extends Startable {
      * @throws IllegalStateException
      * 		if a {@code Metric} with the same category and name exists, but has a different type
      */
-    <T extends Metric> @NonNull T getOrCreate(final @NonNull MetricConfig<T, ?> config);
+    @NonNull
+    <T extends Metric> T getOrCreate(@NonNull final MetricConfig<T, ?> config);
 
     /**
      * Remove the {@link Metric} with the given category and name
@@ -126,7 +108,7 @@ public interface Metrics extends Startable {
      * @throws NullPointerException
      * 		if one of the parameters is {@code null}
      */
-    void remove(final @NonNull String category, final @NonNull String name);
+    void remove(@NonNull final String category, @NonNull final String name);
 
     /**
      * Remove the {@link Metric}.
@@ -138,7 +120,7 @@ public interface Metrics extends Startable {
      * @throws NullPointerException
      * 		if ({code metric} is {@code null}
      */
-    void remove(final @NonNull Metric metric);
+    void remove(@NonNull final Metric metric);
 
     /**
      * Remove the {@link Metric} with the given configuration.
@@ -150,7 +132,7 @@ public interface Metrics extends Startable {
      * @throws NullPointerException
      * 		if {@code config} is {@code null}
      */
-    void remove(final @NonNull MetricConfig<?, ?> config);
+    void remove(@NonNull final MetricConfig<?, ?> config);
 
     /**
      * Add an updater that will be called once per second. An updater should only be used to update metrics regularly.
@@ -160,7 +142,7 @@ public interface Metrics extends Startable {
      * @throws NullPointerException
      * 		if {@code updater} is {@code null}
      */
-    void addUpdater(final @NonNull Runnable updater);
+    void addUpdater(@NonNull final Runnable updater);
 
     /**
      * Remove an updater that was previously added.
@@ -170,5 +152,5 @@ public interface Metrics extends Startable {
      * @throws NullPointerException
      * 		if {@code updater} is {@code null}
      */
-    void removeUpdater(final @NonNull Runnable updater);
+    void removeUpdater(@NonNull final Runnable updater);
 }

@@ -35,25 +35,32 @@ import org.apache.commons.lang3.tuple.Pair;
  * <p> All the assessed custom fees are stored in assessedCustomFees, which is used to construct transaction record</p>
  */
 public class AssessmentResult {
+
     /**
      * The default token ID for representing hbar changes.
      */
     public static final TokenID HBAR_TOKEN_ID = TokenID.DEFAULT;
 
     private final Map<TokenID, Map<AccountID, Long>> htsAdjustments;
+
     // two maps to aggregate all custom fee balance changes. These two maps are used
     // to construct a transaction body that needs to be assessed again for custom fees
     private final Map<AccountID, Long> hbarAdjustments;
+
     // In a given CryptoTransfer, we only charge royalties to an account once per token type; so
     // even if 0.0.A is sending multiple NFTs of type 0.0.T in a single transfer, we only deduct
     // royalty fees once from the value it receives in return. This is used to track the royalties
     // that have been paid in a given CryptoTransfer.
     private final Set<Pair<AccountID, TokenID>> royaltiesPaid;
+
     // Contains token adjustments from the transaction body.
     private final Map<TokenID, Map<AccountID, Long>> immutableInputTokenAdjustments;
+
     // Contains Hbar and token adjustments. Hbar adjustments are used using a sentinel tokenId key
     private final Map<TokenID, Map<AccountID, Long>> mutableInputBalanceAdjustments;
+
     private final Map<AccountID, Long> immutableInputHbarAdjustments;
+
     /* And for each "assessable change" that can be charged a custom fee, delegate to our
     fee assessor to update the balance changes with the custom fee. */
     private final List<ItemizedAssessedFee> itemizedAssessedFees;
@@ -66,104 +73,53 @@ public class AssessmentResult {
      */
     public AssessmentResult(final List<TokenTransferList> tokenTransfers, final List<AccountAmount> hbarTransfers) {
         mutableInputBalanceAdjustments = buildFungibleTokenTransferMap(tokenTransfers);
-        immutableInputTokenAdjustments = Collections.unmodifiableMap(mutableInputBalanceAdjustments.entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> new LinkedHashMap<>(entry.getValue()),
-                        (a, b) -> a,
-                        LinkedHashMap::new)));
-
+        immutableInputTokenAdjustments = Collections.unmodifiableMap(mutableInputBalanceAdjustments.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> new LinkedHashMap<>(entry.getValue()), (a, b) -> a, LinkedHashMap::new)));
         immutableInputHbarAdjustments = buildHbarTransferMap(hbarTransfers);
         mutableInputBalanceAdjustments.put(HBAR_TOKEN_ID, new LinkedHashMap<>(immutableInputHbarAdjustments));
-
         htsAdjustments = new LinkedHashMap<>();
         hbarAdjustments = new LinkedHashMap<>();
         royaltiesPaid = new LinkedHashSet<>();
         itemizedAssessedFees = new ArrayList<>();
     }
 
-    /**
-     * Returns the immutable input token adjustments.
-     * @return the immutable input token adjustments
-     */
     public Map<TokenID, Map<AccountID, Long>> getImmutableInputTokenAdjustments() {
-        return immutableInputTokenAdjustments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the mutable input balance adjustments.
-     * @return the mutable input balance adjustments
-     */
     public Map<TokenID, Map<AccountID, Long>> getMutableInputBalanceAdjustments() {
-        return mutableInputBalanceAdjustments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the hbar adjustments.
-     * @return the hbar adjustments
-     */
     public Map<AccountID, Long> getHbarAdjustments() {
-        return hbarAdjustments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the hts adjustments.
-     * @return the hts adjustments
-     */
     public Map<TokenID, Map<AccountID, Long>> getHtsAdjustments() {
-        return htsAdjustments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the assessed custom fees.
-     * @return the assessed custom fees
-     */
     public List<ItemizedAssessedFee> getItemizedAssessedFees() {
-        return itemizedAssessedFees;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an assessed custom fee.
-     *
-     * @param assessedCustomFee the assessed custom fee
-     * @param multiPayerDeltas the adjustments to the assessed fee's payer in a multi-payer fractional fee scenario
-     */
-    public void addItemizedAssessedFee(
-            @NonNull final AssessedCustomFee assessedCustomFee, @NonNull final Map<AccountID, Long> multiPayerDeltas) {
-        itemizedAssessedFees.add(new ItemizedAssessedFee(assessedCustomFee, multiPayerDeltas));
+    public void addItemizedAssessedFee(@NonNull final AssessedCustomFee assessedCustomFee, @NonNull final Map<AccountID, Long> multiPayerDeltas) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an assessed custom fee. Payer debits will be null, since it is applicable only for fractional fees.
-     *
-     * @param assessedCustomFee the assessed custom fee
-     */
     public void addAssessedCustomFee(@NonNull final AssessedCustomFee assessedCustomFee) {
-        itemizedAssessedFees.add(new ItemizedAssessedFee(assessedCustomFee, null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the royalties paid.
-     * @return the royalties paid
-     */
     public Set<Pair<AccountID, TokenID>> getRoyaltiesPaid() {
-        return royaltiesPaid;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a pair of account ID and token ID to the royalties paid.
-     * @param paid the pair of account ID and token ID
-     */
     public void addToRoyaltiesPaid(final Pair<AccountID, TokenID> paid) {
-        royaltiesPaid.add(paid);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the immutable input hbar adjustments.
-     * @return the immutable input hbar adjustments
-     */
     public Map<AccountID, Long> getImmutableInputHbarAdjustments() {
-        return immutableInputHbarAdjustments;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -171,8 +127,7 @@ public class AssessmentResult {
      * @param tokenTransfers the token transfers
      * @return the map of fungible token transfers
      */
-    private Map<TokenID, Map<AccountID, Long>> buildFungibleTokenTransferMap(
-            final List<TokenTransferList> tokenTransfers) {
+    private Map<TokenID, Map<AccountID, Long>> buildFungibleTokenTransferMap(final List<TokenTransferList> tokenTransfers) {
         final var fungibleTransfersMap = new LinkedHashMap<TokenID, Map<AccountID, Long>>();
         for (final var xfer : tokenTransfers) {
             final var tokenId = xfer.token();

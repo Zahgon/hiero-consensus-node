@@ -19,7 +19,9 @@ import org.hiero.consensus.concurrent.manager.ThreadManager;
  * An implementation that uses a CachedThreadPool to execute parallel tasks
  */
 public class CachedPoolParallelExecutor implements ParallelExecutor, Stoppable {
-    private static final Runnable NOOP = () -> {};
+
+    private static final Runnable NOOP = () -> {
+    };
 
     /**
      * The thread pool used by this class.
@@ -38,139 +40,53 @@ public class CachedPoolParallelExecutor implements ParallelExecutor, Stoppable {
         factory = threadManager.createThreadFactory("parallel-executor", name);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isImmutable() {
-        return immutable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        throwIfImmutable("should only be started once");
-        immutable = true;
-        threadPool = Executors.newCachedThreadPool(factory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean stop() {
-        return stop(StopBehavior.BLOCKING);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean stop(StopBehavior behavior) {
-        if (behavior == StopBehavior.BLOCKING) {
-            threadPool.close();
-        } else {
-            threadPool.shutdownNow();
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Not supported on CachedPoolParallelExecutor {@inheritDoc}
-     */
     @Override
     public boolean pause() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Not supported on CachedPoolParallelExecutor {@inheritDoc}
-     */
     @Override
     public boolean resume() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * From the point when join is called, no need tasks will be accepted for execution.
-     */
     @Override
     public void join() throws InterruptedException {
-        threadPool.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * From the point when join is called, no need tasks will be accepted for execution.
-     */
     @Override
     public void join(long millis) throws InterruptedException {
-        threadPool.shutdown();
-        threadPool.awaitTermination(millis, TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * From the point when join is called, no need tasks will be accepted for execution.
-     */
     @Override
     public void join(long millis, int nanos) throws InterruptedException {
-        join(millis + nanos / 100000); // ignore rest of nanos, we are not exact enough for that
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public <T> T doParallelWithHandler(
-            final Runnable errorHandler, final Callable<T> foregroundTask, final ThrowingRunnable... backgroundTasks)
-            throws ParallelExecutionException {
-
-        throwIfMutable("must be started first");
-
-        final List<Future<Void>> futures =
-                Arrays.stream(backgroundTasks).map(threadPool::submit).toList();
-
-        // exception to throw, if any of the tasks throw
-        ParallelExecutionException toThrow = null;
-
-        T result = null;
-        try {
-            result = foregroundTask.call();
-        } catch (final Throwable e) { // NOSONAR: Any exceptions & errors that occur needs to trigger onThrow.
-            toThrow = new ParallelExecutionException(e);
-            errorHandler.run();
-        }
-
-        for (final Future<Void> future : futures) {
-            try {
-                future.get();
-            } catch (final InterruptedException | ExecutionException e) {
-                if (e instanceof InterruptedException) {
-                    Thread.currentThread().interrupt();
-                }
-                if (toThrow == null) {
-                    toThrow = new ParallelExecutionException(e);
-                    errorHandler.run();
-                } else {
-                    // if foregroundTask already threw an exception, we add this one as a suppressed exception
-                    toThrow.addSuppressed(e);
-                }
-            }
-        }
-
-        // if any of the tasks threw an exception then we throw
-        if (toThrow != null) {
-            throw toThrow;
-        } else {
-            return result;
-        }
+    public <T> T doParallelWithHandler(final Runnable errorHandler, final Callable<T> foregroundTask, final ThrowingRunnable... backgroundTasks) throws ParallelExecutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

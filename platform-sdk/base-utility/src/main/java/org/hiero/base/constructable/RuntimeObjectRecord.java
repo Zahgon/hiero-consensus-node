@@ -51,64 +51,32 @@ public class RuntimeObjectRecord implements Releasable {
      * @param metadata
      * 		optional arbitrary metadata for debugging purposes, can be null
      */
-    public RuntimeObjectRecord(
-            final Instant creationTime, final Consumer<RuntimeObjectRecord> cleanupAction, final Object metadata) {
-
+    public RuntimeObjectRecord(final Instant creationTime, final Consumer<RuntimeObjectRecord> cleanupAction, final Object metadata) {
         this.creationTime = creationTime;
         this.cleanupAction = cleanupAction;
         this.metadata = metadata;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean release() {
-        throwIfDestroyed();
-        released = true;
-        if (cleanupAction != null) {
-            cleanupAction.accept(this);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean isDestroyed() {
-        return released;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the time when this object was created.
-     */
     public Instant getCreationTime() {
-        return creationTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the age of this record.
-     *
-     * @param now
-     * 		the current time
-     * @return the time between the creation of this record and now
-     */
     public Duration getAge(final Instant now) {
-        return Duration.between(creationTime, now);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the metadata associated with this record.
-     *
-     * @param <T>
-     * 		the type of the metadata
-     * @return the associated metadata
-     * @throws ClassCastException
-     * 		if the metadata is not of the expected type
-     */
     @SuppressWarnings("unchecked")
     public <T> T getMetadata() {
-        return (T) metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.calculator;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.service.contract.impl.state.ContractStateStore;
@@ -15,31 +14,14 @@ import org.hiero.hapi.support.fees.Extra;
 import org.hiero.hapi.support.fees.FeeSchedule;
 
 public class ContractGetByteCodeFeeCalculator implements QueryFeeCalculator {
+
     @Override
-    public void accumulateNodePayment(
-            @NonNull Query query,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule) {
-        final var serviceDef = requireNonNull(lookupServiceFee(feeSchedule, HederaFunctionality.CONTRACT_GET_BYTECODE));
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        if (simpleFeeContext.queryContext() != null) {
-            final var contractStore = simpleFeeContext.queryContext().createStore(ContractStateStore.class);
-            final var op = query.contractGetBytecodeOrThrow();
-            final var bytecode = contractStore.getBytecode(op.contractIDOrThrow());
-            if (bytecode != null) {
-                addExtraFee(
-                        feeResult,
-                        serviceDef,
-                        Extra.PROCESSING_BYTES,
-                        feeSchedule,
-                        bytecode.code().length());
-            }
-        }
+    public void accumulateNodePayment(@NonNull Query query, @NonNull SimpleFeeContext simpleFeeContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Query.QueryOneOfType getQueryType() {
-        return Query.QueryOneOfType.CONTRACT_GET_BYTECODE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

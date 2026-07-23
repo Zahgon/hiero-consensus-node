@@ -23,14 +23,7 @@ import java.util.Objects;
  * @param <K> The type of key
  * @param <V> The type of value
  */
-public record StateDefinition<K, V>(
-        int stateId,
-        @NonNull String stateKey,
-        @Nullable Codec<K> keyCodec,
-        @NonNull Codec<V> valueCodec,
-        boolean keyValue,
-        boolean singleton,
-        boolean queue) {
+public record StateDefinition<K, V>(int stateId, @NonNull String stateKey, @Nullable Codec<K> keyCodec, @NonNull Codec<V> valueCodec, boolean keyValue, boolean singleton, boolean queue) {
 
     private static final int NO_MAX = -1;
 
@@ -38,69 +31,28 @@ public record StateDefinition<K, V>(
         if (singleton && queue) {
             throw new IllegalArgumentException("A state cannot both be 'singleton' and 'queue'");
         }
-
         if (singleton && keyValue) {
             throw new IllegalArgumentException("A state cannot both be 'singleton' and 'keyValue'");
         }
-
         if (queue && keyValue) {
             throw new IllegalArgumentException("A state cannot both be 'queue' and 'keyValue'");
         }
-
         if (!singleton && !queue) {
             Objects.requireNonNull(keyCodec, "keyCodec must be specified unless using singleton or queue types");
         }
-
         Objects.requireNonNull(stateKey, "stateKey must be specified");
         Objects.requireNonNull(valueCodec, "valueCodec must be specified");
     }
 
-    /**
-     * Convenience method for creating a {@link StateDefinition} for on-disk k/v states.
-     *
-     * @param stateId The state ID
-     * @param stateKey The state key
-     * @param keyCodec The codec for the key
-     * @param valueCodec The codec for the value
-     * @return An instance of {@link StateDefinition}
-     * @param <K> The key type
-     * @param <V> The value type
-     */
-    public static <K, V> StateDefinition<K, V> keyValue(
-            final int stateId,
-            @NonNull final String stateKey,
-            @NonNull final Codec<K> keyCodec,
-            @NonNull final Codec<V> valueCodec) {
-        return new StateDefinition<>(stateId, stateKey, keyCodec, valueCodec, true, false, false);
+    public static <K, V> StateDefinition<K, V> keyValue(final int stateId, @NonNull final String stateKey, @NonNull final Codec<K> keyCodec, @NonNull final Codec<V> valueCodec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method for creating a {@link StateDefinition} for singleton states.
-     *
-     * @param stateId The state ID
-     * @param stateKey The state key
-     * @param valueCodec The codec for the singleton value
-     * @return An instance of {@link StateDefinition}
-     * @param <K> The key type
-     * @param <V> The value type
-     */
-    public static <K, V> StateDefinition<K, V> singleton(
-            final int stateId, @NonNull final String stateKey, @NonNull final Codec<V> valueCodec) {
-        return new StateDefinition<>(stateId, stateKey, null, valueCodec, false, true, false);
+    public static <K, V> StateDefinition<K, V> singleton(final int stateId, @NonNull final String stateKey, @NonNull final Codec<V> valueCodec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method for creating a {@link StateDefinition} for queue states.
-     *
-     * @param stateId The state ID
-     * @param stateKey The state key
-     * @param elementCodec The codec for the elements of the queue
-     * @return An instance of {@link StateDefinition}
-     * @param <K> The key type
-     * @param <V> The value type
-     */
-    public static <K, V> StateDefinition<K, V> queue(
-            final int stateId, @NonNull final String stateKey, @NonNull final Codec<V> elementCodec) {
-        return new StateDefinition<>(stateId, stateKey, null, elementCodec, false, false, true);
+    public static <K, V> StateDefinition<K, V> queue(final int stateId, @NonNull final String stateKey, @NonNull final Codec<V> elementCodec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

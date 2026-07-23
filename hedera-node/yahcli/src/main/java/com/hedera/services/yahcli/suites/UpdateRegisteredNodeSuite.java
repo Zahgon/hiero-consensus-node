@@ -5,7 +5,6 @@ import static com.hedera.services.bdd.spec.transactions.TxnVerbs.registeredNodeU
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.keyFromFile;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.noOp;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
 import com.hedera.services.bdd.spec.props.MapPropertySource;
@@ -24,9 +23,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class UpdateRegisteredNodeSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(UpdateRegisteredNodeSuite.class);
 
     private final ConfigManager configManager;
+
     private final long nodeId;
 
     @Nullable
@@ -41,13 +42,7 @@ public class UpdateRegisteredNodeSuite extends HapiSuite {
     @Nullable
     private final List<RegisteredServiceEndpoint> endpoints;
 
-    public UpdateRegisteredNodeSuite(
-            @NonNull final ConfigManager configManager,
-            final long nodeId,
-            @Nullable final String adminKeyLoc,
-            @Nullable final String newAdminKeyLoc,
-            @Nullable final String description,
-            @Nullable final List<RegisteredServiceEndpoint> endpoints) {
+    public UpdateRegisteredNodeSuite(@NonNull final ConfigManager configManager, final long nodeId, @Nullable final String adminKeyLoc, @Nullable final String newAdminKeyLoc, @Nullable final String description, @Nullable final List<RegisteredServiceEndpoint> endpoints) {
         this.configManager = requireNonNull(configManager);
         this.nodeId = nodeId;
         this.adminKeyLoc = adminKeyLoc;
@@ -58,23 +53,11 @@ public class UpdateRegisteredNodeSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doUpdate());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> doUpdate() {
-        final var adminKey = "adminKey";
-        final var newAdminKey = "newAdminKey";
-        final var spec = new HapiSpec(
-                "UpdateRegisteredNode", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    adminKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(adminKey, adminKeyLoc).yahcliLogged(),
-                    newAdminKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(newAdminKey, newAdminKeyLoc).yahcliLogged(),
-                    updateOp()
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiRegisteredNodeUpdate updateOp() {
@@ -105,6 +88,6 @@ public class UpdateRegisteredNodeSuite extends HapiSuite {
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

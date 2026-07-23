@@ -4,7 +4,6 @@ package org.hiero.consensus.platformstate;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.model.PbjConverters.toPbjTimestamp;
 import static org.hiero.consensus.platformstate.PbjConverter.toPbjPlatformState;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
 import com.hedera.hapi.platform.state.PlatformState;
@@ -24,6 +23,7 @@ import org.hiero.base.crypto.Hash;
 public class WritablePlatformStateStore extends ReadablePlatformStateStore implements PlatformStateModifier {
 
     private final WritableStates writableStates;
+
     private final WritableSingletonState<PlatformState> state;
 
     /**
@@ -36,116 +36,58 @@ public class WritablePlatformStateStore extends ReadablePlatformStateStore imple
         this.state = writableStates.getSingleton(V0540PlatformStateSchema.PLATFORM_STATE_STATE_ID);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setCreationSoftwareVersion(@NonNull final SemanticVersion creationVersion) {
-        requireNonNull(creationVersion);
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().creationSoftwareVersion(creationVersion));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRound(final long round) {
-        final var previousState = stateOrThrow();
-        update(previousState
-                .copyBuilder()
-                .consensusSnapshot(previousState
-                        .consensusSnapshotOrElse(ConsensusSnapshot.DEFAULT)
-                        .copyBuilder()
-                        .round(round)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setLegacyRunningEventHash(@Nullable final Hash legacyRunningEventHash) {
-        final var previousState = stateOrThrow();
-        update(previousState
-                .copyBuilder()
-                .legacyRunningEventHash(
-                        legacyRunningEventHash == null ? Bytes.EMPTY : legacyRunningEventHash.getBytes()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setConsensusTimestamp(@NonNull final Instant consensusTimestamp) {
-        requireNonNull(consensusTimestamp);
-        final var previousState = stateOrThrow();
-        update(previousState
-                .copyBuilder()
-                .consensusSnapshot(previousState
-                        .consensusSnapshotOrElse(ConsensusSnapshot.DEFAULT)
-                        .copyBuilder()
-                        .consensusTimestamp(toPbjTimestamp(consensusTimestamp))));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRoundsNonAncient(final int roundsNonAncient) {
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().roundsNonAncient(roundsNonAncient));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setSnapshot(@NonNull final ConsensusSnapshot snapshot) {
-        requireNonNull(snapshot);
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().consensusSnapshot(snapshot));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setFreezeTime(@Nullable final Instant freezeTime) {
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().freezeTime(toPbjTimestamp(freezeTime)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setLastFrozenTime(@Nullable final Instant lastFrozenTime) {
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().lastFrozenTime(toPbjTimestamp(lastFrozenTime)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLatestFreezeRound(final long latestFreezeRound) {
-        final var previousState = stateOrThrow();
-        update(previousState.copyBuilder().latestFreezeRound(latestFreezeRound));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void bulkUpdate(@NonNull final Consumer<PlatformStateModifier> updater) {
-        if (state.get() == null) {
-            // A very special case of going ACTIVE at genesis; this is the first change each new network makes to state,
-            // and the Hedera app has a matching special case to ensure it is the first state change in the block stream
-            state.put(PlatformState.DEFAULT);
-        }
-        final var accumulator = new PlatformStateValueAccumulator();
-        updater.accept(accumulator);
-        update(toPbjPlatformState(stateOrThrow(), accumulator));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull PlatformState stateOrThrow() {
+    @NonNull
+    private PlatformState stateOrThrow() {
         return requireNonNull(state.get());
     }
 

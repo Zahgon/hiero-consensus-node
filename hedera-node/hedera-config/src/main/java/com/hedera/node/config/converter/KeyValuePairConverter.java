@@ -16,13 +16,6 @@ public class KeyValuePairConverter implements ConfigConverter<KeyValuePair> {
 
     @Override
     public KeyValuePair convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        Objects.requireNonNull(value, "Parameter 'value' cannot be null");
-        final String[] split = value.split(PATTERN, 2);
-        if (split.length == 1) {
-            throw new IllegalArgumentException("Invalid key value pair: " + value);
-        }
-        final String key = split[0];
-        final String val = split[1];
-        return new KeyValuePair(key, val);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

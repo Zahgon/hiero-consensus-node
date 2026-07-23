@@ -3,7 +3,6 @@ package com.hedera.node.app.workflows.standalone.impl;
 
 import static com.hedera.node.app.throttle.ThrottleAccumulator.ThrottleType.BACKEND_THROTTLE;
 import static com.hedera.node.app.throttle.ThrottleAccumulator.ThrottleType.NOOP_THROTTLE;
-
 import com.hedera.hapi.platform.state.PlatformState;
 import com.hedera.node.app.metrics.StoreMetricsServiceImpl;
 import com.hedera.node.app.records.BlockRecordManager;
@@ -28,18 +27,19 @@ import org.hiero.consensus.platformstate.SnapshotPlatformStateAccessor;
 
 @Module
 public interface StandaloneModule {
+
     @Provides
     @Nullable
     @Singleton
     static AtomicBoolean provideMaybeSystemEntitiesCreatedFlag() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Nullable
     @Singleton
     static BlockRecordManager provideNoOpBlockRecordManager() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
@@ -49,40 +49,31 @@ public interface StandaloneModule {
     @Provides
     @Singleton
     static IntSupplier provideFrontendThrottleSplit() {
-        return () -> 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @BackendThrottle
-    static ThrottleAccumulator provideBackendThrottleAccumulator(
-            @NonNull final ConfigProvider configProvider,
-            final boolean disableThrottling,
-            @NonNull final Metrics metrics) {
-        final var throttleMetrics = new ThrottleMetrics(metrics, BACKEND_THROTTLE);
-        return new ThrottleAccumulator(
-                () -> 1,
-                configProvider::getConfiguration,
-                disableThrottling ? NOOP_THROTTLE : BACKEND_THROTTLE,
-                throttleMetrics,
-                ThrottleAccumulator.Verbose.YES);
+    static ThrottleAccumulator provideBackendThrottleAccumulator(@NonNull final ConfigProvider configProvider, final boolean disableThrottling, @NonNull final Metrics metrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static PlatformStateAccessor providePlatformState() {
-        return new SnapshotPlatformStateAccessor(PlatformState.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static InstantSource provideInstantSource() {
-        return InstantSource.system();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static StoreMetricsService provideStoreMetricsService(Metrics metrics) {
-        return new StoreMetricsServiceImpl(metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

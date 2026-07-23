@@ -61,35 +61,12 @@ public interface Round extends Iterable<ConsensusEvent> {
     @NonNull
     Roster getConsensusRoster();
 
-    /**
-     * A convenience method that supplies every transaction in this round to a consumer.
-     *
-     * @param transactionConsumer a transaction consumer
-     */
     default void forEachTransaction(final Consumer<ConsensusTransaction> transactionConsumer) {
-        for (final Iterator<ConsensusEvent> eventIt = iterator(); eventIt.hasNext(); ) {
-            final ConsensusEvent event = eventIt.next();
-            for (final Iterator<ConsensusTransaction> transIt = event.consensusTransactionIterator();
-                    transIt.hasNext(); ) {
-                transactionConsumer.accept(transIt.next());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A convenience method that supplies every transaction in this round to a consumer, along with the transaction's
-     * event.
-     *
-     * @param consumer an event and transaction consumer
-     */
     default void forEachEventTransaction(final BiConsumer<ConsensusEvent, ConsensusTransaction> consumer) {
-        for (final Iterator<ConsensusEvent> eventIt = iterator(); eventIt.hasNext(); ) {
-            final ConsensusEvent event = eventIt.next();
-            for (final Iterator<ConsensusTransaction> transIt = event.consensusTransactionIterator();
-                    transIt.hasNext(); ) {
-                consumer.accept(event, transIt.next());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

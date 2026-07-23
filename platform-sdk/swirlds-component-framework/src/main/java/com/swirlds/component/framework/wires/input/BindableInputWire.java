@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.wires.input;
 
 import static com.swirlds.component.framework.schedulers.builders.TaskSchedulerType.NO_OP;
-
 import com.swirlds.component.framework.model.TraceableWiringModel;
 import com.swirlds.component.framework.schedulers.TaskScheduler;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -20,7 +19,9 @@ import java.util.function.Supplier;
 public class BindableInputWire<IN, OUT> extends InputWire<IN> implements Bindable<IN, OUT> {
 
     private final TaskSchedulerInput<OUT> taskSchedulerInput;
+
     private final String taskSchedulerName;
+
     private final TraceableWiringModel model;
 
     /**
@@ -42,62 +43,26 @@ public class BindableInputWire<IN, OUT> extends InputWire<IN> implements Bindabl
      * @param taskScheduler the scheduler to insert data into
      * @param name          the name of the input wire
      */
-    public BindableInputWire(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final TaskScheduler<OUT> taskScheduler,
-            @NonNull final String name) {
+    public BindableInputWire(@NonNull final TraceableWiringModel model, @NonNull final TaskScheduler<OUT> taskScheduler, @NonNull final String name) {
         super(taskScheduler, name);
         this.model = Objects.requireNonNull(model);
         taskSchedulerInput = Objects.requireNonNull(taskScheduler);
         taskSchedulerName = taskScheduler.getName();
         currentlySquelching = taskScheduler::currentlySquelching;
-
         noOp = taskScheduler.getType() == NO_OP;
-
         if (noOp) {
             return;
         }
         model.registerInputWireCreation(taskSchedulerName, name);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     public void bindConsumer(@NonNull final Consumer<IN> handler) {
-        Objects.requireNonNull(handler);
-        if (noOp) {
-            return;
-        }
-        setHandler(i -> {
-            if (currentlySquelching.get()) {
-                return;
-            }
-
-            handler.accept((IN) i);
-        });
-        model.registerInputWireBinding(taskSchedulerName, getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     public void bind(@NonNull final Function<IN, OUT> handler) {
-        Objects.requireNonNull(handler);
-        if (noOp) {
-            return;
-        }
-        setHandler(i -> {
-            if (currentlySquelching.get()) {
-                return;
-            }
-
-            final OUT output = handler.apply((IN) i);
-            if (output != null) {
-                taskSchedulerInput.forward(output);
-            }
-        });
-        model.registerInputWireBinding(taskSchedulerName, getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

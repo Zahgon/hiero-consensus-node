@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.addressbook.AddressBookHelper.checkDAB
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.addressbook.NodeDeleteTransactionBody;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
@@ -41,76 +40,22 @@ public class NodeDeleteHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-
-        requireNonNull(txn);
-        final var op = txn.nodeDeleteOrThrow();
-        final long nodeId = op.nodeId();
-
-        validateFalsePreCheck(nodeId < 0, INVALID_NODE_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        final var op = context.body().nodeDeleteOrThrow();
-        final var accountConfig = context.configuration().getConfigData(AccountsConfig.class);
-        final var nodeStore = context.createStore(ReadableNodeStore.class);
-        final var payerNum = context.payer().accountNum();
-
-        final var existingNode = nodeStore.get(op.nodeId());
-        validateFalsePreCheck(existingNode == null, INVALID_NODE_ID);
-        validateFalsePreCheck(existingNode.deleted(), NODE_DELETED);
-
-        // if payer is not one of the system admin, treasury or address book admin, check the admin key signature
-        if (payerNum != accountConfig.treasury()
-                && payerNum != accountConfig.systemAdmin()
-                && payerNum != accountConfig.addressBookAdmin()) {
-            context.requireKeyOrThrow(existingNode.adminKey(), INVALID_ADMIN_KEY);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given the appropriate context, deletes a node.
-     *
-     * @param context the {@link HandleContext} of the active transaction
-     * @throws NullPointerException if one of the arguments is {@code null}
-     */
     @Override
     public void handle(@NonNull final HandleContext context) {
-        requireNonNull(context);
-
-        final NodeDeleteTransactionBody transactionBody = context.body().nodeDeleteOrThrow();
-        var nodeId = transactionBody.nodeId();
-
-        final var nodeStore = context.storeFactory().writableStore(WritableNodeStore.class);
-        final var accountNodeRelStore = context.storeFactory().writableStore(WritableAccountNodeRelStore.class);
-
-        Node node = nodeStore.get(nodeId);
-
-        validateFalse(node == null, INVALID_NODE_ID);
-
-        validateFalse(node.deleted(), NODE_DELETED);
-
-        /* Copy all the fields from existing, and mark deleted flag  */
-        final var nodeBuilder = node.copyBuilder().deleted(true);
-
-        /* --- Put the modified node. It will be in underlying state's modifications map.
-        It will not be committed to state until commit is called on the state.--- */
-        nodeStore.put(nodeBuilder.build());
-        accountNodeRelStore.remove(node.accountId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        checkDABEnabled(feeContext);
-        final var calculator = feeContext.feeCalculatorFactory().feeCalculator(SubType.DEFAULT);
-        calculator.resetUsage();
-        // The price of node delete should be increased based on number of signatures.
-        // The first signature is free and is accounted in the base price, so we only need to add
-        // the price of the rest of the signatures.
-        calculator.addVerificationsPerTransaction(Math.max(0, feeContext.numTxnSignatures() - 1));
-        return calculator.calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

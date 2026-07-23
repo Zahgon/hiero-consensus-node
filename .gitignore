@@ -1100,3 +1100,8 @@ snyk/
 
 ### Solo Testing Output
 /hedera-node/test-clients/scripts/solo/wrapped-record-block-jumpstart/generated/
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

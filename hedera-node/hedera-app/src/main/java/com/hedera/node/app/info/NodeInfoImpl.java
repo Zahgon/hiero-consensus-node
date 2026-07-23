@@ -11,41 +11,15 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.List;
 
-public record NodeInfoImpl(
-        long nodeId,
-        @NonNull AccountID accountId,
-        long weight,
-        List<ServiceEndpoint> gossipEndpoints,
-        @Nullable Bytes sigCertBytes,
-        @NonNull List<ServiceEndpoint> hapiEndpoints,
-        boolean declineReward,
-        @Nullable Bytes grpcCertHash)
-        implements NodeInfo {
+public record NodeInfoImpl(long nodeId, @NonNull AccountID accountId, long weight, List<ServiceEndpoint> gossipEndpoints, @Nullable Bytes sigCertBytes, @NonNull List<ServiceEndpoint> hapiEndpoints, boolean declineReward, @Nullable Bytes grpcCertHash) implements NodeInfo {
+
     @NonNull
-    public static NodeInfo fromRosterWithCurrentMetadata(
-            @NonNull final RosterEntry rosterEntry, @NonNull final Node node) {
-        return new NodeInfoImpl(
-                rosterEntry.nodeId(),
-                node.accountIdOrThrow(),
-                rosterEntry.weight(),
-                rosterEntry.gossipEndpoint(),
-                rosterEntry.gossipCaCertificate(),
-                node.serviceEndpoint(),
-                node.declineReward(),
-                node.grpcCertificateHash().length() > 0 ? node.grpcCertificateHash() : null);
+    public static NodeInfo fromRosterWithCurrentMetadata(@NonNull final RosterEntry rosterEntry, @NonNull final Node node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    public static NodeInfo fromRosterEntry(
-            @NonNull final RosterEntry rosterEntry, @NonNull final AccountID nodeAccountID) {
-        return new NodeInfoImpl(
-                rosterEntry.nodeId(),
-                nodeAccountID,
-                rosterEntry.weight(),
-                rosterEntry.gossipEndpoint(),
-                rosterEntry.gossipCaCertificate(),
-                List.of(),
-                true,
-                null);
+    public static NodeInfo fromRosterEntry(@NonNull final RosterEntry rosterEntry, @NonNull final AccountID nodeAccountID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

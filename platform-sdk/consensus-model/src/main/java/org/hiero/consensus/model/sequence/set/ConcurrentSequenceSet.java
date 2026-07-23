@@ -24,11 +24,7 @@ public class ConcurrentSequenceSet<T> extends AbstractSequenceSet<T> {
      *                                    and any value with a sequence number outside that range will be rejected.
      * @param getSequenceNumberFromEntry  given an entry, extract the sequence number
      */
-    public ConcurrentSequenceSet(
-            final long lowestAllowedSequenceNumber,
-            final int sequenceNumberCapacity,
-            @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
-
+    public ConcurrentSequenceSet(final long lowestAllowedSequenceNumber, final int sequenceNumberCapacity, @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
         this(lowestAllowedSequenceNumber, sequenceNumberCapacity, false, getSequenceNumberFromEntry);
     }
 
@@ -46,29 +42,13 @@ public class ConcurrentSequenceSet<T> extends AbstractSequenceSet<T> {
      *                                    current capacity.
      * @param getSequenceNumberFromEntry  given an entry, extract the sequence number
      */
-    public ConcurrentSequenceSet(
-            final long lowestAllowedSequenceNumber,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
-
+    public ConcurrentSequenceSet(final long lowestAllowedSequenceNumber, final int sequenceNumberCapacity, final boolean allowExpansion, @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
         super(lowestAllowedSequenceNumber, sequenceNumberCapacity, allowExpansion, getSequenceNumberFromEntry);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
-    protected SequenceMap<T, Boolean> buildMap(
-            final long lowestAllowedSequenceNumber,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
-
-        Objects.requireNonNull(getSequenceNumberFromEntry);
-
-        return new ConcurrentSequenceMap<>(
-                lowestAllowedSequenceNumber, sequenceNumberCapacity, allowExpansion, getSequenceNumberFromEntry);
+    protected SequenceMap<T, Boolean> buildMap(final long lowestAllowedSequenceNumber, final int sequenceNumberCapacity, final boolean allowExpansion, @NonNull final ToLongFunction<T> getSequenceNumberFromEntry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

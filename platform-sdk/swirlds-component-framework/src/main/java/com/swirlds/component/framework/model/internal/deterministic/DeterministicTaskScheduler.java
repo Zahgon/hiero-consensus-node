@@ -16,10 +16,13 @@ import java.util.function.Consumer;
  * @param <OUT> the output type of the scheduler (use {@link Void} for a task scheduler with no output type)
  */
 public class DeterministicTaskScheduler<OUT> extends TaskScheduler<OUT> {
+
     private final Consumer<Runnable> submitWork;
 
     private final ObjectCounter onRamp;
+
     private final ObjectCounter offRamp;
+
     private final long capacity;
 
     /**
@@ -39,80 +42,42 @@ public class DeterministicTaskScheduler<OUT> extends TaskScheduler<OUT> {
      *                                 available?
      * @param submitWork               a method where all work should be submitted
      */
-    protected DeterministicTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final TaskSchedulerType type,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final ObjectCounter onRamp,
-            @NonNull final ObjectCounter offRamp,
-            final long capacity,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled,
-            final boolean insertionIsBlocking,
-            @NonNull final Consumer<Runnable> submitWork) {
+    protected DeterministicTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final TaskSchedulerType type, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final ObjectCounter onRamp, @NonNull final ObjectCounter offRamp, final long capacity, final boolean flushEnabled, final boolean squelchingEnabled, final boolean insertionIsBlocking, @NonNull final Consumer<Runnable> submitWork) {
         super(model, name, type, uncaughtExceptionHandler, flushEnabled, squelchingEnabled, insertionIsBlocking);
-
         this.onRamp = Objects.requireNonNull(onRamp);
         this.offRamp = Objects.requireNonNull(offRamp);
         this.submitWork = Objects.requireNonNull(submitWork);
         this.capacity = capacity;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return onRamp.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        // Future work: flushing is incompatible with deterministic task schedulers.
-        // This is because flushing currently requires us to block thread A while
-        // thread B does work, but with turtle there is only a single thread.
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.onRamp();
-        submitWork.accept(() -> doWork(handler, data));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        if (onRamp.attemptOnRamp()) {
-            submitWork.accept(() -> doWork(handler, data));
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.forceOnRamp();
-        submitWork.accept(() -> doWork(handler, data));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void doWork(@NonNull final Consumer<Object> handler, @NonNull final Object data) {

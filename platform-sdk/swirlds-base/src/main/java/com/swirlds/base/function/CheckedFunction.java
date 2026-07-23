@@ -26,18 +26,8 @@ public interface CheckedFunction<T, R, E extends Exception> {
     @Nullable
     R apply(@Nullable T value) throws E;
 
-    /**
-     * Convert a {@link Function} to a {@link CheckedFunction}.
-     *
-     * @param function the function
-     * @param <T>      the type accepted by the function
-     * @param <R>      the return type of the function
-     * @param <E>      the type thrown by the function
-     * @return the {@link CheckedFunction}
-     */
     @NonNull
     static <T, R, E extends Exception> CheckedFunction<T, R, E> of(@NonNull final Function<T, R> function) {
-        Objects.requireNonNull(function, "function must not be null");
-        return function::apply;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

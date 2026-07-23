@@ -22,109 +22,81 @@ import org.hiero.consensus.metrics.StatEntry;
  */
 public class NoOpMetricsFactory implements PlatformMetricsFactory {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Counter createCounter(final @NonNull Counter.Config config) {
-        return new NoOpCounter(config);
+    @NonNull
+    public Counter createCounter(@NonNull final Counter.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull DoubleAccumulator createDoubleAccumulator(final @NonNull DoubleAccumulator.Config config) {
-        return new NoOpDoubleAccumulator(config);
+    @NonNull
+    public DoubleAccumulator createDoubleAccumulator(@NonNull final DoubleAccumulator.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull DoubleGauge createDoubleGauge(final @NonNull DoubleGauge.Config config) {
-        return new NoOpDoubleGauge(config);
+    @NonNull
+    public DoubleGauge createDoubleGauge(@NonNull final DoubleGauge.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull DurationGauge createDurationGauge(final @NonNull DurationGauge.Config config) {
-        return new NoOpDurationGauge(config);
+    @NonNull
+    public DurationGauge createDurationGauge(@NonNull final DurationGauge.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public <T> @NonNull FunctionGauge<T> createFunctionGauge(final @NonNull FunctionGauge.Config<T> config) {
-        return new NoOpFunctionGauge<>(config, config.getSupplier().get());
+    @NonNull
+    public <T> FunctionGauge<T> createFunctionGauge(@NonNull final FunctionGauge.Config<T> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull IntegerAccumulator createIntegerAccumulator(final @NonNull IntegerAccumulator.Config config) {
-        return new NoOpIntegerAccumulator(config);
+    @NonNull
+    public IntegerAccumulator createIntegerAccumulator(@NonNull final IntegerAccumulator.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull IntegerGauge createIntegerGauge(final @NonNull IntegerGauge.Config config) {
-        return new NoOpIntegerGauge(config);
+    @NonNull
+    public IntegerGauge createIntegerGauge(@NonNull final IntegerGauge.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public <T> @NonNull IntegerPairAccumulator<T> createIntegerPairAccumulator(
-            final @NonNull IntegerPairAccumulator.Config<T> config) {
-        return new NoOpIntegerPairAccumulator<>(
-                config, config.getResultFunction().apply(0, 0));
+    @NonNull
+    public <T> IntegerPairAccumulator<T> createIntegerPairAccumulator(@NonNull final IntegerPairAccumulator.Config<T> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull LongAccumulator createLongAccumulator(final @NonNull LongAccumulator.Config config) {
-        return new NoOpLongAccumulator(config);
+    @NonNull
+    public LongAccumulator createLongAccumulator(@NonNull final LongAccumulator.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull LongGauge createLongGauge(final @NonNull LongGauge.Config config) {
-        return new NoOpLongGauge(config);
+    @NonNull
+    public LongGauge createLongGauge(@NonNull final LongGauge.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull RunningAverageMetric createRunningAverageMetric(final @NonNull RunningAverageMetric.Config config) {
-        return new NoOpRunningAverageMetric(config);
+    @NonNull
+    public RunningAverageMetric createRunningAverageMetric(@NonNull final RunningAverageMetric.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull SpeedometerMetric createSpeedometerMetric(final @NonNull SpeedometerMetric.Config config) {
-        return new NoOpSpeedometerMetric(config);
+    @NonNull
+    public SpeedometerMetric createSpeedometerMetric(@NonNull final SpeedometerMetric.Config config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull StatEntry createStatEntry(final @NonNull StatEntry.Config<?> config) {
-        return new NoOpStatEntry(config);
+    @NonNull
+    public StatEntry createStatEntry(@NonNull final StatEntry.Config<?> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

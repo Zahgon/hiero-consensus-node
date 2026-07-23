@@ -29,83 +29,47 @@ import org.hiero.metrics.core.SettableMetric;
 public final class GaugeAdapter<M> extends SettableMetric<Supplier<M>, M> {
 
     private final ToLongFunction<M> exportGetterLong;
+
     private final ToDoubleFunction<M> exportGetterDouble;
+
     private final Consumer<M> reset;
 
     private GaugeAdapter(Builder<M> builder) {
         super(builder);
-
         exportGetterLong = builder.exportGetterLong;
         exportGetterDouble = builder.exportGetterDouble;
-        reset = builder.reset != null ? builder.reset : container -> {};
+        reset = builder.reset != null ? builder.reset : container -> {
+        };
     }
 
-    /**
-     * Create a metric key for a {@link GaugeAdapter} with the given name.<br>
-     * Name must match {@value org.hiero.metrics.core.MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @param <M>  the type of the measurement data
-     * @return the metric key
-     */
     @NonNull
     public static <M> MetricKey<GaugeAdapter<M>> key(@NonNull String name) {
-        return MetricKey.of(name, GaugeAdapter.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link GaugeAdapter} with the given metric key.
-     * The measurement will be created using the given factory.
-     *
-     * @param key              the metric key
-     * @param measurementFactory the factory function to create the measurement
-     * @param exportGetter     the function to get the {@code long} value from the measurement for export
-     * @param <M>              the type of the measurement data
-     * @return the builder
-     */
     @NonNull
-    public static <M> Builder<M> builderForLong(
-            @NonNull MetricKey<GaugeAdapter<M>> key,
-            @NonNull Supplier<M> measurementFactory,
-            @NonNull ToLongFunction<M> exportGetter) {
-        return new Builder<>(key, measurementFactory, exportGetter);
+    public static <M> Builder<M> builderForLong(@NonNull MetricKey<GaugeAdapter<M>> key, @NonNull Supplier<M> measurementFactory, @NonNull ToLongFunction<M> exportGetter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link GaugeAdapter} with the given metric key.
-     * The measurement will be created using the given factory.
-     *
-     * @param key              the metric key
-     * @param measurementFactory the factory function to create the measurement
-     * @param exportGetter     the function to get the {@code double} value from the measurement for export
-     * @param <M>              the type of the measurement data
-     * @return the builder
-     */
     @NonNull
-    public static <M> Builder<M> builderForDouble(
-            @NonNull MetricKey<GaugeAdapter<M>> key,
-            @NonNull Supplier<M> measurementFactory,
-            @NonNull ToDoubleFunction<M> exportGetter) {
-        return new Builder<>(key, measurementFactory, exportGetter);
+    public static <M> Builder<M> builderForDouble(@NonNull MetricKey<GaugeAdapter<M>> key, @NonNull Supplier<M> measurementFactory, @NonNull ToDoubleFunction<M> exportGetter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected M createMeasurement(@NonNull Supplier<M> initializer) {
-        return initializer.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected MeasurementSnapshot createMeasurementSnapshot(@NonNull M measurement, @NonNull LabelValues labelValues) {
-        if (exportGetterLong != null) {
-            return new LongMeasurementSnapshot(labelValues, () -> exportGetterLong.applyAsLong(measurement));
-        } else {
-            return new DoubleMeasurementSnapshot(labelValues, () -> exportGetterDouble.applyAsDouble(measurement));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(M measurement) {
-        reset.accept(measurement);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -116,7 +80,9 @@ public final class GaugeAdapter<M> extends SettableMetric<Supplier<M>, M> {
     public static final class Builder<M> extends SettableMetric.Builder<Supplier<M>, Builder<M>, GaugeAdapter<M>> {
 
         private final ToLongFunction<M> exportGetterLong;
+
         private final ToDoubleFunction<M> exportGetterDouble;
+
         private Consumer<M> reset;
 
         /**
@@ -126,10 +92,7 @@ public final class GaugeAdapter<M> extends SettableMetric<Supplier<M>, M> {
          * @param measurementFactory   the factory function to create the measurement
          * @param exportGetter     the function to get the {@code long} value from the measurement for export
          */
-        private Builder(
-                @NonNull MetricKey<GaugeAdapter<M>> key,
-                @NonNull Supplier<M> measurementFactory,
-                @NonNull ToLongFunction<M> exportGetter) {
+        private Builder(@NonNull MetricKey<GaugeAdapter<M>> key, @NonNull Supplier<M> measurementFactory, @NonNull ToLongFunction<M> exportGetter) {
             super(MetricType.GAUGE, key, measurementFactory);
             this.exportGetterLong = Objects.requireNonNull(exportGetter, "exportGetter cannot be null");
             exportGetterDouble = null;
@@ -142,37 +105,21 @@ public final class GaugeAdapter<M> extends SettableMetric<Supplier<M>, M> {
          * @param measurementFactory   the factory function to create the measurement
          * @param exportGetter     the function to get the {@code double} value from the measurement for export
          */
-        private Builder(
-                @NonNull MetricKey<GaugeAdapter<M>> key,
-                @NonNull Supplier<M> measurementFactory,
-                @NonNull ToDoubleFunction<M> exportGetter) {
+        private Builder(@NonNull MetricKey<GaugeAdapter<M>> key, @NonNull Supplier<M> measurementFactory, @NonNull ToDoubleFunction<M> exportGetter) {
             super(MetricType.GAUGE, key, measurementFactory);
             this.exportGetterDouble = Objects.requireNonNull(exportGetter, "exportGetter cannot be null");
             exportGetterLong = null;
         }
 
-        /**
-         * Set the optional reset function to reset the measurements.
-         * If set, this function will be called to reset the measurement when needed.
-         *
-         * @param reset the reset function, must not be {@code null}
-         * @return this builder
-         */
         @NonNull
         public Builder<M> setReset(@NonNull Consumer<M> reset) {
-            this.reset = Objects.requireNonNull(reset, "Value reset must not be null");
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link GaugeAdapter} instance.
-         *
-         * @return the built {@link GaugeAdapter} instance
-         */
         @NonNull
         @Override
         protected GaugeAdapter<M> buildMetric() {
-            return new GaugeAdapter<>(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

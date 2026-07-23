@@ -9,7 +9,6 @@ import static java.util.concurrent.TimeUnit.NANOSECONDS;
 import static org.hiero.base.CompareTo.isGreaterThan;
 import static org.hiero.base.StackTrace.getStackTrace;
 import static org.hiero.base.concurrent.interrupt.Uninterruptable.retryIfInterrupted;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,7 +33,10 @@ import org.hiero.consensus.concurrent.framework.TypedStoppableThread;
 class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStoppableThread<T> {
 
     private static final Logger logger = LogManager.getLogger(StoppableThreadImpl.class);
-    /** the minimum await time when waiting for a thread to pause */
+
+    /**
+     * the minimum await time when waiting for a thread to pause
+     */
     private static final Duration MINIMUM_PAUSE_AWAIT = Duration.ofMillis(1);
 
     /**
@@ -133,54 +135,28 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
      * Create a new stoppable thread.
      */
     public StoppableThreadImpl(final AbstractStoppableThreadConfiguration<?, T> configuration) {
-
         this.configuration = configuration;
-
         stopBehavior = configuration.getStopBehavior();
         joinWaitMs = configuration.getJoinWaitMs();
         hangingThreadDuration = configuration.getHangingThreadPeriod();
-
         work = configuration.getWork();
         finalCycleWork = configuration.getFinalCycleWork();
-
         minimumPeriod = configuration.getMinimumPeriod();
-
         logStackTracePauseDuration = configuration.getLogAfterPauseDuration();
-
         configuration.setRunnable(this::run);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized ThreadSeed buildSeed() {
-        if (injected) {
-            throw new IllegalStateException("this StoppableThread has already built a seed");
-        }
-        if (thread.get() != null) {
-            throw new IllegalStateException("can not build seed after thread is started");
-        }
-
-        injected = true;
-
-        return configuration.buildStoppableThreadSeed(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Mark this stoppable thread as injected.
-     */
     protected void setInjected() {
-        this.injected = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this stoppable thread has been started or injected.
-     *
-     * @return true if started or injected
-     */
     protected boolean hasBeenStartedOrInjected() {
-        return injected || (thread.get() != null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -189,10 +165,7 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
     private void run() {
         final Thread currentThread = Thread.currentThread();
         try {
-            for (Status currentStatus = status.get();
-                    currentStatus != Status.DYING && !currentThread.isInterrupted();
-                    currentStatus = status.get()) {
-
+            for (Status currentStatus = status.get(); currentStatus != Status.DYING && !currentThread.isInterrupted(); currentStatus = status.get()) {
                 if (currentStatus == Status.PAUSED) {
                     waitUntilUnpaused();
                 } else {
@@ -215,17 +188,13 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
         if (minimumPeriod == null) {
             return;
         }
-
         final Instant now = Instant.now();
-
         if (previousCycleStart == null) {
             previousCycleStart = now;
             return;
         }
-
         final Duration previousDuration = Duration.between(previousCycleStart, now);
         final Duration remainingCycleTime = minimumPeriod.minus(previousDuration);
-
         if (isGreaterThan(remainingCycleTime, Duration.ZERO)) {
             NANOSECONDS.sleep(remainingCycleTime.toNanos());
             previousCycleStart = now.plus(remainingCycleTime);
@@ -234,24 +203,9 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void start() {
-        if (injected) {
-            throw new IllegalStateException("Thread can not be started if it has built a seed");
-        }
-
-        final Status originalStatus = status.get();
-        if (originalStatus != Status.NOT_STARTED) {
-            throw new IllegalStateException(
-                    "can not start thread " + getName() + " when it is in the state " + originalStatus.name());
-        }
-
-        final Thread t = configuration.buildThread(false);
-        markAsStarted(t);
-        t.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -266,7 +220,6 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
             retryIfInterrupted(() -> MILLISECONDS.sleep(1));
             t = thread.get();
         }
-
         return t;
     }
 
@@ -282,7 +235,6 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
             MILLISECONDS.sleep(1);
             t = thread.get();
         }
-
         return t;
     }
 
@@ -291,53 +243,15 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
      */
     private void waitUntilUnpaused() throws InterruptedException {
         final CountDownLatch pauseCompleted = pauseCompletedLatch.get();
-
         // Alert pausing thread that the pause has started.
         pauseStartedLatch.get().countDown();
-
         // Wait until the pause has completed.
         pauseCompleted.await();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean pause() {
-
-        final Status originalStatus = status.get();
-        if (originalStatus != Status.ALIVE) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "can not pause thread {} when it is in the state {}",
-                    this::getName,
-                    originalStatus::name);
-            return false;
-        }
-
-        final Thread t = thread.get();
-
-        status.set(Status.PAUSED);
-
-        // Wait until the target thread is paused or interrupted.
-        retryIfInterrupted(() -> {
-            // Spin until loop conditions allow exit. Conditions will block, preventing pure busy wait.
-            while (!t.isInterrupted() && !waitForThreadToPause()) {
-                if (pauseLogStackTrace()) {
-                    // logStackTracePauseDuration has been exceeded, log a stack trace
-                    logger.error(
-                            EXCEPTION.getMarker(),
-                            "pausing thread {} is taking longer than {}",
-                            this::getName,
-                            logStackTracePauseDuration::toString);
-                    logger.error(EXCEPTION.getMarker(), "stack trace of {}:\n{}", this::getName, () -> new StackTrace(
-                                    t.getStackTrace())
-                            .toString());
-                }
-            }
-        });
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -347,12 +261,7 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
      * @throws InterruptedException if this thread is interrupted waiting for the pause started latch
      */
     private boolean waitForThreadToPause() throws InterruptedException {
-        return pauseStartedLatch
-                .get()
-                .await(
-                        DurationUtils.max(logStackTracePauseDuration, MINIMUM_PAUSE_AWAIT)
-                                .toMillis(),
-                        MILLISECONDS);
+        return pauseStartedLatch.get().await(DurationUtils.max(logStackTracePauseDuration, MINIMUM_PAUSE_AWAIT).toMillis(), MILLISECONDS);
     }
 
     /**
@@ -362,26 +271,9 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
         return DurationUtils.isLonger(logStackTracePauseDuration, Duration.ZERO);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean resume() {
-
-        final Status originalStatus = status.get();
-        if (originalStatus != Status.PAUSED) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "can not resume thread {} when it is in the state {}",
-                    this::getName,
-                    originalStatus::name);
-            return false;
-        }
-
-        status.set(Status.ALIVE);
-        unblockPausedThread();
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -393,151 +285,50 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
         pauseCompletedLatch.set(new CountDownLatch(1));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void join() throws InterruptedException {
-        while (status.get() == Status.NOT_STARTED) {
-            MILLISECONDS.sleep(1);
-        }
-
-        if (injected) {
-            // This stoppable thread was injected into a pre-existing thread. Wait for the stoppable thread to finish,
-            // but don't worry about the underlying thread being stopped.
-            finished.await();
-        } else {
-            // This stoppable thread was run on top of its own thread. Wait for that thread to be closed.
-            thread.get().join();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void join(final long millis) throws InterruptedException {
-        while (status.get() == Status.NOT_STARTED) {
-            MILLISECONDS.sleep(1);
-        }
-
-        if (injected) {
-            // This stoppable thread was injected into a pre-existing thread. Wait for the stoppable thread to finish,
-            // but don't worry about the underlying thread being stopped.
-            finished.await(millis, TimeUnit.MILLISECONDS);
-        } else {
-            // This stoppable thread was run on top of its own thread. Wait for that thread to be closed.
-            getThread().join(millis);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("ResultOfMethodCallIgnored")
     @Override
     public void join(final long millis, final int nanos) throws InterruptedException {
-        while (status.get() == Status.NOT_STARTED) {
-            MILLISECONDS.sleep(1);
-        }
-
-        if (injected) {
-            // This stoppable thread was injected into a pre-existing thread. Wait for the stoppable thread to finish,
-            // but don't worry about the underlying thread being stopped.
-            finished.await((long) (millis + nanos * NANOSECONDS_TO_MILLISECONDS), TimeUnit.MILLISECONDS);
-        } else {
-            // This stoppable thread was run on top of its own thread. Wait for that thread to be closed.
-            getThread().join(millis, nanos);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean stop() {
-        // Use the default stop behavior
-        return stop(stopBehavior);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized boolean stop(final StopBehavior behavior) {
-        final Status originalStatus = status.get();
-
-        if (originalStatus != Status.ALIVE && originalStatus != Status.PAUSED) {
-            final Thread t = thread.get();
-            final String name = t == null ? "null" : t.getName();
-            final String message = "can not stop thread {} when it is in the state {}";
-
-            if (originalStatus == Status.DEAD) {
-                // Closing a thread after it dies is probably not the root cause of any errors (if there is an error)
-                logger.warn(THREADS.getMarker(), message, () -> name, originalStatus::name);
-            } else {
-                // Closing a thread that is NOT_STARTED or DYING is probably indicative of an error
-                logger.error(EXCEPTION.getMarker(), message, () -> name, originalStatus::name);
-            }
-
-            return false;
-        }
-
-        status.set(Status.DYING);
-
-        if (originalStatus == Status.PAUSED) {
-            unblockPausedThread();
-        }
-
-        try {
-            close(behavior);
-        } catch (final InterruptedException ex) {
-            Thread.currentThread().interrupt();
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean interrupt() {
-        final Thread t = thread.get();
-        if (t == null) {
-            return false;
-        }
-
-        t.interrupt();
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isAlive() {
-        return status.get() != Status.DEAD;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Status getStatus() {
-        return status.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicate that the thread has started.
-     *
-     * @param thread the thread that is being used
-     */
     protected void markAsStarted(final Thread thread) {
-        this.thread.set(thread);
-        status.set(Status.ALIVE);
-        started.countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -616,52 +407,29 @@ class StoppableThreadImpl<T extends InterruptableRunnable> implements TypedStopp
      */
     private void logHangingThread() {
         hanging = true;
-
         StringBuilder sb = new StringBuilder();
-        sb.append("hanging thread detected: ")
-                .append(getName())
-                .append(" was requested to stop but is still alive after ")
-                .append(hangingThreadDuration)
-                .append("ms. Stop behavior = ")
-                .append(stopBehavior.toString());
+        sb.append("hanging thread detected: ").append(getName()).append(" was requested to stop but is still alive after ").append(hangingThreadDuration).append("ms. Stop behavior = ").append(stopBehavior.toString());
         logger.error(EXCEPTION.getMarker(), sb);
-
-        sb = new StringBuilder("stack trace for hanging thread ")
-                .append(getName())
-                .append(":\n")
-                .append(getStackTrace(uninterruptableGetThread()));
-
+        sb = new StringBuilder("stack trace for hanging thread ").append(getName()).append(":\n").append(getStackTrace(uninterruptableGetThread()));
         logger.error(EXCEPTION.getMarker(), sb);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isHanging() {
-        return uninterruptableGetThread().isAlive() && hanging;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of this thread.
-     */
     public String getName() {
-        return configuration.getThreadName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getWork() {
-        return work;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this).append(getName()).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

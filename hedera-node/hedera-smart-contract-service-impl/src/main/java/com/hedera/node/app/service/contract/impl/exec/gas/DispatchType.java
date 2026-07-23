@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.SubType.TOKEN_FUNGIBLE_COMMON;
 import static com.hedera.hapi.node.base.SubType.TOKEN_FUNGIBLE_COMMON_WITH_CUSTOM_FEES;
 import static com.hedera.hapi.node.base.SubType.TOKEN_NON_FUNGIBLE_UNIQUE;
 import static com.hedera.hapi.node.base.SubType.TOKEN_NON_FUNGIBLE_UNIQUE_WITH_CUSTOM_FEES;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -16,6 +15,7 @@ import java.util.Objects;
  * Enumerates the types of child transactions that can be dispatched to the system contracts.
  */
 public enum DispatchType {
+
     /**
      * Dispatch for Hedera crypto create functionality with default resource prices.
      */
@@ -179,6 +179,7 @@ public enum DispatchType {
     SCHEDULE_GET_INFO(HederaFunctionality.SCHEDULE_GET_INFO, DEFAULT);
 
     private final HederaFunctionality functionality;
+
     private final SubType subtype;
 
     DispatchType(@NonNull final HederaFunctionality functionality, @NonNull final SubType subtype) {
@@ -186,17 +187,11 @@ public enum DispatchType {
         this.subtype = Objects.requireNonNull(subtype);
     }
 
-    /**
-     * @return the Hedera functionality of the {@link DispatchType}.
-     */
     public HederaFunctionality functionality() {
-        return functionality;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the subtype of the {@link DispatchType}.
-     */
     public SubType subtype() {
-        return subtype;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

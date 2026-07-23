@@ -15,28 +15,13 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class CryptoServiceDefinition implements RpcServiceDefinition {
+
     /**
      * The singleton instance of this class.
      */
     public static final CryptoServiceDefinition INSTANCE = new CryptoServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("createAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateAccount", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("cryptoTransfer", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("cryptoDelete", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("approveAllowances", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("deleteAllowances", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("addLiveHash", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("deleteLiveHash", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("getLiveHash", Query.class, Response.class),
-            new RpcMethodDefinition<>("getAccountRecords", Query.class, Response.class),
-            new RpcMethodDefinition<>("cryptoGetBalance", Query.class, Response.class),
-            new RpcMethodDefinition<>("getAccountInfo", Query.class, Response.class),
-            new RpcMethodDefinition<>("getTransactionReceipts", Query.class, Response.class),
-            new RpcMethodDefinition<>("getFastTransactionRecord", Query.class, Response.class),
-            new RpcMethodDefinition<>("getTxRecordByTxID", Query.class, Response.class),
-            new RpcMethodDefinition<>("getStakersByAccountID", Query.class, Response.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("createAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateAccount", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("cryptoTransfer", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("cryptoDelete", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("approveAllowances", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("deleteAllowances", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("addLiveHash", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("deleteLiveHash", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("getLiveHash", Query.class, Response.class), new RpcMethodDefinition<>("getAccountRecords", Query.class, Response.class), new RpcMethodDefinition<>("cryptoGetBalance", Query.class, Response.class), new RpcMethodDefinition<>("getAccountInfo", Query.class, Response.class), new RpcMethodDefinition<>("getTransactionReceipts", Query.class, Response.class), new RpcMethodDefinition<>("getFastTransactionRecord", Query.class, Response.class), new RpcMethodDefinition<>("getTxRecordByTxID", Query.class, Response.class), new RpcMethodDefinition<>("getStakersByAccountID", Query.class, Response.class));
 
     private CryptoServiceDefinition() {
         // Forbid instantiation
@@ -45,12 +30,12 @@ public final class CryptoServiceDefinition implements RpcServiceDefinition {
     @Override
     @NonNull
     public String basePath() {
-        return "proto.CryptoService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

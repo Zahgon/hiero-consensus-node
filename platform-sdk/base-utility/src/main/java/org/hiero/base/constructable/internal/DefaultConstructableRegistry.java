@@ -11,43 +11,38 @@ import org.hiero.base.constructable.NoArgsConstructor;
 import org.hiero.base.constructable.RuntimeConstructable;
 
 public class DefaultConstructableRegistry implements ConstructableRegistry {
+
     private final Map<Class<?>, GenericConstructorRegistry<?>> allRegistries = new ConcurrentHashMap<>();
 
     @Override
     @SuppressWarnings("unchecked")
     public <T> ConstructorRegistry<T> getRegistry(final Class<T> constructorType) {
-        return (ConstructorRegistry<T>) allRegistries.get(constructorType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NoArgsConstructor getConstructor(final long classId) {
-        return getOrCreate(NoArgsConstructor.class).getConstructor(classId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public <T extends RuntimeConstructable> T createObject(final long classId) {
-        final NoArgsConstructor c = getConstructor(classId);
-        if (c == null) {
-            return null;
-        }
-        return (T) c.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerConstructable(final ClassConstructorPair pair) throws ConstructableRegistryException {
-        getOrCreate(NoArgsConstructor.class)
-                .registerConstructable(pair.getConstructableClass(), pair.getConstructor()::get);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        allRegistries.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     private <T> GenericConstructorRegistry<T> getOrCreate(final Class<T> constructor) {
-        return (GenericConstructorRegistry<T>)
-                allRegistries.computeIfAbsent(constructor, GenericConstructorRegistry::new);
+        return (GenericConstructorRegistry<T>) allRegistries.computeIfAbsent(constructor, GenericConstructorRegistry::new);
     }
 }

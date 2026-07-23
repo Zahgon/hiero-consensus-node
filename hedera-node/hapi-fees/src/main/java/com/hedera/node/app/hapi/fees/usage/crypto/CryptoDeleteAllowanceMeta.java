@@ -3,7 +3,6 @@ package com.hedera.node.app.hapi.fees.usage.crypto;
 
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.LONG_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.NFT_DELETE_ALLOWANCE_SIZE;
-
 import com.google.common.base.MoreObjects;
 import com.hederahashgraph.api.proto.java.CryptoDeleteAllowanceTransactionBody;
 import com.hederahashgraph.api.proto.java.NftRemoveAllowance;
@@ -11,9 +10,13 @@ import java.util.List;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-/** Metadata for CryptoDeleteAllowance */
+/**
+ * Metadata for CryptoDeleteAllowance
+ */
 public class CryptoDeleteAllowanceMeta {
+
     private final long effectiveNow;
+
     private final long msgBytesUsed;
 
     public CryptoDeleteAllowanceMeta(Builder builder) {
@@ -21,49 +24,43 @@ public class CryptoDeleteAllowanceMeta {
         msgBytesUsed = builder.msgBytesUsed;
     }
 
-    public CryptoDeleteAllowanceMeta(
-            CryptoDeleteAllowanceTransactionBody cryptoDeleteTxnBody, long transactionValidStartSecs) {
+    public CryptoDeleteAllowanceMeta(CryptoDeleteAllowanceTransactionBody cryptoDeleteTxnBody, long transactionValidStartSecs) {
         effectiveNow = transactionValidStartSecs;
         msgBytesUsed = bytesUsedInTxn(cryptoDeleteTxnBody);
     }
 
     private int bytesUsedInTxn(CryptoDeleteAllowanceTransactionBody op) {
-        return op.getNftAllowancesCount() * NFT_DELETE_ALLOWANCE_SIZE
-                + countNftDeleteSerials(op.getNftAllowancesList()) * LONG_SIZE;
+        return op.getNftAllowancesCount() * NFT_DELETE_ALLOWANCE_SIZE + countNftDeleteSerials(op.getNftAllowancesList()) * LONG_SIZE;
     }
 
     public static int countNftDeleteSerials(final List<NftRemoveAllowance> nftAllowancesList) {
-        int totalSerials = 0;
-        for (var allowance : nftAllowancesList) {
-            totalSerials += allowance.getSerialNumbersCount();
-        }
-        return totalSerials;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Builder newBuilder() {
-        return new CryptoDeleteAllowanceMeta.Builder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEffectiveNow() {
-        return effectiveNow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMsgBytesUsed() {
-        return msgBytesUsed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private long effectiveNow;
+
         private long msgBytesUsed;
 
         public CryptoDeleteAllowanceMeta.Builder effectiveNow(long now) {
-            this.effectiveNow = now;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoDeleteAllowanceMeta.Builder msgBytesUsed(long msgBytesUsed) {
-            this.msgBytesUsed = msgBytesUsed;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder() {
@@ -71,25 +68,22 @@ public class CryptoDeleteAllowanceMeta {
         }
 
         public CryptoDeleteAllowanceMeta build() {
-            return new CryptoDeleteAllowanceMeta(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("effectiveNow", effectiveNow)
-                .add("msgBytesUsed", msgBytesUsed)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

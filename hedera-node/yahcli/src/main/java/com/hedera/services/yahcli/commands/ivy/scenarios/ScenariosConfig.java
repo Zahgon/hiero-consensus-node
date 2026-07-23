@@ -2,85 +2,94 @@
 package com.hedera.services.yahcli.commands.ivy.scenarios;
 
 public class ScenariosConfig {
+
     public static final String SCENARIO_PAYER_NAME = "scenarioPayer";
 
     private static final long DEFAULT_SLEEP_MS_BEFORE_NEXT_NODE = 1_000L;
+
     private static final long FEE_TO_OFFER_IN_HBAR = 100;
+
     private static final long DEFAULT_INITIAL_HBARS = 25;
+
     private static final long DEFAULT_NODE = 3;
 
     long bootstrap;
+
     long defaultNode = DEFAULT_NODE;
+
     long defaultFeeInHbars = FEE_TO_OFFER_IN_HBAR;
+
     long defaultNodePaymentInTinybars = 100;
+
     long ensureScenarioPayerHbars = DEFAULT_INITIAL_HBARS;
 
     Long scenarioPayer;
+
     Long sleepMsBeforeNextNode = DEFAULT_SLEEP_MS_BEFORE_NEXT_NODE;
 
     Scenarios scenarios;
 
     public long getDefaultNode() {
-        return defaultNode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDefaultNode(long defaultNode) {
-        this.defaultNode = defaultNode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getBootstrap() {
-        return bootstrap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setBootstrap(long bootstrap) {
-        this.bootstrap = bootstrap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Scenarios getScenarios() {
-        return scenarios;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setScenarios(Scenarios scenarios) {
-        this.scenarios = scenarios;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Long getScenarioPayer() {
-        return scenarioPayer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setScenarioPayer(Long scenarioPayer) {
-        this.scenarioPayer = scenarioPayer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEnsureScenarioPayerHbars() {
-        return ensureScenarioPayerHbars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setEnsureScenarioPayerHbars(long ensureScenarioPayerHbars) {
-        this.ensureScenarioPayerHbars = ensureScenarioPayerHbars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getDefaultFeeInHbars() {
-        return defaultFeeInHbars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDefaultFeeInHbars(long defaultFeeInHbars) {
-        this.defaultFeeInHbars = defaultFeeInHbars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getDefaultNodePaymentInTinybars() {
-        return defaultNodePaymentInTinybars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDefaultNodePaymentInTinybars(long defaultNodePaymentInTinybars) {
-        this.defaultNodePaymentInTinybars = defaultNodePaymentInTinybars;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Long getSleepMsBeforeNextNode() {
-        return sleepMsBeforeNextNode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setSleepMsBeforeNextNode(Long sleepMsBeforeNextNode) {
-        this.sleepMsBeforeNextNode = sleepMsBeforeNextNode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

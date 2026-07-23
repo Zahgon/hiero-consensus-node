@@ -26,48 +26,8 @@ import org.hiero.consensus.monitoring.FallenBehindMonitor;
  */
 public class DefaultReconnectModule implements ReconnectModule {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void initialize(
-            @NonNull final Configuration configuration,
-            @NonNull final Time time,
-            @NonNull final Roster currentRoster,
-            @NonNull final PlatformComponents components,
-            @NonNull final Platform platform,
-            @NonNull final PlatformCoordinator platformCoordinator,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager,
-            @NonNull final SavedStateController savedStateController,
-            @NonNull final ConsensusStateEventHandler consensusStateEventHandler,
-            @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise,
-            @NonNull final NodeId selfId,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor) {
-        final ReconnectCoordinator reconnectCoordinator = new ReconnectCoordinator(components, platformCoordinator);
-
-        final ReconnectController reconnectController = new ReconnectController(
-                configuration,
-                time,
-                currentRoster,
-                platform,
-                reconnectCoordinator,
-                stateLifecycleManager,
-                savedStateController,
-                consensusStateEventHandler,
-                reservedSignedStateResultPromise,
-                selfId,
-                fallenBehindMonitor,
-                new DefaultSignedStateValidator());
-
-        final Thread reconnectControllerThread = new ThreadConfiguration(AdHocThreadManager.getStaticThreadManager())
-                .setComponent("platform-core")
-                .setThreadName("reconnectController")
-                .setRunnable(reconnectController)
-                .build(true);
-
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            reconnectController.stopReconnectLoop();
-            reconnectControllerThread.interrupt();
-        }));
+    public void initialize(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final Roster currentRoster, @NonNull final PlatformComponents components, @NonNull final Platform platform, @NonNull final PlatformCoordinator platformCoordinator, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager, @NonNull final SavedStateController savedStateController, @NonNull final ConsensusStateEventHandler consensusStateEventHandler, @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise, @NonNull final NodeId selfId, @NonNull final FallenBehindMonitor fallenBehindMonitor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

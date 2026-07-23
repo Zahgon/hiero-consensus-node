@@ -12,341 +12,244 @@ import org.antlr.v4.runtime.tree.TerminalNode;
  */
 @SuppressWarnings("CheckReturnValue")
 public class JavadocParserBaseListener implements JavadocParserListener {
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDocumentation(JavadocParser.DocumentationContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDocumentation(JavadocParser.DocumentationContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDocumentationContent(JavadocParser.DocumentationContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDocumentationContent(JavadocParser.DocumentationContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterSkipWhitespace(JavadocParser.SkipWhitespaceContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitSkipWhitespace(JavadocParser.SkipWhitespaceContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescription(JavadocParser.DescriptionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescription(JavadocParser.DescriptionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionLine(JavadocParser.DescriptionLineContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionLine(JavadocParser.DescriptionLineContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionLineStart(JavadocParser.DescriptionLineStartContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionLineStart(JavadocParser.DescriptionLineStartContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionLineNoSpaceNoAt(JavadocParser.DescriptionLineNoSpaceNoAtContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionLineNoSpaceNoAt(JavadocParser.DescriptionLineNoSpaceNoAtContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionLineElement(JavadocParser.DescriptionLineElementContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionLineElement(JavadocParser.DescriptionLineElementContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionLineText(JavadocParser.DescriptionLineTextContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionLineText(JavadocParser.DescriptionLineTextContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterDescriptionNewline(JavadocParser.DescriptionNewlineContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitDescriptionNewline(JavadocParser.DescriptionNewlineContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterTagSection(JavadocParser.TagSectionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitTagSection(JavadocParser.TagSectionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBlockTag(JavadocParser.BlockTagContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBlockTag(JavadocParser.BlockTagContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBlockTagName(JavadocParser.BlockTagNameContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBlockTagName(JavadocParser.BlockTagNameContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBlockTagContent(JavadocParser.BlockTagContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBlockTagContent(JavadocParser.BlockTagContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBlockTagText(JavadocParser.BlockTagTextContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBlockTagText(JavadocParser.BlockTagTextContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBlockTagTextElement(JavadocParser.BlockTagTextElementContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBlockTagTextElement(JavadocParser.BlockTagTextElementContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterInlineTag(JavadocParser.InlineTagContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitInlineTag(JavadocParser.InlineTagContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterInlineTagName(JavadocParser.InlineTagNameContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitInlineTagName(JavadocParser.InlineTagNameContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterInlineTagContent(JavadocParser.InlineTagContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitInlineTagContent(JavadocParser.InlineTagContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBraceExpression(JavadocParser.BraceExpressionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBraceExpression(JavadocParser.BraceExpressionContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBraceContent(JavadocParser.BraceContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBraceContent(JavadocParser.BraceContentContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void enterBraceText(JavadocParser.BraceTextContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
-    @Override
-    public void exitBraceText(JavadocParser.BraceTextContext ctx) {}
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
     @Override
-    public void enterEveryRule(ParserRuleContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
+    public void enterDocumentation(JavadocParser.DocumentationContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
-    public void exitEveryRule(ParserRuleContext ctx) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
+    public void exitDocumentation(JavadocParser.DocumentationContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
-    public void visitTerminal(TerminalNode node) {}
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default implementation does nothing.</p>
-     */
+    public void enterDocumentationContent(JavadocParser.DocumentationContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
-    public void visitErrorNode(ErrorNode node) {}
+    public void exitDocumentationContent(JavadocParser.DocumentationContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterSkipWhitespace(JavadocParser.SkipWhitespaceContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitSkipWhitespace(JavadocParser.SkipWhitespaceContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescription(JavadocParser.DescriptionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescription(JavadocParser.DescriptionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionLine(JavadocParser.DescriptionLineContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionLine(JavadocParser.DescriptionLineContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionLineStart(JavadocParser.DescriptionLineStartContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionLineStart(JavadocParser.DescriptionLineStartContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionLineNoSpaceNoAt(JavadocParser.DescriptionLineNoSpaceNoAtContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionLineNoSpaceNoAt(JavadocParser.DescriptionLineNoSpaceNoAtContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionLineElement(JavadocParser.DescriptionLineElementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionLineElement(JavadocParser.DescriptionLineElementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionLineText(JavadocParser.DescriptionLineTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionLineText(JavadocParser.DescriptionLineTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterDescriptionNewline(JavadocParser.DescriptionNewlineContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitDescriptionNewline(JavadocParser.DescriptionNewlineContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterTagSection(JavadocParser.TagSectionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitTagSection(JavadocParser.TagSectionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBlockTag(JavadocParser.BlockTagContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBlockTag(JavadocParser.BlockTagContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBlockTagName(JavadocParser.BlockTagNameContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBlockTagName(JavadocParser.BlockTagNameContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBlockTagContent(JavadocParser.BlockTagContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBlockTagContent(JavadocParser.BlockTagContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBlockTagText(JavadocParser.BlockTagTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBlockTagText(JavadocParser.BlockTagTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBlockTagTextElement(JavadocParser.BlockTagTextElementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBlockTagTextElement(JavadocParser.BlockTagTextElementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterInlineTag(JavadocParser.InlineTagContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitInlineTag(JavadocParser.InlineTagContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterInlineTagName(JavadocParser.InlineTagNameContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitInlineTagName(JavadocParser.InlineTagNameContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterInlineTagContent(JavadocParser.InlineTagContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitInlineTagContent(JavadocParser.InlineTagContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBraceExpression(JavadocParser.BraceExpressionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBraceExpression(JavadocParser.BraceExpressionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBraceContent(JavadocParser.BraceContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBraceContent(JavadocParser.BraceContentContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterBraceText(JavadocParser.BraceTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitBraceText(JavadocParser.BraceTextContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void enterEveryRule(ParserRuleContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void exitEveryRule(ParserRuleContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void visitTerminal(TerminalNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void visitErrorNode(ErrorNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

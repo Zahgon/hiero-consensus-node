@@ -36,127 +36,39 @@ import javax.inject.Singleton;
 /**
  * Module for Query processing.
  */
-@Module(subcomponents = {QueryInjectionComponent.class})
+@Module(subcomponents = { QueryInjectionComponent.class })
 public interface QueryWorkflowInjectionModule {
-    Runnable NO_OP = () -> {};
+
+    Runnable NO_OP = () -> {
+    };
 
     @Provides
     @Singleton
     @UserQueries
-    static QueryWorkflow provideUserQueryWorkflow(
-            @NonNull final Function<ResponseType, AutoCloseableWrapper<State>> stateAccessor,
-            @NonNull final SubmissionManager submissionManager,
-            @NonNull final QueryChecker queryChecker,
-            @NonNull final IngestChecker ingestChecker,
-            @NonNull final QueryDispatcher dispatcher,
-            @NonNull final Codec<Query> queryParser,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final RecordCache recordCache,
-            @NonNull final Authorizer authorizer,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final FeeManager feeManager,
-            @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator,
-            @NonNull final InstantSource instantSource,
-            @NonNull final OpWorkflowMetrics opWorkflowMetrics) {
-        return new QueryWorkflowImpl(
-                stateAccessor,
-                submissionManager,
-                queryChecker,
-                ingestChecker,
-                dispatcher,
-                queryParser,
-                configProvider,
-                recordCache,
-                authorizer,
-                exchangeRateManager,
-                feeManager,
-                synchronizedThrottleAccumulator,
-                instantSource,
-                opWorkflowMetrics,
-                true);
+    static QueryWorkflow provideUserQueryWorkflow(@NonNull final Function<ResponseType, AutoCloseableWrapper<State>> stateAccessor, @NonNull final SubmissionManager submissionManager, @NonNull final QueryChecker queryChecker, @NonNull final IngestChecker ingestChecker, @NonNull final QueryDispatcher dispatcher, @NonNull final Codec<Query> queryParser, @NonNull final ConfigProvider configProvider, @NonNull final RecordCache recordCache, @NonNull final Authorizer authorizer, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final FeeManager feeManager, @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator, @NonNull final InstantSource instantSource, @NonNull final OpWorkflowMetrics opWorkflowMetrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @OperatorQueries
-    static QueryWorkflow provideOperatorQueryWorkflow(
-            @NonNull final Function<ResponseType, AutoCloseableWrapper<State>> stateAccessor,
-            @NonNull final SubmissionManager submissionManager,
-            @NonNull final QueryChecker queryChecker,
-            @NonNull final IngestChecker ingestChecker,
-            @NonNull final QueryDispatcher dispatcher,
-            @NonNull final Codec<Query> queryParser,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final RecordCache recordCache,
-            @NonNull final Authorizer authorizer,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final FeeManager feeManager,
-            @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator,
-            @NonNull final InstantSource instantSource,
-            @NonNull final OpWorkflowMetrics opWorkflowMetrics) {
-        return new QueryWorkflowImpl(
-                stateAccessor,
-                submissionManager,
-                queryChecker,
-                ingestChecker,
-                dispatcher,
-                queryParser,
-                configProvider,
-                recordCache,
-                authorizer,
-                exchangeRateManager,
-                feeManager,
-                synchronizedThrottleAccumulator,
-                instantSource,
-                opWorkflowMetrics,
-                false);
+    static QueryWorkflow provideOperatorQueryWorkflow(@NonNull final Function<ResponseType, AutoCloseableWrapper<State>> stateAccessor, @NonNull final SubmissionManager submissionManager, @NonNull final QueryChecker queryChecker, @NonNull final IngestChecker ingestChecker, @NonNull final QueryDispatcher dispatcher, @NonNull final Codec<Query> queryParser, @NonNull final ConfigProvider configProvider, @NonNull final RecordCache recordCache, @NonNull final Authorizer authorizer, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final FeeManager feeManager, @NonNull final SynchronizedThrottleAccumulator synchronizedThrottleAccumulator, @NonNull final InstantSource instantSource, @NonNull final OpWorkflowMetrics opWorkflowMetrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static Function<ResponseType, AutoCloseableWrapper<State>> provideStateAccess(
-            @NonNull final WorkingStateAccessor workingStateAccessor) {
-        return responseType -> new AutoCloseableWrapper<>(workingStateAccessor.getState(), NO_OP);
+    static Function<ResponseType, AutoCloseableWrapper<State>> provideStateAccess(@NonNull final WorkingStateAccessor workingStateAccessor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
-    static QueryHandlers provideQueryHandlers(
-            @NonNull final ConsensusHandlers consensusHandlers,
-            @NonNull final FileHandlers fileHandlers,
-            @NonNull final NetworkAdminHandlers networkHandlers,
-            @NonNull final Supplier<ContractHandlers> contractHandlers,
-            @NonNull final ScheduleHandlers scheduleHandlers,
-            @NonNull final TokenHandlers tokenHandlers) {
-        return new QueryHandlers(
-                consensusHandlers.consensusGetTopicInfoHandler(),
-                contractHandlers.get().contractGetBySolidityIDHandler(),
-                contractHandlers.get().contractCallLocalHandler(),
-                contractHandlers.get().contractGetInfoHandler(),
-                contractHandlers.get().contractGetBytecodeHandler(),
-                contractHandlers.get().contractGetRecordsHandler(),
-                tokenHandlers.cryptoGetAccountBalanceHandler(),
-                tokenHandlers.cryptoGetAccountInfoHandler(),
-                tokenHandlers.cryptoGetAccountRecordsHandler(),
-                tokenHandlers.cryptoGetLiveHashHandler(),
-                tokenHandlers.cryptoGetStakersHandler(),
-                fileHandlers.fileGetContentsHandler(),
-                fileHandlers.fileGetInfoHandler(),
-                networkHandlers.networkGetAccountDetailsHandler(),
-                networkHandlers.networkGetByKeyHandler(),
-                networkHandlers.networkGetExecutionTimeHandler(),
-                networkHandlers.networkGetVersionInfoHandler(),
-                networkHandlers.networkTransactionGetReceiptHandler(),
-                networkHandlers.networkTransactionGetRecordHandler(),
-                networkHandlers.networkTransactionGetFastRecordHandler(),
-                scheduleHandlers.scheduleGetInfoHandler(),
-                tokenHandlers.tokenGetInfoHandler(),
-                tokenHandlers.tokenGetAccountNftInfosHandler(),
-                tokenHandlers.tokenGetNftInfoHandler(),
-                tokenHandlers.tokenGetNftInfosHandler());
+    static QueryHandlers provideQueryHandlers(@NonNull final ConsensusHandlers consensusHandlers, @NonNull final FileHandlers fileHandlers, @NonNull final NetworkAdminHandlers networkHandlers, @NonNull final Supplier<ContractHandlers> contractHandlers, @NonNull final ScheduleHandlers scheduleHandlers, @NonNull final TokenHandlers tokenHandlers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     static Codec<Query> provideQueryParser() {
-        return Query.PROTOBUF;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

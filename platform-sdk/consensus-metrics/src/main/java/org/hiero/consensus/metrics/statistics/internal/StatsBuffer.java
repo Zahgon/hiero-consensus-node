@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.statistics.internal;
 
 import static com.swirlds.base.units.UnitConstants.NANOSECONDS_TO_SECONDS;
-
 import com.swirlds.base.time.Time;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntBinaryOperator;
@@ -36,7 +35,9 @@ public class StatsBuffer {
 
     private final Time time;
 
-    /** the time record() was first called, in seconds */
+    /**
+     * the time record() was first called, in seconds
+     */
     private double start = -1;
 
     /**
@@ -131,7 +132,8 @@ public class StatsBuffer {
 
     public StatsBuffer(final int maxBins, final double recentSeconds, final double startDelay, final Time time) {
         this.time = time;
-        this.maxBins = maxBins + (maxBins % 2); // add 1 if necessary to make it even
+        // add 1 if necessary to make it even
+        this.maxBins = maxBins + (maxBins % 2);
         this.binSeconds = recentSeconds / maxBins;
         this.startDelay = startDelay;
         xMins = new double[this.maxBins];
@@ -143,196 +145,68 @@ public class StatsBuffer {
         numBins = new AtomicInteger();
     }
 
-    /**
-     * get the number of bins currently in use
-     *
-     * @return the number of bins currently in use
-     */
     public int numBins() {
-        return numBins.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the average of all x values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double xAvg(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return (xMins[ii] + xMaxs[ii]) / 2;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the average of all y values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double yAvg(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return yAvgs[ii];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the min of all x values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double xMin(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return xMins[ii];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the min of all y values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double yMin(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return yMins[ii];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the max of all x values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double xMax(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return xMaxs[ii];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the max of all y values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double yMax(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return yMaxs[ii];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the standard deviation of all y values in bin i, where i=0 is the oldest and i=numBins-1 is the newest.
-     *
-     * @param i the index for the bin
-     * @return the average
-     */
     public double yStd(final int i) {
-        final int ii = (firstBin + i) % numBins();
-        return Math.sqrt(yVars[ii]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * return the standard deviation of most recent values
-     *
-     * @return the standard deviation
-     */
     public double yStdMostRecent() {
-        final int currNumBins = numBins();
-        if (currNumBins > 0) {
-            final int ii = (currBin) % currNumBins;
-            return Math.sqrt(yVars[ii]);
-        } else {
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the minimum of all stored y values of from the most recent bin
-     *
-     * @return the minimum y value
-     */
     public double yMinMostRecent() {
-        final int currNumBins = numBins();
-        if (currNumBins > 0) {
-            final int ii = (currBin) % currNumBins;
-            return yMins[ii];
-        } else {
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the maximum of all stored y values from the most recent bin
-     *
-     * @return the maximum y value
-     */
     public double yMaxMostRecent() {
-        final int currNumBins = numBins();
-        if (currNumBins > 0) {
-            final int ii = (currBin) % currNumBins;
-            return yMaxs[ii];
-        } else {
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the minimum of all stored x values
-     *
-     * @return the minimum x value
-     */
     public double xMin() {
-        double v = Double.MAX_VALUE;
-        for (int i = 0; i < numBins(); i++) {
-            v = Math.min(v, xMins[(firstBin + i) % maxBins]);
-        }
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the maximum of all stored x values
-     *
-     * @return the maximum x value
-     */
     public double xMax() {
-        double v = -Double.MAX_VALUE;
-        for (int i = 0; i < numBins(); i++) {
-            v = Math.max(v, xMaxs[(firstBin + i) % maxBins]);
-        }
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the minimum of all stored y values
-     *
-     * @return the minimum y value
-     */
     public double yMin() {
-        double v = Double.MAX_VALUE;
-        for (int i = 0; i < numBins(); i++) {
-            v = Math.min(v, yMins[(firstBin + i) % maxBins]);
-        }
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the maximum of all stored y values
-     *
-     * @return the maximum y value
-     */
     public double yMax() {
-        double v = -Double.MAX_VALUE;
-        for (int i = 0; i < numBins(); i++) {
-            v = Math.max(v, yMaxs[(firstBin + i) % maxBins]);
-        }
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the time in seconds right now
-     *
-     * @return the time in seconds right now
-     */
     public double xNow() {
-        return time.nanoTime() * NANOSECONDS_TO_SECONDS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -353,82 +227,11 @@ public class StatsBuffer {
         yVars[currBin] = yVars[currBin] * (n - 1) / n + d * d / (n - 1);
     }
 
-    /**
-     * Create a new bin at the given index in all the arrays, holding only the given (x, y) sample.
-     *
-     * @param x the x value to store (time in seconds)
-     * @param y the y value to store
-     */
     public void createBin(final double x, final double y) {
-        // index in arrays for the new bin, right after the last bin, with wrapping
-        final int i = (currBin + 1) % maxBins;
-        xMins[i] = x;
-        xMaxs[i] = x;
-        yMins[i] = y;
-        yMaxs[i] = y;
-        yAvgs[i] = y;
-        yVars[i] = 0;
-        numLastBin = 1;
-        currBin = i;
-
-        if (numBins() < maxBins) { // if not full yet, then increment count
-            numBins.getAndAccumulate(maxBins, INC_BY_ONE_WITHIN_MAX);
-        } else if (binSeconds > 0) { // if full and wrapping around
-            firstBin = (firstBin + 1) % maxBins; // then the oldest must have been overwritten
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * record the given y value, associated with an x value equal to the time right now
-     *
-     * @param y the value to be recorded
-     */
     public void recordValue(final double y) {
-        final double x = xNow();
-        if (start == -1) { // remember when record() is called for the first time.
-            start = x;
-        }
-        if (x - start < startDelay) { // don't actually record anything during the first half life.
-            return;
-        }
-        if (numBins() == 0) {
-            // this is the first sample in all of history
-            createBin(x, y);
-        } else if (binSeconds > 0 && x < xMins[currBin] + binSeconds) {
-            // Storing recent. Should stay in the current bin
-            addToBin(x, y);
-        } else if (binSeconds > 0) {
-            // Storing recent. Should create a new bin, discarding the oldest, if necessary
-            createBin(x, y);
-        } else if (numLastBin < numPerBin) {
-            // Storing all. The latest bin still has room for more samples
-            addToBin(x, y);
-        } else if (numBins() + 1 < maxBins) {
-            // Storing all. Need to create a new bin, and it won't fill the buffer
-            createBin(x, y);
-        } else {
-            // Storing all. Need to create a new bin, which fills the buffer
-            createBin(x, y);
-            final int currNumBins = numBins();
-            // we're now full, so merge pairs of bins to shrink to half the size
-            for (int i = 0; i < currNumBins / 2 && (2 * i + 1) < maxBins; i++) {
-                // set bin i to the merger of bin j=2*i with bin k=2*i+1
-                // and make sure the indices are not out of bounds
-                final int j = 2 * i;
-                final int k = 2 * i + 1;
-                xMins[i] = Math.min(xMins[j], xMins[k]);
-                xMaxs[i] = Math.max(xMaxs[j], xMaxs[k]);
-                yMins[i] = Math.min(yMins[j], yMins[k]);
-                yMaxs[i] = Math.max(yMaxs[j], yMaxs[k]);
-                yAvgs[i] = (yAvgs[j] + yAvgs[k]) / 2;
-                final double dj = yAvgs[j] - yAvgs[i];
-                final double dk = yAvgs[k] - yAvgs[i];
-                yVars[i] = (yVars[j] + yVars[k] + dj * dj + dk * dk) / 2;
-            }
-            final int newNumBins = numBins.updateAndGet(DIVIDE_NUM_BY_TWO);
-            currBin = Math.max(0, newNumBins - 1);
-            numPerBin *= 2;
-            numLastBin = numPerBin;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -4,7 +4,6 @@ package org.hiero.consensus.crypto;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
 import static org.hiero.consensus.crypto.KeyCertPurpose.AGREEMENT;
 import static org.hiero.consensus.crypto.KeyCertPurpose.SIGNING;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -40,144 +39,41 @@ import org.hiero.consensus.model.node.NodeId;
  * NIST p-384 curve specified by the CNSA for ECDH and ECDSA.
  */
 public class KeysAndCertsGenerator {
+
     private static final int MASTER_KEY_MULTIPLIER = 157;
+
     private static final int SWIRLD_ID_MULTIPLIER = 163;
+
     private static final int BITS_IN_BYTE = 8;
 
     private static final int SIG_SEED = 2;
+
     private static final int AGR_SEED = 0;
 
-    private KeysAndCertsGenerator() {}
-
-    /**
-     * Creates an instance holding all the keys and certificates. The key pairs are generated as a function of the
-     * node ID.
-     *
-     * @param nodeId the node identifier
-     */
-    public static KeysAndCerts generate(final NodeId nodeId)
-            throws NoSuchAlgorithmException, NoSuchProviderException, KeyStoreException, KeyGeneratingException {
-        return generate(nodeId, SigningSchema.RSA);
+    private KeysAndCertsGenerator() {
     }
 
-    /**
-     * Creates an instance holding all the keys and certificates. The key pairs are generated as a function of the
-     * node ID.
-     *
-     * @param nodeId the node identifier
-     * @param schema the signing shema that determines the type of signing keys to generate
-     */
-    public static KeysAndCerts generate(final NodeId nodeId, @NonNull final SigningSchema schema)
-            throws NoSuchAlgorithmException, NoSuchProviderException, KeyStoreException, KeyGeneratingException {
-
-        final byte[] masterKey = new byte[CryptoConstants.SYM_KEY_SIZE_BYTES];
-        final byte[] swirldId = new byte[CryptoConstants.HASH_SIZE_BYTES];
-        final int i = (int) nodeId.id();
-        for (int j = 0; j < masterKey.length; j++) {
-            masterKey[j] = (byte) (j * MASTER_KEY_MULTIPLIER);
-        }
-        for (int j = 0; j < swirldId.length; j++) {
-            swirldId[j] = (byte) (j * SWIRLD_ID_MULTIPLIER);
-        }
-        masterKey[0] = (byte) i;
-        masterKey[1] = (byte) (i >> BITS_IN_BYTE);
-        final byte[] memberId = intToBytes(i);
-
-        // deterministic CSPRNG, used briefly then discarded
-        final SecureRandom sigDetRandom = DetRandomProvider.getDetRandom();
-        sigDetRandom.setSeed(masterKey);
-        sigDetRandom.setSeed(swirldId);
-        sigDetRandom.setSeed(memberId);
-        sigDetRandom.setSeed(SIG_SEED);
-
-        // deterministic CSPRNG, used briefly then discarded
-        final SecureRandom agrDetRandom = DetRandomProvider.getDetRandom();
-        agrDetRandom.setSeed(masterKey);
-        agrDetRandom.setSeed(swirldId);
-        agrDetRandom.setSeed(memberId);
-        agrDetRandom.setSeed(AGR_SEED);
-
-        return generate(nodeId, schema, sigDetRandom, agrDetRandom);
+    public static KeysAndCerts generate(final NodeId nodeId) throws NoSuchAlgorithmException, NoSuchProviderException, KeyStoreException, KeyGeneratingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Generated keys using the supplied randomness and creates certificates with those keys.
-     *
-     * @param nodeId       the node ID used for the certificate distinguished names
-     * @param schema       the signing schema to use for the signing key pair
-     * @param sigDetRandom the source of randomness for generating the signing key pair
-     * @param agrDetRandom the source of randomness for generating the agreement key pair
-     * @return the generated keys and certs
-     */
+    public static KeysAndCerts generate(final NodeId nodeId, @NonNull final SigningSchema schema) throws NoSuchAlgorithmException, NoSuchProviderException, KeyStoreException, KeyGeneratingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @NonNull
-    public static KeysAndCerts generate(
-            @NonNull final NodeId nodeId,
-            @NonNull final SigningSchema schema,
-            @NonNull final SecureRandom sigDetRandom,
-            @NonNull final SecureRandom agrDetRandom)
-            throws NoSuchAlgorithmException, NoSuchProviderException, KeyGeneratingException {
-        final KeyPairGenerator agrKeyGen =
-                KeyPairGenerator.getInstance(CryptoConstants.AGR_TYPE, CryptoConstants.AGR_PROVIDER);
-        agrKeyGen.initialize(CryptoConstants.AGR_KEY_SIZE_BITS, agrDetRandom);
-
-        final KeyPair sigKeyPair = SigningFactory.generateKeyPair(schema, sigDetRandom);
-        final KeyPair agrKeyPair = agrKeyGen.generateKeyPair();
-
-        final String dnS = CertificateUtils.distinguishedName(SIGNING.storeName(nodeId));
-        final String dnA = CertificateUtils.distinguishedName(AGREEMENT.storeName(nodeId));
-
-        // create the 2 certs (java.security.cert.Certificate)
-        // both are signed by sigKeyPair, so sigCert is self-signed
-        final X509Certificate sigCert = CertificateUtils.generateCertificate(
-                dnS, sigKeyPair, dnS, sigKeyPair, sigDetRandom, schema.getSigningAlgorithm());
-        final X509Certificate agrCert = CertificateUtils.generateCertificate(
-                dnA, agrKeyPair, dnS, sigKeyPair, agrDetRandom, schema.getSigningAlgorithm());
-        return new KeysAndCerts(sigKeyPair, agrKeyPair, sigCert, agrCert);
+    public static KeysAndCerts generate(@NonNull final NodeId nodeId, @NonNull final SigningSchema schema, @NonNull final SecureRandom sigDetRandom, @NonNull final SecureRandom agrDetRandom) throws NoSuchAlgorithmException, NoSuchProviderException, KeyGeneratingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Generates keys and certificates for all given node IDs in parallel using a cached thread pool. Each node's keys
-     * are generated based on its {@link NodeId}.
-     *
-     * @param nodeIds the node IDs to generate keys for
-     * @return a map of node IDs to their generated keys and certificates
-     * @throws ExecutionException if key generation throws an exception
-     * @throws InterruptedException if this thread is interrupted
-     * @throws KeyStoreException if there is no provider that supports the required keystore type
-     */
     @NonNull
-    public static Map<NodeId, KeysAndCerts> generateKeysAndCerts(@NonNull final Collection<NodeId> nodeIds)
-            throws ExecutionException, InterruptedException, KeyStoreException {
-        final Map<NodeId, Future<KeysAndCerts>> futures = HashMap.newHashMap(nodeIds.size());
-        try (final ExecutorService threadPool =
-                Executors.newCachedThreadPool(new ThreadConfiguration(getStaticThreadManager())
-                        .setComponent("crypto")
-                        .setThreadName("crypto-generate")
-                        .setDaemon(false)
-                        .buildFactory())) {
-            for (final NodeId nodeId : nodeIds) {
-                futures.put(nodeId, threadPool.submit(() -> generate(nodeId)));
-            }
-            final Map<NodeId, KeysAndCerts> keysAndCerts = FutureUtils.awaitAll(futures);
-            threadPool.shutdown();
-            return keysAndCerts;
-        }
+    public static Map<NodeId, KeysAndCerts> generateKeysAndCerts(@NonNull final Collection<NodeId> nodeIds) throws ExecutionException, InterruptedException, KeyStoreException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Generates a new agreement key pair using {@link SecureRandom#getInstanceStrong()} as the CSPRNG.
-     *
-     * @return the generated agreement key pair
-     */
     @NonNull
     public static KeyPair generateAgreementKeyPair() throws NoSuchAlgorithmException, NoSuchProviderException {
-        // getInstanceStrong() is no longer blocking - https://blogs.oracle.com/linux/post/rngd1
-        final SecureRandom secureRandom = SecureRandom.getInstanceStrong();
-        // generate the agreement key pair
-        final KeyPairGenerator keyPairGenerator =
-                KeyPairGenerator.getInstance(CryptoConstants.AGR_TYPE, CryptoConstants.AGR_PROVIDER);
-        keyPairGenerator.initialize(CryptoConstants.AGR_KEY_SIZE_BITS, secureRandom);
-        return keyPairGenerator.generateKeyPair();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static byte[] intToBytes(final int value) {

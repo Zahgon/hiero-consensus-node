@@ -9,11 +9,8 @@ import java.util.function.Supplier;
  */
 @FunctionalInterface
 public interface EvmFrameStateFactory extends Supplier<EvmFrameState> {
-    /**
-     * If the factory is for a hook execution, returns the account id of the hook's rent payer.
-     * @throws UnsupportedOperationException if the factory is not for a hook execution
-     */
+
     default AccountID hookRentPayerId() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

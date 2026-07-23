@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.extensions;
 
 import static com.swirlds.base.units.TimeUnit.UNIT_MICROSECONDS;
-
 import com.swirlds.base.time.IntegerEpochTime;
 import com.swirlds.base.units.TimeUnit;
 import com.swirlds.metrics.api.Metrics;
@@ -25,6 +24,7 @@ public class PhaseTimer<T extends Enum<T>> {
     private final IntegerEpochTime time;
 
     private final boolean fractionMetricsEnabled;
+
     private final boolean absoluteTimeMetricsEnabled;
 
     /**
@@ -53,68 +53,28 @@ public class PhaseTimer<T extends Enum<T>> {
      */
     PhaseTimer(@NonNull final PhaseTimerBuilder<T> builder) {
         this.time = new IntegerEpochTime(builder.getTime());
-
         fractionMetricsEnabled = builder.areFractionMetricsEnabled();
         absoluteTimeMetricsEnabled = builder.areAbsoluteTimeMetricsEnabled();
-
         if (fractionMetricsEnabled) {
             for (final T phase : builder.getPhases()) {
                 fractionalTimers.put(phase, new StandardFractionalTimer(builder.getTime()));
             }
         }
-
         absoluteTimeUnit = builder.getAbsoluteUnit();
-
-        registerMetrics(
-                builder.getMetrics(),
-                builder.getMetricsCategory(),
-                builder.getMetricsNamePrefix(),
-                builder.getPhases());
-
+        registerMetrics(builder.getMetrics(), builder.getMetricsCategory(), builder.getMetricsNamePrefix(), builder.getPhases());
         activePhase = builder.getInitialPhase();
         previousTime = time.getMicroTime();
-
         if (fractionMetricsEnabled) {
             fractionalTimers.get(activePhase).activate();
         }
     }
 
-    /**
-     * Activate a phase. The currently active phase, if different from the provided phase, is deactivated. Has no effect
-     * if the requested phase is already active.
-     * <p>
-     * It is not thread safe to call this method concurrently on different threads.
-     *
-     * @param phase the phase to activate
-     */
     public void activatePhase(@NonNull final T phase) {
-        if (phase.equals(activePhase)) {
-            // We are still in the same phase, intentional no-op
-            return;
-        }
-
-        final long now = time.getMicroTime();
-
-        if (fractionMetricsEnabled) {
-            fractionalTimers.get(activePhase).deactivate(now);
-            fractionalTimers.get(phase).activate(now);
-        }
-
-        if (absoluteTimeMetricsEnabled) {
-            final long elapsedMicros = now - previousTime;
-            absoluteTimeMetrics.get(activePhase).update(UNIT_MICROSECONDS.convertTo(elapsedMicros, absoluteTimeUnit));
-        }
-
-        previousTime = now;
-        activePhase = phase;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns current phase which was last activated on this time
-     * @return active phase
-     */
     public T getActivePhase() {
-        return activePhase;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -147,30 +107,16 @@ public class PhaseTimer<T extends Enum<T>> {
      * @param metricsNamePrefix the base name of the metric
      * @param phases            the phases
      */
-    private void registerMetrics(
-            @NonNull final Metrics metrics,
-            @NonNull final String metricsCategory,
-            @NonNull final String metricsNamePrefix,
-            @NonNull final Set<T> phases) {
-
+    private void registerMetrics(@NonNull final Metrics metrics, @NonNull final String metricsCategory, @NonNull final String metricsNamePrefix, @NonNull final Set<T> phases) {
         if (fractionMetricsEnabled) {
             for (final T phase : phases) {
                 final FractionalTimer timer = fractionalTimers.get(phase);
-                timer.registerMetric(
-                        metrics,
-                        metricsCategory,
-                        buildPhaseMetricName(metricsNamePrefix, phase),
-                        "Fraction (out of 1.0) of time spent in phase " + phase.name());
+                timer.registerMetric(metrics, metricsCategory, buildPhaseMetricName(metricsNamePrefix, phase), "Fraction (out of 1.0) of time spent in phase " + phase.name());
             }
         }
-
         if (absoluteTimeMetricsEnabled) {
             for (final T phase : phases) {
-                final RunningAverageMetric.Config config = new RunningAverageMetric.Config(
-                                metricsCategory, buildAbsoluteTimeMetricName(metricsNamePrefix, phase))
-                        .withDescription("Average time spent in phase " + phase.name())
-                        .withUnit(absoluteTimeUnit.getName());
-
+                final RunningAverageMetric.Config config = new RunningAverageMetric.Config(metricsCategory, buildAbsoluteTimeMetricName(metricsNamePrefix, phase)).withDescription("Average time spent in phase " + phase.name()).withUnit(absoluteTimeUnit.getName());
                 final RunningAverageMetric metric = metrics.getOrCreate(config);
                 absoluteTimeMetrics.put(phase, metric);
             }

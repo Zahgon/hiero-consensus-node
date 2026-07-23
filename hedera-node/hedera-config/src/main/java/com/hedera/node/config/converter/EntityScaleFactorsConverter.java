@@ -11,11 +11,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 public class EntityScaleFactorsConverter implements ConfigConverter<EntityScaleFactors> {
 
     @Override
-    public EntityScaleFactors convert(@NonNull final String value)
-            throws IllegalArgumentException, NullPointerException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return EntityScaleFactors.from(value);
+    public EntityScaleFactors convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

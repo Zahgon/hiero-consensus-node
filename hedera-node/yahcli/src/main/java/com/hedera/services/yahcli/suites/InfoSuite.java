@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.queries.QueryVerbs.getAccountInfo;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.suites.HapiSuite;
 import java.util.ArrayList;
@@ -15,9 +14,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class InfoSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(InfoSuite.class);
 
     private final Map<String, String> specConfig;
+
     private final List<String> accounts;
 
     public InfoSuite(final Map<String, String> specConfig, final String[] accounts) {
@@ -31,21 +32,15 @@ public class InfoSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        List<Stream<DynamicTest>> specToRun = new ArrayList<>();
-        accounts.forEach(s -> specToRun.add(getInfo(s)));
-        return specToRun;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> getInfo(String accountID) {
-        return HapiSpec.customHapiSpec("getInfo")
-                .withProperties(specConfig)
-                .given()
-                .when()
-                .then(getAccountInfo(accountID).logged().loggingHexedKeys());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

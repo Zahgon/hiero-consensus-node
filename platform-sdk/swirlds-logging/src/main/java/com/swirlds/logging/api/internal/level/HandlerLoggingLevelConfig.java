@@ -33,11 +33,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public class HandlerLoggingLevelConfig {
 
     private static final String PROPERTY_LOGGING_LEVEL = "logging.level";
+
     private static final String PROPERTY_LOGGING_HANDLER_LEVEL = "logging.handler.%s.level";
+
     private static final String PROPERTY_PACKAGE_LEVEL = "%s.";
+
     private static final String PROPERTY_LOGGING_MARKER = "logging.marker";
+
     private static final String PROPERTY_LOGGING_HANDLER_MARKER = "logging.handler.%s.marker";
+
     private static final String PROPERTY_LOGGING_HANDLER_INHERIT_LEVELS = "logging.handler.%s.inheritLevels";
+
     private static final Level DEFAULT_LEVEL = Level.INFO;
 
     /**
@@ -55,89 +61,29 @@ public class HandlerLoggingLevelConfig {
      */
     private final Map<String, Level> levelConfigProperties;
 
-    private HandlerLoggingLevelConfig(
-            Map<String, MarkerState> markerConfigCache, Map<String, Level> levelConfigProperties) {
+    private HandlerLoggingLevelConfig(Map<String, MarkerState> markerConfigCache, Map<String, Level> levelConfigProperties) {
         this.markerConfigCache = Collections.unmodifiableMap(markerConfigCache);
         this.levelConfigProperties = Collections.unmodifiableMap(levelConfigProperties);
     }
 
-    /**
-     * Creates a new logging level configuration based on the given configuration and handler name.
-     *
-     * @param configuration The configuration.
-     */
     public static HandlerLoggingLevelConfig create(final Configuration configuration) {
-        return create(configuration, null);
-    }
-
-    /**
-     * Extracts the configuration for the given handler name based on the given configuration.
-     *
-     * @param configuration The configuration.
-     * @param handlerName   The name of the handler.
-     */
-    @NonNull
-    public static HandlerLoggingLevelConfig create(
-            @NonNull final Configuration configuration, @Nullable final String handlerName) {
-        Objects.requireNonNull(configuration, "configuration must not be null");
-
-        final ConfigLevel defaultLevel = ConfigUtils.configValueOrElse(
-                configuration, PROPERTY_LOGGING_LEVEL, ConfigLevel.class, ConfigLevel.UNDEFINED);
-        final Boolean inheritLevels = ConfigUtils.configValueOrElse(
-                configuration,
-                PROPERTY_LOGGING_HANDLER_INHERIT_LEVELS.formatted(handlerName),
-                Boolean.class,
-                Boolean.TRUE);
-
-        final String propertyHandler = PROPERTY_LOGGING_HANDLER_LEVEL.formatted(handlerName);
-        final ConfigLevel defaultHandlerLevel;
-        if (handlerName != null) {
-            defaultHandlerLevel = ConfigUtils.configValueOrElse(
-                    configuration, propertyHandler, ConfigLevel.class, ConfigLevel.UNDEFINED);
-        } else {
-            defaultHandlerLevel = ConfigLevel.UNDEFINED;
-        }
-
-        final Map<String, Level> levelConfigProperties = new HashMap<>();
-        final Map<String, MarkerState> markerConfigStore = new HashMap<>();
-
-        if (defaultLevel == ConfigLevel.UNDEFINED && defaultHandlerLevel == ConfigLevel.UNDEFINED) {
-            levelConfigProperties.put("", DEFAULT_LEVEL);
-        } else if (defaultHandlerLevel != ConfigLevel.UNDEFINED) {
-            levelConfigProperties.put("", defaultHandlerLevel.level());
-        } else {
-            if (Boolean.TRUE.equals(inheritLevels)) {
-                levelConfigProperties.put("", defaultLevel.level());
-            } else {
-                levelConfigProperties.put("", DEFAULT_LEVEL);
-            }
-        }
-        if (Boolean.TRUE.equals(inheritLevels)) {
-            levelConfigProperties.putAll(readLevels(PROPERTY_LOGGING_LEVEL, configuration));
-            markerConfigStore.putAll(readMarkers(PROPERTY_LOGGING_MARKER, configuration));
-        }
-        if (handlerName != null) {
-            levelConfigProperties.putAll(readLevels(propertyHandler, configuration));
-            markerConfigStore.putAll(
-                    readMarkers(PROPERTY_LOGGING_HANDLER_MARKER.formatted(handlerName), configuration));
-        }
-
-        return new HandlerLoggingLevelConfig(markerConfigStore, levelConfigProperties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private static Map<String, MarkerState> readMarkers(
-            @NonNull final String prefix, @NonNull final Configuration configuration) {
+    public static HandlerLoggingLevelConfig create(@NonNull final Configuration configuration, @Nullable final String handlerName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @NonNull
+    private static Map<String, MarkerState> readMarkers(@NonNull final String prefix, @NonNull final Configuration configuration) {
         final Map<String, MarkerState> result = new HashMap<>();
         final String fullPrefix = PROPERTY_PACKAGE_LEVEL.formatted(prefix);
-
         configuration.getPropertyNames().filter(n -> n.startsWith(fullPrefix)).forEach(configPropertyName -> {
             final String name = configPropertyName.substring(fullPrefix.length());
-            final MarkerState markerState =
-                    configuration.getValue(configPropertyName, MarkerState.class, MarkerState.UNDEFINED);
+            final MarkerState markerState = configuration.getValue(configPropertyName, MarkerState.class, MarkerState.UNDEFINED);
             result.put(name, markerState);
         });
-
         return result;
     }
 
@@ -149,57 +95,25 @@ public class HandlerLoggingLevelConfig {
      * @return map of levels and package names
      */
     @NonNull
-    private static Map<String, Level> readLevels(
-            @NonNull final String prefix, @NonNull final Configuration configuration) {
+    private static Map<String, Level> readLevels(@NonNull final String prefix, @NonNull final Configuration configuration) {
         final Map<String, Level> result = new HashMap<>();
         final String fullPrefix = PROPERTY_PACKAGE_LEVEL.formatted(prefix);
-
         configuration.getPropertyNames().filter(n -> n.startsWith(fullPrefix)).forEach(configPropertyName -> {
             final String name = configPropertyName.substring(fullPrefix.length());
-            final ConfigLevel level =
-                    configuration.getValue(configPropertyName, ConfigLevel.class, ConfigLevel.UNDEFINED);
+            final ConfigLevel level = configuration.getValue(configPropertyName, ConfigLevel.class, ConfigLevel.UNDEFINED);
             if (level != null && level != ConfigLevel.UNDEFINED) {
                 result.put(name, level.level());
             }
         });
-
         return Collections.unmodifiableMap(result);
     }
 
-    /**
-     * Returns true if the given level is enabled for the given name.
-     *
-     * @param name  The name of the logger.
-     * @param level The level.
-     * @return True if the given level is enabled for the given name.
-     */
     public boolean isEnabled(@NonNull final String name, @NonNull final Level level) {
-        final Level enabledLevel = levelCache.computeIfAbsent(name, this::getConfiguredLevel);
-        return enabledLevel.enabledLoggingOfLevel(level);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isEnabled(@NonNull final String name, @NonNull final Level level, @Nullable final Marker marker) {
-
-        if (marker != null) {
-
-            final List<String> allMarkerNames = marker.getAllMarkerNames();
-            boolean isEnabled = false;
-            boolean found = false;
-            for (String markerName : allMarkerNames) {
-                final MarkerState markerState = markerConfigCache.get(markerName);
-                if (MarkerState.ENABLED.equals(markerState)) {
-                    isEnabled = true;
-                    found = true;
-                    break;
-                } else if (MarkerState.DISABLED.equals(markerState)) {
-                    found = true;
-                }
-            }
-            if (found) {
-                return isEnabled;
-            }
-        }
-        return isEnabled(name, level);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -208,7 +122,6 @@ public class HandlerLoggingLevelConfig {
         if (configLevel != null) {
             return configLevel;
         }
-
         final StringBuilder buffer = new StringBuilder(name);
         for (int i = buffer.length() - 1; i > 0; i--) {
             if ('.' == buffer.charAt(i)) {

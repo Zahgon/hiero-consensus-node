@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.hevm;
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.ethHashFrom;
-
 import com.hedera.node.app.service.contract.impl.annotations.QueryScope;
 import com.hedera.node.app.spi.workflows.HandleContext;
 import com.hedera.node.app.spi.workflows.QueryContext;
@@ -19,6 +18,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @QueryScope
 public class QueryContextHevmBlocks implements HederaEvmBlocks {
+
     private final QueryContext context;
 
     @Inject
@@ -26,20 +26,13 @@ public class QueryContextHevmBlocks implements HederaEvmBlocks {
         this.context = Objects.requireNonNull(context);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash blockHashOf(final MessageFrame frame, final long blockNo) {
-        final var hederaBlockHash = context.blockRecordInfo().blockHashByBlockNumber(blockNo);
-        return hederaBlockHash == null ? UNAVAILABLE_BLOCK_HASH : ethHashFrom(hederaBlockHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public BlockValues blockValuesOf(final long gasLimit) {
-        return HevmBlockValues.from(context.blockRecordInfo(), gasLimit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

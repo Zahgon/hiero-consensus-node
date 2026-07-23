@@ -33,63 +33,26 @@ public class QueueThreadConfiguration<T> extends AbstractQueueThreadConfiguratio
         super(that);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public QueueThreadConfiguration<T> copy() {
-        return new QueueThreadConfiguration<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Build a new queue thread. Does not start the thread.
-     * </p>
-     *
-     * <p>
-     * After calling this method, this configuration object should not be modified or used to construct other
-     * threads.
-     * </p>
-     *
-     * @return a queue thread built using this configuration
-     */
     public QueueThread<T> build() {
-        return build(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Build a new queue thread.
-     * </p>
-     *
-     * <p>
-     * After calling this method, this configuration object should not be modified or used to construct other
-     * threads.
-     * </p>
-     *
-     * @param start
-     * 		if true then start the thread
-     * @return a queue thread built using this configuration
-     */
     public QueueThread<T> build(final boolean start) {
-        final QueueThread<T> queueThread = buildQueueThread(start);
-        becomeImmutable();
-        return queueThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public QueueThreadConfiguration<T> setHandler(final InterruptableConsumer<T> handler) {
-        return super.setHandler(handler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public InterruptableConsumer<T> getHandler() {
-        return super.getHandler();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

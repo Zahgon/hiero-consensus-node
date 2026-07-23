@@ -2,7 +2,6 @@
 package com.swirlds.platform.state.service.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
 import com.hedera.hapi.node.state.roster.Roster;
@@ -17,6 +16,7 @@ import org.hiero.consensus.roster.RosterStateId;
  * Roster Schema
  */
 public class V0540RosterBaseSchema extends Schema<SemanticVersion> {
+
     /**
      * this can't be increased later so we pick some number large enough, 2^16.
      */
@@ -25,8 +25,7 @@ public class V0540RosterBaseSchema extends Schema<SemanticVersion> {
     /**
      * The version of the schema.
      */
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(54).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(54).patch(0).build();
 
     /**
      * Create a new instance
@@ -38,13 +37,6 @@ public class V0540RosterBaseSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(
-                StateDefinition.singleton(
-                        RosterStateId.ROSTER_STATE_STATE_ID, RosterStateId.ROSTER_STATE_KEY, RosterState.PROTOBUF),
-                StateDefinition.keyValue(
-                        RosterStateId.ROSTERS_STATE_ID,
-                        RosterStateId.ROSTERS_KEY,
-                        ProtoBytes.PROTOBUF,
-                        Roster.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

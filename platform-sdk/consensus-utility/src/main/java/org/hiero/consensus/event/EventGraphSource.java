@@ -23,21 +23,8 @@ public interface EventGraphSource {
     @NonNull
     PlatformEvent next();
 
-    /**
-     * Returns a list of the next {@code count} events from this source.
-     *
-     * @param count the number of events to return
-     * @return a list of events
-     */
     default List<PlatformEvent> nextEvents(final int count) {
-        final List<PlatformEvent> events = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            if (!hasNext()) {
-                throw new NoSuchElementException("Requested " + count + " events, but only " + i + " are available.");
-            }
-            events.add(next());
-        }
-        return events;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -47,14 +34,7 @@ public interface EventGraphSource {
      */
     boolean hasNext();
 
-    /**
-     * Performs the given action for each remaining event from this source.
-     *
-     * @param action the action to perform on each event
-     */
     default void forEachRemaining(@NonNull final Consumer<PlatformEvent> action) {
-        while (hasNext()) {
-            action.accept(next());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

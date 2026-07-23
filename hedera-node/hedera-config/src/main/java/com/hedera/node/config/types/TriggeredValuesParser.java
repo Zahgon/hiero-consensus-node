@@ -6,46 +6,19 @@ import java.util.List;
 import java.util.function.Function;
 
 public class TriggeredValuesParser {
+
     private TriggeredValuesParser() {
         throw new UnsupportedOperationException("Utility Class");
     }
 
-    public record TriggeredValues<T>(List<Integer> triggers, List<T> values) {}
-
-    public static <T extends Comparable<T>> TriggeredValues<T> parseFrom(
-            final String csv, final Function<String, T> valueParser) {
-        final List<Integer> triggers = new ArrayList<>();
-        final List<T> values = new ArrayList<>();
-
-        var sb = new StringBuilder();
-        boolean nextTokenIsTrigger = true;
-        for (int i = 0, n = csv.length(); i < n; i++) {
-            final var here = csv.charAt(i);
-            if (here == ',') {
-                append(triggers, values, valueParser, sb.toString(), nextTokenIsTrigger);
-                nextTokenIsTrigger = !nextTokenIsTrigger;
-                sb = new StringBuilder();
-            } else {
-                sb.append(here);
-            }
-        }
-        append(triggers, values, valueParser, sb.toString(), nextTokenIsTrigger);
-
-        if (triggers.size() != values.size()) {
-            throw new IllegalArgumentException(
-                    "Cannot use input of " + triggers.size() + "triggers and " + values.size() + " values!");
-        }
-        assertIncreasing(triggers, "triggers");
-        assertIncreasing(values, "values");
-        return new TriggeredValues<>(triggers, values);
+    public record TriggeredValues<T>(List<Integer> triggers, List<T> values) {
     }
 
-    private static <T> void append(
-            final List<Integer> triggers,
-            final List<T> values,
-            final Function<String, T> valueParser,
-            final String token,
-            final boolean nextTokenIsTrigger) {
+    public static <T extends Comparable<T>> TriggeredValues<T> parseFrom(final String csv, final Function<String, T> valueParser) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static <T> void append(final List<Integer> triggers, final List<T> values, final Function<String, T> valueParser, final String token, final boolean nextTokenIsTrigger) {
         if (nextTokenIsTrigger) {
             triggers.add(triggerFrom(token));
         } else {
@@ -72,10 +45,6 @@ public class TriggeredValuesParser {
     }
 
     public static String sansDecimals(final String s) {
-        final var i = s.indexOf(".");
-        if (-1 == i) {
-            return s;
-        }
-        return s.substring(0, i);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

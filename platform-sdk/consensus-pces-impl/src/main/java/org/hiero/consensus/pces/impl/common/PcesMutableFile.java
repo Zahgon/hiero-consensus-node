@@ -13,6 +13,7 @@ import org.hiero.consensus.pces.config.PcesFileWriterType;
  * Represents a preconsensus event file that can be written to.
  */
 public class PcesMutableFile {
+
     /**
      * Describes the file that is being written to.
      */
@@ -31,129 +32,59 @@ public class PcesMutableFile {
      * @param descriptor a description of the file
      * @param pcesFileWriterType the type of writer
      */
-    PcesMutableFile(@NonNull final PcesFile descriptor, final @NonNull PcesFileWriterType pcesFileWriterType)
-            throws IOException {
+    PcesMutableFile(@NonNull final PcesFile descriptor, @NonNull final PcesFileWriterType pcesFileWriterType) throws IOException {
         if (Files.exists(descriptor.getPath())) {
             throw new IOException("File " + descriptor.getPath() + " already exists");
         }
-
         Files.createDirectories(descriptor.getPath().getParent());
-
         this.descriptor = descriptor;
         this.writer = PcesUtilities.createWriter(pcesFileWriterType, descriptor.getPath());
         writer.writeVersion(PcesFileVersion.currentVersionNumber());
         highestAncientIdentifierInFile = descriptor.getLowerBound();
     }
 
-    /**
-     * Check if this file is eligible to contain an event based on bounds.
-     *
-     * @param ancientIdentifier the ancient indicator of the event in question
-     * @return true if this file is eligible to contain the event
-     */
     public boolean canContain(final long ancientIdentifier) {
-        return descriptor.canContain(ancientIdentifier);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write an event to the file.
-     *
-     * @param event the event to write
-     */
     public long writeEvent(final PlatformEvent event) throws IOException {
-        if (!descriptor.canContain(event.getBirthRound())) {
-            throw new IllegalStateException("Cannot write event " + event.getHash() + " with ancient indicator "
-                    + event.getBirthRound() + " to file " + descriptor);
-        }
-        long size = writer.writeEvent(event.getGossipEvent());
-        highestAncientIdentifierInFile = Math.max(highestAncientIdentifierInFile, event.getBirthRound());
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Atomically rename this file so that its un-utilized span is 0.
-     *
-     * @param upperBoundInPreviousFile the previous file's upper bound. Even if we are not utilizing the
-     *                                        entire span of this file, we cannot reduce the upper bound so that
-     *                                        it is smaller than the previous file's highest upper bound.
-     * @return the new span compressed file
-     */
     public PcesFile compressSpan(final long upperBoundInPreviousFile) {
-        if (highestAncientIdentifierInFile == descriptor.getUpperBound()) {
-            // No need to compress, we used the entire span.
-            return descriptor;
-        }
-
-        final PcesFile newDescriptor = descriptor.buildFileWithCompressedSpan(
-                Math.max(highestAncientIdentifierInFile, upperBoundInPreviousFile));
-
-        try {
-            Files.move(descriptor.getPath(), newDescriptor.getPath(), StandardCopyOption.ATOMIC_MOVE);
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
-
-        return newDescriptor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flush the file.
-     */
     public void flush() throws IOException {
-        writer.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sync the buffer with the file system.
-     */
     public void sync() throws IOException {
-        writer.sync();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close the file.
-     */
     public void close() throws IOException {
-        writer.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current size of the file, in bytes.
-     *
-     * @return the size of the file in bytes
-     */
     public long fileSize() {
-        return writer.fileSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the difference between the highest ancient indicator written to the file and the lowest legal ancient indicator for this
-     * file. Higher values mean that the upper bound was chosen well.
-     */
     public long getUtilizedSpan() {
-        return highestAncientIdentifierInFile - descriptor.getLowerBound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the span that is unused in this file. Low values mean that the upperBound was chosen
-     * well, resulting in less overlap between files. A value of 0 represents a "perfect" choice.
-     */
     public long getUnUtilizedSpan() {
-        return descriptor.getUpperBound() - highestAncientIdentifierInFile;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the span of ancient indicators that this file can legally contain.
-     */
     public long getSpan() {
-        return descriptor.getUpperBound() - descriptor.getLowerBound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return descriptor.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

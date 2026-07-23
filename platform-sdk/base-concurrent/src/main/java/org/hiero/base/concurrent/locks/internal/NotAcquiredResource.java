@@ -9,36 +9,24 @@ import org.hiero.base.concurrent.locks.locked.MaybeLockedResource;
  */
 public final class NotAcquiredResource<T> implements MaybeLockedResource<T> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public T getResource() {
-        throw new IllegalStateException("Cannot get resource if the lock is not obtained");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setResource(@Nullable T resource) {
-        throw new IllegalStateException("Cannot set resource if the lock is not obtained");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isLockAcquired() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

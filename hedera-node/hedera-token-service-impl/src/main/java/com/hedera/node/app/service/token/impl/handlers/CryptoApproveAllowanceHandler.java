@@ -23,7 +23,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.NftID;
@@ -69,6 +68,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoApproveAllowanceHandler implements TransactionHandler {
+
     private final ApproveAllowanceValidator allowanceValidator;
 
     /**
@@ -80,126 +80,31 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
         this.allowanceValidator = allowanceValidator;
     }
 
-    /**
-     * Validates the transaction body for {@link HederaFunctionality#CRYPTO_APPROVE_ALLOWANCE}.
-     * @param context the pure checks context
-     * @throws PreCheckException if the transaction is invalid for any reason
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        requireNonNull(txn);
-        final var op = txn.cryptoApproveAllowanceOrThrow();
-
-        // The transaction must have at least one type of allowance. There is also an upper limit to the allowed number
-        // of allowances in a single transaction, but that check requires the config, and is thus not a pure check.
-        // So we will check that later in handle.
-        final var cryptoAllowances = op.cryptoAllowances();
-        final var tokenAllowances = op.tokenAllowances();
-        final var nftAllowances = op.nftAllowances();
-        final var totalAllowancesSize = cryptoAllowances.size() + tokenAllowances.size() + nftAllowances.size();
-        validateTruePreCheck(totalAllowancesSize != 0, EMPTY_ALLOWANCES);
-
-        // It is OK for the owner to be null, because that just means that we should use the payer as the owner.
-        // But the spender always needs to be specified.
-        for (final var allowance : cryptoAllowances) {
-            validateNullableAccountID(allowance.owner());
-            validateTruePreCheck(allowance.amount() >= 0, NEGATIVE_ALLOWANCE_AMOUNT);
-            validateAccountID(allowance.spender(), INVALID_ALLOWANCE_SPENDER_ID);
-        }
-
-        for (final var allowance : tokenAllowances) {
-            validateNullableAccountID(allowance.owner());
-            validateTruePreCheck(allowance.amount() >= 0, NEGATIVE_ALLOWANCE_AMOUNT);
-            validateAccountID(allowance.spender(), INVALID_ALLOWANCE_SPENDER_ID);
-            mustExist(allowance.tokenId(), INVALID_TOKEN_ID);
-        }
-
-        for (final var allowance : nftAllowances) {
-            validateNullableAccountID(allowance.owner());
-            validateAccountID(allowance.spender(), INVALID_ALLOWANCE_SPENDER_ID);
-            mustExist(allowance.tokenId(), INVALID_TOKEN_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var payerId = context.payer();
-        final var op = txn.cryptoApproveAllowanceOrThrow();
-
-        // If the allowance owner is not the payer, then the transaction must have been signed by the owner. Note, if
-        // the owner is missing, then the owner is assumed to be the payer. This is true for crypto allowances and
-        // for token allowances.
-        for (final var allowance : op.cryptoAllowances()) {
-            final var owner = allowance.owner();
-            if (owner != null && !owner.equals(payerId)) {
-                context.requireKeyOrThrow(owner, INVALID_ALLOWANCE_OWNER_ID);
-            }
-        }
-
-        // Fungible token allowances are the same as basic crypto approvals and allowances
-        for (final var allowance : op.tokenAllowances()) {
-            final var owner = allowance.owner();
-            // (TEMPORARY) Remove after diff testing is complete
-            if (owner != null && owner.hasAlias()) {
-                throw new PreCheckException(INVALID_ALLOWANCE_OWNER_ID);
-            }
-            if (owner != null && !owner.equals(payerId)) {
-                context.requireKeyOrThrow(owner, INVALID_ALLOWANCE_OWNER_ID);
-            }
-        }
-
-        // NFT allowances are a little more complicated because they have delegating spenders and approvedForAll.
-        for (final var allowance : op.nftAllowances()) {
-            // Only the owner can grant approvedForAll, so if approvedForAll is true, then the owner must sign.
-            // If approvedForAll is false, and if there is a delegating spender, then they must sign. Otherwise,
-            // the owner must sign.
-            final var ownerId = allowance.owner();
-            final boolean approvedForAll = allowance.approvedForAllOrElse(false);
-            final var operatorId = approvedForAll ? ownerId : allowance.delegatingSpenderOrElse(ownerId);
-            // Now that we know who should sign, if that account is not the payer, then we need to require that
-            // key. If there is an error, then we need to use the appropriate error code depending on whether
-            // the operator is the owner or the delegating spender.
-            if (operatorId != null && !operatorId.equals(payerId)) {
-                final var error = ownerId == operatorId ? INVALID_ALLOWANCE_OWNER_ID : INVALID_DELEGATING_SPENDER;
-                context.requireKeyOrThrow(operatorId, error);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        final var payer = context.payer();
-        final var accountStore = context.storeFactory().writableStore(WritableAccountStore.class);
-
-        // Validate payer account exists
-        final var payerAccount = TokenHandlerHelper.getIfUsable(
-                payer, accountStore, context.expiryValidator(), INVALID_PAYER_ACCOUNT_ID);
-
-        // Validate the transaction body fields that include state or configuration.
-        validateSemantics(context, payerAccount, accountStore);
-
-        // Apply all changes to the state modifications. We need to look up payer for each modification, since payer
-        // would have been modified by a previous allowance change
-        approveAllowance(context, payer, accountStore);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Validate the transaction body fields that include state or configuration.
      * @param context the handle context
      * @param payerAccount the payer account
      * @param accountStore the account store
      */
-    private void validateSemantics(
-            @NonNull final HandleContext context,
-            @NonNull final Account payerAccount,
-            @NonNull final ReadableAccountStore accountStore) {
+    private void validateSemantics(@NonNull final HandleContext context, @NonNull final Account payerAccount, @NonNull final ReadableAccountStore accountStore) {
         requireNonNull(context);
         requireNonNull(payerAccount);
         requireNonNull(accountStore);
-
         allowanceValidator.validate(context, payerAccount, accountStore);
     }
 
@@ -210,38 +115,24 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param accountStore the account store
      * @throws HandleException if there is an error applying the changes
      */
-    private void approveAllowance(
-            @NonNull final HandleContext context,
-            @NonNull final AccountID payerId,
-            @NonNull final WritableAccountStore accountStore)
-            throws HandleException {
+    private void approveAllowance(@NonNull final HandleContext context, @NonNull final AccountID payerId, @NonNull final WritableAccountStore accountStore) throws HandleException {
         requireNonNull(context);
         requireNonNull(payerId);
         requireNonNull(accountStore);
-
         final var op = context.body().cryptoApproveAllowanceOrThrow();
         final var cryptoAllowances = op.cryptoAllowances();
         final var tokenAllowances = op.tokenAllowances();
         final var nftAllowances = op.nftAllowances();
-
         final var hederaConfig = context.configuration().getConfigData(HederaConfig.class);
         final var storeFactory = context.storeFactory();
         final var tokenStore = storeFactory.writableStore(WritableTokenStore.class);
         final var uniqueTokenStore = storeFactory.writableStore(WritableNftStore.class);
-
         /* --- Apply changes to state --- */
         final var allowanceMaxAccountLimit = hederaConfig.allowancesMaxAccountLimit();
         final var expiryValidator = context.expiryValidator();
         applyCryptoAllowances(cryptoAllowances, payerId, accountStore, allowanceMaxAccountLimit, expiryValidator);
         applyFungibleTokenAllowances(tokenAllowances, payerId, accountStore, allowanceMaxAccountLimit, expiryValidator);
-        applyNftAllowances(
-                nftAllowances,
-                payerId,
-                accountStore,
-                tokenStore,
-                uniqueTokenStore,
-                allowanceMaxAccountLimit,
-                expiryValidator);
+        applyNftAllowances(nftAllowances, payerId, accountStore, tokenStore, uniqueTokenStore, allowanceMaxAccountLimit, expiryValidator);
     }
 
     /**
@@ -255,29 +146,18 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param allowanceMaxAccountLimit the {@link HederaConfig}
      * @param expiryValidator          the expiry validator
      */
-    private void applyCryptoAllowances(
-            @NonNull final List<CryptoAllowance> cryptoAllowances,
-            @NonNull final AccountID payerId,
-            @NonNull final WritableAccountStore accountStore,
-            final int allowanceMaxAccountLimit,
-            @NonNull final ExpiryValidator expiryValidator) {
+    private void applyCryptoAllowances(@NonNull final List<CryptoAllowance> cryptoAllowances, @NonNull final AccountID payerId, @NonNull final WritableAccountStore accountStore, final int allowanceMaxAccountLimit, @NonNull final ExpiryValidator expiryValidator) {
         requireNonNull(cryptoAllowances);
         requireNonNull(payerId);
         requireNonNull(accountStore);
-
         for (final var allowance : cryptoAllowances) {
             final var owner = allowance.owner();
             final var spender = allowance.spenderOrThrow();
             final var effectiveOwner = getEffectiveOwnerAccount(owner, payerId, accountStore, expiryValidator);
             final var mutableAllowances = new ArrayList<>(effectiveOwner.cryptoAllowances());
-
             final var amount = allowance.amount();
-
             updateCryptoAllowance(mutableAllowances, amount, spender);
-            final var copy = effectiveOwner
-                    .copyBuilder()
-                    .cryptoAllowances(mutableAllowances)
-                    .build();
+            final var copy = effectiveOwner.copyBuilder().cryptoAllowances(mutableAllowances).build();
             // Only when amount is greater than 0 we add or modify existing allowances.
             // When removing existing allowances no need to check this.
             if (amount > 0) {
@@ -294,8 +174,7 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param amount the amount
      * @param spenderId the spender id
      */
-    private void updateCryptoAllowance(
-            final List<AccountCryptoAllowance> mutableAllowances, final long amount, final AccountID spenderId) {
+    private void updateCryptoAllowance(final List<AccountCryptoAllowance> mutableAllowances, final long amount, final AccountID spenderId) {
         final var newAllowanceBuilder = AccountCryptoAllowance.newBuilder().spenderId(spenderId);
         // get the index of the allowance with same spender in existing list
         final var index = lookupSpender(mutableAllowances, spenderId);
@@ -324,26 +203,16 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param allowanceMaxAccountLimit the {@link HederaConfig} allowance max account limit
      * @param expiryValidator          the expiry validator
      */
-    private void applyFungibleTokenAllowances(
-            @NonNull final List<TokenAllowance> tokenAllowances,
-            @NonNull final AccountID payerId,
-            @NonNull final WritableAccountStore accountStore,
-            final int allowanceMaxAccountLimit,
-            @NonNull final ExpiryValidator expiryValidator) {
+    private void applyFungibleTokenAllowances(@NonNull final List<TokenAllowance> tokenAllowances, @NonNull final AccountID payerId, @NonNull final WritableAccountStore accountStore, final int allowanceMaxAccountLimit, @NonNull final ExpiryValidator expiryValidator) {
         for (final var allowance : tokenAllowances) {
             final var owner = allowance.owner();
             final var amount = allowance.amount();
             final var tokenId = allowance.tokenIdOrThrow();
             final var spender = allowance.spenderOrThrow();
-
             final var effectiveOwner = getEffectiveOwnerAccount(owner, payerId, accountStore, expiryValidator);
             final var mutableTokenAllowances = new ArrayList<>(effectiveOwner.tokenAllowances());
-
             updateTokenAllowance(mutableTokenAllowances, amount, spender, tokenId);
-            final var copy = effectiveOwner
-                    .copyBuilder()
-                    .tokenAllowances(mutableTokenAllowances)
-                    .build();
+            final var copy = effectiveOwner.copyBuilder().tokenAllowances(mutableTokenAllowances).build();
             // Only when amount is greater than 0 we add or modify existing allowances.
             // When removing existing allowances no need to check this.
             if (amount > 0) {
@@ -362,13 +231,8 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param spenderId the spender number
      * @param tokenId the token number
      */
-    private void updateTokenAllowance(
-            final List<AccountFungibleTokenAllowance> mutableAllowances,
-            final long amount,
-            final AccountID spenderId,
-            final TokenID tokenId) {
-        final var newAllowanceBuilder =
-                AccountFungibleTokenAllowance.newBuilder().spenderId(spenderId).tokenId(tokenId);
+    private void updateTokenAllowance(final List<AccountFungibleTokenAllowance> mutableAllowances, final long amount, final AccountID spenderId, final TokenID tokenId) {
+        final var newAllowanceBuilder = AccountFungibleTokenAllowance.newBuilder().spenderId(spenderId).tokenId(tokenId);
         final var index = lookupSpenderAndToken(mutableAllowances, spenderId, tokenId);
         // If given amount is zero, if the element exists remove it
         if (amount == 0) {
@@ -384,93 +248,12 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
         }
     }
 
-    /**
-     * Applies all changes needed for NFT allowances from the transaction. If the key{tokenNum,
-     * spenderNum} doesn't exist in the map the allowance will be inserted. If the key exists,
-     * existing allowance values will be replaced with new allowances given in operation
-     *
-     * @param nftAllowances            the list of nft allowances
-     * @param payerId                  the payer account id
-     * @param accountStore             the account store
-     * @param tokenStore               the token store
-     * @param uniqueTokenStore         the unique token store
-     * @param allowanceMaxAccountLimit the {@link HederaConfig} config allowance max account limit
-     * @param expiryValidator          the expiry validator
-     */
-    protected void applyNftAllowances(
-            final List<NftAllowance> nftAllowances,
-            @NonNull final AccountID payerId,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final WritableNftStore uniqueTokenStore,
-            final int allowanceMaxAccountLimit,
-            @NonNull final ExpiryValidator expiryValidator) {
-        for (final var allowance : nftAllowances) {
-            final var owner = allowance.owner();
-            final var tokenId = allowance.tokenIdOrThrow();
-            final var spender = allowance.spenderOrThrow();
-
-            final var effectiveOwner = getEffectiveOwnerAccount(owner, payerId, accountStore, expiryValidator);
-            final var mutableNftAllowances = new ArrayList<>(effectiveOwner.approveForAllNftAllowances());
-
-            if (allowance.hasApprovedForAll()) {
-                final var approveForAllAllowance = AccountApprovalForAllAllowance.newBuilder()
-                        .tokenId(tokenId)
-                        .spenderId(spender)
-                        .build();
-
-                if (Boolean.TRUE.equals(allowance.approvedForAll())) {
-                    if (!mutableNftAllowances.contains(approveForAllAllowance)) {
-                        mutableNftAllowances.add(approveForAllAllowance);
-                    }
-                } else {
-                    mutableNftAllowances.remove(approveForAllAllowance);
-                }
-                final var copy = effectiveOwner
-                        .copyBuilder()
-                        .approveForAllNftAllowances(mutableNftAllowances)
-                        .build();
-                validateAllowanceLimit(copy, allowanceMaxAccountLimit);
-                accountStore.put(copy);
-            }
-            // Update spender on all these Nfts to the new spender
-            updateSpender(tokenStore, uniqueTokenStore, effectiveOwner, spender, tokenId, allowance.serialNumbers());
-        }
+    protected void applyNftAllowances(final List<NftAllowance> nftAllowances, @NonNull final AccountID payerId, @NonNull final WritableAccountStore accountStore, @NonNull final WritableTokenStore tokenStore, @NonNull final WritableNftStore uniqueTokenStore, final int allowanceMaxAccountLimit, @NonNull final ExpiryValidator expiryValidator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates the spender of the given NFTs to the new spender.
-     * @param tokenStore the token store
-     * @param uniqueTokenStore the unique token store
-     * @param owner the owner account
-     * @param spenderId the spender account id
-     * @param tokenId the token id
-     * @param serialNums the serial numbers
-     */
-    public void updateSpender(
-            @NonNull final WritableTokenStore tokenStore,
-            @NonNull final WritableNftStore uniqueTokenStore,
-            @NonNull final Account owner,
-            @NonNull final AccountID spenderId,
-            @NonNull final TokenID tokenId,
-            @NonNull final List<Long> serialNums) {
-        if (serialNums.isEmpty()) {
-            return;
-        }
-
-        final var serialsSet = new HashSet<>(serialNums);
-        for (final var serialNum : serialsSet) {
-            final var nftId =
-                    NftID.newBuilder().serialNumber(serialNum).tokenId(tokenId).build();
-            final var nft = TokenHandlerHelper.getIfUsable(nftId, uniqueTokenStore);
-            final var token = TokenHandlerHelper.getIfUsable(
-                    tokenId, tokenStore, TokenHandlerHelper.TokenValidations.PERMIT_PAUSED);
-
-            final AccountID accountOwner = owner.accountId();
-            validateTrue(isValidOwner(nft, accountOwner, token), SENDER_DOES_NOT_OWN_NFT_SERIAL_NO);
-            final var copy = nft.copyBuilder().spenderId(spenderId).build();
-            uniqueTokenStore.put(copy);
-        }
+    public void updateSpender(@NonNull final WritableTokenStore tokenStore, @NonNull final WritableNftStore uniqueTokenStore, @NonNull final Account owner, @NonNull final AccountID spenderId, @NonNull final TokenID tokenId, @NonNull final List<Long> serialNums) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -498,10 +281,7 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param tokenId token number
      * @return index of the allowance if it exists, otherwise -1
      */
-    private int lookupSpenderAndToken(
-            final List<AccountFungibleTokenAllowance> ownerAllowances,
-            final AccountID spenderId,
-            final TokenID tokenId) {
+    private int lookupSpenderAndToken(final List<AccountFungibleTokenAllowance> ownerAllowances, final AccountID spenderId, final TokenID tokenId) {
         for (int i = 0; i < ownerAllowances.size(); i++) {
             final var allowance = ownerAllowances.get(i);
             if (allowance.spenderId().equals(spenderId) && allowance.tokenId().equals(tokenId)) {
@@ -522,11 +302,7 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param expiryValidator the expiry validator
      * @return effective owner account
      */
-    private static Account getEffectiveOwnerAccount(
-            @Nullable final AccountID owner,
-            @NonNull final AccountID payerId,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final ExpiryValidator expiryValidator) {
+    private static Account getEffectiveOwnerAccount(@Nullable final AccountID owner, @NonNull final AccountID payerId, @NonNull final ReadableAccountStore accountStore, @NonNull final ExpiryValidator expiryValidator) {
         final var ownerNum = owner != null ? owner.accountNumOrElse(0L) : 0L;
         if (ownerNum == 0 || ownerNum == payerId.accountNumOrThrow()) {
             // The payer would have been modified in the same transaction for previous allowances
@@ -541,25 +317,7 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        final var body = feeContext.body();
-        final var op = body.cryptoApproveAllowanceOrThrow();
-        final var accountStore = feeContext.readableStore(ReadableAccountStore.class);
-
-        final var currentSecond =
-                body.transactionIDOrThrow().transactionValidStartOrThrow().seconds();
-        final var account = accountStore.getAccountById(feeContext.payer());
-
-        final var currentExpiry = account == null ? currentSecond : account.expirationSecond();
-        final long lifeTime = ESTIMATOR_UTILS.relativeLifetime(currentSecond, currentExpiry);
-        // If the value is being adjusted instead of inserting a new entry , the fee charged will be
-        // slightly less than the base price
-        final var adjustedBytes = getNewBytes(body.cryptoApproveAllowanceOrThrow(), account);
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .addBytesPerTransaction(bytesUsedInTxn(op))
-                .addRamByteSeconds(adjustedBytes > 0 ? (adjustedBytes * lifeTime) : 0)
-                .calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -568,10 +326,7 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @return the total bytes used in transaction
      */
     private int bytesUsedInTxn(final CryptoApproveAllowanceTransactionBody op) {
-        return op.cryptoAllowances().size() * CRYPTO_ALLOWANCE_SIZE
-                + op.tokenAllowances().size() * TOKEN_ALLOWANCE_SIZE
-                + op.nftAllowances().size() * NFT_ALLOWANCE_SIZE
-                + countSerials(op.nftAllowances()) * LONG_SIZE;
+        return op.cryptoAllowances().size() * CRYPTO_ALLOWANCE_SIZE + op.tokenAllowances().size() * TOKEN_ALLOWANCE_SIZE + op.nftAllowances().size() * NFT_ALLOWANCE_SIZE + countSerials(op.nftAllowances()) * LONG_SIZE;
     }
 
     /**
@@ -582,16 +337,10 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @return the new bytes that will be added to state
      */
     private long getNewBytes(final CryptoApproveAllowanceTransactionBody op, final Account account) {
-        final long newCryptoKeys =
-                getChangedCryptoKeys(op.cryptoAllowances(), account == null ? emptyList() : account.cryptoAllowances());
-        final long newTokenKeys =
-                getChangedTokenKeys(op.tokenAllowances(), account == null ? emptyList() : account.tokenAllowances());
-        final long newApproveForAllNfts = getChangedNftKeys(
-                op.nftAllowances(), account == null ? emptyList() : account.approveForAllNftAllowances());
-
-        return newCryptoKeys * CRYPTO_ALLOWANCE_SIZE
-                + newTokenKeys * TOKEN_ALLOWANCE_SIZE
-                + newApproveForAllNfts * NFT_ALLOWANCE_SIZE;
+        final long newCryptoKeys = getChangedCryptoKeys(op.cryptoAllowances(), account == null ? emptyList() : account.cryptoAllowances());
+        final long newTokenKeys = getChangedTokenKeys(op.tokenAllowances(), account == null ? emptyList() : account.tokenAllowances());
+        final long newApproveForAllNfts = getChangedNftKeys(op.nftAllowances(), account == null ? emptyList() : account.approveForAllNftAllowances());
+        return newCryptoKeys * CRYPTO_ALLOWANCE_SIZE + newTokenKeys * TOKEN_ALLOWANCE_SIZE + newApproveForAllNfts * NFT_ALLOWANCE_SIZE;
     }
 
     /**
@@ -600,12 +349,9 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param existingAllowances the list of existing crypto allowances
      * @return the number of new crypto allowances that will be added to state from the transaction
      */
-    private int getChangedCryptoKeys(
-            final List<CryptoAllowance> newAllowances, final List<AccountCryptoAllowance> existingAllowances) {
+    private int getChangedCryptoKeys(final List<CryptoAllowance> newAllowances, final List<AccountCryptoAllowance> existingAllowances) {
         int counter = 0;
-        final var existingSpenders = existingAllowances.stream()
-                .map(AccountCryptoAllowance::spenderId)
-                .collect(Collectors.toSet());
+        final var existingSpenders = existingAllowances.stream().map(AccountCryptoAllowance::spenderId).collect(Collectors.toSet());
         final var newSpenders = new HashSet<AccountID>();
         for (var key : newAllowances) {
             if (!existingSpenders.contains(key.spender()) && !newSpenders.contains(key.spender())) {
@@ -622,12 +368,9 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param existingAllowances the list of existing token allowances
      * @return the number of new token allowances that will be added to state from the transaction
      */
-    private int getChangedTokenKeys(
-            final List<TokenAllowance> newAllowances, final List<AccountFungibleTokenAllowance> existingAllowances) {
+    private int getChangedTokenKeys(final List<TokenAllowance> newAllowances, final List<AccountFungibleTokenAllowance> existingAllowances) {
         int counter = 0;
-        final var existingKeys = existingAllowances.stream()
-                .map(key -> Pair.of(key.tokenId(), key.spenderId()))
-                .collect(Collectors.toSet());
+        final var existingKeys = existingAllowances.stream().map(key -> Pair.of(key.tokenId(), key.spenderId())).collect(Collectors.toSet());
         final var newKeys = new HashSet<Pair<TokenID, AccountID>>();
         for (final var key : newAllowances) {
             final var newKey = Pair.of(key.tokenId(), key.spender());
@@ -645,12 +388,9 @@ public class CryptoApproveAllowanceHandler implements TransactionHandler {
      * @param existingAllowances the list of existing nft allowances
      * @return the number of new approveForAllNftAllowances that will be added to state from the transaction
      */
-    private int getChangedNftKeys(
-            final List<NftAllowance> newAllowances, final List<AccountApprovalForAllAllowance> existingAllowances) {
+    private int getChangedNftKeys(final List<NftAllowance> newAllowances, final List<AccountApprovalForAllAllowance> existingAllowances) {
         int counter = 0;
-        final var existingKeys = existingAllowances.stream()
-                .map(key -> Pair.of(key.tokenId(), key.spenderId()))
-                .collect(Collectors.toSet());
+        final var existingKeys = existingAllowances.stream().map(key -> Pair.of(key.tokenId(), key.spenderId())).collect(Collectors.toSet());
         final var newKeys = new HashSet<Pair<TokenID, AccountID>>();
         for (final var key : newAllowances) {
             final var newKey = Pair.of(key.tokenId(), key.spender());

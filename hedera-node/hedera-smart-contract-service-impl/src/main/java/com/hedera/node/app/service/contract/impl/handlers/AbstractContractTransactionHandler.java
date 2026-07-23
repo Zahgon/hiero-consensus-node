@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.handlers;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INSUFFICIENT_GAS;
 import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbj;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.node.app.hapi.utils.fee.SigValueObj;
@@ -30,70 +29,45 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 public abstract class AbstractContractTransactionHandler implements TransactionHandler {
 
     protected final Provider<Factory> provider;
+
     protected final ContractServiceComponent component;
+
     protected final GasCalculator gasCalculator;
+
     protected final EntityIdFactory entityIdFactory;
+
     protected final SmartContractFeeBuilder usageEstimator = new SmartContractFeeBuilder();
 
-    protected AbstractContractTransactionHandler(
-            @NonNull final Provider<TransactionComponent.Factory> provider,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final ContractServiceComponent component) {
+    protected AbstractContractTransactionHandler(@NonNull final Provider<TransactionComponent.Factory> provider, @NonNull final GasCalculator gasCalculator, @NonNull final EntityIdFactory entityIdFactory, @NonNull final ContractServiceComponent component) {
         this.provider = requireNonNull(provider);
         this.gasCalculator = requireNonNull(gasCalculator);
         this.entityIdFactory = requireNonNull(entityIdFactory);
         this.component = requireNonNull(component);
     }
 
-    /**
-     * Handle common metrics for transactions that fail `pureChecks`.
-     * <p>
-     * (Caller is responsible to rethrow `e`.)
-     */
     protected void bumpExceptionMetrics(@NonNull final HederaFunctionality functionality, @NonNull final Exception e) {
-        final var contractMetrics = component.contractMetrics();
-        contractMetrics.incrementRejectedTx(functionality);
-        if (e instanceof PreCheckException pce && pce.responseCode() == INSUFFICIENT_GAS) {
-            contractMetrics.incrementRejectedForGasTx(functionality);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Fees calculateFees(@NonNull FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var op = feeContext.body();
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj -> getFeeMatrices(usageEstimator, fromPbj(op), sigValueObj));
+    @NonNull
+    public Fees calculateFees(@NonNull FeeContext feeContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the fee matrix for the given transaction.  Inheritor is responsible for picking
-     * the correct fee matrix for the transactions it is handling.
-     * <p>
-     * Used by the default implementation of `calculateFees`, above.  If inheritor overrides
-     * `calculateFees` then it doesn't need to override this method.
-     */
-    protected /*abstract*/ @NonNull FeeData getFeeMatrices(
-            @NonNull final SmartContractFeeBuilder usageEstimator,
-            @NonNull final com.hederahashgraph.api.proto.java.TransactionBody txBody,
-            @NonNull final SigValueObj sigValObj) {
-        throw new IllegalStateException("must be overridden if `calculateFees` _not_ overridden");
+    /*abstract*/
+    @NonNull
+    protected FeeData getFeeMatrices(@NonNull final SmartContractFeeBuilder usageEstimator, @NonNull final com.hederahashgraph.api.proto.java.TransactionBody txBody, @NonNull final SigValueObj sigValObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected @NonNull TransactionComponent getTransactionComponent(
-            @NonNull final HandleContext context, @NonNull final HederaFunctionality functionality) {
-        // Non-hook calls use the default strategy
-        return provider.get().create(context, functionality, EvmFrameStates.DEFAULT);
+    @NonNull
+    protected TransactionComponent getTransactionComponent(@NonNull final HandleContext context, @NonNull final HederaFunctionality functionality) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected @NonNull TransactionComponent getTransactionComponent(
-            @NonNull final HandleContext context,
-            @NonNull final HederaFunctionality functionality,
-            @NonNull final EvmFrameStates evmFrameStates) {
-        // Hook calls can override the strategy
-        return provider.get().create(context, functionality, evmFrameStates);
+    @NonNull
+    protected TransactionComponent getTransactionComponent(@NonNull final HandleContext context, @NonNull final HederaFunctionality functionality, @NonNull final EvmFrameStates evmFrameStates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

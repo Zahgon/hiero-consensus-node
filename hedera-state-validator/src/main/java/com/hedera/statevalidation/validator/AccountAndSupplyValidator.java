@@ -2,7 +2,6 @@
 package com.hedera.statevalidation.validator;
 
 import static com.hedera.statevalidation.util.ConfigUtils.getVirtualMapValueParseMaxSizeBytes;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.token.Account;
 import com.hedera.node.app.service.entityid.EntityIdService;
@@ -41,109 +40,37 @@ public class AccountAndSupplyValidator implements LeafBytesValidator {
     private final long TOTAL_tHBAR_SUPPLY = 5_000_000_000_000_000_000L;
 
     private final AtomicLong accountsCreated = new AtomicLong(0L);
+
     private final AtomicLong totalBalance = new AtomicLong(0L);
+
     private final AtomicLong invalidAccountBalanceCount = new AtomicLong(0);
 
     private long numAccounts;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getGroup() {
-        return ACCOUNT_GROUP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getName() {
-        // Intentionally same as group, as currently it is the only one
-        return ACCOUNT_GROUP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void initialize(@NonNull final VirtualMapState state) {
-        final VirtualMap virtualMap = state.getRoot();
-        Objects.requireNonNull(virtualMap);
-
-        final ReadableEntityIdStore entityCounters =
-                new ReadableEntityIdStoreImpl(state.getReadableStates(EntityIdService.NAME));
-        final ReadableKVState<AccountID, Account> accounts =
-                state.getReadableStates(TokenServiceImpl.NAME).get(V0490TokenSchema.ACCOUNTS_STATE_ID);
-
-        Objects.requireNonNull(accounts);
-        Objects.requireNonNull(entityCounters);
-
-        this.numAccounts = entityCounters.numAccounts();
-        log.debug("Number of accounts: {}", numAccounts);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void processLeafBytes(long dataLocation, @NonNull final VirtualLeafBytes<?> leafBytes) {
-        final Bytes keyBytes = leafBytes.keyBytes();
-        final Bytes valueBytes = leafBytes.valueBytes();
-        final int readKeyStateId = StateKeyUtils.extractStateIdFromStateKeyOneOf(keyBytes);
-        final int readValueStateId = StateValue.extractStateIdFromStateValueOneOf(valueBytes);
-        if ((readKeyStateId == V0490TokenSchema.ACCOUNTS_STATE_ID)
-                && (readValueStateId == V0490TokenSchema.ACCOUNTS_STATE_ID)) {
-            try {
-                final com.hedera.hapi.platform.state.StateValue stateValue =
-                        com.hedera.hapi.platform.state.StateValue.PROTOBUF.parse(
-                                valueBytes.toReadableSequentialData(),
-                                false,
-                                false,
-                                Codec.DEFAULT_MAX_DEPTH,
-                                getVirtualMapValueParseMaxSizeBytes());
-                final Account account = stateValue.value().as();
-                final long tinybarBalance = account.tinybarBalance();
-                if (tinybarBalance < 0) {
-                    invalidAccountBalanceCount.incrementAndGet();
-                    log.error("Invalid balance for account {}", account.accountId());
-                }
-                totalBalance.addAndGet(tinybarBalance);
-                accountsCreated.incrementAndGet();
-            } catch (final ParseException e) {
-                throw new RuntimeException("Failed to parse a key", e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() {
-        log.debug("Checked {} accounts", accountsCreated.get());
-
-        final boolean ok = TOTAL_tHBAR_SUPPLY == totalBalance.get()
-                && numAccounts == accountsCreated.get()
-                && invalidAccountBalanceCount.get() == 0;
-
-        if (!ok) {
-            throw new ValidationException(
-                    getName(),
-                    ("""
-                %s validation failed.
-                totalSupplyExpected=%d vs totalSupplyActual=%d
-                accountsExpected=%d vs accountsObserved=%d
-                invalidAccountBalanceCount=%d""")
-                            .formatted(
-                                    getName(),
-                                    TOTAL_tHBAR_SUPPLY,
-                                    totalBalance.get(),
-                                    numAccounts,
-                                    accountsCreated.get(),
-                                    invalidAccountBalanceCount.get()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -12,58 +12,32 @@ package com.swirlds.common.merkle.synchronization.stats;
  * is ready, or in tests.
  */
 public interface ReconnectMapStats {
-    /**
-     * Increment a transfers from teacher counter.
-     * <p>
-     * Different reconnect algorithms may define the term "transfer" differently. Examples of a transfer from teacher: <br>
-     * * a lesson from the teacher, <br>
-     * * a response from the teacher per a prior request from the learner.
-     */
-    default void incrementTransfersFromTeacher() {}
 
-    /**
-     * Increment a transfers from learner counter.
-     * <p>
-     * Different reconnect algorithms may define the term "transfer" differently. Examples of a transfer from learner: <br>
-     * * a query response to the teacher for a single hash, <br>
-     * * a request from the learner.
-     */
-    default void incrementTransfersFromLearner() {}
+    default void incrementTransfersFromTeacher() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Gather stats about internal nodes hashes transfers.
-     * @param hashNum the number of hashes of internal nodes transferred
-     * @param cleanHashNum the number of hashes transferred unnecessarily because they were clean
-     */
-    default void incrementInternalHashes(int hashNum, int cleanHashNum) {}
+    default void incrementTransfersFromLearner() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Gather stats about internal nodes data transfers.
-     * @param dataNum the number of data payloads of internal nodes transferred (for non-VirtualMap trees)
-     * @param cleanDataNum the number of data payloads transferred unnecessarily because they were clean
-     */
-    default void incrementInternalData(int dataNum, int cleanDataNum) {}
+    default void incrementInternalHashes(int hashNum, int cleanHashNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Gather stats about leaf nodes hashes transfers.
-     * @param hashNum the number of hashes of leaf nodes transferred
-     * @param cleanHashNum the number of hashes transferred unnecessarily because they were clean
-     */
-    default void incrementLeafHashes(int hashNum, int cleanHashNum) {}
+    default void incrementInternalData(int dataNum, int cleanDataNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Gather stats about leaf nodes data transfers.
-     * @param dataNum the number of data payloads of leaf nodes transferred
-     * @param cleanDataNum the number of data payloads transferred unnecessarily because they were clean
-     */
-    default void incrementLeafData(int dataNum, int cleanDataNum) {}
+    default void incrementLeafHashes(int hashNum, int cleanHashNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Formats a string with all the accumulated stats and any other useful information
-     * maintained by the implementation of this interface, such as the map name and similar.
-     * @return a string with the stats, useful for e.g. logging
-     */
+    default void incrementLeafData(int dataNum, int cleanDataNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     default String format() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

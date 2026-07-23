@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.transfer.Erc20TransfersTranslator.ERC_20_TRANSFER;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.transfer.Erc20TransfersTranslator.ERC_20_TRANSFER_FROM;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountAmount;
@@ -37,6 +36,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * Implements the ERC-20 {@code transfer()} and {@code transferFrom()} calls of the HTS contract.
  */
 public class Erc20TransfersCall extends AbstractCall {
+
     private final long amount;
 
     @Nullable
@@ -48,9 +48,13 @@ public class Erc20TransfersCall extends AbstractCall {
     private final TokenID tokenId;
 
     private final VerificationStrategy verificationStrategy;
+
     private final AccountID senderId;
+
     private final AddressIdConverter addressIdConverter;
+
     private final boolean requiresApproval;
+
     private final SpecialRewardReceivers specialRewardReceivers;
 
     /**
@@ -68,18 +72,7 @@ public class Erc20TransfersCall extends AbstractCall {
      */
     // too many parameters
     @SuppressWarnings("java:S107")
-    public Erc20TransfersCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final long amount,
-            @Nullable final Address from,
-            @NonNull final Address to,
-            @Nullable final TokenID tokenId,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final AccountID senderId,
-            @NonNull final AddressIdConverter addressIdConverter,
-            final boolean requiresApproval,
-            @NonNull final SpecialRewardReceivers specialRewardReceivers) {
+    public Erc20TransfersCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final long amount, @Nullable final Address from, @NonNull final Address to, @Nullable final TokenID tokenId, @NonNull final VerificationStrategy verificationStrategy, @NonNull final AccountID senderId, @NonNull final AddressIdConverter addressIdConverter, final boolean requiresApproval, @NonNull final SpecialRewardReceivers specialRewardReceivers) {
         super(gasCalculator, enhancement, false);
         this.amount = amount;
         this.from = from;
@@ -92,71 +85,15 @@ public class Erc20TransfersCall extends AbstractCall {
         this.specialRewardReceivers = requireNonNull(specialRewardReceivers);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull PricedResult execute(@NonNull final MessageFrame frame) {
-        // https://eips.ethereum.org/EIPS/eip-20
-        final var syntheticTransfer = syntheticTransferOrTransferFrom(senderId);
-        final var gasRequirement = transferGasRequirement(syntheticTransfer, gasCalculator, enhancement, senderId);
-        if (tokenId == null) {
-            return reversionWith(INVALID_TOKEN_ID, gasRequirement);
-        }
-        final var recordBuilder = systemContractOperations()
-                .dispatch(syntheticTransfer, verificationStrategy, senderId, ContractCallStreamBuilder.class);
-        final var status = recordBuilder.status();
-        if (status != SUCCESS) {
-            if (status == NOT_SUPPORTED) {
-                // matching behaviour of mono-service HTS system contract which directly enforced feature flags, ending
-                // up doing an exceptional halt on NOT_SUPPORTED and consuming all gas
-                return haltWith(gasRequirement, recordBuilder);
-            } else {
-                return gasOnly(revertResult(recordBuilder, gasRequirement), status, false);
-            }
-        } else {
-            final var op = syntheticTransfer.cryptoTransferOrThrow();
-            for (final var fungibleTransfers : op.tokenTransfers()) {
-                TransferEventLoggingUtils.logSuccessfulFungibleTransfer(
-                        requireNonNull(tokenId),
-                        fungibleTransfers.transfers(),
-                        enhancement.nativeOperations().readableAccountStore(),
-                        frame);
-            }
-            specialRewardReceivers.addInFrame(frame, op, recordBuilder.getAssessedCustomFees());
-            final var encodedOutput = (from == null)
-                    ? ERC_20_TRANSFER.getOutputs().encode(Tuple.singleton(true))
-                    : ERC_20_TRANSFER_FROM.getOutputs().encode(Tuple.singleton(true));
-            final var outputData = Bytes.wrap(encodedOutput.array());
-            recordBuilder
-                    .contractCallResult(ContractFunctionResult.newBuilder()
-                            .contractCallResult(outputData)
-                            .build())
-                    .evmCallTransactionResult(EvmTransactionResult.newBuilder()
-                            .resultData(outputData)
-                            .build());
-            return gasOnly(successResult(encodedOutput, gasRequirement, recordBuilder), status, false);
-        }
+    @NonNull
+    public PricedResult execute(@NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody syntheticTransferOrTransferFrom(@NonNull final AccountID spenderId) {
         final var receiverId = addressIdConverter.convertCredit(to);
         final var ownerId = (from == null) ? spenderId : addressIdConverter.convert(from);
-        return TransactionBody.newBuilder()
-                .cryptoTransfer(CryptoTransferTransactionBody.newBuilder()
-                        .tokenTransfers(TokenTransferList.newBuilder()
-                                .token(tokenId)
-                                .transfers(
-                                        AccountAmount.newBuilder()
-                                                .accountID(receiverId)
-                                                .amount(amount)
-                                                .build(),
-                                        AccountAmount.newBuilder()
-                                                .accountID(ownerId)
-                                                .amount(-amount)
-                                                .isApproval(requiresApproval || !spenderId.equals(ownerId))
-                                                .build())
-                                .build()))
-                .build();
+        return TransactionBody.newBuilder().cryptoTransfer(CryptoTransferTransactionBody.newBuilder().tokenTransfers(TokenTransferList.newBuilder().token(tokenId).transfers(AccountAmount.newBuilder().accountID(receiverId).amount(amount).build(), AccountAmount.newBuilder().accountID(ownerId).amount(-amount).isApproval(requiresApproval || !spenderId.equals(ownerId)).build()).build())).build();
     }
 }

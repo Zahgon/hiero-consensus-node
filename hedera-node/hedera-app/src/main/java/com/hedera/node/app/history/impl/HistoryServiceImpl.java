@@ -7,7 +7,6 @@ import static com.hedera.node.app.history.schemas.V071HistorySchema.LEDGER_ID_ST
 import static com.hedera.node.app.history.schemas.V071HistorySchema.NEXT_PROOF_CONSTRUCTION_STATE_ID;
 import static com.hedera.node.app.history.schemas.V0730HistorySchema.WRAPS_PROVING_KEY_HASH_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.history.ChainOfTrustProof;
@@ -38,6 +37,7 @@ import java.util.concurrent.Executor;
  * Default implementation of the {@link HistoryService}.
  */
 public class HistoryServiceImpl implements HistoryService {
+
     private final HistoryServiceComponent component;
 
     /**
@@ -49,11 +49,7 @@ public class HistoryServiceImpl implements HistoryService {
     @Nullable
     private OnProofFinished cb;
 
-    public HistoryServiceImpl(
-            @NonNull final Metrics metrics,
-            @NonNull final Executor executor,
-            @NonNull final AppContext appContext,
-            @NonNull final HistoryLibrary library) {
+    public HistoryServiceImpl(@NonNull final Metrics metrics, @NonNull final Executor executor, @NonNull final AppContext appContext, @NonNull final HistoryLibrary library) {
         this.component = DaggerHistoryServiceComponent.factory().create(library, appContext, executor, metrics, this);
     }
 
@@ -64,110 +60,52 @@ public class HistoryServiceImpl implements HistoryService {
 
     @Override
     public HistoryHandlers handlers() {
-        return component.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Bytes historyProofVerificationKey() {
-        return Bytes.wrap(component.library().wrapsVerificationKey());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void reconcile(
-            @NonNull final ActiveRosters activeRosters,
-            @Nullable final Bytes metadata,
-            @NonNull final WritableHistoryStore historyStore,
-            @NonNull final Instant now,
-            @NonNull final TssConfig tssConfig,
-            final boolean isActive,
-            @Nullable final HintsConstruction activeHintsConstruction) {
-        requireNonNull(activeRosters);
-        requireNonNull(historyStore);
-        requireNonNull(now);
-        requireNonNull(tssConfig);
-        switch (activeRosters.phase()) {
-            case BOOTSTRAP, TRANSITION -> {
-                final var construction = historyStore.getOrCreateConstruction(activeRosters, now, tssConfig);
-                if (!isCompleted(construction, tssConfig)) {
-                    final var controller = component
-                            .controllers()
-                            .getOrCreateFor(
-                                    activeRosters,
-                                    construction,
-                                    historyStore,
-                                    activeHintsConstruction,
-                                    historyStore.getActiveConstruction(),
-                                    tssConfig);
-                    controller.advanceConstruction(now, metadata, historyStore, isActive, tssConfig);
-                }
-            }
-            case HANDOFF -> {
-                // No-op
-            }
-        }
+    public void reconcile(@NonNull final ActiveRosters activeRosters, @Nullable final Bytes metadata, @NonNull final WritableHistoryStore historyStore, @NonNull final Instant now, @NonNull final TssConfig tssConfig, final boolean isActive, @Nullable final HintsConstruction activeHintsConstruction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onFinishedConstruction(@Nullable final OnProofFinished cb) {
-        this.cb = cb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void onFinished(
-            @NonNull final WritableHistoryStore historyStore,
-            @NonNull final HistoryProofConstruction construction,
-            @NonNull final SortedMap<Long, Long> targetNodeWeights) {
-        requireNonNull(historyStore);
-        requireNonNull(construction);
-        requireNonNull(targetNodeWeights);
-        if (cb != null) {
-            cb.onFinished(historyStore, construction, targetNodeWeights);
-        }
+    public void onFinished(@NonNull final WritableHistoryStore historyStore, @NonNull final HistoryProofConstruction construction, @NonNull final SortedMap<Long, Long> targetNodeWeights) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setLatestHistoryProof(@NonNull final HistoryProof historyProof) {
-        this.historyProof = requireNonNull(historyProof);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isReady() {
-        // Not ready until there is a chain-of-trust proof for the genesis hinTS verification key
-        return historyProof != null && historyProof.hasChainOfTrustProof();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull ChainOfTrustProof getCurrentChainOfTrustProof(@NonNull final Bytes metadata) {
-        requireNonNull(metadata);
-        requireNonNull(historyProof);
-        final var targetMetadata = historyProof.targetHistoryOrThrow().metadata();
-        if (!targetMetadata.equals(metadata)) {
-            throw new IllegalArgumentException(
-                    "Metadata '" + metadata + "' does not match proof (for '" + targetMetadata + "')");
-        }
-        return historyProof.chainOfTrustProofOrThrow();
+    @NonNull
+    public ChainOfTrustProof getCurrentChainOfTrustProof(@NonNull final Bytes metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        registry.register(new V071HistorySchema(this));
-        registry.register(new V0730HistorySchema(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        writableStates.<ProtoBytes>getSingleton(LEDGER_ID_STATE_ID).put(ProtoBytes.DEFAULT);
-        writableStates
-                .<HistoryProofConstruction>getSingleton(ACTIVE_PROOF_CONSTRUCTION_STATE_ID)
-                .put(HistoryProofConstruction.DEFAULT);
-        writableStates
-                .<HistoryProofConstruction>getSingleton(NEXT_PROOF_CONSTRUCTION_STATE_ID)
-                .put(HistoryProofConstruction.DEFAULT);
-        writableStates.<ProtoBytes>getSingleton(WRAPS_PROVING_KEY_HASH_STATE_ID).put(ProtoBytes.DEFAULT);
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

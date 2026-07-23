@@ -11,7 +11,6 @@ import static com.hedera.node.app.service.token.impl.util.TokenHandlerHelper.get
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TransferList;
 import com.hedera.hapi.node.token.CryptoTransferTransactionBody;
@@ -31,8 +30,11 @@ import java.util.Map;
  * Adjusts the hbar balances and token allowances for the accounts involved in the transfer.
  */
 public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferStep {
+
     private final CryptoTransferTransactionBody op;
+
     private final AccountID topLevelPayer;
+
     private EntityIdFactory entityIdFactory;
 
     /**
@@ -40,10 +42,7 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
      * @param op - the operation
      * @param topLevelPayer - the top level payer account
      */
-    public AdjustHbarChangesStep(
-            @NonNull final CryptoTransferTransactionBody op,
-            @NonNull final AccountID topLevelPayer,
-            @NonNull final EntityIdFactory entityIdFactory) {
+    public AdjustHbarChangesStep(@NonNull final CryptoTransferTransactionBody op, @NonNull final AccountID topLevelPayer, @NonNull final EntityIdFactory entityIdFactory) {
         requireNonNull(op);
         requireNonNull(topLevelPayer);
         this.op = op;
@@ -53,32 +52,7 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
 
     @Override
     public void doIn(@NonNull final TransferContext transferContext) {
-        requireNonNull(transferContext);
-
-        final var accountStore =
-                transferContext.getHandleContext().storeFactory().writableStore(WritableAccountStore.class);
-        // Aggregate all the hbar balances from the changes. It also includes allowance transfer amounts
-        final Map<AccountID, Long> netHbarTransfers = new LinkedHashMap<>();
-        // Allowance transfers is only for negative amounts, it is used to reduce allowance for the spender
-        final Map<AccountID, Long> allowanceTransfers = new LinkedHashMap<>();
-        for (final var aa : op.transfersOrElse(TransferList.DEFAULT).accountAmounts()) {
-            netHbarTransfers.merge(aa.accountID(), aa.amount(), Long::sum);
-            if (aa.isApproval() && aa.amount() < 0) {
-                allowanceTransfers.merge(aa.accountID(), aa.amount(), Long::sum);
-            }
-
-            // Verify that no credits are going to the fee collection account
-            final var accountsConfig =
-                    transferContext.getHandleContext().configuration().getConfigData(AccountsConfig.class);
-            final var feeCollectionAccount = entityIdFactory.newAccountId(accountsConfig.feeCollectionAccount());
-            if (aa.amount() > 0) {
-                validateFalse(
-                        aa.accountID().equals(feeCollectionAccount), TRANSFER_TO_FEE_COLLECTION_ACCOUNT_NOT_ALLOWED);
-            }
-        }
-
-        modifyAggregatedTransfers(netHbarTransfers, accountStore, transferContext);
-        modifyAggregatedAllowances(allowanceTransfers, accountStore, transferContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -89,21 +63,14 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
      * @param accountStore  - account store
      * @param transferContext - transfer context
      */
-    private void modifyAggregatedAllowances(
-            @NonNull final Map<AccountID, Long> allowanceTransfers,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final TransferContext transferContext) {
+    private void modifyAggregatedAllowances(@NonNull final Map<AccountID, Long> allowanceTransfers, @NonNull final WritableAccountStore accountStore, @NonNull final TransferContext transferContext) {
         for (final var entry : allowanceTransfers.entrySet()) {
             final var accountId = entry.getKey();
             final var amount = entry.getValue();
-
-            final var ownerAccount = getIfUsable(
-                    accountId, accountStore, transferContext.getHandleContext().expiryValidator(), INVALID_ACCOUNT_ID);
+            final var ownerAccount = getIfUsable(accountId, accountStore, transferContext.getHandleContext().expiryValidator(), INVALID_ACCOUNT_ID);
             final var accountCopy = ownerAccount.copyBuilder();
-
             final var cryptoAllowances = new ArrayList<>(ownerAccount.cryptoAllowances());
             var haveSpenderAllowance = false;
-
             for (int i = 0; i < cryptoAllowances.size(); i++) {
                 final var allowance = cryptoAllowances.get(i);
                 final var allowanceCopy = allowance.copyBuilder();
@@ -114,7 +81,6 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
                     haveSpenderAllowance = true;
                     final var newAllowanceAmount = allowance.amount() + amount;
                     validateTrue(newAllowanceAmount >= 0, AMOUNT_EXCEEDS_ALLOWANCE);
-
                     allowanceCopy.amount(newAllowanceAmount);
                     if (newAllowanceAmount != 0) {
                         cryptoAllowances.set(i, allowanceCopy.build());
@@ -136,15 +102,11 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
      * @param accountStore - account store
      * @param transferContext - transfer context
      */
-    private void modifyAggregatedTransfers(
-            @NonNull final Map<AccountID, Long> netHbarTransfers,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final TransferContext transferContext) {
+    private void modifyAggregatedTransfers(@NonNull final Map<AccountID, Long> netHbarTransfers, @NonNull final WritableAccountStore accountStore, @NonNull final TransferContext transferContext) {
         for (final var entry : netHbarTransfers.entrySet()) {
             final var accountId = entry.getKey();
             final var amount = entry.getValue();
-            final var account = getIfUsable(
-                    accountId, accountStore, transferContext.getHandleContext().expiryValidator(), INVALID_ACCOUNT_ID);
+            final var account = getIfUsable(accountId, accountStore, transferContext.getHandleContext().expiryValidator(), INVALID_ACCOUNT_ID);
             final var currentBalance = account.tinybarBalance();
             final var newBalance = currentBalance + amount;
             if (newBalance < 0) {
@@ -174,8 +136,7 @@ public class AdjustHbarChangesStep extends BaseTokenHandler implements TransferS
      * @param assessedCustomFees - the assessed custom fees
      * @return true if the effective payment was made, false otherwise
      */
-    private boolean effectivePaymentWasMade(
-            @NonNull final AccountID payer, @NonNull final List<AssessedCustomFee> assessedCustomFees) {
+    private boolean effectivePaymentWasMade(@NonNull final AccountID payer, @NonNull final List<AssessedCustomFee> assessedCustomFees) {
         for (final var fee : assessedCustomFees) {
             if (fee.tokenId() == null && fee.effectivePayerAccountId().contains(payer)) {
                 return true;

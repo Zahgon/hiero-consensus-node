@@ -2,7 +2,6 @@
 package org.hiero.consensus.state.signed;
 
 import static org.hiero.consensus.state.signed.SignedStateHistory.SignedStateAction.RESERVE;
-
 import com.swirlds.base.formatting.TextTable;
 import com.swirlds.base.time.Time;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,6 +22,7 @@ public class SignedStateHistory {
      * An operation performed on a signed state.
      */
     public enum SignedStateAction {
+
         /**
          * When the signed state constructor is called.
          */
@@ -51,49 +51,19 @@ public class SignedStateHistory {
      * @param timestamp    the timestamp of the action
      * @param reservations the reservation count prior to the action
      */
-    public record SignedStateActionReport(
-            @NonNull SignedStateAction action,
-            @Nullable String reason,
-            @Nullable Long uniqueId,
-            @Nullable StackTrace stackTrace,
-            @NonNull Instant timestamp,
-            int reservations) {
+    public record SignedStateActionReport(@NonNull SignedStateAction action, @Nullable String reason, @Nullable Long uniqueId, @Nullable StackTrace stackTrace, @NonNull Instant timestamp, int reservations) {
 
-        /**
-         * Generate a report and add it to a string builder.
-         *
-         * @param sb                   the string builder to add the report to
-         * @param releasedReservations the set of unique ids of reservations that have been released
-         */
         public void generateReport(@NonNull final StringBuilder sb, @NonNull final Set<Long> releasedReservations) {
-            final TextTable table = new TextTable().setBordersEnabled(false).setExtraPadding(1);
-
-            table.addRow(action);
-            if (action == RESERVE && !releasedReservations.contains(uniqueId)) {
-                table.addToRow("", "*** UNRELEASED ***");
-            }
-
-            if (reason != null) {
-                table.addRow("   reason", reason);
-            }
-            table.addRow("   timestamp", timestamp);
-            table.addRow("   initial reservations", reservations);
-            if (uniqueId != null) {
-                table.addRow("   reservation ID", uniqueId);
-            }
-            table.render(sb);
-
-            if (stackTrace != null) {
-                sb.append("\n").append(stackTrace);
-            }
-
-            sb.append("\n");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     private final Queue<SignedStateActionReport> actions = new ConcurrentLinkedQueue<>();
+
     private final Time time;
+
     private final long round;
+
     private final boolean stackTracesEnabled;
 
     /**
@@ -109,47 +79,12 @@ public class SignedStateHistory {
         this.stackTracesEnabled = stackTracesEnabled;
     }
 
-    /**
-     * Record an action on a signed state.
-     *
-     * @param action       the action
-     * @param reservations the number of reservations before the action
-     * @param reason       the reason for the action, may be null for actions that do not require a reason
-     * @param uniqueId     a unique id for the action, may be null for actions that do not require a unique id
-     */
-    public void recordAction(
-            @NonNull final SignedStateAction action,
-            int reservations,
-            @Nullable final String reason,
-            @Nullable final Long uniqueId) {
-        actions.add(new SignedStateActionReport(
-                action,
-                reason,
-                uniqueId,
-                stackTracesEnabled ? StackTrace.getStackTrace() : null,
-                time.now(),
-                reservations));
+    public void recordAction(@NonNull final SignedStateAction action, int reservations, @Nullable final String reason, @Nullable final Long uniqueId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append("SignedState history for round ").append(round).append(":\n\n");
-
-        final Set<Long> releasedReservations = new HashSet<>();
-        for (final SignedStateActionReport report : actions) {
-            if (report.action() == SignedStateAction.RELEASE) {
-                releasedReservations.add(report.uniqueId());
-            }
-        }
-
-        for (final SignedStateActionReport report : actions) {
-            report.generateReport(sb, releasedReservations);
-        }
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.creator.impl.tipset;
 
 import static com.swirlds.logging.legacy.LogMarker.INVALID_EVENT_ERROR;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.base.time.Time;
 import com.swirlds.base.utility.Pair;
@@ -49,16 +48,28 @@ public class TipsetEventCreator implements EventCreator {
     private static final Logger logger = LogManager.getLogger(TipsetEventCreator.class);
 
     private final Time time;
+
     private final SecureRandom random;
+
     private final BytesSigner signer;
+
     private final NodeId selfId;
+
     private final TipsetTracker tipsetTracker;
+
     private final TipsetWeightCalculator tipsetWeightCalculator;
+
     private final ChildlessEventTracker childlessOtherEventTracker;
+
     private final EventTransactionSupplier transactionSupplier;
+
     private final int maxOtherParents;
+
     private EventWindow eventWindow;
-    /** The wall-clock time when the event window was last updated */
+
+    /**
+     * The wall-clock time when the event window was last updated
+     */
     private Instant lastReceivedEventWindow;
 
     /**
@@ -89,6 +100,7 @@ public class TipsetEventCreator implements EventCreator {
     private PlatformEvent lastSelfEvent;
 
     private final RateLimitedLogger zeroAdvancementWeightLogger;
+
     private final RateLimitedLogger noParentFoundLogger;
 
     /**
@@ -118,120 +130,47 @@ public class TipsetEventCreator implements EventCreator {
      * @param selfId              this node's ID
      * @param transactionSupplier provides transactions to be included in new events
      */
-    public TipsetEventCreator(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final SecureRandom random,
-            @NonNull final BytesSigner signer,
-            @NonNull final Roster roster,
-            @NonNull final NodeId selfId,
-            @NonNull final EventTransactionSupplier transactionSupplier) {
-
+    public TipsetEventCreator(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final SecureRandom random, @NonNull final BytesSigner signer, @NonNull final Roster roster, @NonNull final NodeId selfId, @NonNull final EventTransactionSupplier transactionSupplier) {
         this.time = Objects.requireNonNull(time);
         this.random = Objects.requireNonNull(random);
         this.signer = Objects.requireNonNull(signer);
         this.selfId = Objects.requireNonNull(selfId);
         this.transactionSupplier = Objects.requireNonNull(transactionSupplier);
         this.roster = Objects.requireNonNull(roster);
-
         final EventCreationConfig eventCreationConfig = configuration.getConfigData(EventCreationConfig.class);
-
         antiSelfishnessFactor = Math.max(1.0, eventCreationConfig.antiSelfishnessFactor());
         tipsetMetrics = new TipsetMetrics(metrics, roster);
         tipsetTracker = new TipsetTracker(time, selfId, roster);
         childlessOtherEventTracker = new ChildlessEventTracker();
-        tipsetWeightCalculator = new TipsetWeightCalculator(
-                configuration, time, roster, selfId, tipsetTracker, childlessOtherEventTracker);
+        tipsetWeightCalculator = new TipsetWeightCalculator(configuration, time, roster, selfId, tipsetTracker, childlessOtherEventTracker);
         networkSize = roster.rosterEntries().size();
-
         zeroAdvancementWeightLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
         noParentFoundLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
-
         eventWindow = EventWindow.getGenesisEventWindow();
         lastReceivedEventWindow = time.now();
         eventHasher = new PbjStreamHasher();
         maxOtherParents = eventCreationConfig.maxOtherParents();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerEvent(@NonNull final PlatformEvent event) {
-        if (eventWindow.isAncient(event)) {
-            return;
-        }
-
-        final NodeId eventCreator = event.getCreatorId();
-        if (RosterUtils.getIndex(roster, eventCreator.id()) == -1) {
-            return;
-        }
-        final boolean selfEvent = eventCreator.equals(selfId);
-
-        if (selfEvent) {
-            if (this.lastSelfEvent == null
-                    || (this.lastSelfEvent.hasSequenceNumber()
-                            && this.lastSelfEvent.getSequenceNumber() < event.getSequenceNumber())) {
-                // Normally we will ingest self events before we get to this point, but it's possible
-                // to learn of self events for the first time here if we are loading from a restart (via PCES)
-                // or reconnect (via gossip). In either of these cases, the self event passed to this method
-                // will have an sequence number value assigned by the orphan buffer.
-                lastSelfEvent = event;
-                childlessOtherEventTracker.registerSelfEventParents(event.getOtherParents());
-                tipsetTracker.addSelfEvent(event.getDescriptor(), event.getAllParents());
-            } else {
-                // We already ingested this self event (when it was created),
-                // or it is older than the event we are already tracking.
-                return;
-            }
-        } else {
-            tipsetTracker.addPeerEvent(event);
-            childlessOtherEventTracker.addEvent(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setEventWindow(@NonNull final EventWindow eventWindow) {
-        this.eventWindow = Objects.requireNonNull(eventWindow);
-        this.lastReceivedEventWindow = time.now();
-        tipsetTracker.setEventWindow(eventWindow);
-        childlessOtherEventTracker.pruneOldEvents(eventWindow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void quiescenceCommand(@NonNull final QuiescenceCommand quiescenceCommand) {
-        this.quiescenceCommand = Objects.requireNonNull(quiescenceCommand);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public PlatformEvent maybeCreateEvent() {
-        if (quiescenceCommand == QuiescenceCommand.QUIESCE) {
-            return null;
-        }
-        UnsignedEvent event = maybeCreateUnsignedEvent();
-        if (event != null) {
-            breakQuiescenceEventCreated = false;
-        } else if (quiescenceCommand == QuiescenceCommand.BREAK_QUIESCENCE && !breakQuiescenceEventCreated) {
-            event = createQuiescenceBreakEvent();
-            breakQuiescenceEventCreated = true;
-            logger.info(
-                    LogMarker.STARTUP.getMarker(),
-                    "Created quiescence breaking event ({})",
-                    event.getDescriptor()::shortString);
-        }
-        if (event != null) {
-            lastSelfEvent = signEvent(event);
-            return lastSelfEvent;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -252,13 +191,11 @@ public class TipsetEventCreator implements EventCreator {
             // In a network of size one, we create events without other parents.
             return buildAndProcessEvent();
         }
-
         return createEventCombinedAlgorithm();
     }
 
     private PlatformEvent signEvent(final UnsignedEvent event) {
-        final PlatformEvent platformEvent =
-                new PlatformEvent(event, signer.sign(event.getHash().getBytes()), EventOrigin.RUNTIME);
+        final PlatformEvent platformEvent = new PlatformEvent(event, signer.sign(event.getHash().getBytes()), EventOrigin.RUNTIME);
         platformEvent.setTimeReceived(time.now());
         return platformEvent;
     }
@@ -271,33 +208,22 @@ public class TipsetEventCreator implements EventCreator {
      */
     @Nullable
     private UnsignedEvent createEventCombinedAlgorithm() {
-        final List<PlatformEvent> possibleOtherParents =
-                new ArrayList<>(childlessOtherEventTracker.getChildlessEvents());
+        final List<PlatformEvent> possibleOtherParents = new ArrayList<>(childlessOtherEventTracker.getChildlessEvents());
         Collections.shuffle(possibleOtherParents, random);
-
-        final List<PlatformEvent> bestParents = possibleOtherParents.stream()
-                .map(op -> {
-                    final List<EventDescriptorWrapper> parents = new ArrayList<>(2);
-                    parents.add(op.getDescriptor());
-                    if (lastSelfEvent != null) {
-                        parents.add(lastSelfEvent.getDescriptor());
-                    }
-                    return new Pair<>(op, tipsetWeightCalculator.getTheoreticalAdvancementWeight(parents));
-                })
-                .filter(p -> p.right().isNonZero())
-                .sorted(Comparator.comparing(Pair::right))
-                .map(Pair::left)
-                .toList();
-
+        final List<PlatformEvent> bestParents = possibleOtherParents.stream().map(op -> {
+            final List<EventDescriptorWrapper> parents = new ArrayList<>(2);
+            parents.add(op.getDescriptor());
+            if (lastSelfEvent != null) {
+                parents.add(lastSelfEvent.getDescriptor());
+            }
+            return new Pair<>(op, tipsetWeightCalculator.getTheoreticalAdvancementWeight(parents));
+        }).filter(p -> p.right().isNonZero()).sorted(Comparator.comparing(Pair::right)).map(Pair::left).toList();
         final PlatformEvent[] chosenBestParents;
         if (bestParents.size() > maxOtherParents) {
-            chosenBestParents = bestParents
-                    .subList(bestParents.size() - maxOtherParents, bestParents.size())
-                    .toArray(new PlatformEvent[0]);
+            chosenBestParents = bestParents.subList(bestParents.size() - maxOtherParents, bestParents.size()).toArray(new PlatformEvent[0]);
         } else {
             chosenBestParents = bestParents.toArray(new PlatformEvent[0]);
         }
-
         if (chosenBestParents.length == 0) {
             // If there are no available other parents, it is only legal to create a new event if we are
             // creating a genesis event. In order to create a genesis event, we must have never created
@@ -306,20 +232,15 @@ public class TipsetEventCreator implements EventCreator {
                 // event creation isn't legal
                 return null;
             }
-
             // we are creating a genesis event, so we can use a null other parent
             return buildAndProcessEvent();
         }
-
         final long selfishness = tipsetWeightCalculator.getMaxSelfishnessScore();
         tipsetMetrics.getSelfishnessMetric().update(selfishness);
-
         // Never bother with anti-selfishness techniques if we have a selfishness score of 1.
         // We are pretty much guaranteed to be selfish to ~1/3 of other nodes by a score of 1.
         final double beNiceChance = (selfishness - 1) / antiSelfishnessFactor;
-
         boolean replacedBestParentForSelfishness = false;
-
         if (beNiceChance > 0 && random.nextDouble() < beNiceChance) {
             // replace one of the best parents with the one chosen to reduce selfishness
             final PlatformEvent selflessParent = selectParentToReduceSelfishness();
@@ -335,19 +256,13 @@ public class TipsetEventCreator implements EventCreator {
                 }
             }
         }
-
         for (int i = 0; i < chosenBestParents.length; i++) {
             if (replacedBestParentForSelfishness && i == chosenBestParents.length - 1) {
-                tipsetMetrics
-                        .getPityParentMetric(chosenBestParents[i].getCreatorId())
-                        .cycle();
+                tipsetMetrics.getPityParentMetric(chosenBestParents[i].getCreatorId()).cycle();
             } else {
-                tipsetMetrics
-                        .getTipsetParentMetric(chosenBestParents[i].getCreatorId())
-                        .cycle();
+                tipsetMetrics.getTipsetParentMetric(chosenBestParents[i].getCreatorId()).cycle();
             }
         }
-
         return buildAndProcessEvent(chosenBestParents);
     }
 
@@ -371,29 +286,23 @@ public class TipsetEventCreator implements EventCreator {
      *
      * @return parent to reduce selfishness
      */
-    private @Nullable PlatformEvent selectParentToReduceSelfishness() {
+    @Nullable
+    private PlatformEvent selectParentToReduceSelfishness() {
         final Collection<PlatformEvent> possibleOtherParents = childlessOtherEventTracker.getChildlessEvents();
         final List<PlatformEvent> ignoredNodes = new ArrayList<>(possibleOtherParents.size());
-
         // Choose a random ignored node, weighted by how much it is currently being ignored.
-
         // First, figure out who is an ignored node and sum up all selfishness scores.
         int selfishnessSum = 0;
         final List<Integer> selfishnessScores = new ArrayList<>(possibleOtherParents.size());
         for (final PlatformEvent possibleIgnoredNode : possibleOtherParents) {
-            final int selfishness =
-                    tipsetWeightCalculator.getSelfishnessScoreForNode(possibleIgnoredNode.getCreatorId());
-
+            final int selfishness = tipsetWeightCalculator.getSelfishnessScoreForNode(possibleIgnoredNode.getCreatorId());
             final List<EventDescriptorWrapper> theoreticalParents = new ArrayList<>(2);
             theoreticalParents.add(possibleIgnoredNode.getDescriptor());
             if (lastSelfEvent == null) {
                 throw new IllegalStateException("lastSelfEvent is null");
             }
             theoreticalParents.add(lastSelfEvent.getDescriptor());
-
-            final TipsetAdvancementWeight advancementWeight =
-                    tipsetWeightCalculator.getTheoreticalAdvancementWeight(theoreticalParents);
-
+            final TipsetAdvancementWeight advancementWeight = tipsetWeightCalculator.getTheoreticalAdvancementWeight(theoreticalParents);
             if (selfishness > 1) {
                 if (advancementWeight.isNonZero()) {
                     ignoredNodes.add(possibleIgnoredNode);
@@ -404,25 +313,17 @@ public class TipsetEventCreator implements EventCreator {
                     // for the advancement score to be zero. But in the interest in extreme caution,
                     // we check anyway, since it is very important never to create events with
                     // an advancement score of zero.
-                    zeroAdvancementWeightLogger.warn(
-                            INVALID_EVENT_ERROR.getMarker(),
-                            "selfishness score is {} but advancement score is zero for {}.\n{}",
-                            selfishness,
-                            possibleIgnoredNode,
-                            this);
+                    zeroAdvancementWeightLogger.warn(INVALID_EVENT_ERROR.getMarker(), "selfishness score is {} but advancement score is zero for {}.\n{}", selfishness, possibleIgnoredNode, this);
                 }
             }
         }
-
         if (ignoredNodes.isEmpty()) {
             // Note: this should be impossible, since we will not enter this method in the first
             // place if there are no ignored nodes. But better to be safe than sorry, and returning null
             // is an acceptable way of saying "I can't create an event right now".
-            noParentFoundLogger.warn(
-                    INVALID_EVENT_ERROR.getMarker(), "failed to locate eligible ignored node to use as a parent");
+            noParentFoundLogger.warn(INVALID_EVENT_ERROR.getMarker(), "failed to locate eligible ignored node to use as a parent");
             return null;
         }
-
         // Choose a random ignored node.
         final int choice = random.nextInt(selfishnessSum);
         int runningSum = 0;
@@ -433,7 +334,6 @@ public class TipsetEventCreator implements EventCreator {
                 return ignoredNode;
             }
         }
-
         // This should be impossible.
         throw new IllegalStateException("Failed to find an other parent");
     }
@@ -446,26 +346,18 @@ public class TipsetEventCreator implements EventCreator {
      */
     private UnsignedEvent buildAndProcessEvent(@NonNull final PlatformEvent... otherParents) {
         final List<EventDescriptorWrapper> otherParentDescriptors;
-
         if (otherParents.length == 0) {
             otherParentDescriptors = List.of();
         } else {
-            otherParentDescriptors = Arrays.stream(otherParents)
-                    .map(PlatformEvent::getDescriptor)
-                    .toList();
+            otherParentDescriptors = Arrays.stream(otherParents).map(PlatformEvent::getDescriptor).toList();
         }
         final UnsignedEvent event = assembleEventObject(otherParents);
-
         tipsetTracker.addSelfEvent(event.getDescriptor(), event.getMetadata().getAllParents());
-        final TipsetAdvancementWeight advancementWeight =
-                tipsetWeightCalculator.addEventAndGetAdvancementWeight(event.getDescriptor());
-        final double weightRatio = advancementWeight.advancementWeight()
-                / (double) tipsetWeightCalculator.getMaximumPossibleAdvancementWeight();
+        final TipsetAdvancementWeight advancementWeight = tipsetWeightCalculator.addEventAndGetAdvancementWeight(event.getDescriptor());
+        final double weightRatio = advancementWeight.advancementWeight() / (double) tipsetWeightCalculator.getMaximumPossibleAdvancementWeight();
         tipsetMetrics.getTipsetAdvancementMetric().update(weightRatio);
         tipsetMetrics.getMopMetric().update(otherParents.length);
-
         childlessOtherEventTracker.registerSelfEventParents(otherParentDescriptors);
-
         return event;
     }
 
@@ -478,55 +370,21 @@ public class TipsetEventCreator implements EventCreator {
     @NonNull
     private UnsignedEvent assembleEventObject(final PlatformEvent... otherParents) {
         final List<TimestampedTransaction> transactions = transactionSupplier.getTransactionsForEvent();
-        final List<PlatformEvent> allParents = Stream.concat(Stream.of(lastSelfEvent), Stream.of(otherParents))
-                .filter(Objects::nonNull)
-                .toList();
-        final List<EventDescriptorWrapper> allParentDescriptors =
-                allParents.stream().map(PlatformEvent::getDescriptor).toList();
-        final UnsignedEvent event = new UnsignedEvent(
-                selfId,
-                allParentDescriptors,
-                eventWindow.newEventBirthRound(),
-                calculateNewEventCreationTime(lastSelfEvent, allParents, transactions),
-                transactions.stream().map(TimestampedTransaction::transaction).toList(),
-                random.nextLong(0, roster.rosterEntries().size() + 1));
+        final List<PlatformEvent> allParents = Stream.concat(Stream.of(lastSelfEvent), Stream.of(otherParents)).filter(Objects::nonNull).toList();
+        final List<EventDescriptorWrapper> allParentDescriptors = allParents.stream().map(PlatformEvent::getDescriptor).toList();
+        final UnsignedEvent event = new UnsignedEvent(selfId, allParentDescriptors, eventWindow.newEventBirthRound(), calculateNewEventCreationTime(lastSelfEvent, allParents, transactions), transactions.stream().map(TimestampedTransaction::transaction).toList(), random.nextLong(0, roster.rosterEntries().size() + 1));
         eventHasher.hashUnsignedEvent(event);
-
         return event;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        tipsetTracker.clear();
-        childlessOtherEventTracker.clear();
-        tipsetWeightCalculator.clear();
-        eventWindow = EventWindow.getGenesisEventWindow();
-        lastSelfEvent = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append("Event window: ").append(tipsetTracker.getEventWindow()).append("\n");
-        sb.append("Latest self event: ").append(lastSelfEvent).append("\n");
-        sb.append(tipsetWeightCalculator);
-
-        sb.append("Childless events:");
-        final Collection<PlatformEvent> childlessEvents = childlessOtherEventTracker.getChildlessEvents();
-        if (childlessEvents.isEmpty()) {
-            sb.append(" none\n");
-        } else {
-            sb.append("\n");
-            for (final PlatformEvent event : childlessEvents) {
-                final Tipset tipset = tipsetTracker.getTipset(event.getDescriptor());
-                sb.append("  - ").append(event).append(" ").append(tipset).append("\n");
-            }
-        }
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -550,26 +408,15 @@ public class TipsetEventCreator implements EventCreator {
      * @return the creation time for the new event
      */
     @NonNull
-    private Instant calculateNewEventCreationTime(
-            @Nullable final PlatformEvent selfParent,
-            @NonNull final List<PlatformEvent> allParents,
-            @NonNull final List<TimestampedTransaction> transactions) {
-        final Instant maxReceivedTime = Stream.of(
-                        allParents.stream().map(p -> p == selfParent ? p.getTimeCreated() : p.getTimeReceived()),
-                        transactions.stream().map(TimestampedTransaction::receivedTime),
-                        Stream.of(lastReceivedEventWindow))
-                // flatten the stream of streams
-                .flatMap(Function.identity())
-                .max(Instant::compareTo)
-                // if it's a genesis event, just use the current time
-                .orElse(time.now());
-
+    private Instant calculateNewEventCreationTime(@Nullable final PlatformEvent selfParent, @NonNull final List<PlatformEvent> allParents, @NonNull final List<TimestampedTransaction> transactions) {
+        final Instant maxReceivedTime = Stream.of(allParents.stream().map(p -> p == selfParent ? p.getTimeCreated() : p.getTimeReceived()), transactions.stream().map(TimestampedTransaction::receivedTime), Stream.of(lastReceivedEventWindow)).// flatten the stream of streams
+        flatMap(Function.identity()).max(Instant::compareTo).// if it's a genesis event, just use the current time
+        orElse(time.now());
         // This is a fallback in case the system clock malfunctions for some reason.
         // We must ensure the new event is after its self parent, otherwise it will be rejected by the network.
         if (selfParent != null && !maxReceivedTime.isAfter(selfParent.getTimeCreated())) {
             return selfParent.getTimeCreated().plus(Duration.ofNanos(1));
         }
-
         return maxReceivedTime;
     }
 }

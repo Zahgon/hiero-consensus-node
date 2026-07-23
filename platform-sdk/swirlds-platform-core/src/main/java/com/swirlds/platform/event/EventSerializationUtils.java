@@ -15,26 +15,13 @@ import org.hiero.consensus.model.event.PlatformEvent;
  * event serialization is completely migrated to protobuf.
  */
 public final class EventSerializationUtils {
+
     private EventSerializationUtils() {
         // Utility class
     }
-    /**
-     * Serialize and then deserialize the given {@link PlatformEvent}.
-     *
-     * @param original the original event
-     * @return the deserialized event
-     * @throws IOException if an I/O error occurs
-     */
+
     @NonNull
-    public static PlatformEvent serializeDeserializePlatformEvent(@NonNull final PlatformEvent original)
-            throws IOException {
-        try (final ByteArrayOutputStream io = new ByteArrayOutputStream()) {
-            final SerializableDataOutputStream out = new SerializableDataOutputStream(io);
-            out.writePbjRecord(original.getGossipEvent(), GossipEvent.PROTOBUF);
-            out.flush();
-            final SerializableDataInputStream in =
-                    new SerializableDataInputStream(new ByteArrayInputStream(io.toByteArray()));
-            return new PlatformEvent(in.readPbjRecord(GossipEvent.PROTOBUF), original.getOrigin());
-        }
+    public static PlatformEvent serializeDeserializePlatformEvent(@NonNull final PlatformEvent original) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

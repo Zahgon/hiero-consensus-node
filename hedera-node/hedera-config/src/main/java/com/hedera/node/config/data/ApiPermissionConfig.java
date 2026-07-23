@@ -89,7 +89,6 @@ import static com.hedera.hapi.node.base.HederaFunctionality.TRANSACTION_GET_FAST
 import static com.hedera.hapi.node.base.HederaFunctionality.TRANSACTION_GET_RECEIPT;
 import static com.hedera.hapi.node.base.HederaFunctionality.TRANSACTION_GET_RECORD;
 import static com.hedera.hapi.node.base.HederaFunctionality.UTIL_PRNG;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.node.config.types.PermissionedAccountsRange;
 import com.swirlds.config.api.ConfigData;
@@ -206,102 +205,9 @@ import java.util.function.Function;
  * @param deleteRegisteredNode        the permission for {@link HederaFunctionality#REGISTERED_NODE_DELETE} functionality
  */
 @ConfigData
-public record ApiPermissionConfig(
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoTransfer,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoGetBalance,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getAccountInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoDelete,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getAccountRecords,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxRecordByTxID,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxFastRecordByTxID,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTransactionReceipts,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange approveAllowances,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteAllowances,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange utilPrng,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange atomicBatch,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createFile,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateFile,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteFile,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange appendContent,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getFileContent,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getFileInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createContract,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateContract,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractCallMethod,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getContractInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractCallLocalMethod,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractGetBytecode,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxRecordByContractID,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteContract,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createTopic,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateTopic,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteTopic,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange submitMessage,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTopicInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange ethereumTransaction,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleCreate,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleSign,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleDelete,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleGetInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenCreate,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenFreezeAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUnfreezeAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGrantKycToAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenRevokeKycFromAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenDelete,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenMint,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenBurn,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAccountWipe,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUpdate,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAssociateToAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenDissociateFromAccount,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetNftInfo,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetNftInfos,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetAccountNftInfos,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenFeeScheduleUpdate,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenPause,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUnpause,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getVersionInfo,
-        @ConfigProperty(defaultValue = "2-50") PermissionedAccountsRange networkGetExecutionTime,
-        @ConfigProperty(defaultValue = "2-59") PermissionedAccountsRange systemDelete,
-        @ConfigProperty(defaultValue = "2-60") PermissionedAccountsRange systemUndelete,
-        @ConfigProperty(defaultValue = "2-58") PermissionedAccountsRange freeze,
-        @ConfigProperty(defaultValue = "2-50") PermissionedAccountsRange getAccountDetails,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUpdateNfts,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenReject,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAirdrop,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenCancelAirdrop,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenClaimAirdrop,
-        @ConfigProperty(defaultValue = "2-55") PermissionedAccountsRange createNode,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateNode,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteNode,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsKeyPublication,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsPreprocessingVote,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsPartialSignature,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssMessage,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssVote,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssShareSignature,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssEncryptionKey,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange stateSignature,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyProofKeyPublication,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyAssemblySignature,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyProofVote,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange crsPublication,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange lambdaSStore,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange hookStore,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hookDispatch,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange nodeStakeUpdate,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange ledgerIdPublication,
-        @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange migrationRootHashVote,
-        @ConfigProperty(defaultValue = "2-55") PermissionedAccountsRange createRegisteredNode,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateRegisteredNode,
-        @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteRegisteredNode) {
+public record ApiPermissionConfig(@ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoTransfer, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoGetBalance, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getAccountInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange cryptoDelete, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getAccountRecords, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxRecordByTxID, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxFastRecordByTxID, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTransactionReceipts, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange approveAllowances, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteAllowances, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange utilPrng, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange atomicBatch, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createFile, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateFile, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteFile, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange appendContent, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getFileContent, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getFileInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createContract, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateContract, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractCallMethod, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getContractInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractCallLocalMethod, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange contractGetBytecode, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTxRecordByContractID, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteContract, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange createTopic, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateTopic, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteTopic, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange submitMessage, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getTopicInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange ethereumTransaction, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleCreate, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleSign, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleDelete, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange scheduleGetInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenCreate, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenFreezeAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUnfreezeAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGrantKycToAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenRevokeKycFromAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenDelete, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenMint, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenBurn, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAccountWipe, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUpdate, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAssociateToAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenDissociateFromAccount, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetNftInfo, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetNftInfos, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenGetAccountNftInfos, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenFeeScheduleUpdate, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenPause, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUnpause, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange getVersionInfo, @ConfigProperty(defaultValue = "2-50") PermissionedAccountsRange networkGetExecutionTime, @ConfigProperty(defaultValue = "2-59") PermissionedAccountsRange systemDelete, @ConfigProperty(defaultValue = "2-60") PermissionedAccountsRange systemUndelete, @ConfigProperty(defaultValue = "2-58") PermissionedAccountsRange freeze, @ConfigProperty(defaultValue = "2-50") PermissionedAccountsRange getAccountDetails, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenUpdateNfts, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenReject, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenAirdrop, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenCancelAirdrop, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange tokenClaimAirdrop, @ConfigProperty(defaultValue = "2-55") PermissionedAccountsRange createNode, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateNode, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteNode, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsKeyPublication, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsPreprocessingVote, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hintsPartialSignature, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssMessage, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssVote, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssShareSignature, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange tssEncryptionKey, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange stateSignature, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyProofKeyPublication, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyAssemblySignature, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange historyProofVote, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange crsPublication, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange lambdaSStore, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange hookStore, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange hookDispatch, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange nodeStakeUpdate, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange ledgerIdPublication, @ConfigProperty(defaultValue = "0-0") PermissionedAccountsRange migrationRootHashVote, @ConfigProperty(defaultValue = "2-55") PermissionedAccountsRange createRegisteredNode, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange updateRegisteredNode, @ConfigProperty(defaultValue = "0-*") PermissionedAccountsRange deleteRegisteredNode) {
 
-    private static final EnumMap<HederaFunctionality, Function<ApiPermissionConfig, PermissionedAccountsRange>>
-            permissionKeys = new EnumMap<>(HederaFunctionality.class);
+    private static final EnumMap<HederaFunctionality, Function<ApiPermissionConfig, PermissionedAccountsRange>> permissionKeys = new EnumMap<>(HederaFunctionality.class);
 
     static {
         /* Transactions */
@@ -396,19 +302,7 @@ public record ApiPermissionConfig(
         permissionKeys.put(REGISTERED_NODE_DELETE, c -> c.deleteRegisteredNode);
     }
 
-    /**
-     * Return the permission for the given functionality based on this config record instance or throws a
-     * {@link IllegalArgumentException} if the functionality is not supported.
-     *
-     * @param functionality the functionality to get the permission for
-     * @return the permission for the given functionality
-     */
     public PermissionedAccountsRange getPermission(@NonNull HederaFunctionality functionality) {
-        Objects.requireNonNull(functionality, "functionality cannot be null");
-        var function = permissionKeys.get(functionality);
-        if (function == null) {
-            throw new IllegalArgumentException("Can not get permission for functionality " + functionality);
-        }
-        return function.apply(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

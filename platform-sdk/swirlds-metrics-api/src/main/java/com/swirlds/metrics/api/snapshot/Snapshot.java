@@ -11,30 +11,12 @@ import java.util.Objects;
  */
 public record Snapshot(Metric metric, List<SnapshotEntry> entries) {
 
-    /**
-     * Create a {@code Snapshot} of a {@link SnapshotableMetric}
-     *
-     * @param metric The source metric
-     * @return the {@code Snapshot}
-     * @throws NullPointerException in case {@code metric} parameter is {@code null}
-     */
     public static Snapshot of(final SnapshotableMetric metric) {
-        Objects.requireNonNull(metric, "metric must not be null");
-        return new Snapshot(metric, metric.takeSnapshot());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the main value of this {@code Snapshot}
-     *
-     * @return the main value
-     */
     public Object getValue() {
-        for (final SnapshotEntry entry : entries) {
-            if (entry.valueType == ValueType.VALUE) {
-                return entry.value;
-            }
-        }
-        throw new IllegalStateException("Snapshot does not contain a value: " + this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -43,5 +25,6 @@ public record Snapshot(Metric metric, List<SnapshotEntry> entries) {
      * @param valueType the {@link ValueType} of this entry
      * @param value     the actual value
      */
-    public record SnapshotEntry(ValueType valueType, Object value) {}
+    public record SnapshotEntry(ValueType valueType, Object value) {
+    }
 }

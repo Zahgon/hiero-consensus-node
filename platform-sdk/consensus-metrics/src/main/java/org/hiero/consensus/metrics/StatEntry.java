@@ -5,7 +5,6 @@ import static com.swirlds.metrics.api.Metric.ValueType.MAX;
 import static com.swirlds.metrics.api.Metric.ValueType.MIN;
 import static com.swirlds.metrics.api.Metric.ValueType.STD_DEV;
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.FloatFormats;
 import com.swirlds.metrics.api.Metric;
@@ -27,45 +26,22 @@ import org.hiero.consensus.metrics.statistics.StatsBuffered;
 @Deprecated(forRemoval = true)
 public interface StatEntry extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.STAT_ENTRY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return getBuffered() == null ? EnumSet.of(VALUE) : EnumSet.of(VALUE, MAX, MIN, STD_DEV);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default Object get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (getBuffered() == null) {
-            if (valueType == VALUE) {
-                return getStatsStringSupplier().get();
-            }
-            throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
-        } else {
-            return switch (valueType) {
-                case VALUE -> getStatsStringSupplier().get();
-                case MAX -> getBuffered().getMax();
-                case MIN -> getBuffered().getMin();
-                case STD_DEV -> getBuffered().getStdDev();
-                default -> throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -108,12 +84,24 @@ public interface StatEntry extends Metric {
      */
     final class Config<T> extends PlatformMetricConfig<StatEntry, Config<T>> {
 
-        private final @NonNull Class<T> type;
-        private final @Nullable StatsBuffered buffered;
-        private final @Nullable Function<Double, StatsBuffered> init;
-        private final @Nullable Consumer<Double> reset;
-        private final @NonNull Supplier<T> statsStringSupplier;
-        private final @NonNull Supplier<T> resetStatsStringSupplier;
+        @NonNull
+        private final Class<T> type;
+
+        @Nullable
+        private final StatsBuffered buffered;
+
+        @Nullable
+        private final Function<Double, StatsBuffered> init;
+
+        @Nullable
+        private final Consumer<Double> reset;
+
+        @NonNull
+        private final Supplier<T> statsStringSupplier;
+
+        @NonNull
+        private final Supplier<T> resetStatsStringSupplier;
+
         private final double halfLife;
 
         /**
@@ -130,19 +118,13 @@ public interface StatEntry extends Metric {
          * @throws IllegalArgumentException
          * 		if one of the parameters is {@code null} or consists only of whitespaces
          */
-        public Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final Class<T> type,
-                @NonNull final Supplier<T> statsStringSupplier) {
-
+        public Config(@NonNull final String category, @NonNull final String name, @NonNull final Class<T> type, @NonNull final Supplier<T> statsStringSupplier) {
             super(category, name, FloatFormats.FORMAT_11_3);
             this.type = Objects.requireNonNull(type, "type must not be null");
             this.buffered = null;
             this.init = null;
             this.reset = null;
-            this.statsStringSupplier =
-                    Objects.requireNonNull(statsStringSupplier, "statsStringSupplier must not be null");
+            this.statsStringSupplier = Objects.requireNonNull(statsStringSupplier, "statsStringSupplier must not be null");
             this.resetStatsStringSupplier = statsStringSupplier;
             this.halfLife = -1;
         }
@@ -162,315 +144,108 @@ public interface StatEntry extends Metric {
          * 		if one of the parameters is {@code null} or consists only of whitespaces
          */
         @SuppressWarnings("java:S107")
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final Class<T> type,
-                @Nullable final StatsBuffered buffered,
-                @Nullable final Function<Double, StatsBuffered> init,
-                @Nullable final Consumer<Double> reset,
-                @NonNull final Supplier<T> statsStringSupplier,
-                @NonNull final Supplier<T> resetStatsStringSupplier,
-                final double halfLife) {
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final Class<T> type, @Nullable final StatsBuffered buffered, @Nullable final Function<Double, StatsBuffered> init, @Nullable final Consumer<Double> reset, @NonNull final Supplier<T> statsStringSupplier, @NonNull final Supplier<T> resetStatsStringSupplier, final double halfLife) {
             super(category, name, description, unit, format);
             this.type = Objects.requireNonNull(type, "type must not be null");
             this.buffered = buffered;
             this.init = init;
             this.reset = reset;
-            this.statsStringSupplier =
-                    Objects.requireNonNull(statsStringSupplier, "statsStringSupplier must not be null");
-            this.resetStatsStringSupplier =
-                    Objects.requireNonNull(resetStatsStringSupplier, "resetStatsStringSupplier must not be null");
+            this.statsStringSupplier = Objects.requireNonNull(statsStringSupplier, "statsStringSupplier must not be null");
+            this.resetStatsStringSupplier = Objects.requireNonNull(resetStatsStringSupplier, "resetStatsStringSupplier must not be null");
             this.halfLife = halfLife;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public StatEntry.Config<T> withDescription(@NonNull final String description) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public StatEntry.Config<T> withUnit(@NonNull final String unit) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws IllegalArgumentException
-         * 		if {@code format} is {@code null} or consists only of whitespaces
-         */
         @NonNull
         public StatEntry.Config<T> withFormat(@NonNull final String format) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the type of the returned values
-         *
-         * @return the type of the returned values
-         */
         @NonNull
         public Class<T> getType() {
-            return type;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of {@code buffered}
-         *
-         * @return {@code buffered}
-         */
         @Nullable
         public StatsBuffered getBuffered() {
-            return buffered;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code buffered}.
-         *
-         * @param buffered
-         * 		the {@link StatsBuffered}
-         * @return a reference to {@code this}
-         */
         @NonNull
         public StatEntry.Config<T> withBuffered(@Nullable final StatsBuffered buffered) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    buffered,
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of {@code init}
-         *
-         * @return {@code init}
-         */
         @Nullable
         public Function<Double, StatsBuffered> getInit() {
-            return init;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code init}.
-         *
-         * @param init
-         * 		the init-function
-         * @return a reference to {@code this}
-         */
         @NonNull
         public StatEntry.Config<T> withInit(@Nullable final Function<Double, StatsBuffered> init) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    init,
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of {@code reset}
-         *
-         * @return {@code reset}
-         */
         @Nullable
         public Consumer<Double> getReset() {
-            return reset;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code reset}.
-         *
-         * @param reset
-         * 		the reset-function
-         * @return a reference to {@code this}
-         */
         @NonNull
         public StatEntry.Config<T> withReset(@Nullable final Consumer<Double> reset) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    reset,
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of {@code statsStringSupplier}
-         *
-         * @return {@code statsStringSupplier}
-         */
         @NonNull
         public Supplier<T> getStatsStringSupplier() {
-            return statsStringSupplier;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of {@code resetStatsStringSupplier}
-         *
-         * @return {@code resetStatsStringSupplier}
-         */
         @NonNull
         public Supplier<T> getResetStatsStringSupplier() {
-            return resetStatsStringSupplier;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code resetStatsStringSupplier}.
-         *
-         * @param resetStatsStringSupplier
-         * 		the reset-supplier
-         * @return a reference to {@code this}
-         */
         @NonNull
         public StatEntry.Config<T> withResetStatsStringSupplier(@NonNull final Supplier<T> resetStatsStringSupplier) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    resetStatsStringSupplier,
-                    getHalfLife());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<StatEntry> getResultClass() {
-            return StatEntry.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of {@code halfLife}.
-         *
-         * @param halfLife
-         * 		value of the half-life
-         * @return a reference to {@code this}
-         */
         @NonNull
         public StatEntry.Config<T> withHalfLife(final double halfLife) {
-            return new StatEntry.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getBuffered(),
-                    getInit(),
-                    getReset(),
-                    getStatsStringSupplier(),
-                    getResetStatsStringSupplier(),
-                    halfLife);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code halfLife}.
-         *
-         * @return the {@code halfLife}
-         */
         public double getHalfLife() {
-            return halfLife;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public StatEntry create(@NonNull final PlatformMetricsFactory factory) {
-            return factory.createStatEntry(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("type", type.getName())
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

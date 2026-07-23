@@ -12,14 +12,10 @@ import java.util.Set;
  * @param elements the set of subcomponents in the group
  * @param collapse true if the group should be collapsed into a single box
  */
-public record ModelGroup(@NonNull String name, @NonNull Set<String> elements, boolean collapse)
-        implements Comparable<ModelGroup> {
+public record ModelGroup(@NonNull String name, @NonNull Set<String> elements, boolean collapse) implements Comparable<ModelGroup> {
 
-    /**
-     * Sorts groups by name.
-     */
     @Override
     public int compareTo(@NonNull final ModelGroup that) {
-        return name.compareTo(that.name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

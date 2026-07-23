@@ -4,7 +4,6 @@ package org.hiero.consensus.metrics.platform.prometheus;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.GLOBAL;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.AdapterType.PLATFORM;
 import static org.hiero.consensus.metrics.platform.prometheus.PrometheusEndpoint.NODE_LABEL;
-
 import com.swirlds.metrics.api.Metric;
 import com.swirlds.metrics.api.snapshot.Snapshot;
 import io.prometheus.client.Collector;
@@ -48,27 +47,13 @@ public class NumberAdapter extends AbstractMetricAdapter {
         this.gauge = builder.register(registry);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final Snapshot snapshot, final NodeId nodeId) {
-        Objects.requireNonNull(snapshot, "snapshot must not be null");
-        final double newValue = ((Number) snapshot.getValue()).doubleValue();
-        if (adapterType == GLOBAL) {
-            gauge.set(newValue);
-        } else {
-            Objects.requireNonNull(nodeId, "nodeId must not be null");
-            final Gauge.Child child = gauge.labels(nodeId.toString());
-            child.set(newValue);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unregister(final CollectorRegistry registry) {
-        registry.unregister(gauge);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

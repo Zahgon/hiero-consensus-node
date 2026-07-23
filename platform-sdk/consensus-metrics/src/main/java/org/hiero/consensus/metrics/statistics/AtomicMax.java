@@ -7,11 +7,17 @@ import java.util.concurrent.atomic.AtomicLong;
  * A maximum value that is updated atomically and is thread safe
  */
 public class AtomicMax {
-    /** default value to return if max is not initialized */
+
+    /**
+     * default value to return if max is not initialized
+     */
     private static final long DEFAULT_UNINITIALIZED = 0;
 
     private final AtomicLong max;
-    /** the value to return before any values update the max */
+
+    /**
+     * the value to return before any values update the max
+     */
     private final long uninitializedValue;
 
     public AtomicMax(final long uninitializedValue) {
@@ -24,18 +30,18 @@ public class AtomicMax {
     }
 
     public long get() {
-        return max.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reset() {
-        max.set(uninitializedValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndReset() {
-        return max.getAndSet(uninitializedValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(final long value) {
-        max.accumulateAndGet(value, Math::max);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -18,14 +18,8 @@ import java.util.Set;
  */
 public interface ReadableKVState<K, V> extends ReadableState {
 
-    /**
-     * Gets whether the given key exists in this {@link ReadableKVState}.
-     *
-     * @param key The key. Cannot be null, otherwise an exception is thrown.
-     * @return true if the key exists in the state.
-     */
     default boolean contains(@NonNull final K key) {
-        return get(key) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -59,12 +53,7 @@ public interface ReadableKVState<K, V> extends ReadableState {
     @Deprecated
     long size();
 
-    /**
-     * Warms the system by preloading an entity into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param key the key of the entity
-     */
-    default void warm(@NonNull final K key) {}
+    default void warm(@NonNull final K key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

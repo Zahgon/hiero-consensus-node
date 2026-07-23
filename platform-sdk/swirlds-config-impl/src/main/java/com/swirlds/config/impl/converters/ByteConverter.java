@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public final class ByteConverter implements ConfigConverter<Byte> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Byte convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Byte.valueOf(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

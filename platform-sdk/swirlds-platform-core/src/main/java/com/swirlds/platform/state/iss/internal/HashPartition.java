@@ -39,60 +39,25 @@ public class HashPartition {
         this.hash = hash;
     }
 
-    /**
-     * Add hash information for a node.
-     *
-     * @param nodeId
-     * 		the ID of the node
-     * @param weight
-     * 		the weight held by the node
-     */
     public void addNodeHash(@NonNull final NodeId nodeId, final long weight) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        final boolean added = nodes.add(nodeId);
-        if (!added) {
-            throw new IllegalStateException("node " + nodeId + " is already in the partition");
-        }
-        totalWeight += weight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the agreed upon hash.
-     */
     public Hash getHash() {
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the total weight known to agree with this hash.
-     */
     public long getTotalWeight() {
-        return totalWeight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a set of nodes that are in agreement with this hash. This set should not be modified externally.
-     */
     @NonNull
     public Set<NodeId> getNodes() {
-        return nodes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append("Partition weight =  ")
-                .append(totalWeight)
-                .append(", hash = ")
-                .append(hash)
-                .append(", nodes = ");
-        for (final NodeId node : nodes) {
-            sb.append(node).append(" ");
-        }
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

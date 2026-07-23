@@ -2,7 +2,6 @@
 package com.hedera.node.app.records;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.blockrecords.BlockInfo;
 import com.hedera.hapi.node.state.blockrecords.MigrationWrappedHashes;
 import com.hedera.hapi.node.state.blockrecords.NodeMigrationRootHashVote;
@@ -15,7 +14,9 @@ import java.util.List;
 
 public class ReadableBlockRecordStore {
 
-    /** The underlying data storage class that holds the block info data. */
+    /**
+     * The underlying data storage class that holds the block info data.
+     */
     private final ReadableSingletonState<BlockInfo> blockInfo;
 
     public ReadableBlockRecordStore(@NonNull final ReadableStates states) {
@@ -23,27 +24,22 @@ public class ReadableBlockRecordStore {
         this.blockInfo = states.getSingleton(V0490BlockRecordSchema.BLOCKS_STATE_ID);
     }
 
-    /**
-     * Returns information about the currently-ongoing and latest completed record blocks
-     */
     @NonNull
     public BlockInfo getLastBlockInfo() {
-        return blockInfo.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isVotingComplete() {
-        return getLastBlockInfo().votingComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public List<NodeMigrationRootHashVote> votes() {
-        return getLastBlockInfo().migrationRootHashVotes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public List<MigrationWrappedHashes> wrappedHashesInOrder() {
-        return getLastBlockInfo().migrationWrappedHashes().stream()
-                .sorted(Comparator.comparingLong(MigrationWrappedHashes::blockNumber))
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

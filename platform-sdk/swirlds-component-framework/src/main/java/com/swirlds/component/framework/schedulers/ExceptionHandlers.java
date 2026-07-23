@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.schedulers;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.lang.Thread.UncaughtExceptionHandler;
 import org.apache.logging.log4j.LogManager;
@@ -12,6 +11,7 @@ import org.apache.logging.log4j.Logger;
  * Utility class for exception handlers in the wiring framework.
  */
 public final class ExceptionHandlers {
+
     /**
      * Uncaught exception handler that rethrows the exception as a RuntimeException.
      * This is useful for testing and debugging purposes, as it allows the exception to propagate.
@@ -24,15 +24,9 @@ public final class ExceptionHandlers {
      */
     public static final UncaughtExceptionHandler NOOP_UNCAUGHT_EXCEPTION = ExceptionHandlers::ignoreException;
 
-    /**
-     * Creates a default uncaught exception handler that logs the exception.
-     *
-     * @param name the name of the component for logging purposes
-     * @return a new instance of {@link UncaughtExceptionHandler} that logs exceptions
-     */
     @NonNull
     public static UncaughtExceptionHandler defaultExceptionHandler(@NonNull final String name) {
-        return new DefaultUncaughtExceptionHandler(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -73,11 +67,12 @@ public final class ExceptionHandlers {
      * Default implementation of an uncaught exception handler that logs the exception.
      */
     private record DefaultUncaughtExceptionHandler(@NonNull String name) implements UncaughtExceptionHandler {
+
         private static final Logger logger = LogManager.getLogger(DefaultUncaughtExceptionHandler.class);
 
         @Override
         public void uncaughtException(final Thread thread, final Throwable exception) {
-            logger.error(EXCEPTION.getMarker(), "Uncaught exception in {}", name, exception);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

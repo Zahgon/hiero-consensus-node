@@ -3,7 +3,6 @@ package org.hiero.consensus.event.creator.impl.rules;
 
 import static org.hiero.base.CompareTo.isLessThanOrEqualTo;
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.OVERLOADED;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.time.Duration;
 import java.util.Objects;
@@ -16,6 +15,7 @@ import org.hiero.consensus.event.creator.impl.EventCreationStatus;
 public class PlatformHealthRule implements EventCreationRule {
 
     private final Duration maximumPermissibleUnhealthyDuration;
+
     private final Supplier<Duration> currentUnhealthyDurationSupplier;
 
     /**
@@ -25,36 +25,24 @@ public class PlatformHealthRule implements EventCreationRule {
      *                                            before this rule will prevent event creation
      * @param currentUnhealthyDurationSupplier    a supplier of the current unhealthy duration
      */
-    public PlatformHealthRule(
-            @NonNull final Duration maximumPermissibleUnhealthyDuration,
-            @NonNull final Supplier<Duration> currentUnhealthyDurationSupplier) {
-
+    public PlatformHealthRule(@NonNull final Duration maximumPermissibleUnhealthyDuration, @NonNull final Supplier<Duration> currentUnhealthyDurationSupplier) {
         this.maximumPermissibleUnhealthyDuration = Objects.requireNonNull(maximumPermissibleUnhealthyDuration);
         this.currentUnhealthyDurationSupplier = Objects.requireNonNull(currentUnhealthyDurationSupplier);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEventCreationPermitted() {
-        return isLessThanOrEqualTo(currentUnhealthyDurationSupplier.get(), maximumPermissibleUnhealthyDuration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventWasCreated() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EventCreationStatus getEventCreationStatus() {
-        return OVERLOADED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

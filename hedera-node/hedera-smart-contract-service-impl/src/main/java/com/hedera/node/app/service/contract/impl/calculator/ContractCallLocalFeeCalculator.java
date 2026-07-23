@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.calculator;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.spi.fees.QueryFeeCalculator;
@@ -14,20 +13,14 @@ import org.hiero.hapi.support.fees.Extra;
 import org.hiero.hapi.support.fees.FeeSchedule;
 
 public class ContractCallLocalFeeCalculator implements QueryFeeCalculator {
+
     @Override
-    public void accumulateNodePayment(
-            @NonNull Query query,
-            @NonNull SimpleFeeContext queryContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule) {
-        final var op = query.contractCallLocalOrThrow();
-        final var serviceDef = requireNonNull(lookupServiceFee(feeSchedule, HederaFunctionality.CONTRACT_CALL_LOCAL));
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        addExtraFee(feeResult, serviceDef, Extra.GAS, feeSchedule, op.gas());
+    public void accumulateNodePayment(@NonNull Query query, @NonNull SimpleFeeContext queryContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Query.QueryOneOfType getQueryType() {
-        return Query.QueryOneOfType.CONTRACT_CALL_LOCAL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

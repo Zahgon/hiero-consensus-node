@@ -17,15 +17,10 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * @see LogProvider
  */
 public class Log4JProviderFactory implements LogProviderFactory {
-    /**
-     * Creates a new instance of the Log4JProvider.
-     *
-     * @param configuration the configuration to use
-     * @return a new instance of the Log4JProvider
-     */
+
     @NonNull
     @Override
     public LogProvider create(@NonNull final Configuration configuration) {
-        return new Log4JProvider(configuration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

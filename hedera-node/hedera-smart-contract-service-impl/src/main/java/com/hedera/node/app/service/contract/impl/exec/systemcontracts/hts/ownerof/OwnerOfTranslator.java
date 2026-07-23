@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.owner
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asExactLongValueOrZero;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.HtsCallAttempt;
@@ -22,41 +21,30 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class OwnerOfTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for ownerOf(uint256) method. */
-    public static final SystemContractMethod OWNER_OF = SystemContractMethod.declare(
-                    "ownerOf(uint256)", ReturnTypes.ADDRESS)
-            .withModifier(Modifier.VIEW)
-            .withCategory(Category.TOKEN_QUERY);
+
+    /**
+     * Selector for ownerOf(uint256) method.
+     */
+    public static final SystemContractMethod OWNER_OF = SystemContractMethod.declare("ownerOf(uint256)", ReturnTypes.ADDRESS).withModifier(Modifier.VIEW).withCategory(Category.TOKEN_QUERY);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public OwnerOfTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public OwnerOfTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(OWNER_OF);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(OWNER_OF);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OwnerOfCall callFrom(@NonNull final HtsCallAttempt attempt) {
-        // Since zero is never a valid serial number, if we clamp the passed value, the result
-        // will be a revert with INVALID_TOKEN_NFT_SERIAL_NUMBER as reason
-        final var serialNo = asExactLongValueOrZero(
-                OWNER_OF.decodeCall(attempt.input().toArrayUnsafe()).get(0));
-        return new OwnerOfCall(
-                attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.redirectToken(), serialNo);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

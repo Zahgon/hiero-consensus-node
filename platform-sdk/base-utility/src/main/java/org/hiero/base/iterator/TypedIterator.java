@@ -28,27 +28,18 @@ public class TypedIterator<T> implements Iterator<T> {
         this.itr = itr;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        return itr.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T next() {
-        return itr.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void remove() {
-        itr.remove();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package org.hiero.consensus.metrics.platform;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static org.hiero.consensus.metrics.platform.DefaultPlatformMetrics.EXCEPTION_RATE_THRESHOLD;
-
 import com.swirlds.base.state.Startable;
 import java.util.Objects;
 import java.util.Queue;
@@ -27,19 +26,22 @@ class MetricsUpdateService implements Startable {
     private static final Logger logger = LogManager.getLogger(MetricsUpdateService.class);
 
     private enum State {
-        INIT,
-        RUNNING,
-        SHUTDOWN
+
+        INIT, RUNNING, SHUTDOWN
     }
 
     private static final long NO_DELAY = 0L;
 
     private final ScheduledExecutorService executor;
+
     private final long period;
+
     private final TimeUnit unit;
+
     private final Queue<Runnable> updaters = new ConcurrentLinkedQueue<>();
-    private final ThresholdLimitingHandler<Throwable> exceptionRateLimiter =
-            new ThresholdLimitingHandler<>(EXCEPTION_RATE_THRESHOLD);
+
+    private final ThresholdLimitingHandler<Throwable> exceptionRateLimiter = new ThresholdLimitingHandler<>(EXCEPTION_RATE_THRESHOLD);
+
     private final AtomicReference<State> state;
 
     private ScheduledFuture<?> future;
@@ -54,65 +56,21 @@ class MetricsUpdateService implements Startable {
         this.state = new AtomicReference<>(State.INIT);
     }
 
-    /**
-     * Add an updater that will be called periodically. An updater should only be used to update metrics regularly.
-     *
-     * @param updater
-     * 		the updater
-     * @throws IllegalArgumentException
-     * 		if {@code updater} is {@code null}
-     */
     public void addUpdater(final Runnable updater) {
-        Objects.requireNonNull(updater, "updater must not be null");
-        updaters.add(updater);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove an updater that was previously added.
-     *
-     * @param updater
-     * 		the updater
-     * @throws IllegalArgumentException
-     * 		if {@code updater} is {@code null}
-     */
     public void removeUpdater(final Runnable updater) {
-        Objects.requireNonNull(updater, "updater must not be null");
-        updaters.remove(updater);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        if (state.compareAndSet(State.INIT, State.RUNNING)) {
-            future = executor.scheduleAtFixedRate(this::runUpdaters, NO_DELAY, period, unit);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Shuts down the service and waits if necessary at most 1 sec. to complete
-     *
-     * @return {@code true} if the shutdown finished on time, {@code false} if the call ran into a timeout
-     * @throws InterruptedException if the current thread was interrupted while waiting
-     */
     public boolean shutdown() throws InterruptedException {
-        if (future != null && state.compareAndSet(State.RUNNING, State.SHUTDOWN)) {
-            future.cancel(true);
-
-            try {
-                future.get(1, TimeUnit.SECONDS);
-            } catch (final TimeoutException e) {
-                return false;
-            } catch (final ExecutionException e) {
-                // this should not happen
-                logger.error(
-                        EXCEPTION.getMarker(), "MetricsUpdateService.runUpdaters threw an unexpected exception", e);
-            } catch (final CancellationException e) {
-                // ignore, this is expected behavior
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void runUpdaters() {
@@ -120,8 +78,7 @@ class MetricsUpdateService implements Startable {
             try {
                 updater.run();
             } catch (final RuntimeException e) {
-                exceptionRateLimiter.handle(
-                        e, error -> logger.error(EXCEPTION.getMarker(), "Exception while updating metrics.", error));
+                exceptionRateLimiter.handle(e, error -> logger.error(EXCEPTION.getMarker(), "Exception while updating metrics.", error));
             }
         }
     }

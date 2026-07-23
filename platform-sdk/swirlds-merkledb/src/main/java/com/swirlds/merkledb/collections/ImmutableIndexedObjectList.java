@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  */
 @SuppressWarnings("unused")
 public interface ImmutableIndexedObjectList<T extends IndexedObject> {
+
     /**
      * Creates a new ImmutableIndexedObjectList with the union of the existing objects
      * and the given new object, minus any existing object at the new object's index.
@@ -66,13 +67,8 @@ public interface ImmutableIndexedObjectList<T extends IndexedObject> {
      */
     Stream<T> stream();
 
-    /**
-     * Useful debugging helper that prints just the indices of the objects in this list.
-     *
-     * @return a pretty-printed list of the self-reported indices in the list
-     */
     default String prettyPrintedIndices() {
-        return Arrays.toString(stream().mapToInt(IndexedObject::getIndex).toArray());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

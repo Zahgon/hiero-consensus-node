@@ -26,15 +26,6 @@ public class PurchaseService extends CrudService<Purchase> {
     @NonNull
     @Override
     public Purchase create(@NonNull final Purchase purchase) {
-        final OperationDetail operationDetail =
-                new OperationDetail(purchase.itemId(), purchase.amount(), purchase.buyPrice(), null);
-        final Operation operation =
-                operationService.create(new Operation(null, List.of(operationDetail), -1L, OperationType.ADDITION));
-        return new Purchase(
-                operation.uuid(),
-                purchase.itemId(),
-                purchase.amount(),
-                purchase.buyPrice(),
-                DataTransferUtils.fromEpoc(operation.timestamp()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

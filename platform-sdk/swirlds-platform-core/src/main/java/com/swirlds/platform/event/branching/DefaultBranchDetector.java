@@ -18,6 +18,7 @@ import org.hiero.consensus.model.node.NodeId;
  * A standard implementation of {@link BranchDetector}.
  */
 public class DefaultBranchDetector implements BranchDetector {
+
     /**
      * The current event window.
      */
@@ -39,60 +40,23 @@ public class DefaultBranchDetector implements BranchDetector {
      * @param currentRoster the current roster
      */
     public DefaultBranchDetector(@NonNull final Roster currentRoster) {
-        nodes.addAll(currentRoster.rosterEntries().stream()
-                .map(re -> NodeId.of(re.nodeId()))
-                .toList());
+        nodes.addAll(currentRoster.rosterEntries().stream().map(re -> NodeId.of(re.nodeId())).toList());
         Collections.sort(nodes);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public PlatformEvent checkForBranches(@NonNull final PlatformEvent event) {
-        if (currentEventWindow == null) {
-            throw new IllegalStateException("Event window must be set before adding events");
-        }
-
-        if (currentEventWindow.isAncient(event)) {
-            // Ignore ancient events.
-            return null;
-        }
-
-        final NodeId creator = event.getCreatorId();
-        final EventDescriptorWrapper previousEvent = mostRecentEvents.get(creator);
-        final EventDescriptorWrapper selfParent = event.getSelfParent();
-
-        final boolean branching = !(previousEvent == null || previousEvent.equals(selfParent));
-
-        mostRecentEvents.put(creator, event.getDescriptor());
-
-        return branching ? event : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updateEventWindow(@NonNull final EventWindow eventWindow) {
-        currentEventWindow = eventWindow;
-
-        for (final NodeId nodeId : nodes) {
-            final EventDescriptorWrapper mostRecentEvent = mostRecentEvents.get(nodeId);
-            if (mostRecentEvent != null && eventWindow.isAncient(mostRecentEvent)) {
-                // Event is ancient, forget it.
-                mostRecentEvents.put(nodeId, null);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        currentEventWindow = null;
-        mostRecentEvents.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.update.address_0x16c;
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.HtsSystemContract.HTS_16C_CONTRACT_ID;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.DispatchType;
@@ -25,12 +24,11 @@ import javax.inject.Singleton;
 
 @Singleton
 public class UpdateNFTsMetadataTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for updateNFTsMetadata(address,int64[],bytes) method. */
-    public static final SystemContractMethod UPDATE_NFTs_METADATA = SystemContractMethod.declare(
-                    "updateNFTsMetadata(address,int64[],bytes)", ReturnTypes.INT)
-            .withVariants(Variant.NFT, Variant.WITH_METADATA)
-            .withSupportedAddress(HTS_16C_CONTRACT_ID)
-            .withCategories(Category.UPDATE);
+
+    /**
+     * Selector for updateNFTsMetadata(address,int64[],bytes) method.
+     */
+    public static final SystemContractMethod UPDATE_NFTs_METADATA = SystemContractMethod.declare("updateNFTsMetadata(address,int64[],bytes)", ReturnTypes.INT).withVariants(Variant.NFT, Variant.WITH_METADATA).withSupportedAddress(HTS_16C_CONTRACT_ID).withCategories(Category.UPDATE);
 
     private final UpdateDecoder decoder;
 
@@ -38,32 +36,24 @@ public class UpdateNFTsMetadataTranslator extends AbstractCallTranslator<HtsCall
      * @param decoder the decoder to use for NFTs update  metadata
      */
     @Inject
-    public UpdateNFTsMetadataTranslator(
-            @NonNull final UpdateDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public UpdateNFTsMetadataTranslator(@NonNull final UpdateDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(UPDATE_NFTs_METADATA);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        return attempt.isMethod(UPDATE_NFTs_METADATA);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        return new DispatchForResponseCodeHtsCall(
-                attempt, decoder.decodeUpdateNFTsMetadata(attempt), UpdateNFTsMetadataTranslator::gasRequirement);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long gasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.TOKEN_UPDATE_NFTS, payerId);
+    public static long gasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.virtualmap.internal.Path.ROOT_PATH;
-
 import com.swirlds.virtualmap.internal.Path;
 import java.util.Deque;
 import java.util.Set;
@@ -41,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
 public class TwoPhasePessimisticTraversalOrder implements NodeTraversalOrder {
 
     private volatile long reconnectFirstLeafPath;
+
     private volatile long reconnectLastLeafPath;
 
     private final Set<Long> cleanNodes = ConcurrentHashMap.newKeySet();
@@ -71,128 +71,26 @@ public class TwoPhasePessimisticTraversalOrder implements NodeTraversalOrder {
     // Used during phase 2
     private long lastLeafPath = Path.INVALID_PATH;
 
-    public TwoPhasePessimisticTraversalOrder() {}
+    public TwoPhasePessimisticTraversalOrder() {
+    }
 
     @Override
-    public void start(
-            final long oldFirstLeafPath,
-            final long oldLastLeafPath,
-            final long firstLeafPath,
-            final long lastLeafPath) {
-        this.reconnectFirstLeafPath = firstLeafPath;
-        this.reconnectLastLeafPath = lastLeafPath;
-
-        final int leafParentRank = Path.getRank(firstLeafPath) - 1;
-        if (leafParentRank < 14) {
-            chunkCount = 0;
-            return; // no phase 1, just iterate over all leaves
-        }
-
-        // Higher the stop rank, less the number of chunks
-        chunksStopRank = Math.max(leafParentRank / 2, 12);
-        chunkCount = 1 << chunksStopRank;
-        // Height of chunks starting from leaf parent rank. Chunks starting from first leaf rank
-        // will be of minChunkHeight + 1 height
-        final int minChunkHeight = leafParentRank - chunksStopRank;
-
-        final long firstPathInLeafParentRank = Path.getLeftGrandChildPath(0, leafParentRank);
-
-        chunkStartPaths = new AtomicReferenceArray<>(chunkCount);
-        chunkWidths = new AtomicReferenceArray<>(chunkCount);
-        chunkStartRanks = new AtomicReferenceArray<>(chunkCount);
-        for (int i = 0; i < chunkCount; i++) {
-            final long p = firstPathInLeafParentRank + ((long) i << minChunkHeight);
-            final int startRank;
-            final long startPath;
-            final long chunkWidth;
-            if (Path.getLeftChildPath(p) + (2L << minChunkHeight) <= reconnectFirstLeafPath) {
-                startRank = leafParentRank + 1;
-                startPath = Path.getLeftChildPath(p);
-                chunkWidth = 2L << minChunkHeight;
-            } else {
-                startRank = leafParentRank;
-                startPath = p;
-                chunkWidth = 1L << minChunkHeight;
-            }
-            chunkStartPaths.set(i, startPath);
-            chunkStartRanks.set(i, startRank);
-            chunkWidths.set(i, chunkWidth);
-            internalsToCheck.add(chunkStartPaths.get(i));
-        }
+    public void start(final long oldFirstLeafPath, final long oldLastLeafPath, final long firstLeafPath, final long lastLeafPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void nodeReceived(final long path, final boolean isClean) {
-        final boolean isLeaf = path >= reconnectFirstLeafPath;
-        if (!isLeaf) {
-            if (path != 0) {
-                assert chunkCount > 0;
-                final int chunk = getPathChunk(path);
-                if (isClean) {
-                    cleanNodes.add(path);
-                    // Keep cleanNodes lean. If a parent is clean, its children are clean, too, no
-                    // need to keep them in the set
-                    cleanNodes.remove(Path.getLeftChildPath(path));
-                    cleanNodes.remove(Path.getRightChildPath(path));
-                    // If clean and left, add the parent to the list of paths to check
-                    if ((path != Path.INVALID_PATH) && Path.isLeft(path)) {
-                        internalsToCheck.addFirst(Path.getParentPath(path));
-                    }
-                } else {
-                    // At the chunk start rank, every other path (i.e. all right paths) are skipped by
-                    // default. If a left sibling is clean, there is no need to check the right sibling,
-                    // as a request for the parent will be sent anyway. However, if the left sibling
-                    // is dirty, the right sibling may be either dirty, or clean, so a request for it
-                    // should be sent
-                    final int chunkStartRank = chunkStartRanks.get(chunk);
-                    final int pathRank = Path.getRank(path);
-                    if ((pathRank == chunkStartRank) && Path.isLeft(path)) {
-                        internalsToCheck.addLast(path + 1);
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNextInternalPathToSend() {
-        while (true) {
-            final Long pathToCheck = internalsToCheck.pollFirst();
-            if (pathToCheck == null) {
-                break;
-            }
-            if (hasCleanParent(pathToCheck)) {
-                continue;
-            }
-            final int pathRank = Path.getRank(pathToCheck);
-            final int chunk = getPathChunk(pathToCheck);
-            if ((pathRank == chunkStartRanks.get(chunk)) && Path.isLeft(pathToCheck)) {
-                // Pessimistic path
-                long next = skipCleanPaths(pathToCheck + 2, getLastChunkPath(chunk));
-                if (next != Path.INVALID_PATH) {
-                    internalsToCheck.addLast(next);
-                }
-            }
-            return pathToCheck;
-        }
-        return Path.INVALID_PATH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNextLeafPathToSend() {
-        long path = lastLeafPath == Path.INVALID_PATH ? reconnectFirstLeafPath : lastLeafPath + 1;
-        if ((path > reconnectLastLeafPath) || (reconnectFirstLeafPath < 0)) {
-            return Path.INVALID_PATH;
-        }
-        long result = skipCleanPaths(path, reconnectLastLeafPath);
-        if (result == Path.INVALID_PATH) {
-            // No more leaf paths to send. Set lastLeafPath to reconnectLastLeafPath + 1, so
-            // all subsequent calls to this method return INVALID_PATH
-            lastLeafPath = reconnectLastLeafPath + 1;
-        } else {
-            assert result >= reconnectFirstLeafPath;
-            lastLeafPath = result;
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int getPathChunk(long path) {

@@ -7,7 +7,6 @@ import static com.hedera.hapi.node.base.ResponseType.COST_ANSWER;
 import static com.hedera.node.app.service.file.impl.utils.FileServiceUtils.notGenesisCreation;
 import static com.hedera.pbj.runtime.io.buffer.Bytes.EMPTY;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.FileID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -43,7 +42,9 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class FileGetContentsHandler extends FileQueryBase {
+
     private final FileFeeBuilder usageEstimator;
+
     private final V0490FileSchema genesisSchema;
 
     /**
@@ -51,73 +52,38 @@ public class FileGetContentsHandler extends FileQueryBase {
      * @param usageEstimator the file fee builder to be used for fee calculation
      */
     @Inject
-    public FileGetContentsHandler(
-            @NonNull final FileFeeBuilder usageEstimator, @NonNull final V0490FileSchema genesisSchema) {
+    public FileGetContentsHandler(@NonNull final FileFeeBuilder usageEstimator, @NonNull final V0490FileSchema genesisSchema) {
         this.usageEstimator = requireNonNull(usageEstimator);
         this.genesisSchema = requireNonNull(genesisSchema);
     }
 
     @Override
-    public @NonNull QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.fileGetContentsOrThrow().header();
+    @NonNull
+    public QueryHeader extractHeader(@NonNull final Query query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = FileGetContentsResponse.newBuilder().header(header);
-        return Response.newBuilder().fileGetContents(response).build();
+    @NonNull
+    public Response createEmptyResponse(@NonNull final ResponseHeader header) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        final var query = context.query();
-        final FileGetContentsQuery op = query.fileGetContentsOrThrow();
-        if (!op.hasFileID()) {
-            throw new PreCheckException(INVALID_FILE_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Fees computeFees(@NonNull QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var fileStore = queryContext.createStore(ReadableFileStore.class);
-        final var nodeStore = queryContext.createStore(ReadableNodeStore.class);
-        final var op = query.fileGetContentsOrThrow();
-        final var fileId = op.fileIDOrElse(FileID.DEFAULT);
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        final FileContents fileContents = contentFile(fileId, fileStore, queryContext.configuration(), nodeStore);
-        return queryContext
-                .feeCalculator()
-                .legacyCalculate(sigValueObj ->
-                        usageGivenType(fileContents, CommonPbjConverters.fromPbjResponseType(responseType)));
+    @NonNull
+    public Fees computeFees(@NonNull QueryContext queryContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var query = context.query();
-        final var fileStore = context.createStore(ReadableFileStore.class);
-        final var nodeStore = context.createStore(ReadableNodeStore.class);
-        final var op = query.fileGetContentsOrThrow();
-        final var responseBuilder = FileGetContentsResponse.newBuilder();
-        final var fileId = op.fileIDOrThrow();
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        responseBuilder.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var content = contentFile(fileId, fileStore, context.configuration(), nodeStore);
-            if (content == null) {
-                responseBuilder.header(header.copyBuilder()
-                        .nodeTransactionPrecheckCode(INVALID_FILE_ID)
-                        .build());
-            } else {
-                responseBuilder.fileContents(content);
-            }
-        }
-
-        return Response.newBuilder().fileGetContents(responseBuilder).build();
+    @NonNull
+    public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -129,19 +95,14 @@ public class FileGetContentsHandler extends FileQueryBase {
      * @param nodeStore the ReadableNodeStore
      * @return the content about the file
      */
-    private @Nullable FileContents contentFile(
-            @NonNull final FileID fileID,
-            @NonNull final ReadableFileStore fileStore,
-            @NonNull final Configuration config,
-            @NonNull final ReadableNodeStore nodeStore) {
+    @Nullable
+    private FileContents contentFile(@NonNull final FileID fileID, @NonNull final ReadableFileStore fileStore, @NonNull final Configuration config, @NonNull final ReadableNodeStore nodeStore) {
         final var meta = fileStore.getFileMetadata(fileID);
         if (meta == null) {
             if (notGenesisCreation(fileID, config)) {
                 return null;
             } else {
-                final var genesisContent = genesisContentProviders(config, nodeStore)
-                        .getOrDefault(fileID.fileNum(), ignore -> EMPTY)
-                        .apply(config);
+                final var genesisContent = genesisContentProviders(config, nodeStore).getOrDefault(fileID.fileNum(), ignore -> EMPTY).apply(config);
                 return new FileContents(fileID, genesisContent);
             }
         } else {
@@ -152,18 +113,9 @@ public class FileGetContentsHandler extends FileQueryBase {
         }
     }
 
-    private Map<Long, Function<Configuration, Bytes>> genesisContentProviders(
-            @NonNull final Configuration config, @NonNull final ReadableNodeStore nodeStore) {
+    private Map<Long, Function<Configuration, Bytes>> genesisContentProviders(@NonNull final Configuration config, @NonNull final ReadableNodeStore nodeStore) {
         final var filesConfig = config.getConfigData(FilesConfig.class);
-        return Map.of(
-                filesConfig.addressBook(), ignore -> genesisSchema.nodeStoreAddressBook(nodeStore),
-                filesConfig.nodeDetails(), ignore -> genesisSchema.nodeStoreNodeDetails(nodeStore),
-                filesConfig.feeSchedules(), genesisSchema::genesisFeeSchedules,
-                filesConfig.simpleFeesSchedules(), genesisSchema::genesisSimpleFeesSchedules,
-                filesConfig.exchangeRates(), genesisSchema::genesisExchangeRatesBytes,
-                filesConfig.networkProperties(), genesisSchema::genesisNetworkProperties,
-                filesConfig.hapiPermissions(), genesisSchema::genesisHapiPermissions,
-                filesConfig.throttleDefinitions(), genesisSchema::genesisThrottleDefinitions);
+        return Map.of(filesConfig.addressBook(), ignore -> genesisSchema.nodeStoreAddressBook(nodeStore), filesConfig.nodeDetails(), ignore -> genesisSchema.nodeStoreNodeDetails(nodeStore), filesConfig.feeSchedules(), genesisSchema::genesisFeeSchedules, filesConfig.simpleFeesSchedules(), genesisSchema::genesisSimpleFeesSchedules, filesConfig.exchangeRates(), genesisSchema::genesisExchangeRatesBytes, filesConfig.networkProperties(), genesisSchema::genesisNetworkProperties, filesConfig.hapiPermissions(), genesisSchema::genesisHapiPermissions, filesConfig.throttleDefinitions(), genesisSchema::genesisThrottleDefinitions);
     }
 
     private FeeData usageGivenType(final FileContents fileContents, final ResponseType type) {
@@ -174,7 +126,6 @@ public class FileGetContentsHandler extends FileQueryBase {
         if (fileContents == null) {
             return FeeData.getDefaultInstance();
         }
-        return usageEstimator.getFileContentQueryFeeMatrices(
-                fileContents.contents().toByteArray().length, type);
+        return usageEstimator.getFileContentQueryFeeMatrices(fileContents.contents().toByteArray().length, type);
     }
 }

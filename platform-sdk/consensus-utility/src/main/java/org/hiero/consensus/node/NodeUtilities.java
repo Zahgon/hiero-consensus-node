@@ -9,31 +9,16 @@ import org.hiero.consensus.model.node.NodeId;
  */
 public final class NodeUtilities {
 
-    private NodeUtilities() {}
-
-    /**
-     * Formats a "node name" for a given node id, e.g. "node1" for nodeId == 0.
-     * This name can be used for logging purposes, or to support code that
-     * uses strings to identify nodes.
-     *
-     * @param nodeId a node id
-     * @return a "node name"
-     */
-    @NonNull
-    public static String formatNodeName(final long nodeId) {
-        return "node" + (nodeId + 1);
+    private NodeUtilities() {
     }
 
-    /**
-     * Formats a "node name" for a given node id, e.g. "node1" for nodeId == 0.
-     * This name can be used for logging purposes, or to support code that
-     * uses strings to identify nodes.
-     *
-     * @param nodeId a node id
-     * @return a "node name"
-     */
     @NonNull
-    public static String formatNodeName(final @NonNull NodeId nodeId) {
-        return formatNodeName(nodeId.id());
+    public static String formatNodeName(final long nodeId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @NonNull
+    public static String formatNodeName(@NonNull final NodeId nodeId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,17 +30,17 @@ public class WrappedWritableQueueState<E> extends WritableQueueStateBase<E> {
 
     @Override
     protected void addToDataSource(@NonNull final E element) {
-        delegate.add(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void removeFromDataSource() {
-        delegate.poll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     protected Iterator<E> iterateOnDataSource() {
-        return delegate.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

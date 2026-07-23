@@ -42,38 +42,12 @@ class ConfigDataFactory {
 
     @SuppressWarnings("unchecked")
     @NonNull
-    <T extends Record> T createConfigInstance(@NonNull final Class<T> type)
-            throws InvocationTargetException, InstantiationException, IllegalAccessException {
-        Objects.requireNonNull(type, "type must not be null");
-
-        if (!type.isAnnotationPresent(ConfigData.class)) {
-            throw new IllegalArgumentException("Can not create config instance for '" + type + "' since "
-                    + ConfigData.class.getName() + "' " + "annotation is missing");
-        }
-        if (!type.isRecord()) {
-            throw new IllegalArgumentException(
-                    "Can not create config instance for '" + type + "' since it is not record");
-        }
-        if (!ConfigReflectionUtils.isPublic(type)) {
-            throw new IllegalArgumentException(
-                    "Can not create config instance for '" + type + "' since it is not public");
-        }
-        if (type.getConstructors().length != 1) {
-            throw new IllegalArgumentException(
-                    "Can not create config instance for '" + type + "' since it has not exactly 1 constructor");
-        }
-
-        final String namePrefix = getNamePrefix(type);
-        final Object[] paramValues = Arrays.stream(type.getRecordComponents())
-                .map(component -> getValueForRecordComponent(namePrefix, component))
-                .toArray(Object[]::new);
-        final Constructor<T> constructor = (Constructor<T>) type.getConstructors()[0];
-        return constructor.newInstance(paramValues);
+    <T extends Record> T createConfigInstance(@NonNull final Class<T> type) throws InvocationTargetException, InstantiationException, IllegalAccessException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
-    private Object getValueForRecordComponent(
-            @NonNull final String namePrefix, @NonNull final RecordComponent component) {
+    private Object getValueForRecordComponent(@NonNull final String namePrefix, @NonNull final RecordComponent component) {
         Objects.requireNonNull(component, "component must not be null");
         final String name = createPropertyName(namePrefix, component);
         final Class<?> valueType = component.getType();
@@ -115,8 +89,7 @@ class ConfigDataFactory {
         if (!isGenericType(component, Set.class)) {
             throw new IllegalArgumentException("Only Set interface is supported");
         }
-        return (Class<T>)
-                ConfigReflectionUtils.getSingleGenericTypeArgument((ParameterizedType) component.getGenericType());
+        return (Class<T>) ConfigReflectionUtils.getSingleGenericTypeArgument((ParameterizedType) component.getGenericType());
     }
 
     @SuppressWarnings("unchecked")
@@ -126,8 +99,7 @@ class ConfigDataFactory {
         if (!isGenericType(component, List.class)) {
             throw new IllegalArgumentException("Only List interface is supported");
         }
-        final Class<T> cls = (Class<T>)
-                ConfigReflectionUtils.getSingleGenericTypeArgument((ParameterizedType) component.getGenericType());
+        final Class<T> cls = (Class<T>) ConfigReflectionUtils.getSingleGenericTypeArgument((ParameterizedType) component.getGenericType());
         if (cls == null) {
             throw new IllegalArgumentException("No generic class found!");
         }
@@ -142,10 +114,8 @@ class ConfigDataFactory {
         if (Objects.equals(ConfigProperty.NULL_DEFAULT_VALUE, rawValue)) {
             return null;
         }
-        return (Set<T>) ConfigListUtils.createList(rawValue).stream()
-                .map(value -> converterService.convert(value, type))
-                // We want to retain the iteration order of items from the original list, so we use a LinkedHashSet:
-                .collect(Collectors.toCollection(() -> new LinkedHashSet<>()));
+        return (Set<T>) ConfigListUtils.createList(rawValue).stream().map(value -> converterService.convert(value, type)).// We want to retain the iteration order of items from the original list, so we use a LinkedHashSet:
+        collect(Collectors.toCollection(() -> new LinkedHashSet<>()));
     }
 
     @SuppressWarnings("unchecked")
@@ -157,9 +127,7 @@ class ConfigDataFactory {
         if (Objects.equals(ConfigProperty.NULL_DEFAULT_VALUE, rawValue)) {
             return null;
         }
-        return (List<T>) ConfigListUtils.createList(rawValue).stream()
-                .map(value -> converterService.convert(value, type))
-                .toList();
+        return (List<T>) ConfigListUtils.createList(rawValue).stream().map(value -> converterService.convert(value, type)).toList();
     }
 
     @NonNull
@@ -174,9 +142,7 @@ class ConfigDataFactory {
     @NonNull
     private static <T extends Record> String getNamePrefix(@NonNull final Class<T> type) {
         Objects.requireNonNull(type, "type must not be null");
-        return Optional.ofNullable(type.getAnnotation(ConfigData.class))
-                .map(ConfigData::value)
-                .orElse("");
+        return Optional.ofNullable(type.getAnnotation(ConfigData.class)).map(ConfigData::value).orElse("");
     }
 
     @SuppressWarnings("unchecked")
@@ -193,31 +159,24 @@ class ConfigDataFactory {
     @NonNull
     private static Optional<String> getRawDefaultValue(@NonNull final RecordComponent component) {
         Objects.requireNonNull(component, "component must not be null");
-        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class))
-                .map(ConfigProperty::defaultValue)
-                .filter(defaultValue -> !Objects.equals(ConfigProperty.UNDEFINED_DEFAULT_VALUE, defaultValue));
+        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class)).map(ConfigProperty::defaultValue).filter(defaultValue -> !Objects.equals(ConfigProperty.UNDEFINED_DEFAULT_VALUE, defaultValue));
     }
 
     private static boolean hasDefaultValue(@NonNull final RecordComponent component) {
         Objects.requireNonNull(component, "component must not be null");
-        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class))
-                .map(propertyAnnotation ->
-                        !Objects.equals(ConfigProperty.UNDEFINED_DEFAULT_VALUE, propertyAnnotation.defaultValue()))
-                .orElse(false);
+        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class)).map(propertyAnnotation -> !Objects.equals(ConfigProperty.UNDEFINED_DEFAULT_VALUE, propertyAnnotation.defaultValue())).orElse(false);
     }
 
     @NonNull
     private static String createPropertyName(@NonNull final String prefix, @NonNull final RecordComponent component) {
         Objects.requireNonNull(component, "component must not be null");
-        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class))
-                .map(propertyAnnotation -> {
-                    if (!propertyAnnotation.value().isBlank()) {
-                        return createPropertyName(prefix, propertyAnnotation.value());
-                    } else {
-                        return createPropertyName(prefix, component.getName());
-                    }
-                })
-                .orElseGet(() -> createPropertyName(prefix, component.getName()));
+        return Optional.ofNullable(component.getAnnotation(ConfigProperty.class)).map(propertyAnnotation -> {
+            if (!propertyAnnotation.value().isBlank()) {
+                return createPropertyName(prefix, propertyAnnotation.value());
+            } else {
+                return createPropertyName(prefix, component.getName());
+            }
+        }).orElseGet(() -> createPropertyName(prefix, component.getName()));
     }
 
     @NonNull

@@ -2,7 +2,6 @@
 package com.hedera.node.app.fees;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.transaction.ExchangeRate;
 import com.hedera.hapi.node.transaction.ExchangeRateSet;
 import com.hedera.node.app.spi.fees.ExchangeRateInfo;
@@ -15,8 +14,11 @@ import java.time.Instant;
 public class ExchangeRateInfoImpl implements ExchangeRateInfo {
 
     private final ExchangeRateSet exchangeRateSet;
+
     private final ExchangeRate currentRate;
+
     private final ExchangeRate nextRate;
+
     private final long expirationSeconds;
 
     public ExchangeRateInfoImpl(@NonNull final ExchangeRateSet exchangeRateSet) {
@@ -29,12 +31,12 @@ public class ExchangeRateInfoImpl implements ExchangeRateInfo {
     @NonNull
     @Override
     public ExchangeRateSet exchangeRates() {
-        return exchangeRateSet;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ExchangeRate activeRate(@NonNull Instant consensusTime) {
-        return consensusTime.getEpochSecond() >= expirationSeconds ? nextRate : currentRate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

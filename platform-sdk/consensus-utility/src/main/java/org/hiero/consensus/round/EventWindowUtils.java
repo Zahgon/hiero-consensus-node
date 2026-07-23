@@ -13,23 +13,11 @@ public final class EventWindowUtils {
     /**
      * Private constructor to prevent instantiation.
      */
-    private EventWindowUtils() {}
+    private EventWindowUtils() {
+    }
 
-    /**
-     * Creates a new instance of {@link EventWindow} with the specified parameters.
-     *
-     * @param snapshot         the snapshot of the consensus state
-     * @param roundsNonAncient the number of rounds that are considered non-ancient
-     * @return a new instance of {@link EventWindow}
-     */
-    public static @NonNull EventWindow createEventWindow(
-            @NonNull final ConsensusSnapshot snapshot, final int roundsNonAncient) {
-        final long ancientThreshold = RoundCalculationUtils.getAncientThreshold(roundsNonAncient, snapshot);
-        return new EventWindow(
-                snapshot.round(),
-                // by default, we set the birth round to the pending round
-                snapshot.round() + 1,
-                ancientThreshold,
-                ancientThreshold);
+    @NonNull
+    public static EventWindow createEventWindow(@NonNull final ConsensusSnapshot snapshot, final int roundsNonAncient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

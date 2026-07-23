@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl.calculator;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.fees.ServiceFeeCalculator;
@@ -16,18 +15,11 @@ import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 public class TokenGrantKycFeeCalculator implements ServiceFeeCalculator {
 
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @Nullable final SimpleFeeContext feeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        // Add service base + extras
-        final ServiceFeeDefinition serviceDef =
-                lookupServiceFee(feeSchedule, HederaFunctionality.TOKEN_GRANT_KYC_TO_ACCOUNT);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @Nullable final SimpleFeeContext feeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.TOKEN_GRANT_KYC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

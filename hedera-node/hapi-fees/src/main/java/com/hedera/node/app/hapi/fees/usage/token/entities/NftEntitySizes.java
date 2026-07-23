@@ -6,10 +6,10 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_RICH_INSTANT_S
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.LONG_SIZE;
 
 public enum NftEntitySizes {
+
     NFT_ENTITY_SIZES;
 
     public long fixedBytesInNftRepr() {
-        /* { creation time, tokenId, accountId, serialNum } */
-        return BASIC_RICH_INSTANT_SIZE + 2 * BASIC_ENTITY_ID_SIZE + LONG_SIZE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

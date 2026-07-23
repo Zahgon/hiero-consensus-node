@@ -29,32 +29,26 @@ class ConfigSourceService implements ConfigLifecycle {
     }
 
     void addConfigSource(@NonNull final ConfigSource configSource) {
-        throwIfInitialized();
-        Objects.requireNonNull(configSource, "configSource must not be null");
-        sources.add(configSource);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     Stream<ConfigSource> getSources() {
-        throwIfNotInitialized();
-        return sources.stream();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init() {
-        throwIfInitialized();
-        sources.sort(Comparator.comparingInt(ConfigSource::getOrdinal));
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        sources.clear();
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,7 +6,6 @@ import static org.hiero.consensus.state.snapshot.StateToDiskReason.FIRST_ROUND_A
 import static org.hiero.consensus.state.snapshot.StateToDiskReason.FREEZE_STATE;
 import static org.hiero.consensus.state.snapshot.StateToDiskReason.PERIODIC_SNAPSHOT;
 import static org.hiero.consensus.state.snapshot.StateToDiskReason.RECONNECT;
-
 import com.swirlds.common.context.PlatformContext;
 import com.swirlds.platform.eventhandling.StateWithHashComplexity;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,7 +22,9 @@ import org.hiero.consensus.state.snapshot.StateToDiskReason;
  * The default implementation of {@link SavedStateController}.
  */
 public class DefaultSavedStateController implements SavedStateController {
+
     private static final Logger logger = LogManager.getLogger(DefaultSavedStateController.class);
+
     /**
      * The timestamp of the signed state that was most recently written to disk, or null if no timestamp was recently
      * written to disk.
@@ -41,37 +42,20 @@ public class DefaultSavedStateController implements SavedStateController {
         this.stateConfig = platformContext.getConfiguration().getConfigData(StateConfig.class);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public StateWithHashComplexity markSavedState(@NonNull final StateWithHashComplexity stateWithHashComplexity) {
-        final ReservedSignedState reservedSignedState = stateWithHashComplexity.reservedSignedState();
-        final SignedState signedState = reservedSignedState.get();
-        final StateToDiskReason reason = shouldSaveToDisk(signedState, previousSavedStateTimestamp);
-        if (reason != null) {
-            markSavingToDisk(reservedSignedState, reason);
-        }
-        return stateWithHashComplexity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reconnectStateReceived(@NonNull final ReservedSignedState reservedSignedState) {
-        try (reservedSignedState) {
-            markSavingToDisk(reservedSignedState, RECONNECT);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerSignedStateFromDisk(@NonNull final SignedState signedState) {
-        previousSavedStateTimestamp = signedState.getConsensusTimestamp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,12 +66,7 @@ public class DefaultSavedStateController implements SavedStateController {
      */
     private void markSavingToDisk(@NonNull final ReservedSignedState state, @NonNull final StateToDiskReason reason) {
         final SignedState signedState = state.get();
-        logger.info(
-                STATE_TO_DISK.getMarker(),
-                "Signed state from round {} created, will eventually be written to disk, for reason: {}",
-                signedState.getRound(),
-                reason);
-
+        logger.info(STATE_TO_DISK.getMarker(), "Signed state from round {} created, will eventually be written to disk, for reason: {}", signedState.getRound(), reason);
         previousSavedStateTimestamp = signedState.getConsensusTimestamp();
         signedState.markAsStateToSave(reason);
     }
@@ -105,20 +84,16 @@ public class DefaultSavedStateController implements SavedStateController {
      * @return the reason why the state should be written to disk, or null if it shouldn't be written to disk
      */
     @Nullable
-    private StateToDiskReason shouldSaveToDisk(
-            @NonNull final SignedState signedState, @Nullable final Instant previousTimestamp) {
-
+    private StateToDiskReason shouldSaveToDisk(@NonNull final SignedState signedState, @Nullable final Instant previousTimestamp) {
         if (signedState.isFreezeState()) {
             // the state right before a freeze should be written to disk
             return FREEZE_STATE;
         }
-
         final int saveStatePeriod = stateConfig.saveStatePeriod();
         if (saveStatePeriod <= 0) {
             // periodic state saving is disabled
             return null;
         }
-
         // FUTURE WORK: writing genesis state to disk is currently disabled if the saveStatePeriod is 0.
         // This is for testing purposes, to have a method of disabling state saving for tests.
         // Once a feature to disable all state saving has been added, this block should be moved in front of the
@@ -127,11 +102,8 @@ public class DefaultSavedStateController implements SavedStateController {
             // the first round should be saved
             return FIRST_ROUND_AFTER_GENESIS;
         }
-
         final boolean periodicSnapshotsEnabled = stateConfig.periodicSnapshotsEnabled();
-        if (periodicSnapshotsEnabled
-                && (signedState.getConsensusTimestamp().getEpochSecond() / saveStatePeriod)
-                        > (previousTimestamp.getEpochSecond() / saveStatePeriod)) {
+        if (periodicSnapshotsEnabled && (signedState.getConsensusTimestamp().getEpochSecond() / saveStatePeriod) > (previousTimestamp.getEpochSecond() / saveStatePeriod)) {
             return PERIODIC_SNAPSHOT;
         } else {
             // the period hasn't yet elapsed or periodic snapshots are disabled

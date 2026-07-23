@@ -26,26 +26,8 @@ public class MinConstraint<T extends Number> implements ConfigPropertyConstraint
         this.min = min;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ConfigViolation check(final PropertyMetadata<T> metadata) {
-        Objects.requireNonNull(metadata, "metadata must not be null");
-        if (!metadata.exists()) {
-            final String message = "Property '" + metadata.getName() + "' must be defined";
-            return DefaultConfigViolation.of(metadata, message);
-        }
-        if (metadata.getRawValue() == null) {
-            final String message = "Property '" + metadata.getName() + "' must not be null.";
-            return DefaultConfigViolation.of(metadata, message);
-        }
-        final T convertedValue = metadata.getConverter().convert(metadata.getRawValue());
-        if (ConfigNumberUtils.compare(convertedValue, metadata.getValueType(), min) < 0) {
-            final String message = "Value of Property '" + metadata.getName() + "' must be >= '" + min + "'";
-            return DefaultConfigViolation.of(metadata, message);
-        } else {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

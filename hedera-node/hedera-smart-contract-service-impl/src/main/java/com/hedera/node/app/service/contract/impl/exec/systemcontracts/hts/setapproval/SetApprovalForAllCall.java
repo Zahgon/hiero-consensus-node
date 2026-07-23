@@ -10,7 +10,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.setapproval.SetApprovalForAllTranslator.SET_APPROVAL_FOR_ALL;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asLongZeroAddress;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.fromHeadlongAddress;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -30,22 +29,23 @@ public class SetApprovalForAllCall extends AbstractCall {
 
     // Keccak-256 hash of the event signature "ApprovalForAll(address,address,bool)".
     // This hash is used as the topic0 in Ethereum logs to identify ApprovalForAll events.
-    private static final Bytes APPROVAL_FOR_ALL_EVENT =
-            Bytes.fromHexString("17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31");
+    private static final Bytes APPROVAL_FOR_ALL_EVENT = Bytes.fromHexString("17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31");
 
     private final VerificationStrategy verificationStrategy;
+
     private final TransactionBody transactionBody;
+
     private final AccountID sender;
+
     private final DispatchGasCalculator dispatchGasCalculator;
+
     private final Address token;
+
     private final Address spender;
+
     private final boolean approved;
 
-    public SetApprovalForAllCall(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final TransactionBody transactionBody,
-            @NonNull final DispatchGasCalculator gasCalculator,
-            final boolean isERC) {
+    public SetApprovalForAllCall(@NonNull final HtsCallAttempt attempt, @NonNull final TransactionBody transactionBody, @NonNull final DispatchGasCalculator gasCalculator, final boolean isERC) {
         super(attempt.systemContractGasCalculator(), attempt.enhancement(), false);
         this.transactionBody = transactionBody;
         dispatchGasCalculator = gasCalculator;
@@ -68,45 +68,16 @@ public class SetApprovalForAllCall extends AbstractCall {
     @NonNull
     @Override
     public PricedResult execute() {
-        final var recordBuilder = systemContractOperations()
-                .dispatch(transactionBody, verificationStrategy, sender, ContractCallStreamBuilder.class);
-
-        final var gasRequirement =
-                dispatchGasCalculator.gasRequirement(transactionBody, gasCalculator, enhancement, sender);
-
-        final var status = recordBuilder.status();
-        if (status != SUCCESS) {
-            // This checks ensure mono behaviour
-            if (status.equals(INVALID_ALLOWANCE_SPENDER_ID)) {
-                return completionWith(INVALID_ALLOWANCE_SPENDER_ID, gasRequirement);
-            }
-            if (status.equals(INVALID_TOKEN_ID)) {
-                return completionWith(INVALID_TOKEN_ID, gasRequirement);
-            }
-            return reversionWith(gasRequirement, recordBuilder);
-        } else {
-            return completionWith(gasRequirement, recordBuilder, encodedRc(standardized(status)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull PricedResult execute(final MessageFrame frame) {
-        final var result = execute();
-
-        if (result.responseCode() == SUCCESS) {
-            frame.addLog(getLogForSetApprovalForAll(token));
-        }
-
-        return result;
+    @NonNull
+    public PricedResult execute(final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Log getLogForSetApprovalForAll(@NonNull final Address logger) {
-        return LogBuilder.logBuilder()
-                .forLogger(logger)
-                .forEventSignature(APPROVAL_FOR_ALL_EVENT)
-                .forIndexedArgument(asLongZeroAddress(sender.accountNumOrThrow()))
-                .forIndexedArgument(spender)
-                .forDataItem(approved)
-                .build();
+        return LogBuilder.logBuilder().forLogger(logger).forEventSignature(APPROVAL_FOR_ALL_EVENT).forIndexedArgument(asLongZeroAddress(sender.accountNumOrThrow())).forIndexedArgument(spender).forDataItem(approved).build();
     }
 }

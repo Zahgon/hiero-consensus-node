@@ -26,6 +26,7 @@ import java.util.Set;
  * </ol>
  */
 public interface SignatureExpander {
+
     /**
      * Given a list of {@link SignaturePair}s, find all that have a full key prefix, uncompressing any ECDSA_SECP256K1
      * keys, and populate the given set of {@code expanded} pairs. Note these expanded pairs also have the EVM alias
@@ -51,20 +52,7 @@ public interface SignatureExpander {
      */
     void expand(@NonNull Key key, @NonNull List<SignaturePair> sigPairs, @NonNull Set<ExpandedSignaturePair> expanded);
 
-    /**
-     * Expands all {@link Key}s within an {@link Iterable}.
-     *
-     * @param keys The {@link Iterable} of keys
-     * @param sigPairs The {@link SignaturePair}s to search for full key prefixes. This list must be pre-filtered such
-     *                 that there are no duplicate entries and one prefix is not the prefix of another.
-     * @param expanded Will be populated with all created {@link ExpandedSignaturePair}s
-     */
-    default void expand(
-            @NonNull Iterable<Key> keys,
-            @NonNull List<SignaturePair> sigPairs,
-            @NonNull Set<ExpandedSignaturePair> expanded) {
-        for (final var key : keys) {
-            expand(key, sigPairs, expanded);
-        }
+    default void expand(@NonNull Iterable<Key> keys, @NonNull List<SignaturePair> sigPairs, @NonNull Set<ExpandedSignaturePair> expanded) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

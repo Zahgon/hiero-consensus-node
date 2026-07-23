@@ -17,8 +17,13 @@ import java.util.Properties;
  * Subclasses should define how to {@link AbstractFileConfigSource#getReader} out of the {@code filePath}
  */
 public abstract class AbstractFileConfigSource extends AbstractConfigSource {
-    protected @NonNull final Map<String, String> internalProperties;
-    protected @NonNull final Path filePath;
+
+    @NonNull
+    protected final Map<String, String> internalProperties;
+
+    @NonNull
+    protected final Path filePath;
+
     protected final int ordinal;
 
     /**
@@ -42,43 +47,34 @@ public abstract class AbstractFileConfigSource extends AbstractConfigSource {
         this.internalProperties = new HashMap<>();
         this.filePath = Objects.requireNonNull(filePath, "filePath can not be null");
         this.ordinal = ordinal;
-
         try (BufferedReader reader = getReader()) {
             final Properties loadedProperties = new Properties();
             loadedProperties.load(reader);
-            loadedProperties
-                    .stringPropertyNames()
-                    .forEach(name -> internalProperties.put(name, loadedProperties.getProperty(name)));
+            loadedProperties.stringPropertyNames().forEach(name -> internalProperties.put(name, loadedProperties.getProperty(name)));
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull String getName() {
-        return "Property file config source for " + filePath;
+    @NonNull
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull Map<String, String> getInternalProperties() {
-        return Collections.unmodifiableMap(internalProperties);
+    @NonNull
+    protected Map<String, String> getInternalProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOrdinal() {
-        return ordinal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return a bufferReader with the {@code filePath}
      * @throws IOException in case of error while creating the reader
      */
-    protected abstract @NonNull BufferedReader getReader() throws IOException;
+    @NonNull
+    protected abstract BufferedReader getReader() throws IOException;
 }

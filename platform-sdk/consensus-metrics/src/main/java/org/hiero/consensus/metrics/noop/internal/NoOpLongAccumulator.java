@@ -13,25 +13,18 @@ public class NoOpLongAccumulator extends AbstractNoOpMetric implements LongAccum
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getInitialValue() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final long other) {}
+    public void update(final long other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

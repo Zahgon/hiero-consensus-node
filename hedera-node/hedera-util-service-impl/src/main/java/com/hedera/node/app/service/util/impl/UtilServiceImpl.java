@@ -12,8 +12,11 @@ import com.hedera.node.app.spi.fees.ServiceFeeCalculator;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Set;
 
-/** Standard implementation of the {@link UtilService} {@link RpcService}. */
+/**
+ * Standard implementation of the {@link UtilService} {@link RpcService}.
+ */
 public final class UtilServiceImpl implements UtilService {
+
     private final UtilServiceComponent component;
 
     public UtilServiceImpl(@NonNull final AppContext appContext, @NonNull final TransactionParser parser) {
@@ -21,11 +24,11 @@ public final class UtilServiceImpl implements UtilService {
     }
 
     public UtilHandlers handlers() {
-        return component.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        return Set.of(new UtilPrngFeeCalculator(), new AtomicBatchFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

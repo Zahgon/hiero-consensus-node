@@ -2,7 +2,6 @@
 package org.hiero.consensus.model.hashgraph;
 
 import static org.hiero.consensus.model.PbjConverters.fromPbjTimestamp;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
 import com.swirlds.base.utility.ToStringBuilder;
@@ -20,13 +19,16 @@ import org.hiero.consensus.model.event.ConsensusEvent;
 import org.hiero.consensus.model.event.PlatformEvent;
 import org.hiero.consensus.model.transaction.Transaction;
 
-/** A consensus round with events and all other relevant data. */
+/**
+ * A consensus round with events and all other relevant data.
+ */
 public class ConsensusRound implements Round {
 
     /**
      * an unmodifiable list of consensus events in this round, in consensus order
      */
     private final List<PlatformEvent> consensusEvents;
+
     /**
      * the same events that are stored in {@link #consensusEvents} but repackaged for the Consensus Event Stream. since
      * the CES is something that will be removed as soon as possible, this additional list allows us to decouple the CES
@@ -58,7 +60,10 @@ public class ConsensusRound implements Round {
      * True if this round reached consensus during the replaying of the preconsensus event stream.
      */
     private final boolean pcesRound;
-    /** the local time (not consensus time) at which this round reached consensus */
+
+    /**
+     * the local time (not consensus time) at which this round reached consensus
+     */
     private final Instant reachedConsTimestamp;
 
     /**
@@ -72,21 +77,13 @@ public class ConsensusRound implements Round {
      *                             stream
      * @param reachedConsTimestamp the local time (not consensus time) at which this round reached consensus
      */
-    public ConsensusRound(
-            @NonNull final Roster consensusRoster,
-            @NonNull final List<PlatformEvent> consensusEvents,
-            @NonNull final EventWindow eventWindow,
-            @NonNull final ConsensusSnapshot snapshot,
-            final boolean pcesRound,
-            @NonNull final Instant reachedConsTimestamp) {
-
+    public ConsensusRound(@NonNull final Roster consensusRoster, @NonNull final List<PlatformEvent> consensusEvents, @NonNull final EventWindow eventWindow, @NonNull final ConsensusSnapshot snapshot, final boolean pcesRound, @NonNull final Instant reachedConsTimestamp) {
         this.consensusRoster = Objects.requireNonNull(consensusRoster);
         this.consensusEvents = Collections.unmodifiableList(Objects.requireNonNull(consensusEvents));
         this.eventWindow = Objects.requireNonNull(eventWindow);
         this.snapshot = Objects.requireNonNull(snapshot);
         this.pcesRound = pcesRound;
         this.reachedConsTimestamp = Objects.requireNonNull(reachedConsTimestamp);
-
         this.streamedEvents = new ArrayList<>(consensusEvents.size());
         for (final Iterator<PlatformEvent> iterator = consensusEvents.iterator(); iterator.hasNext(); ) {
             final PlatformEvent e = iterator.next();
@@ -99,138 +96,88 @@ public class ConsensusRound implements Round {
         }
     }
 
-    /**
-     * Returns the number of application transactions in this round
-     *
-     * @return the number of application transactions
-     */
     public int getNumAppTransactions() {
-        return numAppTransactions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Provides an unmodifiable list of the consensus event in this round.
-     *
-     * @return the list of events in this round
-     */
-    public @NonNull List<PlatformEvent> getConsensusEvents() {
-        return consensusEvents;
+    @NonNull
+    public List<PlatformEvent> getConsensusEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the list of CES events in this round
-     */
-    public @NonNull List<CesEvent> getStreamedEvents() {
-        return streamedEvents;
+    @NonNull
+    public List<CesEvent> getStreamedEvents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the event window for this round
-     */
-    public @NonNull EventWindow getEventWindow() {
-        return eventWindow;
+    @NonNull
+    public EventWindow getEventWindow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return a snapshot of consensus at this consensus round
-     */
-    public @NonNull ConsensusSnapshot getSnapshot() {
-        return snapshot;
+    @NonNull
+    public ConsensusSnapshot getSnapshot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of events in this round
-     */
     public int getNumEvents() {
-        return consensusEvents.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Iterator<ConsensusEvent> iterator() {
-        return new TypedIterator<>(consensusEvents.iterator());
+    @NonNull
+    public Iterator<ConsensusEvent> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getRoundNum() {
-        return snapshot.round();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEmpty() {
-        return consensusEvents.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getEventCount() {
-        return consensusEvents.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Roster getConsensusRoster() {
-        return consensusRoster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Instant getConsensusTimestamp() {
-        return Objects.requireNonNull(fromPbjTimestamp(snapshot.consensusTimestamp()));
+    @NonNull
+    public Instant getConsensusTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the local time (not consensus time) at which the round reached consensus
-     */
-    public @NonNull Instant getReachedConsTimestamp() {
-        return reachedConsTimestamp;
+    @NonNull
+    public Instant getReachedConsTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isPcesRound() {
-        return pcesRound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (other == null || getClass() != other.getClass()) {
-            return false;
-        }
-        final ConsensusRound that = (ConsensusRound) other;
-        return Objects.equals(consensusEvents, that.consensusEvents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(consensusEvents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        final String eventStrings = consensusEvents.stream()
-                .map(event -> event.getDescriptor().toString())
-                .collect(Collectors.joining(","));
-
-        return new ToStringBuilder(this)
-                .append("round", snapshot.round())
-                .append("consensus events", eventStrings)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

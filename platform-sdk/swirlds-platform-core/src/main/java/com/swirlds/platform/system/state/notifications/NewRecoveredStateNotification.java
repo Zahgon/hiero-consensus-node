@@ -15,7 +15,9 @@ import org.hiero.consensus.model.notification.Notification;
 public class NewRecoveredStateNotification extends AbstractNotification {
 
     private final VirtualMapState state;
+
     private final long round;
+
     private final Instant consensusTimestamp;
 
     /**
@@ -25,32 +27,21 @@ public class NewRecoveredStateNotification extends AbstractNotification {
      * @param round              the round of the recovered state
      * @param consensusTimestamp the consensus timestamp of the recovered state round
      */
-    public NewRecoveredStateNotification(
-            final VirtualMapState state, final long round, final Instant consensusTimestamp) {
+    public NewRecoveredStateNotification(final VirtualMapState state, final long round, final Instant consensusTimestamp) {
         this.state = state;
         this.round = round;
         this.consensusTimestamp = consensusTimestamp;
     }
 
-    /**
-     * Get the state from the recovered state. Guaranteed to hold a reservation in the scope of this
-     * notification.
-     */
     public VirtualMapState getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get The round of the recovered state.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus timestamp of recovered state round.
-     */
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

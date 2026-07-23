@@ -22,10 +22,13 @@ import java.util.function.Function;
  * @param <OUT> the type of data forwarded to things soldered to this wire
  */
 public class TransformingOutputWire<IN, OUT> extends ForwardingOutputWire<IN, OUT> {
+
     private final List<Consumer<OUT>> forwardingDestinations = new ArrayList<>();
 
     private final Function<IN, OUT> transform;
+
     private final Consumer<IN> inputCleanup;
+
     private final Consumer<OUT> outputCleanup;
 
     /**
@@ -43,66 +46,27 @@ public class TransformingOutputWire<IN, OUT> extends ForwardingOutputWire<IN, OU
      *                                 destination. This is possible if offer soldering is used and the destination
      *                                 declines to take the data.
      */
-    public TransformingOutputWire(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final Function<IN, OUT> transformer,
-            @Nullable final Consumer<IN> inputCleanup,
-            @Nullable final Consumer<OUT> outputCleanup) {
+    public TransformingOutputWire(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final Function<IN, OUT> transformer, @Nullable final Consumer<IN> inputCleanup, @Nullable final Consumer<OUT> outputCleanup) {
         super(model, name, uncaughtExceptionHandler);
-
         this.transform = Objects.requireNonNull(transformer);
-        this.inputCleanup = inputCleanup == null ? (data) -> {} : inputCleanup;
-        this.outputCleanup = outputCleanup == null ? (data) -> {} : outputCleanup;
+        this.inputCleanup = inputCleanup == null ? (data) -> {
+        } : inputCleanup;
+        this.outputCleanup = outputCleanup == null ? (data) -> {
+        } : outputCleanup;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void addForwardingDestination(@NonNull final Consumer<OUT> destination) {
-        Objects.requireNonNull(destination);
-        forwardingDestinations.add(destination);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forward(@NonNull final IN data) {
-        for (final Consumer<OUT> destination : forwardingDestinations) {
-            try {
-                final OUT transformed = transform.apply(data);
-                if (transformed == null) {
-                    // Do not forward null values.
-                    return;
-                }
-                destination.accept(transformed);
-            } catch (final Exception e) {
-                getUncaughtExceptionHandler().uncaughtException(Thread.currentThread(), e);
-            }
-        }
-        inputCleanup.accept(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void solderTo(@NonNull final InputWire<OUT> inputWire, @NonNull final SolderType solderType) {
-        getModel().registerEdge(getName(), inputWire.getTaskSchedulerName(), inputWire.getName(), solderType);
-
-        switch (solderType) {
-            case PUT -> addForwardingDestination(inputWire::put);
-            case INJECT -> addForwardingDestination(inputWire::inject);
-            case OFFER ->
-                addForwardingDestination(x -> {
-                    if (!inputWire.offer(x)) {
-                        outputCleanup.accept(x);
-                    }
-                });
-            default -> throw new IllegalArgumentException("Unknown solder type: " + solderType);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

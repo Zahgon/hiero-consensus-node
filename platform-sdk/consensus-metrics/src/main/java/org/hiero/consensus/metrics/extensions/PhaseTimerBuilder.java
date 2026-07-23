@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.extensions;
 
 import static com.swirlds.base.units.TimeUnit.UNIT_MICROSECONDS;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.base.units.TimeUnit;
 import com.swirlds.metrics.api.Metrics;
@@ -17,15 +16,23 @@ import java.util.Set;
 public class PhaseTimerBuilder<T extends Enum<T>> {
 
     private final Metrics metrics;
+
     private final Time time;
+
     private final Class<T> clazz;
+
     private final Set<T> phases;
+
     private final String metricsCategory;
 
     private String metricsNamePrefix;
+
     private T initialPhase;
+
     private boolean fractionMetricsEnabled = false;
+
     private boolean absoluteTimeMetricsEnabled = false;
+
     private TimeUnit absoluteUnit = UNIT_MICROSECONDS;
 
     /**
@@ -36,12 +43,7 @@ public class PhaseTimerBuilder<T extends Enum<T>> {
      * @param metricsCategory the metrics category
      * @param clazz           the enum class that describes the phases
      */
-    public PhaseTimerBuilder(
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final String metricsCategory,
-            @NonNull final Class<T> clazz) {
-
+    public PhaseTimerBuilder(@NonNull final Metrics metrics, @NonNull final Time time, @NonNull final String metricsCategory, @NonNull final Class<T> clazz) {
         this.clazz = Objects.requireNonNull(clazz);
         this.metrics = Objects.requireNonNull(metrics);
         this.time = Objects.requireNonNull(time);
@@ -53,162 +55,76 @@ public class PhaseTimerBuilder<T extends Enum<T>> {
         this.initialPhase = phases.iterator().next();
     }
 
-    /**
-     * Build the {@link PhaseTimer} instance.
-     *
-     * @return the {@link PhaseTimer} instance
-     */
     @NonNull
     public PhaseTimer<T> build() {
-        return new PhaseTimer<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the prefix for the metrics names created by this object. If not set, a default is generated.
-     *
-     * @param metricsNamePrefix the prefix for the metrics names created by this object
-     * @return this
-     */
     @NonNull
     public PhaseTimerBuilder<T> setMetricsNamePrefix(@NonNull final String metricsNamePrefix) {
-        this.metricsNamePrefix = Objects.requireNonNull(metricsNamePrefix);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the initial phase. If not set, the phase with ordinal 0 is used.
-     *
-     * @param initialPhase the initial phase
-     * @return this
-     */
     @NonNull
     public PhaseTimerBuilder<T> setInitialPhase(@NonNull final T initialPhase) {
-        this.initialPhase = Objects.requireNonNull(initialPhase);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Enable fractional metrics. Disabled by default.
-     *
-     * @return this
-     */
     @NonNull
     public PhaseTimerBuilder<T> enableFractionalMetrics() {
-        this.fractionMetricsEnabled = true;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Enable absolute time metrics. Disabled by default.
-     *
-     * @return this
-     */
     @NonNull
     public PhaseTimerBuilder<T> enableAbsoluteTimeMetrics() {
-        this.absoluteTimeMetricsEnabled = true;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the unit for absolute time metrics. If not set, microseconds are used.
-     *
-     * @param absoluteUnit the unit for absolute time metrics
-     * @return this
-     */
     @NonNull
     public PhaseTimerBuilder<T> setAbsoluteUnit(@NonNull final TimeUnit absoluteUnit) {
-        this.absoluteUnit = Objects.requireNonNull(absoluteUnit);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the metrics provider
-     * @return Metrics provider for this builder
-     */
     @NonNull
     Metrics getMetrics() {
-        return metrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the time provider.
-     *
-     * @return the time provider
-     */
     @NonNull
     Time getTime() {
-        return time;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the set of phases.
-     *
-     * @return the set of phases
-     */
     @NonNull
     Set<T> getPhases() {
-        return phases;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the metrics category.
-     *
-     * @return the metrics category
-     */
     @NonNull
     String getMetricsCategory() {
-        return metricsCategory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the metrics name prefix.
-     *
-     * @return the metrics name prefix
-     */
     @NonNull
     String getMetricsNamePrefix() {
-        if (metricsNamePrefix == null) {
-            // No metrics prefix provided, generate a default.
-            return clazz.getSimpleName();
-        }
-        return metricsNamePrefix;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the initial phase.
-     *
-     * @return the initial phase
-     */
     @NonNull
     T getInitialPhase() {
-        return initialPhase;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether fractional metrics are enabled.
-     *
-     * @return whether fractional metrics are enabled
-     */
     boolean areFractionMetricsEnabled() {
-        return fractionMetricsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether absolute time metrics are enabled.
-     *
-     * @return whether absolute time metrics are enabled
-     */
     boolean areAbsoluteTimeMetricsEnabled() {
-        return absoluteTimeMetricsEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the unit for absolute time metrics.
-     *
-     * @return the unit for absolute time metrics
-     */
     @NonNull
     TimeUnit getAbsoluteUnit() {
-        return absoluteUnit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

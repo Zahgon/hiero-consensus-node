@@ -3,7 +3,6 @@ package com.hedera.node.app.blocks;
 
 import static com.hedera.node.app.blocks.schemas.V0560BlockStreamSchema.BLOCK_STREAM_INFO_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.blockstream.BlockStreamInfo;
 import com.hedera.node.app.blocks.schemas.V0560BlockStreamSchema;
 import com.hedera.node.app.blocks.schemas.V0740BlockStreamSchema;
@@ -23,14 +22,14 @@ import org.apache.logging.log4j.Logger;
  * and writing them to a block
  */
 public class BlockStreamService implements Service {
+
     private static final Logger log = LogManager.getLogger(BlockStreamService.class);
 
     /**
      * The block stream manager increments the previous number when starting a block; so to start
      * the genesis block number at {@code 0}, we set the "previous" number to {@code -1}.
      */
-    public static final BlockStreamInfo GENESIS_BLOCK_STREAM_INFO =
-            BlockStreamInfo.newBuilder().blockNumber(-1).build();
+    public static final BlockStreamInfo GENESIS_BLOCK_STREAM_INFO = BlockStreamInfo.newBuilder().blockNumber(-1).build();
 
     public static final String NAME = "BlockStreamService";
 
@@ -42,47 +41,29 @@ public class BlockStreamService implements Service {
     @NonNull
     @Override
     public String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        registry.register(new V0560BlockStreamSchema(this::setMigratedLastBlockHash));
-        registry.register(new V0740BlockStreamSchema(this::markSchemaOverwriteExecuted));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        writableStates.<BlockStreamInfo>getSingleton(BLOCK_STREAM_INFO_STATE_ID).put(GENESIS_BLOCK_STREAM_INFO);
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the last block hash as migrated from a state that used record streams, or empty
-     * if there was no such hash observed during migration.
-     * @return the last block hash
-     */
     public Optional<Bytes> migratedLastBlockHash() {
-        return Optional.ofNullable(migratedLastBlockHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the migrated last block hash to null.
-     */
     public void resetMigratedLastBlockHash() {
-        migratedLastBlockHash = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether the schema overwrite of the {@code BlockStreamInfo} object, which happens as part
-     * of the block streams cutover release, was executed during the most recent schema migration.
-     */
     public boolean isBsiSchemaOverwriteExecuted() {
-        return bsiSchemaOverwriteExecuted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setMigratedLastBlockHash(@NonNull final Bytes migratedLastBlockHash) {

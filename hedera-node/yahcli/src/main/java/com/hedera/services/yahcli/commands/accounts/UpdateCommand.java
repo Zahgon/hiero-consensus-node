@@ -3,7 +3,6 @@ package com.hedera.services.yahcli.commands.accounts;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
 import static com.hedera.services.yahcli.util.ParseUtils.normalizePossibleIdLiteral;
-
 import com.google.common.collect.Lists;
 import com.google.common.io.Files;
 import com.google.protobuf.ByteString;
@@ -22,78 +21,24 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.ParentCommand;
 
-@Command(
-        name = "update",
-        subcommands = {HelpCommand.class},
-        description = "scheduling update account key list option")
+@Command(name = "update", subcommands = { HelpCommand.class }, description = "scheduling update account key list option")
 public class UpdateCommand implements Callable<Integer> {
 
     @ParentCommand
     AccountsCommand accountsCommand;
 
-    @CommandLine.Option(
-            names = {"--pathKeys"},
-            paramLabel = "<pathKeys>",
-            description = "update path keys for the account")
+    @CommandLine.Option(names = { "--pathKeys" }, paramLabel = "<pathKeys>", description = "update path keys for the account")
     String pathKeys;
 
-    @CommandLine.Option(
-            names = {"--memo"},
-            paramLabel = "<memo>",
-            description = "memo to use for the update command")
+    @CommandLine.Option(names = { "--memo" }, paramLabel = "<memo>", description = "memo to use for the update command")
     String memo;
 
-    @CommandLine.Option(
-            names = {"--targetAccount"},
-            paramLabel = "<targetAccount>",
-            description = "target account to update")
+    @CommandLine.Option(names = { "--targetAccount" }, paramLabel = "<targetAccount>", description = "target account to update")
     String targetAccount;
 
     @Override
     public Integer call() throws Exception {
-        var config = ConfigUtils.configFrom(accountsCommand.getYahcli());
-
-        final var effectiveMemo = memo != null ? memo : "";
-        final var normalizedTargetAccount = normalizePossibleIdLiteral(config, targetAccount);
-        final var effectiveTargetAccount = normalizedTargetAccount != null ? normalizedTargetAccount : "";
-        final var keysPath = pathKeys != null ? pathKeys : "";
-
-        final var effectivePublicKeys = unHexListOfKeys(readPublicKeyFromFile(keysPath));
-
-        if (!accountsCommand.getYahcli().isScheduled()) {
-            throw new CommandLine.PicocliException("you have to schedule the update command");
-        }
-
-        final var isScheduled = accountsCommand.getYahcli().isScheduled();
-        final var delegate =
-                new UpdateSuite(config, effectiveMemo, effectivePublicKeys, effectiveTargetAccount, isScheduled);
-        delegate.runSuiteSync();
-
-        if (delegate.getFinalSpecs().getFirst().getStatus() == HapiSpec.SpecStatus.PASSED) {
-            config.output()
-                    .info("SUCCESS - "
-                            + "Scheduled update account "
-                            + effectiveTargetAccount
-                            + " keys "
-                            + effectivePublicKeys
-                            + " with memo: '"
-                            + memo
-                            + "'"
-                            + maybeScheduleId(isScheduled, delegate));
-        } else {
-            config.output()
-                    .warn("FAILED - "
-                            + "Schedule update account "
-                            + effectiveTargetAccount
-                            + " keys "
-                            + effectivePublicKeys
-                            + " with memo: '"
-                            + memo
-                            + "'");
-            return 1;
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<String> readPublicKeyFromFile(final String fileKeyPath) throws IOException {
@@ -116,8 +61,7 @@ public class UpdateCommand implements Callable<Integer> {
         if (isSchedule) {
             final var scheduleId = delegate.getScheduleId().get();
             message.append(" with schedule ID ");
-            message.append(
-                    asEntityString(scheduleId.getShardNum(), scheduleId.getRealmNum(), scheduleId.getScheduleNum()));
+            message.append(asEntityString(scheduleId.getShardNum(), scheduleId.getRealmNum(), scheduleId.getScheduleNum()));
         }
         return message.toString();
     }

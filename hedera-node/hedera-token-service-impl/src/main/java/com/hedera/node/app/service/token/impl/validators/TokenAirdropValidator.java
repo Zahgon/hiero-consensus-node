@@ -22,7 +22,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NftTransfer;
@@ -56,124 +55,12 @@ public class TokenAirdropValidator {
         // For Dagger injection
     }
 
-    /**
-     * Performs pure checks that validates basic fields in the token airdrop transaction.
-     *
-     * @param op the token airdrop transaction body
-     * @throws PreCheckException if any of the checks fail
-     */
     public void pureChecks(@NonNull final TokenAirdropTransactionBody op) throws PreCheckException {
-        final var tokenTransfers = op.tokenTransfers();
-        validateTruePreCheck(!tokenTransfers.isEmpty(), EMPTY_TOKEN_TRANSFER_BODY);
-        // Check that all the token transfers have 1 unique sender
-        // If multiple senders are airdropping the same token to a single receiver,
-        // it's unclear which sender should cover the token association fee.
-        for (var tokenTransfer : tokenTransfers) {
-            if (!tokenTransfer.nftTransfers().isEmpty()) {
-                final var sender =
-                        tokenTransfer.nftTransfers().stream().findFirst().get().senderAccountID();
-                validateTruePreCheck(sender != null, INVALID_TRANSFER_ACCOUNT_ID);
-                final var allNftsHaveTheSameSender = tokenTransfer.nftTransfers().stream()
-                        .allMatch(nftTransfer -> sender.equals(nftTransfer.senderAccountID()));
-                validateTruePreCheck(allNftsHaveTheSameSender, AIRDROP_CONTAINS_MULTIPLE_SENDERS_FOR_A_TOKEN);
-                for (final var nftTransfer : tokenTransfer.nftTransfers()) {
-                    validateFalsePreCheck(
-                            nftTransfer.hasPreTxSenderAllowanceHook()
-                                    || nftTransfer.hasPrePostTxSenderAllowanceHook()
-                                    || nftTransfer.hasPreTxReceiverAllowanceHook()
-                                    || nftTransfer.hasPrePostTxReceiverAllowanceHook(),
-                            HOOKS_ARE_NOT_SUPPORTED_IN_AIRDROPS);
-                }
-            }
-            if (!tokenTransfer.transfers().isEmpty()) {
-                List<AccountAmount> negativeTransfers = tokenTransfer.transfers().stream()
-                        .filter(fungibleTransfer -> fungibleTransfer.amount() < 0)
-                        .toList();
-                validateTruePreCheck(negativeTransfers.size() == 1, AIRDROP_CONTAINS_MULTIPLE_SENDERS_FOR_A_TOKEN);
-                for (final var adjust : tokenTransfer.transfers()) {
-                    validateFalsePreCheck(
-                            adjust.hasPreTxAllowanceHook() || adjust.hasPrePostTxAllowanceHook(),
-                            HOOKS_ARE_NOT_SUPPORTED_IN_AIRDROPS);
-                }
-            }
-        }
-        validateTokenTransfers(op.tokenTransfers(), CryptoTransferValidator.AllowanceStrategy.ALLOWANCES_REJECTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void validateSemantics(
-            @NonNull final HandleContext context,
-            @NonNull final TokenAirdropTransactionBody op,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final ReadableTokenStore tokenStore,
-            @NonNull final ReadableTokenRelationStore tokenRelStore,
-            @NonNull final ReadableNftStore nftStore) {
-        var ledgerConfig = context.configuration().getConfigData(LedgerConfig.class);
-        var totalFungibleTransfers = 0;
-        var totalNftTransfers = 0;
-        for (final var xfers : op.tokenTransfers()) {
-            final var tokenId = xfers.tokenOrThrow();
-            final var token = getIfUsable(tokenId, tokenStore);
-
-            // process fungible token transfers if any.
-            // PureChecks validates there is only one debit, so findFirst should return one item
-            if (!xfers.transfers().isEmpty()) {
-                validateTrue(
-                        token.tokenType() == TokenType.FUNGIBLE_COMMON,
-                        ACCOUNT_AMOUNT_TRANSFERS_ONLY_ALLOWED_FOR_FUNGIBLE_COMMON);
-                final var senderAccountAmount = xfers.transfers().stream()
-                        .filter(item -> item.amount() < 0)
-                        .findFirst();
-                final var senderId = senderAccountAmount.orElseThrow().accountIDOrThrow();
-                final var senderAccount =
-                        getIfUsableForAliasedId(senderId, accountStore, context.expiryValidator(), INVALID_ACCOUNT_ID);
-                // 1. Validate token associations
-                validateFungibleTransfers(senderAccount, tokenId, senderAccountAmount.get(), tokenRelStore);
-                totalFungibleTransfers += xfers.transfers().size();
-
-                // Verify that the current total number of (counted) fungible transfers does not exceed the limit
-                validateTrue(
-                        totalFungibleTransfers <= ledgerConfig.tokenTransfersMaxLen(),
-                        TOKEN_TRANSFER_LIST_SIZE_LIMIT_EXCEEDED);
-            }
-
-            // process non-fungible tokens transfers if any
-            if (!xfers.nftTransfers().isEmpty()) {
-                for (var transfer : xfers.nftTransfers()) {
-                    final var receiver = transfer.receiverAccountID();
-                    for (final var fee : token.customFees()) {
-                        if (fee.hasRoyaltyFee()) {
-                            // Fallbacks are completely prohibited on token types used in airdrops
-                            if (fee.royaltyFeeOrThrow().hasFallbackFee()) {
-                                validateTrue(
-                                        isExemptFromCustomFees(token, receiver, fee),
-                                        TOKEN_AIRDROP_WITH_FALLBACK_ROYALTY);
-                            } else {
-                                // And even without a fallback, there must be no implied royalty fee payment (that is,
-                                // the sender must be fee exempt or receive no fungible value in the airdrop)
-                                final var senderId = transfer.senderAccountIDOrThrow();
-                                if (!isExemptFromCustomFees(token, senderId, fee)) {
-                                    // (FUTURE) Use a different response code for this failure mode
-                                    validateFalse(
-                                            senderIsCreditedFungibleValue(op, senderId),
-                                            TOKEN_AIRDROP_WITH_FALLBACK_ROYALTY);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 1. validate NFT transfers
-                final var nftTransfer = xfers.nftTransfers().stream().findFirst();
-                final var senderId = nftTransfer.orElseThrow().senderAccountIDOrThrow();
-                final var senderAccount = accountStore.getAliasedAccountById(senderId);
-                validateTrue(senderAccount != null, INVALID_ACCOUNT_ID);
-                validateNftTransfers(senderAccount, tokenId, xfers.nftTransfers(), tokenRelStore, tokenStore, nftStore);
-
-                totalNftTransfers += xfers.nftTransfers().size();
-                // Verify that the current total number of (counted) nft transfers does not exceed the limit
-                validateTrue(totalNftTransfers <= ledgerConfig.nftTransfersMaxLen(), BATCH_SIZE_LIMIT_EXCEEDED);
-            }
-        }
+    public void validateSemantics(@NonNull final HandleContext context, @NonNull final TokenAirdropTransactionBody op, @NonNull final WritableAccountStore accountStore, @NonNull final ReadableTokenStore tokenStore, @NonNull final ReadableTokenRelationStore tokenRelStore, @NonNull final ReadableNftStore nftStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -183,8 +70,7 @@ public class TokenAirdropValidator {
      * @param senderId the sender account ID
      * @return true if the sender is credited with fungible value, false otherwise
      */
-    private boolean senderIsCreditedFungibleValue(
-            @NonNull final TokenAirdropTransactionBody op, @NonNull final AccountID senderId) {
+    private boolean senderIsCreditedFungibleValue(@NonNull final TokenAirdropTransactionBody op, @NonNull final AccountID senderId) {
         for (final var tokenTransfers : op.tokenTransfers()) {
             for (final var adjustment : tokenTransfers.transfers()) {
                 if (adjustment.accountIDOrThrow().equals(senderId) && adjustment.amount() > 0) {
@@ -207,40 +93,20 @@ public class TokenAirdropValidator {
     }
 
     public boolean tokenHasNoRoyaltyWithFallbackFee(TokenID tokenId, ReadableTokenStore tokenStore) {
-        final var token = getIfUsable(tokenId, tokenStore);
-        if (token.tokenType().equals(TokenType.NON_FUNGIBLE_UNIQUE)) {
-            for (var fee : token.customFees()) {
-                if (fee.hasRoyaltyFee() && requireNonNull(fee.royaltyFee()).hasFallbackFee()) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void validateFungibleTransfers(
-            final Account senderAccount,
-            final TokenID tokenId,
-            final AccountAmount senderAmount,
-            final ReadableTokenRelationStore tokenRelStore) {
+    private static void validateFungibleTransfers(final Account senderAccount, final TokenID tokenId, final AccountAmount senderAmount, final ReadableTokenRelationStore tokenRelStore) {
         // validate association and account frozen
         final var tokenRel = getIfUsable(senderAccount.accountIdOrThrow(), tokenId, tokenRelStore);
         validateTrue(tokenRel.balance() >= Math.abs(senderAmount.amount()), INSUFFICIENT_TOKEN_BALANCE);
     }
 
-    private void validateNftTransfers(
-            @NonNull final Account senderAccount,
-            @NonNull final TokenID tokenId,
-            @NonNull final List<NftTransfer> nftTransfers,
-            @NonNull final ReadableTokenRelationStore tokenRelStore,
-            @NonNull final ReadableTokenStore tokenStore,
-            @NonNull final ReadableNftStore nftStore) {
+    private void validateNftTransfers(@NonNull final Account senderAccount, @NonNull final TokenID tokenId, @NonNull final List<NftTransfer> nftTransfers, @NonNull final ReadableTokenRelationStore tokenRelStore, @NonNull final ReadableTokenStore tokenStore, @NonNull final ReadableNftStore nftStore) {
         // validate association and account frozen
         getIfUsable(senderAccount.accountIdOrThrow(), tokenId, tokenRelStore);
-
         final var token = tokenStore.get(tokenId);
         validateTrue(token != null, INVALID_TOKEN_ID);
-
         for (NftTransfer nftTransfer : nftTransfers) {
             final var nft = nftStore.get(tokenId, nftTransfer.serialNumber());
             validateTrue(nft != null, INVALID_NFT_ID);

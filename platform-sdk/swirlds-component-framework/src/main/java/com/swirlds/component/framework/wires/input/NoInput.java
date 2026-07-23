@@ -9,15 +9,14 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * framework is updated to support such methods.
  */
 public final class NoInput {
+
     private static final NoInput INSTANCE = new NoInput();
 
-    private NoInput() {}
+    private NoInput() {
+    }
 
-    /**
-     * @return the singleton instance of this class
-     */
     @NonNull
     public static NoInput getInstance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

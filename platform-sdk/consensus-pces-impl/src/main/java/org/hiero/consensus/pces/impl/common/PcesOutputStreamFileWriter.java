@@ -18,11 +18,20 @@ import org.hiero.consensus.io.counting.CountingOutputStream;
  * Writes events to a file using an output stream.
  */
 public class PcesOutputStreamFileWriter implements PcesFileWriter {
-    /** The output stream to write to */
+
+    /**
+     * The output stream to write to
+     */
     private final SerializableDataOutputStream out;
-    /** The file descriptor of the file being written to */
+
+    /**
+     * The file descriptor of the file being written to
+     */
     private final FileDescriptor fileDescriptor;
-    /** Counts the bytes written to the file */
+
+    /**
+     * Counts the bytes written to the file
+     */
     private final ByteCounter counter;
 
     /**
@@ -34,44 +43,38 @@ public class PcesOutputStreamFileWriter implements PcesFileWriter {
     public PcesOutputStreamFileWriter(@NonNull final Path filePath) throws IOException {
         final FileOutputStream fileOutputStream = new FileOutputStream(filePath.toFile());
         fileDescriptor = fileOutputStream.getFD();
-        final CountingOutputStream meteredStream =
-                new CountingOutputStream(new BufferedOutputStream(fileOutputStream), CounterType.FAST);
+        final CountingOutputStream meteredStream = new CountingOutputStream(new BufferedOutputStream(fileOutputStream), CounterType.FAST);
         counter = meteredStream.byteCounter();
         out = new SerializableDataOutputStream(meteredStream);
     }
 
     @Override
     public void writeVersion(final int version) throws IOException {
-        out.writeInt(version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long writeEvent(@NonNull final GossipEvent event) throws IOException {
-        return out.writePbjRecord(event, GossipEvent.PROTOBUF);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush() throws IOException {
-        out.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void sync() throws IOException {
-        out.flush();
-        try {
-            fileDescriptor.sync();
-        } catch (final SyncFailedException e) {
-            throw new IOException("Failed to sync file", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        out.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long fileSize() {
-        return counter.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

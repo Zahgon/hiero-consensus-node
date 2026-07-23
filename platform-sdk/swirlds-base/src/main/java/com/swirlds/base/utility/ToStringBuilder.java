@@ -37,12 +37,19 @@ import java.util.regex.Pattern;
  * </pre>
  */
 public class ToStringBuilder {
+
     private static final Pattern SUPER_STRING_PATTERN = Pattern.compile("\\[(.*?)\\]");
+
     private static final String PACKAGE_PREFIX_PATTERN = "^.*\\.";
+
     private static final String NULL_STRING = "<null>";
+
     private static final char PACKAGE_SEPARATOR = '.';
+
     private static final char INNER_CLASS_SEPARATOR = '$';
+
     private final StringBuilder builder;
+
     private boolean parameterAdded = false;
 
     /**
@@ -55,77 +62,25 @@ public class ToStringBuilder {
         builder.append(formatClassName(object.getClass().getName())).append("[");
     }
 
-    /**
-     * Appends all values from the super toString method.
-     * <p>
-     * Note: This method will only work if the super toString method is also built using this class.
-     *
-     * @param superString the output of {@code super.toString()} for the object being built
-     *
-     * @return this builder
-     */
     @NonNull
     public ToStringBuilder appendSuper(@NonNull final String superString) {
-        Objects.requireNonNull(superString, "superString must not be null");
-        final Matcher matcher = SUPER_STRING_PATTERN.matcher(superString);
-
-        if (matcher.find()) {
-            builder.append(matcher.group(1));
-            appendSeparator();
-        }
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Appends the given value to the toString.
-     * <p>
-     * Note: {@code null} values will be replaced with the string "&lt;null&gt;".
-     *
-     * @param value the value to append
-     *
-     * @return this builder
-     */
     @NonNull
     public ToStringBuilder append(@Nullable final Object value) {
-        final String formattedValue = value == null ? NULL_STRING : value.toString();
-        builder.append(formattedValue);
-        appendSeparator();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Appends the given field and its value to the toString.
-     * <p>
-     * Note: {@code null} values will be replaced with the string "&lt;null&gt;".
-     *
-     * @param fieldName the name of the field
-     * @param value the value of the field
-     *
-     * @return this builder
-     */
     @NonNull
     public ToStringBuilder append(@NonNull final String fieldName, @Nullable final Object value) {
-        Objects.requireNonNull(fieldName, "fieldName must not be null");
-        final String formattedValue = value == null ? NULL_STRING : value.toString();
-        builder.append(fieldName).append("=").append(formattedValue);
-        appendSeparator();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Finish building the toString.
-     *
-     * @return the final toString
-     */
     @Override
     @NonNull
     public String toString() {
-        if (parameterAdded) {
-            builder.setLength(builder.length() - 1); // Remove last comma
-        }
-        builder.append("]");
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.counters;
 
 import static java.util.concurrent.TimeUnit.NANOSECONDS;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
 import java.util.concurrent.ForkJoinPool.ManagedBlocker;
@@ -15,6 +14,7 @@ import java.util.concurrent.atomic.AtomicLong;
 class EmptyBlocker implements ManagedBlocker {
 
     private final AtomicLong count;
+
     private final long sleepNanos;
 
     /**
@@ -28,27 +28,13 @@ class EmptyBlocker implements ManagedBlocker {
         this.sleepNanos = sleepNanos;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean block() throws InterruptedException {
-        if (sleepNanos > 0) {
-            try {
-                NANOSECONDS.sleep(sleepNanos);
-            } catch (final InterruptedException e) {
-                // Don't throw an interrupted exception, but allow the thread to maintain its interrupted status.
-                Thread.currentThread().interrupt();
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isReleasable() {
-        return count.get() == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

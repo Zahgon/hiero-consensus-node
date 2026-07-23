@@ -13,7 +13,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.pb
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.pbjToTuweniBytes;
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.evm.frame.ExceptionalHaltReason.INSUFFICIENT_GAS;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.contract.ContractCreateTransactionBody;
@@ -50,6 +49,7 @@ import org.hyperledger.besu.evm.worldstate.WorldUpdater;
  * hierarchy is---as best I can tell---now always zero. So it does not appear here.
  */
 public class ProxyWorldUpdater implements HederaWorldUpdater {
+
     private static final String CANNOT_CREATE = "Cannot create ";
 
     /**
@@ -100,405 +100,190 @@ public class ProxyWorldUpdater implements HederaWorldUpdater {
 
     protected boolean contractMustBePresent = true;
 
-    public ProxyWorldUpdater(
-            @NonNull final Enhancement enhancement,
-            @NonNull final EvmFrameStateFactory evmFrameStateFactory,
-            @Nullable final WorldUpdater parent) {
+    public ProxyWorldUpdater(@NonNull final Enhancement enhancement, @NonNull final EvmFrameStateFactory evmFrameStateFactory, @Nullable final WorldUpdater parent) {
         this.parent = parent;
         this.enhancement = requireNonNull(enhancement);
         this.evmFrameStateFactory = requireNonNull(evmFrameStateFactory);
         this.evmFrameState = evmFrameStateFactory.get();
     }
 
-    /**
-     * Returns the pending creation, if any, for this updater.
-     *
-     * @return the pending creation, if any, for this updater
-     */
-    public @Nullable PendingCreation getPendingCreation() {
-        return pendingCreation;
+    @Nullable
+    public PendingCreation getPendingCreation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Enhancement enhancement() {
-        return enhancement;
+    @NonNull
+    public Enhancement enhancement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable AbstractMutableEvmAccount getHederaAccount(@NonNull AccountID accountId) {
-        final Address address;
-        if (accountId.hasAlias()) {
-            address = pbjToBesuAddress(accountId.aliasOrThrow());
-        } else {
-            try {
-                address = evmFrameState.getAddress(accountId);
-            } catch (IllegalArgumentException ignore) {
-                return null;
-            }
-        }
-        return address == null ? null : get(address);
+    @Nullable
+    public AbstractMutableEvmAccount getHederaAccount(@NonNull AccountID accountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ContractID getHederaContractId(@NonNull final Address address) {
-        requireNonNull(address);
-        final var account = get(address);
-        if (account == null) {
-            // Also return ids for pending creations
-            if (pendingCreation != null && pendingCreation.address().equals(address)) {
-                return entityIdFactory().newContractId(pendingCreation.number());
-            } else {
-                if (!contractMustBePresent) {
-                    return isLongZero(address)
-                            ? asNumberedContractId(entityIdFactory(), address)
-                            : asEvmContractId(entityIdFactory(), address);
-                }
-                throw new IllegalArgumentException("No contract pending or extant at " + address);
-            }
-        }
-        return account.hederaContractId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ContractID getHederaContractIdNotThrowing(Address address) {
-        var account = get(address);
-        if (account != null) return account.hederaContractId();
-        // Also return ids for pending creations
-        if (pendingCreation != null && pendingCreation.address().equals(address))
-            return entityIdFactory().newContractId(pendingCreation.number());
-
-        if (!contractMustBePresent) {
-            return isLongZero(address)
-                    ? asNumberedContractId(entityIdFactory(), address)
-                    : asEvmContractId(entityIdFactory(), address);
-        }
-        return null; // Instead of throwing IAE
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes entropy() {
-        return pbjToTuweniBytes(enhancement.operations().entropy());
+    @NonNull
+    public Bytes entropy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable AbstractMutableEvmAccount getHederaAccount(@NonNull ContractID contractId) {
-        requireNonNull(contractId);
-        contractId = enhancement.operations().shardAndRealmValidated(contractId);
-        final Address address;
-        if (contractId.hasEvmAddress()) {
-            address = pbjToBesuAddress(contractId.evmAddressOrThrow());
-        } else {
-            try {
-                address = evmFrameState.getAddress(contractId.contractNumOrElse(0L));
-            } catch (IllegalArgumentException ignore) {
-                return null;
-            }
-        }
-        return address == null ? null : get(address);
+    @Nullable
+    public AbstractMutableEvmAccount getHederaAccount(@NonNull ContractID contractId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void collectGasFee(@NonNull final AccountID payerId, final long amount, final boolean withNonceIncrement) {
-        requireNonNull(payerId);
-        enhancement.operations().collectGasFee(payerId, amount, withNonceIncrement);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refundGasFee(@NonNull final AccountID payerId, final long amount) {
-        requireNonNull(payerId);
-        enhancement.operations().refundGasFee(payerId, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Optional<ExceptionalHaltReason> tryTransfer(
-            @NonNull final Address from, @NonNull final Address to, final long amount, final boolean delegateCall) {
-        return evmFrameState.tryTransfer(from, to, amount, delegateCall);
+    public Optional<ExceptionalHaltReason> tryTransfer(@NonNull final Address from, @NonNull final Address to, final long amount, final boolean delegateCall) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Optional<ExceptionalHaltReason> tryLazyCreation(
-            @NonNull final Address recipient, @NonNull final MessageFrame frame) {
-        final var gasCost = enhancement.operations().lazyCreationCostInGas(recipient);
-        if (gasCost > frame.getRemainingGas()) {
-            return Optional.of(INSUFFICIENT_GAS);
-        }
-        final var maybeHaltReason = evmFrameState.tryLazyCreation(recipient);
-        if (maybeHaltReason.isPresent()) {
-            return maybeHaltReason;
-        }
-        frame.decrementRemainingGas(gasCost);
-
-        final var opsDurationCounter = FrameUtils.opsDurationCounter(frame);
-        final var opsDurationSchedule = opsDurationCounter.schedule();
-        final var opsDurationCost = gasCost
-                * opsDurationSchedule.accountLazyCreationOpsDurationMultiplier()
-                / opsDurationSchedule.multipliersDenominator();
-        opsDurationCounter.recordOpsDurationUnitsConsumed(opsDurationCost);
-
-        return Optional.empty();
+    public Optional<ExceptionalHaltReason> tryLazyCreation(@NonNull final Address recipient, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isHollowAccount(@NonNull final Address address) {
-        return evmFrameState.isHollowAccount(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Address setupTopLevelCreate(@NonNull ContractCreateTransactionBody body) {
-        setupPendingCreation(null, requireNonNull(body), null);
-        return requireNonNull(pendingCreation).address();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setupTopLevelLazyCreate(@NonNull final Address alias) {
-        setupPendingCreation(null, null, requireNonNull(alias));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setupAliasedTopLevelCreate(@NonNull ContractCreateTransactionBody body, @NonNull Address alias) {
-        setupPendingCreation(null, requireNonNull(body), requireNonNull(alias));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Address setupInternalCreate(@NonNull final Address origin) {
-        setupPendingCreation(origin, null, null);
-        return requireNonNull(pendingCreation).address();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setupInternalAliasedCreate(@NonNull final Address origin, @NonNull final Address alias) {
-        setupPendingCreation(origin, null, requireNonNull(alias));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void finalizeHollowAccount(@NonNull final Address address, @NonNull final Address parent) {
-        evmFrameState.finalizeHollowAccount(address);
-        // Reset pending creation to null, as a CREATE2 operation "collided" with an existing
-        // hollow account instead of creating a truly new contract
-        pendingCreation = null;
-        enhancement.operations().externalizeHollowAccountMerge(getHederaContractId(address), aliasFrom(address));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull TxStorageUsage getTxStorageUsage() {
-        throw new UnsupportedOperationException("Only root updater can summarize transaction storage usage");
+    public void finalizeHollowAccount(@NonNull final Address address, @NonNull final Address parent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(
-            @NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
-        return evmFrameState.tryTrackingSelfDestructBeneficiary(deleted, beneficiary, frame);
+    @NonNull
+    public TxStorageUsage getTxStorageUsage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void trackSelfDestructBeneficiary(
-            @NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
-        evmFrameState.trackSelfDestructBeneficiary(deleted, beneficiary, frame);
+    public Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(@NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable AbstractMutableEvmAccount get(@NonNull Address address) {
-        return evmFrameState.getAccount(address);
+    public void trackSelfDestructBeneficiary(@NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    @Nullable
+    public AbstractMutableEvmAccount get(@NonNull Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     public AbstractMutableEvmAccount getAccount(@NonNull final Address address) {
-        return evmFrameState.getMutableAccount(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public MutableAccount createAccount(@NonNull final Address address, final long nonce, @NonNull final Wei balance) {
-        if (pendingCreation == null) {
-            throw new IllegalStateException(CANNOT_CREATE + address + " without a pending creation");
-        }
-        // Enforce the contracts and accounts creation limit here, since contracts are accounts
-        final var newEntityCount = evmFrameState.numBytecodesInState() + 1;
-        if (newEntityCount > enhancement.operations().contractCreationLimit()
-                || newEntityCount > enhancement.operations().accountCreationLimit()) {
-            throw new ResourceExhaustedException(MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED);
-        }
-        final var number = getValidatedCreationNumber(address, balance, pendingCreation);
-        if (pendingCreation.isHapiCreation()) {
-            enhancement
-                    .operations()
-                    .createContract(
-                            number, requireNonNull(pendingCreation.body()), pendingCreation.aliasIfApplicable());
-        } else {
-            enhancement
-                    .operations()
-                    .createContract(number, pendingCreation.parentNumber(), pendingCreation.aliasIfApplicable());
-        }
-        return evmFrameState.getMutableAccount(pendingCreation.address());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deleteAccount(@NonNull final Address address) {
-        if (isLongZero(address)) {
-            enhancement.operations().deleteUnaliasedContract(numberOfLongZero(address));
-        } else {
-            enhancement.operations().deleteAliasedContract(aliasFrom(address));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void revert() {
-        // It might seem like we should have a call to evmFrameState.revert() here; but remember the
-        // EvmFrameState is just a convenience wrapper around the scope to let us use Besu types, and
-        // ultimately the HederaOperations is the one tracking and managing all changes
-        enhancement.operations().revert();
-        // Because of the revert-then-commit pattern that Besu uses for force deletions in
-        // AbstractMessageProcessor#clearAccumulatedStateBesidesGasAndOutput(), we have
-        // to take special measures here to avoid popping the savepoint stack twice for
-        // this frame
-        reverted = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setContractNotRequired() {
-        contractMustBePresent = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @SuppressWarnings("java:S125")
     public void commit() {
-        // It might seem like we should have a call to evmFrameState.commit() here; but remember the
-        // EvmFrameState is just a convenience wrapper around the scope to let us use Besu types, and
-        // ultimately the HederaOperations is the one tracking and managing all changes
-        if (!reverted) {
-            enhancement.operations().commit();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Optional<WorldUpdater> parentUpdater() {
-        return Optional.ofNullable(parent);
+    @NonNull
+    public Optional<WorldUpdater> parentUpdater() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ProxyWorldUpdater updater() {
-        enhancement.operations().begin();
-        final var child = new ProxyWorldUpdater(enhancement, evmFrameStateFactory, this);
-        // Hand off any pending creation to the child updater; this a bit of a hack, but
-        // lets the TransactionProcessor client code "flow" as naturally as possible,
-        // without need to defer setting up creation until the initial frame is built
-        // (since its updater will be a child of the RootProxyWorldUpdater)
-        if (this.pendingCreation != null) {
-            child.pendingCreation = this.pendingCreation;
-        }
-        child.contractMustBePresent = this.contractMustBePresent;
-        return child;
+    @NonNull
+    public ProxyWorldUpdater updater() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the accounts that have been touched (i.e., created or maybe mutated but <i>not</i> deleted)
-     * within the scope of this updater.
-     *
-     * <p>We may not actually need this, as Besu only uses it in
-     * {@code AbstractMessageProcessor.clearAccumulatedStateBesidesGasAndOutput()}, which seems to deal
-     * with side effects of an Ethereum consensus bug.
-     *
-     * @return the accounts that have been touched
-     */
     @Override
-    public @NonNull Collection<? extends Account> getTouchedAccounts() {
-        final var modifiedNumbers = enhancement.operations().getModifiedAccountNumbers();
-        final List<Account> touched = new ArrayList<>();
-        for (final var number : modifiedNumbers) {
-            // Returns null if the account has been deleted
-            final var address = evmFrameState.getAddress(number);
-            if (address != null) {
-                touched.add(evmFrameState.getAccount(address));
-            }
-        }
-        return touched;
+    @NonNull
+    public Collection<? extends Account> getTouchedAccounts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Collection<Address> getDeletedAccountAddresses() {
-        throw new UnsupportedOperationException();
+    @NonNull
+    public Collection<Address> getDeletedAccountAddresses() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public ExchangeRate currentExchangeRate() {
-        return enhancement().systemOperations().currentExchangeRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private long getValidatedCreationNumber(
-            @NonNull final Address address,
-            @NonNull final Wei balance,
-            @NonNull final PendingCreation knownPendingCreation) {
+    private long getValidatedCreationNumber(@NonNull final Address address, @NonNull final Wei balance, @NonNull final PendingCreation knownPendingCreation) {
         if (!balance.isZero()) {
             throw new IllegalStateException(CANNOT_CREATE + address + " with non-zero balance " + balance);
         }
@@ -508,21 +293,13 @@ public class ProxyWorldUpdater implements HederaWorldUpdater {
         }
         final var pendingNumber = enhancement.operations().peekNextEntityNumber();
         if (pendingNumber != knownPendingCreation.number()) {
-            throw new IllegalStateException(CANNOT_CREATE + address + " with number " + pendingNumber + " ("
-                    + knownPendingCreation.number() + ") pending");
+            throw new IllegalStateException(CANNOT_CREATE + address + " with number " + pendingNumber + " (" + knownPendingCreation.number() + ") pending");
         }
         return pendingNumber;
     }
 
-    private void setupPendingCreation(
-            @Nullable final Address origin,
-            @Nullable final ContractCreateTransactionBody body,
-            @Nullable final Address alias) {
+    private void setupPendingCreation(@Nullable final Address origin, @Nullable final ContractCreateTransactionBody body, @Nullable final Address alias) {
         final var number = enhancement.operations().peekNextEntityNumber();
-        pendingCreation = new PendingCreation(
-                alias == null ? asLongZeroAddress(number) : alias,
-                number,
-                origin != null ? evmFrameState.getIdNumber(origin) : MISSING_ENTITY_NUMBER,
-                body);
+        pendingCreation = new PendingCreation(alias == null ? asLongZeroAddress(number) : alias, number, origin != null ? evmFrameState.getIdNumber(origin) : MISSING_ENTITY_NUMBER, body);
     }
 }

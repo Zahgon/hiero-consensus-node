@@ -15,6 +15,7 @@ import org.hiero.consensus.model.notification.Notification;
 public class Dispatcher<L extends Listener> {
 
     private static final int THREAD_STOP_WAIT_MS = 5000;
+
     private static final String COMPONENT_NAME = "dispatch";
 
     private final PriorityBlockingQueue<DispatchTask<?, ?>> asyncDispatchQueue;
@@ -51,75 +52,39 @@ public class Dispatcher<L extends Listener> {
     }
 
     public Object getMutex() {
-        return mutex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean isRunning() {
-        return running && dispatchThread != null && dispatchThread.isAlive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void start() {
-        if (dispatchThread != null && dispatchThread.isAlive()) {
-            stop();
-        }
-
-        dispatchThread = new ThreadConfiguration(threadManager)
-                .setComponent(COMPONENT_NAME)
-                .setThreadName(String.format("notify %s", listenerClassName))
-                .setRunnable(this::worker)
-                .build();
-
-        running = true;
-        dispatchThread.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void stop() {
-        running = false;
-
-        if (asyncDispatchQueue.size() == 0) {
-            dispatchThread.interrupt();
-        }
-
-        try {
-            dispatchThread.join(THREAD_STOP_WAIT_MS);
-
-            if (dispatchThread.isAlive() && !dispatchThread.isInterrupted()) {
-                dispatchThread.interrupt();
-            }
-
-            dispatchThread = null;
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <N extends Notification> void notifySync(
-            final N notification, final Consumer<NotificationResult<N>> callback) {
-        handleDispatch(notification, false, callback);
+    public <N extends Notification> void notifySync(final N notification, final Consumer<NotificationResult<N>> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <N extends Notification> void notifyAsync(
-            final N notification, final Consumer<NotificationResult<N>> callback) {
-        if (!isRunning()) {
-            start();
-        }
-
-        asyncDispatchQueue.put(new DispatchTask<>(notification, callback));
+    public <N extends Notification> void notifyAsync(final N notification, final Consumer<NotificationResult<N>> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean addListener(final L listener) {
-        return listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized boolean removeListener(final L listener) {
-        return listeners.remove(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <N extends Notification> void handleDispatch(
-            final N notification, final boolean throwOnError, final Consumer<NotificationResult<N>> callback) {
-
+    private <N extends Notification> void handleDispatch(final N notification, final boolean throwOnError, final Consumer<NotificationResult<N>> callback) {
         final NotificationResult<N> result = new NotificationResult<>(notification, listeners.size());
-
         for (final L l : listeners) {
             try {
                 @SuppressWarnings("unchecked")
@@ -129,11 +94,9 @@ public class Dispatcher<L extends Listener> {
                 if (throwOnError) {
                     throw new DispatchException(ex);
                 }
-
                 result.addException(ex);
             }
         }
-
         if (callback != null) {
             callback.accept(result);
         }
@@ -143,9 +106,7 @@ public class Dispatcher<L extends Listener> {
         try {
             while (running || asyncDispatchQueue.size() > 0) {
                 @SuppressWarnings("unchecked")
-                final DispatchTask<Listener<Notification>, Notification> task =
-                        (DispatchTask<Listener<Notification>, Notification>) asyncDispatchQueue.take();
-
+                final DispatchTask<Listener<Notification>, Notification> task = (DispatchTask<Listener<Notification>, Notification>) asyncDispatchQueue.take();
                 handleDispatch(task.getNotification(), false, task.getCallback());
             }
         } catch (InterruptedException ex) {

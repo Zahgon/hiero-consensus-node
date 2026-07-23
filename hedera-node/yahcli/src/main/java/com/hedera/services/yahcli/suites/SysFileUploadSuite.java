@@ -3,7 +3,6 @@ package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
 import static com.hedera.services.yahcli.suites.Utils.isSpecialFile;
-
 import com.google.protobuf.ByteString;
 import com.hedera.node.app.hapi.utils.ByteStringUtils;
 import com.hedera.services.bdd.spec.HapiSpec;
@@ -33,33 +32,32 @@ import org.hiero.base.utility.CommonUtils;
 import org.junit.jupiter.api.DynamicTest;
 
 public class SysFileUploadSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(SysFileUploadSuite.class);
 
     private static final int NOT_APPLICABLE = -1;
 
     private final int bytesPerOp;
+
     private final int appendsPerBurst;
+
     private final boolean restartFromFailure;
+
     private final long sysFileId;
+
     private final String srcDir;
+
     private final boolean isDryRun;
+
     private final ConfigManager configManager;
 
     private ByteString uploadData;
 
-    public SysFileUploadSuite(
-            final String srcDir, ConfigManager configManager, final String sysFile, final boolean isDryRun) {
+    public SysFileUploadSuite(final String srcDir, ConfigManager configManager, final String sysFile, final boolean isDryRun) {
         this(NOT_APPLICABLE, NOT_APPLICABLE, false, srcDir, configManager, sysFile, isDryRun);
     }
 
-    public SysFileUploadSuite(
-            final int bytesPerOp,
-            final int appendsPerBurst,
-            final boolean restartFromFailure,
-            final String srcDir,
-            final ConfigManager configManager,
-            final String sysFile,
-            final boolean isDryRun) {
+    public SysFileUploadSuite(final int bytesPerOp, final int appendsPerBurst, final boolean restartFromFailure, final String srcDir, final ConfigManager configManager, final String sysFile, final boolean isDryRun) {
         this.bytesPerOp = bytesPerOp;
         this.appendsPerBurst = appendsPerBurst;
         this.restartFromFailure = restartFromFailure;
@@ -71,72 +69,28 @@ public class SysFileUploadSuite extends HapiSuite {
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        uploadData = appropriateContents(sysFileId);
-        return isDryRun ? Collections.emptyList() : List.of(uploadSysFiles());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> uploadSysFiles() {
-        final var name = String.format("UploadSystemFile-%s", sysFileId);
-        final var fileId = asEntityString(
-                configManager.shard().getShardNum(), configManager.realm().getRealmNum(), sysFileId);
-        final var isSpecial = isSpecialFile(sysFileId);
-        final AtomicInteger wrappedAppendsToSkip = new AtomicInteger();
-
-        final var sysFileSpec =
-                new HapiSpec(name, new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    UtilVerbs.withOpContext((spec, opLog) -> {
-                        if (!restartFromFailure) {
-                            return;
-                        }
-                        final var lookup = QueryVerbs.getFileInfo(fileId);
-                        CustomSpecAssert.allRunFor(spec, lookup);
-                        final var currentHash = lookup.getResponse()
-                                .getFileGetInfo()
-                                .getFileInfo()
-                                .getMemo();
-                        wrappedAppendsToSkip.set(skippedAppendsFor(currentHash));
-                    }),
-                    UtilVerbs.sourcing(() -> isSpecial
-                            ? UtilVerbs.updateSpecialFile(
-                                    HapiSuite.DEFAULT_PAYER,
-                                    fileId,
-                                    uploadData,
-                                    bytesPerOp,
-                                    appendsPerBurst,
-                                    wrappedAppendsToSkip.get())
-                            : UtilVerbs.updateLargeFile(
-                                    HapiSuite.DEFAULT_PAYER,
-                                    fileId,
-                                    uploadData,
-                                    true,
-                                    OptionalLong.of(10_000_000_000L),
-                                    updateOp -> updateOp.alertingPre(configManager.output()::uploadBeginning)
-                                            .alertingPost(configManager.output()::uploadEnding),
-                                    (appendOp, appendsLeft) -> appendOp.alertingPre(
-                                                    configManager.output()::appendBeginning)
-                                            .alertingPost(code ->
-                                                    configManager.output().appendEnding(code, appendsLeft))))
-                });
-        return HapiSpecUtils.targeted(sysFileSpec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ByteString appropriateContents(final Long fileNum) {
         if (isSpecialFile(fileNum)) {
             return specialFileContents(fileNum);
         }
-
         final SysFileSerde<String> serde = StandardSerdes.SYS_FILE_SERDES.get(fileNum);
         final String name = serde.preferredFileName();
         final String loc = srcDir + File.separator + name;
         try {
             final var stylized = Files.readString(Paths.get(loc));
-            final var contents =
-                    ByteString.copyFrom(serde.toValidatedRawFile(stylized, SysFileUploadCommand.activeSrcDir.get()));
+            final var contents = ByteString.copyFrom(serde.toValidatedRawFile(stylized, SysFileUploadCommand.activeSrcDir.get()));
             if (isDryRun) {
                 final var contentsLoc = binVersionOfPath(loc);
                 Files.write(Paths.get(contentsLoc), contents.toByteArray());
@@ -149,7 +103,6 @@ public class SysFileUploadSuite extends HapiSuite {
 
     private int skippedAppendsFor(final String hexedCurrentHash) {
         final var bytesToUpload = uploadData.size();
-
         int position = Math.min(bytesPerOp, bytesToUpload);
         int appendsToSkip = 0;
         int numBetweenLogs = 100;
@@ -172,8 +125,7 @@ public class SysFileUploadSuite extends HapiSuite {
     }
 
     private String hexedPrefixHash(final int prefixLen) {
-        final byte[] hashSoFar = com.hedera.node.app.hapi.utils.CommonUtils.noThrowSha384HashOf(
-                ByteStringUtils.unwrapUnsafelyIfPossible(uploadData.substring(0, prefixLen)));
+        final byte[] hashSoFar = com.hedera.node.app.hapi.utils.CommonUtils.noThrowSha384HashOf(ByteStringUtils.unwrapUnsafelyIfPossible(uploadData.substring(0, prefixLen)));
         return CommonUtils.hex(hashSoFar);
     }
 

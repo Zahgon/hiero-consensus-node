@@ -15,9 +15,13 @@ import java.util.function.Consumer;
 public abstract class InputWire<IN> {
 
     private final TaskSchedulerInput<?> taskSchedulerInput;
+
     private Consumer<Object> handler;
+
     private final String name;
+
     private final String taskSchedulerName;
+
     private final TaskSchedulerType taskSchedulerType;
 
     /**
@@ -33,76 +37,34 @@ public abstract class InputWire<IN> {
         this.taskSchedulerType = taskScheduler.getType();
     }
 
-    /**
-     * Get the name of this input wire.
-     *
-     * @return the name of this input wire
-     */
     @NonNull
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the task scheduler this input channel is bound to.
-     *
-     * @return the name of the wire this input channel is bound to
-     */
     @NonNull
     public String getTaskSchedulerName() {
-        return taskSchedulerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the type of the task scheduler that this input channel is bound to.
-     *
-     * @return the type of the task scheduler that this input channel is bound to
-     */
     @NonNull
     public TaskSchedulerType getTaskSchedulerType() {
-        return taskSchedulerType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a task to the task scheduler. May block if back pressure is enabled.
-     *
-     * @param data the data to be processed by the task scheduler
-     */
     public void put(@NonNull final IN data) {
-        taskSchedulerInput.put(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a task to the task scheduler. If backpressure is enabled and there is not immediately capacity available,
-     * this method will not accept the data.
-     *
-     * @param data the data to be processed by the task scheduler
-     * @return true if the data was accepted, false otherwise
-     */
     public boolean offer(@NonNull final IN data) {
-        return taskSchedulerInput.offer(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Inject data into the task scheduler, doing so even if it causes the number of unprocessed tasks to exceed the
-     * capacity specified by configured back pressure. If backpressure is disabled, this operation is logically
-     * equivalent to {@link #put(Object)}.
-     *
-     * @param data the data to be processed by the task scheduler
-     */
     public void inject(@NonNull final IN data) {
-        taskSchedulerInput.inject(handler, data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the method that will handle data traveling over this wire.
-     *
-     * @param handler the method that will handle data traveling over this wire
-     */
     protected void setHandler(@NonNull final Consumer<Object> handler) {
-        if (this.handler != null) {
-            throw new IllegalStateException("Handler already bound");
-        }
-        this.handler = Objects.requireNonNull(handler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

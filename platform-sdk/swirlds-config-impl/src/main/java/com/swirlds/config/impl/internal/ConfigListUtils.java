@@ -12,22 +12,11 @@ import java.util.Objects;
  */
 final class ConfigListUtils {
 
-    private ConfigListUtils() {}
+    private ConfigListUtils() {
+    }
 
-    /**
-     * Returns a list based on the raw value.
-     *
-     * @param rawValue the raw value
-     * @return the list
-     */
     @Nullable
     static List<String> createList(@Nullable final String rawValue) {
-        if (rawValue == null) {
-            return null;
-        }
-        if (Objects.equals(Configuration.EMPTY_LIST, rawValue) || rawValue.isBlank()) {
-            return List.of();
-        }
-        return Arrays.stream(rawValue.split(",")).toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

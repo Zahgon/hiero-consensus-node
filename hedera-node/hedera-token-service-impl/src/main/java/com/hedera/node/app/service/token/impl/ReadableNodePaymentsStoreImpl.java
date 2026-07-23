@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.node.app.service.token.impl.schemas.V0700TokenSchema.NODE_PAYMENTS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.token.NodePayments;
 import com.hedera.node.app.service.token.ReadableNodePaymentsStore;
 import com.swirlds.state.spi.ReadableSingletonState;
@@ -31,6 +30,6 @@ public class ReadableNodePaymentsStoreImpl implements ReadableNodePaymentsStore 
 
     @Override
     public NodePayments get() {
-        return requireNonNull(nodePaymentsState.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.swirlds.common.merkle.synchronization.streams;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.swirlds.common.merkle.synchronization.utility.MerkleSynchronizationException;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -71,12 +70,8 @@ public class AsyncInputStream {
      * @param workGroup the work group that is managing this stream's thread
      * @param reconnectConfig the configuration to use
      */
-    public AsyncInputStream(
-            @NonNull final DataInputStream inputStream,
-            @NonNull final StandardWorkGroup workGroup,
-            @NonNull final ReconnectConfig reconnectConfig) {
+    public AsyncInputStream(@NonNull final DataInputStream inputStream, @NonNull final StandardWorkGroup workGroup, @NonNull final ReconnectConfig reconnectConfig) {
         Objects.requireNonNull(reconnectConfig, "reconnectConfig must not be null");
-
         this.inputStream = Objects.requireNonNull(inputStream, "inputStream must not be null");
         this.workGroup = Objects.requireNonNull(workGroup, "workGroup must not be null");
         this.finishedLatch = new CountDownLatch(1);
@@ -84,11 +79,8 @@ public class AsyncInputStream {
         this.sharedQueueSizeThreshold = reconnectConfig.asyncStreamBufferSize();
     }
 
-    /**
-     * Start the background thread that reads from the input stream and populates the internal queue.
-     */
     public void start() {
-        workGroup.execute(THREAD_NAME, this::run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -109,8 +101,7 @@ public class AsyncInputStream {
                 inputStream.readFully(messageBytes, 0, len);
                 inputQueue.add(messageBytes);
                 if (inputQueueSize.incrementAndGet() > sharedQueueSizeThreshold) {
-                    while (inputQueueSize.get() > sharedQueueSizeThreshold
-                            && !Thread.currentThread().isInterrupted()) {
+                    while (inputQueueSize.get() > sharedQueueSizeThreshold && !Thread.currentThread().isInterrupted()) {
                         Thread.onSpinWait();
                     }
                 }
@@ -124,89 +115,26 @@ public class AsyncInputStream {
         logger.debug(RECONNECT.getMarker(), Thread.currentThread().getName() + " done");
     }
 
-    /**
-     * Returns {@code true} if the background reader thread has not yet encountered the termination
-     * marker or an error.
-     *
-     * @return whether the stream is still alive
-     */
     public boolean isAlive() {
-        return alive.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the next raw message bytes from the queue (non-blocking).
-     *
-     * @return the message bytes, or {@code null} if no message is available
-     */
     @Nullable
     public byte[] readAnticipatedMessage() {
-        final byte[] itemBytes = inputQueue.poll();
-        if (itemBytes != null) {
-            inputQueueSize.decrementAndGet();
-        }
-        return itemBytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the next raw message bytes from the queue, blocking until one is available or the
-     * configured stream timeout expires.
-     *
-     * @return the message bytes, or {@code null} if the stream is no longer alive
-     * @throws MerkleSynchronizationException if the operation times out
-     */
     @Nullable
     public byte[] readAnticipatedMessageSync() {
-        return readAnticipatedMessageSync(pollTimeout);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the next raw message bytes from the queue, blocking until one is available or the
-     * given timeout expires.
-     *
-     * @param timeout the maximum time to wait for a message
-     * @return the message bytes, or {@code null} if the stream is no longer alive
-     * @throws MerkleSynchronizationException if the operation times out or is interrupted
-     */
     @Nullable
     public byte[] readAnticipatedMessageSync(@NonNull final Duration timeout) {
-        byte[] message = readAnticipatedMessage();
-        if (message != null) {
-            return message;
-        }
-        final long start = System.currentTimeMillis();
-        final Thread currentThread = Thread.currentThread();
-        while (true) {
-            message = readAnticipatedMessage();
-            if (message != null) {
-                return message;
-            }
-            if (!isAlive()) {
-                return null;
-            }
-            final long now = System.currentTimeMillis();
-            if (currentThread.isInterrupted() || (now - start > timeout.toMillis())) {
-                break;
-            }
-        }
-        if (currentThread.isInterrupted()) {
-            throw new MerkleSynchronizationException("Interrupted while waiting for data");
-        } else {
-            throw new MerkleSynchronizationException("Timed out waiting for data");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Signals the background reader to stop and waits for it to finish. This method should be
-     * called when the consumer decides to stop reading from the stream, for example after
-     * encountering an exception.
-     */
     public void abort() {
-        alive.set(false);
-        try {
-            finishedLatch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

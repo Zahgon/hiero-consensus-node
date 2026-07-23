@@ -7,21 +7,18 @@ import picocli.CommandLine;
 import picocli.CommandLine.HelpCommand;
 import picocli.CommandLine.ParentCommand;
 
-@CommandLine.Command(
-        name = "schedule",
-        subcommands = {HelpCommand.class, SignCommand.class},
-        description = "Performs scheduler operations")
+@CommandLine.Command(name = "schedule", subcommands = { HelpCommand.class, SignCommand.class }, description = "Performs scheduler operations")
 public class ScheduleCommand implements Callable<Integer> {
+
     @ParentCommand
     Yahcli yahcli;
 
     @Override
     public Integer call() throws CommandLine.ParameterException {
-        throw new CommandLine.ParameterException(
-                yahcli.getSpec().commandLine(), "Please specify a schedule subcommand!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Yahcli getYahcli() {
-        return yahcli;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

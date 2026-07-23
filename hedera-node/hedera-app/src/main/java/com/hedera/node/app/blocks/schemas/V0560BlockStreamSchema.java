@@ -6,7 +6,6 @@ import static com.hedera.node.app.blocks.impl.BlockImplUtils.appendHash;
 import static com.hedera.node.app.records.impl.BlockRecordInfoUtils.blockHashByBlockNumber;
 import static com.swirlds.state.lifecycle.StateMetadata.computeLabel;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.blockrecords.BlockInfo;
 import com.hedera.hapi.node.state.blockrecords.RunningHashes;
@@ -44,20 +43,21 @@ import java.util.function.Consumer;
  * </ol>
  */
 public class V0560BlockStreamSchema extends Schema<SemanticVersion> {
+
     private static final String SHARED_BLOCK_RECORD_INFO = "SHARED_BLOCK_RECORD_INFO";
+
     private static final String SHARED_RUNNING_HASHES = "SHARED_RUNNING_HASHES";
 
     public static final String BLOCK_STREAM_INFO_KEY = "BLOCK_STREAM_INFO";
-    public static final int BLOCK_STREAM_INFO_STATE_ID =
-            SingletonType.BLOCKSTREAMSERVICE_I_BLOCK_STREAM_INFO.protoOrdinal();
-    public static final String BLOCK_STREAM_INFO_STATE_LABEL =
-            computeLabel(BlockStreamService.NAME, BLOCK_STREAM_INFO_KEY);
+
+    public static final int BLOCK_STREAM_INFO_STATE_ID = SingletonType.BLOCKSTREAMSERVICE_I_BLOCK_STREAM_INFO.protoOrdinal();
+
+    public static final String BLOCK_STREAM_INFO_STATE_LABEL = computeLabel(BlockStreamService.NAME, BLOCK_STREAM_INFO_KEY);
 
     /**
      * The version of the schema.
      */
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(56).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(56).patch(0).build();
 
     private final Consumer<Bytes> migratedBlockHashConsumer;
 
@@ -70,48 +70,14 @@ public class V0560BlockStreamSchema extends Schema<SemanticVersion> {
     }
 
     @Override
-    public @NonNull Set<StateDefinition> statesToCreate(@NonNull final Configuration config) {
-        return Set.of(
-                StateDefinition.singleton(BLOCK_STREAM_INFO_STATE_ID, BLOCK_STREAM_INFO_KEY, BlockStreamInfo.PROTOBUF));
+    @NonNull
+    public Set<StateDefinition> statesToCreate(@NonNull final Configuration config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void restart(@NonNull final MigrationContext<SemanticVersion> ctx) {
-        requireNonNull(ctx);
-        if (!ctx.isGenesis()) {
-            final var state = ctx.newStates().getSingleton(BLOCK_STREAM_INFO_STATE_ID);
-            final var blockStreamInfo = state.get();
-            // This will be null if the previous version is before 0.56.0
-            if (blockStreamInfo == null) {
-                final BlockInfo blockInfo =
-                        (BlockInfo) requireNonNull(ctx.sharedValues().get(SHARED_BLOCK_RECORD_INFO));
-                final RunningHashes runningHashes =
-                        (RunningHashes) requireNonNull(ctx.sharedValues().get(SHARED_RUNNING_HASHES));
-                // Note that it is impossible to put the hash of block N into a state that includes
-                // the state changes from block N, because the hash of block N is a function of exactly
-                // those state changes---so act of putting the hash in state would change it; as a result,
-                // the correct way to migrate from a record stream-based state is to save its last
-                // block hash as the last block hash of the new state; and create a BlockStreamInfo with
-                // the remaining block hashes
-                final var lastBlockHash =
-                        requireNonNull(blockHashByBlockNumber(blockInfo, blockInfo.lastBlockNumber()));
-                migratedBlockHashConsumer.accept(lastBlockHash);
-                final var trailingBlockHashes = blockInfo
-                        .blockHashes()
-                        .slice(lastBlockHash.length(), blockInfo.blockHashes().length() - lastBlockHash.length());
-                state.put(BlockStreamInfo.newBuilder()
-                        .blockTime(blockInfo.firstConsTimeOfLastBlock())
-                        .blockNumber(blockInfo.lastBlockNumber())
-                        .trailingBlockHashes(trailingBlockHashes)
-                        .trailingOutputHashes(appendedHashes(runningHashes))
-                        .blockEndTime(blockInfo.consTimeOfLastHandledTxn())
-                        .postUpgradeWorkDone(false)
-                        .creationSoftwareVersion(ctx.previousVersion())
-                        .lastIntervalProcessTime(blockInfo.consTimeOfLastHandledTxn())
-                        .lastHandleTime(blockInfo.consTimeOfLastHandledTxn())
-                        .build());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Bytes appendedHashes(final RunningHashes runningHashes) {

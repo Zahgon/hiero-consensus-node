@@ -20,7 +20,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenSupplyType;
 import com.hedera.hapi.node.base.TokenType;
@@ -43,6 +42,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenCreateValidator {
+
     private final TokenAttributesValidator tokenAttributesValidator;
 
     /**
@@ -54,69 +54,12 @@ public class TokenCreateValidator {
         this.tokenAttributesValidator = tokenAttributesValidator;
     }
 
-    /**
-     * Validations needed in pre-handle for {@link TokenCreateTransactionBody} are done here.
-     * @param op token create transaction body
-     * @throws PreCheckException if any of the validations fail
-     */
     public void pureChecks(@NonNull final TokenCreateTransactionBody op) throws PreCheckException {
-        requireNonNull(op);
-        final var initialSupply = op.initialSupply();
-        final var maxSupply = op.maxSupply();
-        final var decimals = op.decimals();
-        final var supplyType = op.supplyType();
-        final var tokenType = op.tokenType();
-
-        validateTokenType(tokenType, initialSupply, decimals);
-        validateSupplyType(supplyType, maxSupply);
-
-        validateFalsePreCheck(maxSupply > 0 && initialSupply > maxSupply, INVALID_TOKEN_INITIAL_SUPPLY);
-        validateTruePreCheck(op.hasTreasury(), INVALID_TREASURY_ACCOUNT_FOR_TOKEN);
-
-        if (tokenType == NON_FUNGIBLE_UNIQUE) {
-            validateTruePreCheck(op.hasSupplyKey(), TOKEN_HAS_NO_SUPPLY_KEY);
-        }
-        if (op.freezeDefault()) {
-            validateTruePreCheck(op.hasFreezeKey(), TOKEN_HAS_NO_FREEZE_KEY);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * All validations in handle needed for {@link TokenCreateTransactionBody} are done here.
-     * @param context context
-     * @param accountStore account store
-     * @param op token create transaction body
-     * @param config tokens config
-     */
-    public void validate(
-            @NonNull final HandleContext context,
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final TokenCreateTransactionBody op,
-            @NonNull final TokensConfig config) {
-        TokenHandlerHelper.getIfUsableWithTreasury(
-                op.treasuryOrElse(AccountID.DEFAULT),
-                accountStore,
-                context.expiryValidator(),
-                INVALID_TREASURY_ACCOUNT_FOR_TOKEN);
-
-        context.attributeValidator().validateMemo(op.memo());
-        tokenAttributesValidator.validateTokenSymbol(op.symbol(), config);
-        tokenAttributesValidator.validateTokenName(op.name(), config);
-
-        tokenAttributesValidator.validateTokenKeys(
-                op.hasAdminKey(), op.adminKey(),
-                op.hasKycKey(), op.kycKey(),
-                op.hasWipeKey(), op.wipeKey(),
-                op.hasSupplyKey(), op.supplyKey(),
-                op.hasFreezeKey(), op.freezeKey(),
-                op.hasFeeScheduleKey(), op.feeScheduleKey(),
-                op.hasPauseKey(), op.pauseKey(),
-                op.hasMetadataKey(), op.metadataKey());
-
-        tokenAttributesValidator.validateTokenMetadata(op.metadata(), config);
-
-        // validate custom fees length
-        validateTrue(op.customFees().size() <= config.maxCustomFeesAllowed(), CUSTOM_FEES_LIST_TOO_LONG);
+    public void validate(@NonNull final HandleContext context, @NonNull final ReadableAccountStore accountStore, @NonNull final TokenCreateTransactionBody op, @NonNull final TokensConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -126,8 +69,7 @@ public class TokenCreateValidator {
      * @param decimals decimals
      * @throws PreCheckException if validation fails
      */
-    private void validateTokenType(@NonNull final TokenType type, final long initialSupply, final int decimals)
-            throws PreCheckException {
+    private void validateTokenType(@NonNull final TokenType type, final long initialSupply, final int decimals) throws PreCheckException {
         validateTruePreCheck(type == FUNGIBLE_COMMON || type == NON_FUNGIBLE_UNIQUE, NOT_SUPPORTED);
         if (type == FUNGIBLE_COMMON) {
             validateTruePreCheck(initialSupply >= 0, INVALID_TOKEN_INITIAL_SUPPLY);
@@ -153,29 +95,7 @@ public class TokenCreateValidator {
         }
     }
 
-    /**
-     * Validates if the token and account already have relationship and if the account has reached the limit of
-     * associations.
-     * These checks need to be done before the token is created and associated to treasury or any custom
-     * fee collector accounts.
-     * @param entitiesConfig entities config
-     * @param tokensConfig tokens config
-     * @param account account to associate with
-     * @param token token to associate with
-     * @param tokenRelStore token relation store
-     */
-    public void validateAssociation(
-            @NonNull final EntitiesConfig entitiesConfig,
-            @NonNull final TokensConfig tokensConfig,
-            @NonNull final Account account,
-            @NonNull final Token token,
-            @NonNull final WritableTokenRelationStore tokenRelStore) {
-        validateFalse(
-                entitiesConfig.limitTokenAssociations()
-                        && account.numberAssociations() + 1 > tokensConfig.maxPerAccount(),
-                TOKENS_PER_ACCOUNT_LIMIT_EXCEEDED);
-
-        validateTrue(
-                tokenRelStore.get(account.accountId(), token.tokenId()) == null, TOKEN_ALREADY_ASSOCIATED_TO_ACCOUNT);
+    public void validateAssociation(@NonNull final EntitiesConfig entitiesConfig, @NonNull final TokensConfig tokensConfig, @NonNull final Account account, @NonNull final Token token, @NonNull final WritableTokenRelationStore tokenRelStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

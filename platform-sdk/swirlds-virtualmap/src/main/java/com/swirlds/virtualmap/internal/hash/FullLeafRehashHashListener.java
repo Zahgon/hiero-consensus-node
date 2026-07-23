@@ -3,7 +3,6 @@ package com.swirlds.virtualmap.internal.hash;
 
 import static com.swirlds.logging.legacy.LogMarker.VIRTUAL_MERKLE_STATS;
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.virtualmap.VirtualMap;
 import com.swirlds.virtualmap.datasource.VirtualDataSource;
 import com.swirlds.virtualmap.datasource.VirtualHashChunk;
@@ -34,10 +33,15 @@ public class FullLeafRehashHashListener implements VirtualHashListener {
     private static final Logger logger = LogManager.getLogger(FullLeafRehashHashListener.class);
 
     private final int hashChunkHeight;
+
     private final VirtualDataSource dataSource;
+
     private final long firstLeafPath;
+
     private final long lastLeafPath;
+
     private List<VirtualHashChunk> hashes;
+
     private final int flushInterval;
 
     // Flushes are initiated from onNodeHashed(). While a flush is in progress, other nodes
@@ -60,23 +64,13 @@ public class FullLeafRehashHashListener implements VirtualHashListener {
      * @param statistics
      *      Statistics object to record flush latency. Cannot be null.
      */
-    public FullLeafRehashHashListener(
-            final long firstLeafPath,
-            final long lastLeafPath,
-            @NonNull final VirtualDataSource dataSource,
-            @NonNull final VirtualMapStatistics statistics,
-            final int flushInterval) {
-
+    public FullLeafRehashHashListener(final long firstLeafPath, final long lastLeafPath, @NonNull final VirtualDataSource dataSource, @NonNull final VirtualMapStatistics statistics, final int flushInterval) {
         if (firstLeafPath != Path.INVALID_PATH && !(firstLeafPath > 0 && firstLeafPath <= lastLeafPath)) {
-            throw new IllegalArgumentException("The first leaf path is invalid. firstLeafPath=" + firstLeafPath
-                    + ", lastLeafPath=" + lastLeafPath);
+            throw new IllegalArgumentException("The first leaf path is invalid. firstLeafPath=" + firstLeafPath + ", lastLeafPath=" + lastLeafPath);
         }
-
         if (lastLeafPath != Path.INVALID_PATH && lastLeafPath <= 0) {
-            throw new IllegalArgumentException(
-                    "The last leaf path is invalid. firstLeafPath=" + firstLeafPath + ", lastLeafPath=" + lastLeafPath);
+            throw new IllegalArgumentException("The last leaf path is invalid. firstLeafPath=" + firstLeafPath + ", lastLeafPath=" + lastLeafPath);
         }
-
         this.firstLeafPath = firstLeafPath;
         this.lastLeafPath = lastLeafPath;
         this.dataSource = requireNonNull(dataSource);
@@ -87,42 +81,17 @@ public class FullLeafRehashHashListener implements VirtualHashListener {
 
     @Override
     public synchronized void onHashingStarted(final long firstLeafPath, final long lastLeafPath) {
-        assert (hashes == null) : "Hashing must not be started yet";
-        hashes = new ArrayList<>();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onHashChunkHashed(@NonNull final VirtualHashChunk chunk) {
-        assert hashes != null : "onNodeHashed called without onHashingStarted";
-        final List<VirtualHashChunk> dirtyHashesToFlush;
-        synchronized (this) {
-            hashes.add(chunk);
-            if ((hashes.size() * VirtualHashChunk.getChunkSize(hashChunkHeight) >= flushInterval)
-                    && flushInProgress.compareAndSet(false, true)) {
-                dirtyHashesToFlush = hashes;
-                hashes = new ArrayList<>();
-            } else {
-                dirtyHashesToFlush = null;
-            }
-        }
-        if ((dirtyHashesToFlush != null)) {
-            flush(dirtyHashesToFlush);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onHashingCompleted() {
-        final List<VirtualHashChunk> finalNodesToFlush;
-        synchronized (this) {
-            finalNodesToFlush = hashes;
-            hashes = null;
-        }
-        assert !flushInProgress.get() : "Flush must not be in progress when hashing is complete";
-        flushInProgress.set(true);
-        flush(finalNodesToFlush);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Since flushes may take quite some time, this method is called outside synchronized blocks,
@@ -134,8 +103,7 @@ public class FullLeafRehashHashListener implements VirtualHashListener {
             // flush it down
             final long start = System.currentTimeMillis();
             try {
-                dataSource.saveRecords(
-                        firstLeafPath, lastLeafPath, hashesToFlush.stream(), Stream.empty(), Stream.empty(), true);
+                dataSource.saveRecords(firstLeafPath, lastLeafPath, hashesToFlush.stream(), Stream.empty(), Stream.empty(), true);
                 final long end = System.currentTimeMillis();
                 statistics.recordFlush(end - start);
                 logger.debug(VIRTUAL_MERKLE_STATS.getMarker(), "Flushed in {} ms", end - start);

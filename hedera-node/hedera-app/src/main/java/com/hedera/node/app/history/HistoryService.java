@@ -2,7 +2,6 @@
 package com.hedera.node.app.history;
 
 import static com.hedera.node.app.history.impl.ProofControllers.isWrapsExtensible;
-
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.history.ChainOfTrustProof;
 import com.hedera.hapi.node.state.history.HistoryProof;
@@ -22,6 +21,7 @@ import java.time.Instant;
  * Proves inclusion of metadata in a history of rosters.
  */
 public interface HistoryService extends Service, OnProofFinished {
+
     String NAME = "HistoryService";
 
     /**
@@ -36,25 +36,18 @@ public interface HistoryService extends Service, OnProofFinished {
     int MIGRATION_ORDER = RosterServiceImpl.MIGRATION_ORDER - 1;
 
     @Override
-    default @NonNull String getServiceName() {
-        return NAME;
+    @NonNull
+    default String getServiceName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default int migrationOrder() {
-        return MIGRATION_ORDER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if work on the given construction is completed.
-     * @param construction the construction
-     * @param tssConfig the TSS configuration
-     * @return true if work on the given construction is completed
-     */
-    static boolean isCompleted(
-            @NonNull final HistoryProofConstruction construction, @NonNull final TssConfig tssConfig) {
-        return construction.hasTargetProof()
-                && (!tssConfig.wrapsEnabled() || isWrapsExtensible(construction.targetProofOrThrow()));
+    static boolean isCompleted(@NonNull final HistoryProofConstruction construction, @NonNull final TssConfig tssConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -95,14 +88,7 @@ public interface HistoryService extends Service, OnProofFinished {
      * @param isActive if the platform is active
      * @param activeConstruction the active hinTS construction, if any
      */
-    void reconcile(
-            @NonNull ActiveRosters activeRosters,
-            @Nullable Bytes currentMetadata,
-            @NonNull WritableHistoryStore historyStore,
-            @NonNull Instant now,
-            @NonNull TssConfig tssConfig,
-            boolean isActive,
-            @Nullable HintsConstruction activeConstruction);
+    void reconcile(@NonNull ActiveRosters activeRosters, @Nullable Bytes currentMetadata, @NonNull WritableHistoryStore historyStore, @NonNull Instant now, @NonNull TssConfig tssConfig, boolean isActive, @Nullable HintsConstruction activeConstruction);
 
     /**
      * Returns a proof of inclusion of the given metadata for the current roster.

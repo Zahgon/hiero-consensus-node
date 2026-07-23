@@ -17,29 +17,15 @@ import org.hiero.consensus.roster.RosterEntryNotFoundException;
  * @param port               the port on which peer is listening for incoming connections
  * @param signingCertificate the certificate used to validate the peer's TLS certificate
  */
-public record PeerInfo(
-        @NonNull NodeId nodeId,
-        @NonNull String hostname,
-        int port,
-        @NonNull X509Certificate signingCertificate) {
+public record PeerInfo(@NonNull NodeId nodeId, @NonNull String hostname, int port, @NonNull X509Certificate signingCertificate) {
 
-    /**
-     * Return a "node name" for the peer, e.g. "node1" for a peer with NodeId == 0.
-     *
-     * @return a "node name"
-     */
     @NonNull
     public String nodeName() {
-        return NodeUtilities.formatNodeName(nodeId.id());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static @NonNull PeerInfo find(@NonNull Collection<PeerInfo> peers, @NonNull NodeId nodeId) {
-        for (PeerInfo peer : peers) {
-            if (peer.nodeId().equals(nodeId)) {
-                return peer;
-            }
-        }
-        throw new RosterEntryNotFoundException("No RosterEntry with nodeId: " + nodeId + " in peer list: "
-                + peers.stream().map(it -> it.nodeId).toList());
+    @NonNull
+    public static PeerInfo find(@NonNull Collection<PeerInfo> peers, @NonNull NodeId nodeId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

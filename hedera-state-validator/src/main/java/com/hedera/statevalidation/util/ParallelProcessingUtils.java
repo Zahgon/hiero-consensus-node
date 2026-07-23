@@ -2,7 +2,6 @@
 package com.hedera.statevalidation.util;
 
 import static com.hedera.statevalidation.util.ConfigUtils.PARALLELISM;
-
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ForkJoinPool;
@@ -16,7 +15,8 @@ import java.util.stream.LongStream;
  */
 public final class ParallelProcessingUtils {
 
-    private ParallelProcessingUtils() {}
+    private ParallelProcessingUtils() {
+    }
 
     public static final ForkJoinPool VALIDATOR_FORK_JOIN_POOL;
 
@@ -25,20 +25,18 @@ public final class ParallelProcessingUtils {
     }
 
     public static ForkJoinTask<?> processRange(long start, long end, LongConsumer consumer) {
-        return VALIDATOR_FORK_JOIN_POOL.submit(
-                () -> LongStream.range(start, end).parallel().forEach(consumer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ForkJoinTask<?> processObjects(List<T> objectsToProcess, Consumer<T> consumer) {
-        return VALIDATOR_FORK_JOIN_POOL.submit(
-                () -> objectsToProcess.stream().parallel().forEach(consumer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ForkJoinTask<?> doNothing() {
-        return VALIDATOR_FORK_JOIN_POOL.submit(() -> {});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ForkJoinTask<T> submitSingleTask(Callable<T> task) {
-        return VALIDATOR_FORK_JOIN_POOL.submit(task);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

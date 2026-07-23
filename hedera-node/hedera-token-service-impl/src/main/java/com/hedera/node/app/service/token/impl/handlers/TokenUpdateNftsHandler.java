@@ -11,7 +11,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_HAS_NO_METADATA_O
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NftID;
 import com.hedera.hapi.node.base.SubType;
@@ -44,6 +43,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenUpdateNftsHandler implements TransactionHandler {
+
     private final TokenAttributesValidator validator;
 
     /**
@@ -57,63 +57,20 @@ public class TokenUpdateNftsHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        requireNonNull(txn);
-        final var op = txn.tokenUpdateNftsOrThrow();
-        validateTruePreCheck(op.hasToken(), INVALID_TOKEN_ID);
-        validateTruePreCheck(!op.serialNumbers().isEmpty(), MISSING_SERIAL_NUMBERS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.tokenUpdateNftsOrThrow();
-        final var tokenStore = context.createStore(ReadableTokenStore.class);
-        final var token = tokenStore.get(op.tokenOrElse(TokenID.DEFAULT));
-        validateTruePreCheck(token != null, INVALID_TOKEN_ID);
-
-        final var nftStore = context.createStore(ReadableNftStore.class);
-        if (serialNumbersInTreasury(
-                token.treasuryAccountIdOrThrow(), op.serialNumbers(), nftStore, token.tokenIdOrThrow())) {
-            validateTruePreCheck(token.hasMetadataKey() || token.hasSupplyKey(), TOKEN_HAS_NO_METADATA_OR_SUPPLY_KEY);
-
-            if (token.hasMetadataKey() && token.hasSupplyKey()) {
-                context.requireKey(TokenUpdateHandler.oneOf(token.metadataKeyOrThrow(), token.supplyKeyOrThrow()));
-            } else if (token.hasMetadataKey()) {
-                context.requireKey(token.metadataKeyOrThrow());
-            } else if (token.hasSupplyKey()) {
-                context.requireKey(token.supplyKeyOrThrow());
-            }
-        } else {
-            validateTruePreCheck(token.hasMetadataKey(), TOKEN_HAS_NO_METADATA_KEY);
-            context.requireKey(token.metadataKeyOrThrow());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var txnBody = context.body();
-        final var op = txnBody.tokenUpdateNftsOrThrow();
-        final var tokenId = op.tokenOrThrow();
-        final var storeFactory = context.storeFactory();
-        final var nftStore = storeFactory.writableStore(WritableNftStore.class);
-
-        validateSemantics(context, op);
-
-        // Wrap in Set to de-duplicate serial numbers
-        final var nftSerialNums = new LinkedHashSet<>(op.serialNumbers());
-        validateTrue(nftSerialNums.size() <= nftStore.sizeOfState(), INVALID_NFT_ID);
-        updateNftMetadata(nftSerialNums, nftStore, tokenId, op);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void updateNftMetadata(
-            @NonNull final Set<Long> nftSerialNums,
-            @NonNull final WritableNftStore nftStore,
-            @NonNull final TokenID tokenNftId,
-            @NonNull final TokenUpdateNftsTransactionBody op) {
+    private void updateNftMetadata(@NonNull final Set<Long> nftSerialNums, @NonNull final WritableNftStore nftStore, @NonNull final TokenID tokenNftId, @NonNull final TokenUpdateNftsTransactionBody op) {
         // Validate that the list of NFTs provided in txnBody exist in state
         // and update the metadata for each NFT
         for (final Long nftSerialNumber : nftSerialNums) {
@@ -122,30 +79,19 @@ public class TokenUpdateNftsHandler implements TransactionHandler {
             validateTrue(nft != null, INVALID_NFT_ID);
             if (op.hasMetadata()) {
                 // Update the metadata for the NFT(s)
-                var updatedNft =
-                        nft.copyBuilder().metadata(op.metadataOrThrow()).build();
+                var updatedNft = nft.copyBuilder().metadata(op.metadataOrThrow()).build();
                 nftStore.put(updatedNft);
             }
         }
     }
 
-    /**
-     * The total price should be N * $0.001, where N is the number of NFTs in the transaction body.
-     * @param feeContext the {@link FeeContext} with all information needed for the calculation
-     * @return the total Fee
-     */
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        final var op = feeContext.body();
-        final var serials = op.tokenUpdateNftsOrThrow().serialNumbers();
-        final var feeCalculator = feeContext.feeCalculatorFactory().feeCalculator(SubType.TOKEN_NON_FUNGIBLE_UNIQUE);
-        feeCalculator.resetUsage();
-        return feeCalculator.addBytesPerTransaction(serials.size()).calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void validateSemantics(
-            @NonNull final HandleContext context, @NonNull final TokenUpdateNftsTransactionBody op) {
+    private void validateSemantics(@NonNull final HandleContext context, @NonNull final TokenUpdateNftsTransactionBody op) {
         final var tokensConfig = context.configuration().getConfigData(TokensConfig.class);
         // validate metadata
         if (op.hasMetadata()) {
@@ -163,18 +109,10 @@ public class TokenUpdateNftsHandler implements TransactionHandler {
      * @return true if all serial numbers are owned by the treasury account
      * @throws PreCheckException if the Nft does not exist
      */
-    private boolean serialNumbersInTreasury(
-            @NonNull final AccountID treasuryAccount,
-            @NonNull final List<Long> serialNumbers,
-            @NonNull final ReadableNftStore nftStore,
-            @NonNull final TokenID tokenId)
-            throws PreCheckException {
+    private boolean serialNumbersInTreasury(@NonNull final AccountID treasuryAccount, @NonNull final List<Long> serialNumbers, @NonNull final ReadableNftStore nftStore, @NonNull final TokenID tokenId) throws PreCheckException {
         boolean serialNumbersInTreasury = true;
         for (final Long serialNumber : serialNumbers) {
-            final Nft nft = nftStore.get(NftID.newBuilder()
-                    .tokenId(tokenId)
-                    .serialNumber(serialNumber)
-                    .build());
+            final Nft nft = nftStore.get(NftID.newBuilder().tokenId(tokenId).serialNumber(serialNumber).build());
             validateTruePreCheck(nft != null, INVALID_NFT_ID);
             if (nft.ownerId() != null && !Objects.equals(nft.ownerId(), treasuryAccount)) {
                 serialNumbersInTreasury = false;

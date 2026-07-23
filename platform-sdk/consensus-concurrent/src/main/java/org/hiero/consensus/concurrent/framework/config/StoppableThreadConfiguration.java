@@ -12,8 +12,7 @@ import org.hiero.consensus.concurrent.manager.ThreadManager;
  * @param <T>
  * 		the type of instance that will do work
  */
-public class StoppableThreadConfiguration<T extends InterruptableRunnable>
-        extends AbstractStoppableThreadConfiguration<StoppableThreadConfiguration<T>, T> {
+public class StoppableThreadConfiguration<T extends InterruptableRunnable> extends AbstractStoppableThreadConfiguration<StoppableThreadConfiguration<T>, T> {
 
     /**
      * Build a new stoppable thread configuration with default values.
@@ -35,81 +34,35 @@ public class StoppableThreadConfiguration<T extends InterruptableRunnable>
         super(that);
     }
 
-    /**
-     * Get a copy of this configuration. New copy is always mutable,
-     * and the mutability status of the original is unchanged.
-     *
-     * @return a copy of this configuration
-     */
     public StoppableThreadConfiguration<T> copy() {
-        return new StoppableThreadConfiguration<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Build a new thread. Do not start it automatically.
-     * </p>
-     *
-     * <p>
-     * After calling this method, this configuration object should not be modified or used to construct other
-     * threads.
-     * </p>
-     *
-     * @return a stoppable thread built using this configuration
-     */
     public TypedStoppableThread<T> build() {
-        return build(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Build a new thread.
-     * </p>
-     *
-     * <p>
-     * After calling this method, this configuration object should not be modified or used to construct other
-     * threads.
-     * </p>
-     *
-     * @param start
-     * 		if true then start the thread before returning it
-     * @return a stoppable thread built using this configuration
-     */
     public TypedStoppableThread<T> build(final boolean start) {
-        final TypedStoppableThread<T> thread = buildStoppableThread(start);
-        becomeImmutable();
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T getWork() {
-        return super.getWork();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public StoppableThreadConfiguration<T> setWork(final T work) {
-        return super.setWork(work);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public InterruptableRunnable getFinalCycleWork() {
-        return super.getFinalCycleWork();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public StoppableThreadConfiguration<T> setFinalCycleWork(final InterruptableRunnable finalCycleWork) {
-        return super.setFinalCycleWork(finalCycleWork);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

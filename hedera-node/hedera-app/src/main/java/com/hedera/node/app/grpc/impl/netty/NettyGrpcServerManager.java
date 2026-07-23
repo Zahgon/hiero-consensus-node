@@ -3,7 +3,6 @@ package com.hedera.node.app.grpc.impl.netty;
 
 import static io.netty.handler.ssl.SupportedCipherSuiteFilter.INSTANCE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Transaction;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.grpc.GrpcServerManager;
@@ -60,15 +59,17 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public final class NettyGrpcServerManager implements GrpcServerManager {
+
     /**
      * The logger instance for this class.
      */
     private static final Logger logger = LogManager.getLogger(NettyGrpcServerManager.class);
+
     /**
      * The supported ciphers for TLS
      */
-    private static final List<String> SUPPORTED_CIPHERS = List.of(
-            "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_AES_256_GCM_SHA384");
+    private static final List<String> SUPPORTED_CIPHERS = List.of("TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_AES_256_GCM_SHA384");
+
     /**
      * The supported protocols for TLS
      */
@@ -77,7 +78,8 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
     /**
      * The max transaction size in bytes supported by gRPC.
      */
-    public static final int MAX_TRANSACTION_SIZE = 133120; // 130 KB
+    // 130 KB
+    public static final int MAX_TRANSACTION_SIZE = 133120;
 
     /**
      * The set of {@link ServiceDescriptor}s for services that the gRPC server will expose
@@ -93,10 +95,12 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
      * The configuration provider, so we can figure out ports and other information.
      */
     private final ConfigProvider configProvider;
+
     /**
      * The gRPC server listening on the plain (non-tls) port
      */
     private Server plainServer;
+
     /**
      * The gRPC server listening on the plain TLS port
      */
@@ -123,194 +127,59 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
      * @param metrics Used to get/create metrics for each transaction and query method.
      */
     @Inject
-    public NettyGrpcServerManager(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final ServicesRegistry servicesRegistry,
-            @NonNull final IngestWorkflow ingestWorkflow,
-            @NonNull @UserQueries final QueryWorkflow userQueryWorkflow,
-            @NonNull @OperatorQueries final QueryWorkflow operatorQueryWorkflow,
-            @NonNull final Metrics metrics) {
+    public NettyGrpcServerManager(@NonNull final ConfigProvider configProvider, @NonNull final ServicesRegistry servicesRegistry, @NonNull final IngestWorkflow ingestWorkflow, @NonNull @UserQueries final QueryWorkflow userQueryWorkflow, @NonNull @OperatorQueries final QueryWorkflow operatorQueryWorkflow, @NonNull final Metrics metrics) {
         this.configProvider = requireNonNull(configProvider);
         requireNonNull(ingestWorkflow);
         requireNonNull(userQueryWorkflow);
         requireNonNull(operatorQueryWorkflow);
         requireNonNull(metrics);
-
-        final Supplier<Stream<RpcServiceDefinition>> rpcServiceDefinitions =
-                () -> servicesRegistry.registrations().stream()
-                        .map(ServicesRegistry.Registration::service)
-                        // Not all services are RPC services, but here we need RPC services only. The main difference
-                        // between RPC service and a service is that the RPC service has RPC definition.
-                        .filter(v -> v instanceof RpcService)
-                        .map(v -> (RpcService) v)
-                        .flatMap(s -> s.rpcDefinitions().stream());
-
+        final Supplier<Stream<RpcServiceDefinition>> rpcServiceDefinitions = () -> servicesRegistry.registrations().stream().map(ServicesRegistry.Registration::service).// Not all services are RPC services, but here we need RPC services only. The main difference
+        // between RPC service and a service is that the RPC service has RPC definition.
+        filter(v -> v instanceof RpcService).map(v -> (RpcService) v).flatMap(s -> s.rpcDefinitions().stream());
         // Convert the various RPC service definitions into transaction or query endpoints using the
         // GrpcServiceBuilder.
-        services =
-                buildServiceDefinitions(rpcServiceDefinitions, m -> true, ingestWorkflow, userQueryWorkflow, metrics);
-
+        services = buildServiceDefinitions(rpcServiceDefinitions, m -> true, ingestWorkflow, userQueryWorkflow, metrics);
         final var grpcConfig = configProvider.getConfiguration().getConfigData(GrpcConfig.class);
         if (grpcConfig.nodeOperatorPortEnabled()) {
             // Convert the various RPC service definitions into query endpoints permitting unpaid queries for node
             // operators
-            nodeOperatorServices = buildServiceDefinitions(
-                    rpcServiceDefinitions,
-                    m -> Query.class.equals(m.requestType()),
-                    ingestWorkflow,
-                    operatorQueryWorkflow,
-                    metrics);
+            nodeOperatorServices = buildServiceDefinitions(rpcServiceDefinitions, m -> Query.class.equals(m.requestType()), ingestWorkflow, operatorQueryWorkflow, metrics);
         }
-
         usageTracker = new GrpcUsageTracker(configProvider);
     }
 
     @Override
     public int port() {
-        return plainServer == null || plainServer.isTerminated() ? -1 : plainServer.getPort();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int tlsPort() {
-        return tlsServer == null ? -1 : tlsServer.getPort();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int nodeOperatorPort() {
-        return nodeOperatorServer == null || nodeOperatorServer.isTerminated() ? -1 : nodeOperatorServer.getPort();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isRunning() {
-        return plainServer != null && !plainServer.isShutdown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void start() {
-        if (isRunning()) {
-            logger.error("Cannot start gRPC servers, they have already been started!");
-            throw new IllegalStateException("Server already started");
-        }
-
-        logger.info("Starting gRPC servers");
-        final var nettyConfig = configProvider.getConfiguration().getConfigData(NettyConfig.class);
-        final var startRetries = nettyConfig.startRetries();
-        final var startRetryIntervalMs = nettyConfig.startRetryIntervalMs();
-        final var grpcConfig = configProvider.getConfiguration().getConfigData(GrpcConfig.class);
-        final var port = grpcConfig.port();
-        final var profile = configProvider
-                .getConfiguration()
-                .getConfigData(HederaConfig.class)
-                .activeProfile();
-
-        // Start the plain-port server
-        logger.info("Starting gRPC server on port {}", port);
-        var nettyBuilder = builderFor(port, nettyConfig, profile, false);
-        plainServer = startServerWithRetry(services, nettyBuilder, startRetries, startRetryIntervalMs);
-        logger.info("gRPC server listening on port {}", plainServer.getPort());
-
-        // Try to start the server listening on the tls port. If this doesn't start, then we just keep going. We should
-        // rethink whether we want to have two ports per consensus node like this. We do expose both via the proxies,
-        // but we could have either TLS or non-TLS only on the node itself and have the proxy manage making a TLS
-        // connection or terminating it, as appropriate. But for now, we support both, with the TLS port being optional.
-        try {
-            final var tlsPort = grpcConfig.tlsPort();
-            logger.info("Starting TLS gRPC server on port {}", tlsPort);
-            nettyBuilder = builderFor(tlsPort, nettyConfig, profile, false);
-            configureTls(nettyBuilder, nettyConfig);
-            tlsServer = startServerWithRetry(services, nettyBuilder, startRetries, startRetryIntervalMs);
-            logger.info("TLS gRPC server listening on port {}", tlsServer.getPort());
-        } catch (SSLException | FileNotFoundException e) {
-            tlsServer = null;
-            logger.warn("Could not start TLS server, will continue without it: {}", e.getMessage());
-        }
-
-        if (grpcConfig.nodeOperatorPortEnabled()) {
-            try {
-                final var nodeOperatorPort = grpcConfig.nodeOperatorPort();
-                logger.info("Starting node operator gRPC server on port {}", nodeOperatorPort);
-                nettyBuilder = builderFor(nodeOperatorPort, nettyConfig, profile, true);
-                nodeOperatorServer =
-                        startServerWithRetry(nodeOperatorServices, nettyBuilder, startRetries, startRetryIntervalMs);
-                logger.info("Node operator gRPC server listening on port {}", nodeOperatorServer.getPort());
-            } catch (Exception e) {
-                nodeOperatorServer = null;
-                logger.warn("Could not start node operator gRPC server, will continue without it: {}", e.getMessage());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void stop() {
-        // Do not attempt to shut down if we have already done so
-        if (plainServer != null && !plainServer.isTerminated()) {
-            logger.info("Shutting down gRPC server on port {}", plainServer.getPort());
-            terminateServer(plainServer);
-        } else {
-            logger.info("Cannot shut down an already stopped gRPC server");
-        }
-
-        if (tlsServer != null && !tlsServer.isTerminated()) {
-            logger.info("Shutting down TLS gRPC server on port {}", tlsServer.getPort());
-            terminateServer(tlsServer);
-        } else {
-            logger.info("Cannot shut down an already stopped gRPC server");
-        }
-
-        if (nodeOperatorServer != null && !nodeOperatorServer.isTerminated()) {
-            logger.info("Shutting down node operator gRPC server on port {}", nodeOperatorServer.getPort());
-            terminateServer(nodeOperatorServer);
-        } else {
-            logger.info("Cannot shut down an already stopped node operator gRPC server");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attempts to start the server. It will retry {@code startRetries} times until it finally gives up with
-     * {@code startRetryIntervalMs} between attempts.
-     *
-     * @param serviceDefinitions The service definitions to register with the server
-     * @param nettyBuilder The builder used to create the server to start
-     * @param startRetries The number of times to retry, if needed. Non-negative (enforced by config).
-     * @param startRetryIntervalMs The time interval between retries. Positive (enforced by config).
-     */
-    Server startServerWithRetry(
-            @NonNull final Iterable<ServerServiceDefinition> serviceDefinitions,
-            @NonNull final NettyServerBuilder nettyBuilder,
-            final int startRetries,
-            final long startRetryIntervalMs) {
-        requireNonNull(serviceDefinitions);
-        requireNonNull(nettyBuilder);
-
-        // Setup the GRPC Routing, such that all grpc services are registered
-        serviceDefinitions.forEach(nettyBuilder::addService);
-        final var server = nettyBuilder.build();
-
-        var remaining = startRetries;
-        while (remaining > 0) {
-            try {
-                server.start();
-                return server;
-            } catch (IOException e) {
-                remaining--;
-                if (remaining == 0) {
-                    throw new RuntimeException("Failed to start gRPC server");
-                }
-                logger.info("Still trying to start server... {} tries remaining", remaining, e);
-
-                // Wait a bit before retrying. In the FUTURE we should consider removing this functionality, it isn't
-                // clear that it is actually helpful, and it complicates the code. But for now we will keep it so as
-                // to remain as compatible as we can with previous non-modular releases.
-                try {
-                    Thread.sleep(startRetryIntervalMs);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    throw new RuntimeException("Interrupted while waiting to retry server start", ie);
-                }
-            }
-        }
-
-        throw new RuntimeException("Failed to start gRPC server");
+    Server startServerWithRetry(@NonNull final Iterable<ServerServiceDefinition> serviceDefinitions, @NonNull final NettyServerBuilder nettyBuilder, final int startRetries, final long startRetryIntervalMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -322,10 +191,8 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
         if (server == null) {
             return;
         }
-
         final var nettyConfig = configProvider.getConfiguration().getConfigData(NettyConfig.class);
         final var terminationTimeout = nettyConfig.terminationTimeout();
-
         try {
             server.shutdownNow();
             server.awaitTermination(terminationTimeout, TimeUnit.SECONDS);
@@ -341,19 +208,11 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
     /**
      * Utility for setting up various shared configuration settings for all servers
      */
-    private NettyServerBuilder builderFor(
-            final int port,
-            @NonNull final NettyConfig config,
-            @NonNull final Profile activeProfile,
-            boolean localHostOnly) {
+    private NettyServerBuilder builderFor(final int port, @NonNull final NettyConfig config, @NonNull final Profile activeProfile, boolean localHostOnly) {
         NettyServerBuilder builder = null;
         try {
-            builder = withConfigForActiveProfile(getInitialServerBuilder(port, localHostOnly), config, activeProfile)
-                    .channelType(EpollServerSocketChannel.class)
-                    .bossEventLoopGroup(new EpollEventLoopGroup(config.bossThreads()))
-                    .workerEventLoopGroup(new EpollEventLoopGroup(config.workerThreads()));
-            logger.info(
-                    "Using Epoll for gRPC server (boss={}, worker={})", config.bossThreads(), config.workerThreads());
+            builder = withConfigForActiveProfile(getInitialServerBuilder(port, localHostOnly), config, activeProfile).channelType(EpollServerSocketChannel.class).bossEventLoopGroup(new EpollEventLoopGroup(config.bossThreads())).workerEventLoopGroup(new EpollEventLoopGroup(config.workerThreads()));
+            logger.info("Using Epoll for gRPC server (boss={}, worker={})", config.bossThreads(), config.workerThreads());
         } catch (final UnsatisfiedLinkError | NoClassDefFoundError ignored) {
             // If we can't use Epoll, then just use NIO
             logger.info("Epoll not available, using NIO");
@@ -361,36 +220,24 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
         } catch (final Exception unexpected) {
             logger.info("Unexpected exception initializing Netty", unexpected);
         }
-
         if (builder != null) {
             // attach logging interceptor
             builder.intercept(usageTracker);
         }
-
         return builder;
     }
 
-    private static @NonNull NettyServerBuilder getInitialServerBuilder(int port, boolean localHostOnly) {
+    @NonNull
+    private static NettyServerBuilder getInitialServerBuilder(int port, boolean localHostOnly) {
         if (localHostOnly) {
             return NettyServerBuilder.forAddress(new InetSocketAddress("localhost", port));
         }
-
         return NettyServerBuilder.forPort(port);
     }
 
-    private NettyServerBuilder withConfigForActiveProfile(
-            @NonNull final NettyServerBuilder builder,
-            @NonNull final NettyConfig config,
-            @NonNull final Profile activeProfile) {
+    private NettyServerBuilder withConfigForActiveProfile(@NonNull final NettyServerBuilder builder, @NonNull final NettyConfig config, @NonNull final Profile activeProfile) {
         if (activeProfile != Profile.DEV) {
-            builder.keepAliveTime(config.prodKeepAliveTime(), TimeUnit.SECONDS)
-                    .permitKeepAliveTime(config.prodKeepAliveTime(), TimeUnit.SECONDS)
-                    .keepAliveTimeout(config.prodKeepAliveTimeout(), TimeUnit.SECONDS)
-                    .maxConnectionAge(config.prodMaxConnectionAge(), TimeUnit.SECONDS)
-                    .maxConnectionAgeGrace(config.prodMaxConnectionAgeGrace(), TimeUnit.SECONDS)
-                    .maxConnectionIdle(config.prodMaxConnectionIdle(), TimeUnit.SECONDS)
-                    .maxConcurrentCallsPerConnection(config.prodMaxConcurrentCalls())
-                    .flowControlWindow(config.prodFlowControlWindow());
+            builder.keepAliveTime(config.prodKeepAliveTime(), TimeUnit.SECONDS).permitKeepAliveTime(config.prodKeepAliveTime(), TimeUnit.SECONDS).keepAliveTimeout(config.prodKeepAliveTimeout(), TimeUnit.SECONDS).maxConnectionAge(config.prodMaxConnectionAge(), TimeUnit.SECONDS).maxConnectionAgeGrace(config.prodMaxConnectionAgeGrace(), TimeUnit.SECONDS).maxConnectionIdle(config.prodMaxConnectionIdle(), TimeUnit.SECONDS).maxConcurrentCallsPerConnection(config.prodMaxConcurrentCalls()).flowControlWindow(config.prodFlowControlWindow());
         }
         return builder.directExecutor();
     }
@@ -398,74 +245,45 @@ public final class NettyGrpcServerManager implements GrpcServerManager {
     /**
      * Utility for setting up TLS configuration
      */
-    private void configureTls(final NettyServerBuilder builder, NettyConfig config)
-            throws SSLException, FileNotFoundException {
+    private void configureTls(final NettyServerBuilder builder, NettyConfig config) throws SSLException, FileNotFoundException {
         final var tlsCrtPath = config.tlsCrtPath();
         final var crt = new File(tlsCrtPath);
         if (!crt.exists()) {
             logger.warn("Specified TLS cert '{}' doesn't exist!", tlsCrtPath);
             throw new FileNotFoundException(tlsCrtPath);
         }
-
         final var tlsKeyPath = config.tlsKeyPath();
         final var key = new File(tlsKeyPath);
         if (!key.exists()) {
             logger.warn("Specified TLS key '{}' doesn't exist!", tlsKeyPath);
             throw new FileNotFoundException(tlsKeyPath);
         }
-
-        final var sslContext = GrpcSslContexts.configure(SslContextBuilder.forServer(crt, key))
-                .protocols(SUPPORTED_PROTOCOLS)
-                .ciphers(SUPPORTED_CIPHERS, INSTANCE)
-                .build();
-
+        final var sslContext = GrpcSslContexts.configure(SslContextBuilder.forServer(crt, key)).protocols(SUPPORTED_PROTOCOLS).ciphers(SUPPORTED_CIPHERS, INSTANCE).build();
         builder.sslContext(sslContext);
     }
 
-    private Set<ServerServiceDefinition> buildServiceDefinitions(
-            @NonNull final Supplier<Stream<RpcServiceDefinition>> rpcServiceDefinitions,
-            @NonNull final Predicate<RpcMethodDefinition> methodFilter,
-            @NonNull final IngestWorkflow ingestWorkflow,
-            @NonNull final QueryWorkflow queryWorkflow,
-            @NonNull final Metrics metrics) {
-
-        final int maxTxnSize = configProvider
-                .getConfiguration()
-                .getConfigData(HederaConfig.class)
-                .transactionMaxBytes();
-        final boolean isJumboEnabled = configProvider
-                .getConfiguration()
-                .getConfigData(JumboTransactionsConfig.class)
-                .isEnabled();
-        final int jumboMaxTxnSize = isJumboEnabled
-                ? configProvider
-                        .getConfiguration()
-                        .getConfigData(JumboTransactionsConfig.class)
-                        .maxTxnSize()
-                : maxTxnSize;
-
+    private Set<ServerServiceDefinition> buildServiceDefinitions(@NonNull final Supplier<Stream<RpcServiceDefinition>> rpcServiceDefinitions, @NonNull final Predicate<RpcMethodDefinition> methodFilter, @NonNull final IngestWorkflow ingestWorkflow, @NonNull final QueryWorkflow queryWorkflow, @NonNull final Metrics metrics) {
+        final int maxTxnSize = configProvider.getConfiguration().getConfigData(HederaConfig.class).transactionMaxBytes();
+        final boolean isJumboEnabled = configProvider.getConfiguration().getConfigData(JumboTransactionsConfig.class).isEnabled();
+        final int jumboMaxTxnSize = isJumboEnabled ? configProvider.getConfiguration().getConfigData(JumboTransactionsConfig.class).maxTxnSize() : maxTxnSize;
         // set buffer capacity to be big enough to hold the largest transaction
         final var bufferCapacity = isJumboEnabled ? jumboMaxTxnSize + 1 : maxTxnSize + 1;
         // set capacity and max transaction size for both normal and jumbo transactions
         final var dataBufferMarshaller = new DataBufferMarshaller(MAX_TRANSACTION_SIZE + 1, MAX_TRANSACTION_SIZE);
         final var jumboBufferMarshaller = new DataBufferMarshaller(bufferCapacity, jumboMaxTxnSize);
-        return rpcServiceDefinitions
-                .get()
-                .map(d -> {
-                    // create builder
-                    final var builder = new GrpcServiceBuilder(
-                            d.basePath(), ingestWorkflow, queryWorkflow, dataBufferMarshaller, jumboBufferMarshaller);
-                    // add methods to builder
-                    d.methods().stream().filter(methodFilter).forEach(m -> {
-                        if (Transaction.class.equals(m.requestType())) {
-                            builder.transaction(m.path());
-                        } else {
-                            builder.query(m.path());
-                        }
-                    });
-                    // build service
-                    return builder.build(metrics, configProvider);
-                })
-                .collect(Collectors.toUnmodifiableSet());
+        return rpcServiceDefinitions.get().map(d -> {
+            // create builder
+            final var builder = new GrpcServiceBuilder(d.basePath(), ingestWorkflow, queryWorkflow, dataBufferMarshaller, jumboBufferMarshaller);
+            // add methods to builder
+            d.methods().stream().filter(methodFilter).forEach(m -> {
+                if (Transaction.class.equals(m.requestType())) {
+                    builder.transaction(m.path());
+                } else {
+                    builder.query(m.path());
+                }
+            });
+            // build service
+            return builder.build(metrics, configProvider);
+        }).collect(Collectors.toUnmodifiableSet());
     }
 }

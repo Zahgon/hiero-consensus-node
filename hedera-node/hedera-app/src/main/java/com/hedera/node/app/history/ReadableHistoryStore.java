@@ -5,7 +5,6 @@ import static com.hedera.hapi.util.HapiUtils.asInstant;
 import static com.hedera.hapi.util.HapiUtils.asTimestamp;
 import static com.hedera.node.app.history.impl.ProofControllers.isWrapsExtensible;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.history.HistoryProofConstruction;
 import com.hedera.hapi.node.state.history.HistoryProofVote;
 import com.hedera.hapi.node.state.history.WrapsMessageDetails;
@@ -25,6 +24,7 @@ import java.util.Set;
  * Provides read access to the {@link HistoryService} state.
  */
 public interface ReadableHistoryStore {
+
     /**
      * The full record of a proof key publication, including the key, the time it was adopted, and the
      * submitting node id.
@@ -32,8 +32,8 @@ public interface ReadableHistoryStore {
      * @param proofKey the proof key itself
      * @param adoptionTime the time at which the key was adopted
      */
-    record ProofKeyPublication(
-            long nodeId, @NonNull Bytes proofKey, @NonNull Instant adoptionTime) {
+    record ProofKeyPublication(long nodeId, @NonNull Bytes proofKey, @NonNull Instant adoptionTime) {
+
         public ProofKeyPublication {
             requireNonNull(proofKey);
             requireNonNull(adoptionTime);
@@ -47,11 +47,8 @@ public interface ReadableHistoryStore {
      * @param phase the WRAPS phase
      * @param nodeId the node ID submitting the WRAPS message
      */
-    record WrapsMessagePublication(
-            long nodeId,
-            @NonNull Bytes message,
-            @NonNull WrapsPhase phase,
-            @NonNull Instant receiptTime) implements Comparable<WrapsMessagePublication> {
+    record WrapsMessagePublication(long nodeId, @NonNull Bytes message, @NonNull WrapsPhase phase, @NonNull Instant receiptTime) implements Comparable<WrapsMessagePublication> {
+
         public WrapsMessagePublication {
             requireNonNull(message);
             requireNonNull(phase);
@@ -60,28 +57,15 @@ public interface ReadableHistoryStore {
 
         @Override
         public int compareTo(@NonNull final WrapsMessagePublication that) {
-            return Comparator.comparing(WrapsMessagePublication::receiptTime).compare(this, that);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Unwraps all the WRAPS message publications from the given history, scoped to the given node.
-         * @param nodeId the node ID
-         * @param history the history
-         * @return the WRAPS message publications
-         */
-        public static List<WrapsMessagePublication> allFromHistory(
-                final long nodeId, @NonNull final WrapsMessageHistory history) {
-            return history.messages().stream()
-                    .map(details -> new WrapsMessagePublication(
-                            nodeId, details.message(), details.phase(), asInstant(details.publicationTimeOrThrow())))
-                    .toList();
+        public static List<WrapsMessagePublication> allFromHistory(final long nodeId, @NonNull final WrapsMessageHistory history) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns this publication as a {@link WrapsMessageDetails}.
-         */
         public WrapsMessageDetails asWrapsMessageDetails() {
-            return new WrapsMessageDetails(asTimestamp(receiptTime), phase, message);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -115,18 +99,8 @@ public interface ReadableHistoryStore {
     @NonNull
     HistoryProofConstruction getNextConstruction();
 
-    /**
-     * Returns whether the give roster hash is ready to be adopted.
-     *
-     * @param rosterHash the roster hash
-     * @param wrapsEnabled whether WRAPS is enabled in the TSS configuration
-     * @return whether the give roster hash is ready to be adopted
-     */
     default boolean isReadyToAdopt(@NonNull final Bytes rosterHash, final boolean wrapsEnabled) {
-        final var construction = getNextConstruction();
-        return construction.hasTargetProof()
-                && (isWrapsExtensible(construction.targetProofOrThrow()) == wrapsEnabled)
-                && construction.targetRosterHash().equals(rosterHash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

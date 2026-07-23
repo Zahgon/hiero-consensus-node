@@ -37,34 +37,22 @@ public interface ConnectionManagerFactory {
      * @param ownKeysAndCerts private keys and public certificates
      * @return new outbound connection manager for these values
      */
-    ConnectionManager createOutboundConnectionManager(
-            @NonNull Configuration configuration,
-            @NonNull Time time,
-            @NonNull NodeId selfId,
-            @NonNull PeerInfo otherPeer,
-            @NonNull ConnectionTracker connectionTracker,
-            @NonNull KeysAndCerts ownKeysAndCerts);
+    ConnectionManager createOutboundConnectionManager(@NonNull Configuration configuration, @NonNull Time time, @NonNull NodeId selfId, @NonNull PeerInfo otherPeer, @NonNull ConnectionTracker connectionTracker, @NonNull KeysAndCerts ownKeysAndCerts);
 
     /**
      * Default implementation of factory, returning real {@link InboundConnectionManager} and
      * {@link OutboundConnectionManager}
      */
     ConnectionManagerFactory DEFAULT = new ConnectionManagerFactory() {
+
         @Override
         public InboundConnectionManager createInboundConnectionManager(@NonNull final PeerInfo otherPeer) {
-            return new InboundConnectionManager();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public OutboundConnectionManager createOutboundConnectionManager(
-                @NonNull final Configuration configuration,
-                @NonNull final Time time,
-                @NonNull final NodeId selfId,
-                @NonNull final PeerInfo otherPeer,
-                @NonNull final ConnectionTracker connectionTracker,
-                @NonNull final KeysAndCerts ownKeysAndCerts) {
-            return new OutboundConnectionManager(
-                    configuration, time, selfId, otherPeer, connectionTracker, ownKeysAndCerts);
+        public OutboundConnectionManager createOutboundConnectionManager(@NonNull final Configuration configuration, @NonNull final Time time, @NonNull final NodeId selfId, @NonNull final PeerInfo otherPeer, @NonNull final ConnectionTracker connectionTracker, @NonNull final KeysAndCerts ownKeysAndCerts) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 }

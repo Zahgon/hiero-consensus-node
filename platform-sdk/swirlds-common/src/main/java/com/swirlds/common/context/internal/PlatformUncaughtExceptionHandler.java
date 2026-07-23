@@ -13,7 +13,6 @@ public class PlatformUncaughtExceptionHandler implements Thread.UncaughtExceptio
 
     @Override
     public void uncaughtException(Thread t, Throwable e) {
-        logger.error("Uncaught exception in thread: " + t.getName(), e);
-        throw new RuntimeException("Uncaught exception", e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -21,38 +21,23 @@ public class UnmodifiableIterator<T> implements Iterator<T> {
         this.baseIterator = baseIterator;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        return baseIterator.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T next() {
-        return baseIterator.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Not supported.
-     *
-     * @throws UnsupportedOperationException
-     * 		if called
-     */
     @Override
     public void remove() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forEachRemaining(final Consumer<? super T> action) {
-        baseIterator.forEachRemaining(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package org.hiero.consensus.gossip.impl.network.communication.handshake;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import java.io.IOException;
 import java.util.Objects;
@@ -18,8 +17,11 @@ import org.hiero.consensus.gossip.impl.network.protocol.ProtocolRunnable;
  * do not match
  */
 public class VersionCompareHandshake implements ProtocolRunnable {
+
     private static final Logger logger = LogManager.getLogger(VersionCompareHandshake.class);
+
     private final SemanticVersion version;
+
     private final boolean throwOnMismatch;
 
     /**
@@ -44,19 +46,7 @@ public class VersionCompareHandshake implements ProtocolRunnable {
     }
 
     @Override
-    public void runProtocol(final Connection connection)
-            throws NetworkProtocolException, IOException, InterruptedException {
-        connection.getDos().writePbjRecord(version, SemanticVersion.PROTOBUF);
-        connection.getDos().flush();
-        final SemanticVersion peerVersion = connection.getDis().readPbjRecord(SemanticVersion.PROTOBUF);
-        if (SEMANTIC_VERSION_COMPARATOR.compare(version, peerVersion) != 0) {
-            final String message = String.format(
-                    "Incompatible versions. Self version is '%s', peer version is '%s'", version, peerVersion);
-            if (throwOnMismatch) {
-                throw new HandshakeException(message);
-            } else {
-                logger.error(EXCEPTION.getMarker(), message);
-            }
-        }
+    public void runProtocol(final Connection connection) throws NetworkProtocolException, IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

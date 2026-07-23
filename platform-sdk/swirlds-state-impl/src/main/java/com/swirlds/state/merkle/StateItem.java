@@ -6,7 +6,6 @@ import static com.hedera.pbj.runtime.ProtoWriterTools.sizeOfVarInt32;
 import static com.hedera.pbj.runtime.ProtoWriterTools.writeDelimited;
 import static java.lang.StrictMath.toIntExact;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.FieldDefinition;
 import com.hedera.pbj.runtime.FieldType;
@@ -37,6 +36,7 @@ import java.io.IOException;
  * @param value state value object wrapping a domain value object
  */
 public record StateItem(@NonNull Bytes key, @NonNull Bytes value) {
+
     public static final Codec<StateItem> CODEC = new StateItemCodec();
 
     public StateItem {
@@ -50,74 +50,28 @@ public record StateItem(@NonNull Bytes key, @NonNull Bytes value) {
     public static final class StateItemCodec implements Codec<StateItem> {
 
         static final FieldDefinition FIELD_KEY = new FieldDefinition("keyBytes", FieldType.BYTES, false, 2);
+
         static final FieldDefinition FIELD_VALUE = new FieldDefinition("valueBytes", FieldType.BYTES, false, 3);
 
-        /**
-         * Parses a StateItem object from ProtoBuf bytes in a {@link ReadableSequentialData}. Throws if in strict mode ONLY.
-         *
-         * @param input              The data input to parse data from, it is assumed to be in a state ready to read with position at start
-         *                           of data to read and limit set at the end of data to read. The data inputs limit will be changed by this
-         *                           method. If there are no bytes remaining in the data input,
-         *                           then the method also returns immediately.
-         * @param strictMode         This parameter has no effect as {@code StateItem} has bytes only as fields
-         * @param parseUnknownFields This parameter has no effect as {@code StateItem} has bytes only as fields
-         * @param maxDepth           This parameter has no effect as {@code StateItem} has no nested fields
-         * @return Parsed StateItem model object
-         * @throws ParseException If parsing fails
-         */
-        public @NonNull StateItem parse(
-                @NonNull final ReadableSequentialData input,
-                final boolean strictMode,
-                final boolean parseUnknownFields,
-                final int maxDepth,
-                final int maxSize)
-                throws ParseException {
-
-            // read key tag
-            final int firstFieldNum = extractFieldNum(input);
-            Bytes keyBytes = null;
-            Bytes valueBytes = null;
-            if (firstFieldNum == FIELD_KEY.number()) {
-                keyBytes = readBytes(input, FIELD_KEY);
-            } else if (firstFieldNum == FIELD_VALUE.number()) {
-                valueBytes = readBytes(input, FIELD_VALUE);
-            } else {
-                throw new ParseException("StateItem unknown field num: " + firstFieldNum);
-            }
-
-            final int secondFieldNum = extractFieldNum(input);
-            if (secondFieldNum == FIELD_KEY.number()) {
-                keyBytes = readBytes(input, FIELD_KEY);
-            } else if (secondFieldNum == FIELD_VALUE.number()) {
-                valueBytes = readBytes(input, FIELD_VALUE);
-            } else {
-                throw new ParseException("StateItem unknown field num: " + secondFieldNum);
-            }
-
-            assert keyBytes != null;
-            assert valueBytes != null;
-
-            return new StateItem(keyBytes, valueBytes);
+        @NonNull
+        public StateItem parse(@NonNull final ReadableSequentialData input, final boolean strictMode, final boolean parseUnknownFields, final int maxDepth, final int maxSize) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         private static int extractFieldNum(ReadableSequentialData input) throws ParseException {
             final int tag = input.readVarInt(false);
             final int wireType = tag & ProtoConstants.TAG_WIRE_TYPE_MASK;
             if (wireType != ProtoConstants.WIRE_TYPE_DELIMITED.ordinal()) {
-                throw new ParseException("StateItem key wire type mismatch: expected="
-                        + ProtoConstants.WIRE_TYPE_DELIMITED.ordinal() + ", actual=" + wireType);
+                throw new ParseException("StateItem key wire type mismatch: expected=" + ProtoConstants.WIRE_TYPE_DELIMITED.ordinal() + ", actual=" + wireType);
             }
             return tag >> ProtoParserTools.TAG_FIELD_OFFSET;
         }
 
-        private static Bytes readBytes(ReadableSequentialData input, FieldDefinition fieldDefinition)
-                throws ParseException {
+        private static Bytes readBytes(ReadableSequentialData input, FieldDefinition fieldDefinition) throws ParseException {
             final ProtoConstants wireType = ProtoWriterTools.wireType(fieldDefinition);
             if (wireType != ProtoConstants.WIRE_TYPE_DELIMITED) {
-                throw new ParseException("StateItem key wire type mismatch: expected="
-                        + ProtoConstants.WIRE_TYPE_DELIMITED.ordinal() + ", actual=" + wireType);
+                throw new ParseException("StateItem key wire type mismatch: expected=" + ProtoConstants.WIRE_TYPE_DELIMITED.ordinal() + ", actual=" + wireType);
             }
-
             Bytes keyBytes;
             final int keySize = input.readVarInt(false);
             if (keySize == 0) {
@@ -128,65 +82,27 @@ public record StateItem(@NonNull Bytes key, @NonNull Bytes value) {
             return keyBytes;
         }
 
-        /**
-         * Write out a StateItem model to output stream in protobuf format.
-         *
-         * @param data The input model data to write
-         * @param out  The output stream to write to
-         * @throws IOException If there is a problem writing
-         */
         public void write(@NonNull StateItem data, @NonNull final WritableSequentialData out) throws IOException {
-            writeDelimited(out, FIELD_KEY, toIntExact(data.key.length()), v -> v.writeBytes(data.key));
-            writeDelimited(out, FIELD_VALUE, toIntExact(data.value.length()), v -> v.writeBytes(data.value));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         public int measure(@NonNull final ReadableSequentialData input) throws ParseException {
-            final var start = input.position();
-            parse(input);
-            final var end = input.position();
-            return (int) (end - start);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public int measureRecord(StateItem item) {
-            int size = 0;
-
-            size += sizeOfTag(FIELD_KEY);
-            // key size counter size
-            size += sizeOfVarInt32(toIntExact(item.key.length()));
-            // Key size
-            size += toIntExact(item.key.length());
-
-            size += sizeOfTag(FIELD_VALUE);
-            // value size counter size
-            size += sizeOfVarInt32(toIntExact(item.value().length()));
-            // value size
-            size += toIntExact(item.value.length());
-
-            return size;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
-        public boolean fastEquals(@NonNull StateItem item, @NonNull ReadableSequentialData input)
-                throws ParseException {
-            return item.equals(parse(input));
+        public boolean fastEquals(@NonNull StateItem item, @NonNull ReadableSequentialData input) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public StateItem getDefaultInstance() {
-            return new StateItem(Bytes.EMPTY, Bytes.EMPTY);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

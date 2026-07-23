@@ -3,7 +3,6 @@ package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
 import static com.swirlds.logging.legacy.LogMarker.VIRTUAL_MERKLE_STATS;
-
 import com.swirlds.virtualmap.datasource.VirtualDataSource;
 import com.swirlds.virtualmap.datasource.VirtualHashChunk;
 import com.swirlds.virtualmap.datasource.VirtualLeafBytes;
@@ -32,7 +31,6 @@ import org.apache.logging.log4j.Logger;
  *
  * <p>{@link #init(long, long)} must be called in the beginning of flush, and {@link
  * #finish()} must be called in the end.
- *
  */
 public class ReconnectHashLeafFlusher {
 
@@ -40,12 +38,15 @@ public class ReconnectHashLeafFlusher {
 
     // Using 0 as a flag that the path range is not set, since -1,-1 is a valid (empty) range
     private volatile long firstLeafPath = 0;
+
     private volatile long lastLeafPath = 0;
 
     private final VirtualDataSource dataSource;
 
     private List<VirtualLeafBytes> updatedLeaves;
+
     private List<VirtualLeafBytes> deletedLeaves;
+
     private List<VirtualHashChunk> updatedHashChunks;
 
     // Flushes are initiated from onNodeHashed(). While a flush is in progress, other nodes
@@ -60,10 +61,7 @@ public class ReconnectHashLeafFlusher {
 
     private final VirtualMapStatistics statistics;
 
-    public ReconnectHashLeafFlusher(
-            @NonNull final VirtualDataSource dataSource,
-            final int flushInterval,
-            @NonNull final VirtualMapStatistics statistics) {
+    public ReconnectHashLeafFlusher(@NonNull final VirtualDataSource dataSource, final int flushInterval, @NonNull final VirtualMapStatistics statistics) {
         this.dataSource = Objects.requireNonNull(dataSource);
         this.hashChunkHeight = this.dataSource.getHashChunkHeight();
         this.flushInterval = flushInterval;
@@ -71,49 +69,19 @@ public class ReconnectHashLeafFlusher {
     }
 
     public synchronized void init(final long firstLeafPath, final long lastLeafPath) {
-        if (firstLeafPath != Path.INVALID_PATH && !(firstLeafPath > 0 && firstLeafPath <= lastLeafPath)) {
-            throw new IllegalArgumentException("The first leaf path is invalid. firstLeafPath=" + firstLeafPath
-                    + ", lastLeafPath=" + lastLeafPath);
-        }
-        if (lastLeafPath != Path.INVALID_PATH && lastLeafPath <= 0) {
-            throw new IllegalArgumentException(
-                    "The last leaf path is invalid. firstLeafPath=" + firstLeafPath + ", lastLeafPath=" + lastLeafPath);
-        }
-        if ((this.firstLeafPath != 0) && (this.lastLeafPath != 0)) {
-            throw new IllegalArgumentException("Flusher was already initialized. firstLeafPath=" + this.firstLeafPath
-                    + ", lastLeafPath=" + this.lastLeafPath);
-        }
-
-        this.firstLeafPath = firstLeafPath;
-        this.lastLeafPath = lastLeafPath;
-
-        updatedHashChunks = new ArrayList<>();
-        updatedLeaves = new ArrayList<>();
-        deletedLeaves = new ArrayList<>();
-
-        logger.info(
-                RECONNECT.getMarker(),
-                "Reconnect flusher initialized with firstLeafPath={}, lastLeafPath={}",
-                firstLeafPath,
-                lastLeafPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void updateHashChunk(@NonNull final VirtualHashChunk chunk) {
-        assert (updatedHashChunks != null) && (updatedLeaves != null) && (deletedLeaves != null)
-                : "updateHash called without init";
-        actionAndCheckFlush(() -> updatedHashChunks.add(chunk));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void updateLeaf(final VirtualLeafBytes<?> leaf) {
-        assert (updatedHashChunks != null) && (updatedLeaves != null) && (deletedLeaves != null)
-                : "updateLeaf called without init";
-        actionAndCheckFlush(() -> updatedLeaves.add(leaf));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteLeaf(final VirtualLeafBytes<?> leaf) {
-        assert (updatedHashChunks != null) && (updatedLeaves != null) && (deletedLeaves != null)
-                : "deleteLeaf called without init";
-        actionAndCheckFlush(() -> deletedLeaves.add(leaf));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void actionAndCheckFlush(final Runnable action) {
@@ -142,50 +110,22 @@ public class ReconnectHashLeafFlusher {
             // All data is flushed in finish() only
             return false;
         }
-        return (updatedHashChunks.size() * VirtualHashChunk.getChunkSize(hashChunkHeight) >= flushInterval)
-                || (updatedLeaves.size() >= flushInterval)
-                || (deletedLeaves.size() >= flushInterval);
+        return (updatedHashChunks.size() * VirtualHashChunk.getChunkSize(hashChunkHeight) >= flushInterval) || (updatedLeaves.size() >= flushInterval) || (deletedLeaves.size() >= flushInterval);
     }
 
     public synchronized void finish() {
-        assert (updatedHashChunks != null) && (updatedLeaves != null) && (deletedLeaves != null)
-                : "finish called without init";
-        final List<VirtualHashChunk> dirtyHashChunksToFlush = updatedHashChunks;
-        final List<VirtualLeafBytes> dirtyLeavesToFlush = updatedLeaves;
-        final List<VirtualLeafBytes> deletedLeavesToFlush = deletedLeaves;
-        updatedHashChunks = null;
-        updatedLeaves = null;
-        deletedLeaves = null;
-        assert !flushInProgress.get() : "Flush must not be in progress when reconnect is finished";
-        flushInProgress.set(true);
-        // Nodes / leaves lists may be empty, but a flush is still needed to make sure
-        // all stale leaves are removed from the data source
-        flush(dirtyHashChunksToFlush, dirtyLeavesToFlush, deletedLeavesToFlush);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Since flushes may take quite some time, this method is called outside synchronized blocks.
-    private void flush(
-            @NonNull final List<VirtualHashChunk> hashChunksToFlush,
-            @NonNull final List<VirtualLeafBytes> leavesToFlush,
-            @NonNull final List<VirtualLeafBytes> leavesToDelete) {
+    private void flush(@NonNull final List<VirtualHashChunk> hashChunksToFlush, @NonNull final List<VirtualLeafBytes> leavesToFlush, @NonNull final List<VirtualLeafBytes> leavesToDelete) {
         assert flushInProgress.get() : "Flush in progress flag must be set";
         try {
-            logger.info(
-                    VIRTUAL_MERKLE_STATS.getMarker(),
-                    "Reconnect flush: {} updated hash chunks, {} updated leaves, {} deleted leaves",
-                    hashChunksToFlush.size(),
-                    leavesToFlush.size(),
-                    leavesToDelete.size());
+            logger.info(VIRTUAL_MERKLE_STATS.getMarker(), "Reconnect flush: {} updated hash chunks, {} updated leaves, {} deleted leaves", hashChunksToFlush.size(), leavesToFlush.size(), leavesToDelete.size());
             // flush it down
             final long start = System.currentTimeMillis();
             try {
-                dataSource.saveRecords(
-                        firstLeafPath,
-                        lastLeafPath,
-                        hashChunksToFlush.stream(),
-                        leavesToFlush.stream(),
-                        leavesToDelete.stream(),
-                        true);
+                dataSource.saveRecords(firstLeafPath, lastLeafPath, hashChunksToFlush.stream(), leavesToFlush.stream(), leavesToDelete.stream(), true);
                 final long end = System.currentTimeMillis();
                 statistics.recordFlush(end - start);
                 logger.debug(VIRTUAL_MERKLE_STATS.getMarker(), "Flushed in {} ms", end - start);

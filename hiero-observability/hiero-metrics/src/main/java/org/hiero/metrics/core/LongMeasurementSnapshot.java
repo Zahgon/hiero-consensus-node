@@ -10,6 +10,7 @@ import java.util.function.LongSupplier;
 public final class LongMeasurementSnapshot extends MeasurementSnapshot {
 
     private long value;
+
     private final LongSupplier valueSupplier;
 
     public LongMeasurementSnapshot(@NonNull LabelValues dynamicLabelValues, LongSupplier valueSupplier) {
@@ -18,20 +19,17 @@ public final class LongMeasurementSnapshot extends MeasurementSnapshot {
         update();
     }
 
-    /**
-     * @return the {@code long} value of this measurement snapshot
-     */
     public long get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void update() {
-        value = valueSupplier.getAsLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "{" + super.toString() + ", value=" + value + "}";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,7 +6,6 @@ import static com.swirlds.logging.legacy.LogMarker.EVENT_STREAM;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.metrics.api.Metrics.INFO_CATEGORY;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.metrics.api.Metrics;
@@ -39,6 +38,7 @@ import org.hiero.consensus.model.stream.RunningEventHashOverride;
  * runningHash for consensus Events.
  */
 public class DefaultConsensusEventStream implements ConsensusEventStream {
+
     private static final Logger logger = LogManager.getLogger(DefaultConsensusEventStream.class);
 
     /**
@@ -46,26 +46,32 @@ public class DefaultConsensusEventStream implements ConsensusEventStream {
      * writeQueueThread
      */
     private final MultiStream<CesEvent> multiStream;
+
     /**
      * check whether this event is the last event before restart
      */
     private final Predicate<CesEvent> isLastEventInFreezeCheck;
+
     /**
      * receives consensus events from multiStream, then passes to hashCalculator
      */
     private QueueThreadObjectStream<CesEvent> hashQueueThread;
+
     /**
      * receives consensus events from multiStream, then passes to streamFileWriter
      */
     private QueueThreadObjectStream<CesEvent> writeQueueThread;
+
     /**
      * receives consensus events from writeQueueThread, serializes consensus events to event stream files
      */
     private TimestampStreamFileWriter<CesEvent> streamFileWriter;
+
     /**
      * initialHash loaded from signed state
      */
     private Hash initialHash = new Hash(new byte[DigestType.SHA_384.digestLength()]);
+
     /**
      * When we freeze the platform, the last event to be written to EventStream file is the last event in the freeze
      * round. The freeze round is defined as the first round with a consensus timestamp after the start of the freeze
@@ -84,14 +90,7 @@ public class DefaultConsensusEventStream implements ConsensusEventStream {
      * @param nodeName                 name of this node
      * @param isLastEventInFreezeCheck a predicate which checks whether this event is the last event before restart
      */
-    public DefaultConsensusEventStream(
-            @NonNull final Time time,
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final NodeId selfId,
-            @NonNull final Signer signer,
-            @NonNull final String nodeName,
-            @NonNull final Predicate<CesEvent> isLastEventInFreezeCheck) {
+    public DefaultConsensusEventStream(@NonNull final Time time, @NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final NodeId selfId, @NonNull final Signer signer, @NonNull final String nodeName, @NonNull final Predicate<CesEvent> isLastEventInFreezeCheck) {
         Objects.requireNonNull(time);
         Objects.requireNonNull(configuration);
         Objects.requireNonNull(metrics);
@@ -99,15 +98,12 @@ public class DefaultConsensusEventStream implements ConsensusEventStream {
         Objects.requireNonNull(signer);
         Objects.requireNonNull(nodeName);
         Objects.requireNonNull(isLastEventInFreezeCheck);
-
         eventAfterFreezeLogger = new RateLimitedLogger(logger, time, Duration.ofMinutes(1));
-
         final EventConfig eventConfig = configuration.getConfigData(EventConfig.class);
         final boolean enableEventStreaming = eventConfig.enableEventStreaming();
         final String eventsLogDir = eventConfig.eventsLogDir();
         final long eventsLogPeriod = eventConfig.eventsLogPeriod();
         final int eventStreamQueueCapacity = eventConfig.eventStreamQueueCapacity();
-
         if (enableEventStreaming) {
             // the directory to which event stream files are written
             final String eventStreamDir = eventsLogDir + "/events_" + nodeName;
@@ -116,56 +112,24 @@ public class DefaultConsensusEventStream implements ConsensusEventStream {
             } catch (final IOException e) {
                 throw new IllegalStateException("Can not create directory for event stream", e);
             }
-
-            streamFileWriter = new TimestampStreamFileWriter<>(
-                    eventStreamDir,
-                    eventsLogPeriod * SECONDS_TO_MILLISECONDS,
-                    signer,
-                    // when event streaming is started after reconnect, or at state recovering,
-                    // startWriteAtCompleteWindow should be set to be true; when event streaming is started after
-                    // restart, it should be set to be false
-                    false,
-                    EventStreamType.getInstance());
-
-            writeQueueThread = new QueueThreadObjectStreamConfiguration<CesEvent>(getStaticThreadManager())
-                    .setNodeId(selfId)
-                    .setComponent("event-stream")
-                    .setThreadName("write-queue")
-                    .setCapacity(eventStreamQueueCapacity)
-                    .setForwardTo(streamFileWriter)
-                    .build();
+            streamFileWriter = new TimestampStreamFileWriter<>(eventStreamDir, eventsLogPeriod * SECONDS_TO_MILLISECONDS, signer, // when event streaming is started after reconnect, or at state recovering,
+            // startWriteAtCompleteWindow should be set to be true; when event streaming is started after
+            // restart, it should be set to be false
+            false, EventStreamType.getInstance());
+            writeQueueThread = new QueueThreadObjectStreamConfiguration<CesEvent>(getStaticThreadManager()).setNodeId(selfId).setComponent("event-stream").setThreadName("write-queue").setCapacity(eventStreamQueueCapacity).setForwardTo(streamFileWriter).build();
             writeQueueThread.start();
         }
-
-        metrics.getOrCreate(new FunctionGauge.Config<>(
-                        INFO_CATEGORY, "eventStreamQueueSize", Integer.class, this::getEventStreamingQueueSize)
-                .withDescription("size of the queue from which we take events and write to EventStream file")
-                .withUnit("count"));
-
-        metrics.getOrCreate(
-                new FunctionGauge.Config<>(INFO_CATEGORY, "hashQueueSize", Integer.class, this::getHashQueueSize)
-                        .withDescription("size of the queue from which we take events, calculate Hash and RunningHash")
-                        .withUnit("count"));
-
+        metrics.getOrCreate(new FunctionGauge.Config<>(INFO_CATEGORY, "eventStreamQueueSize", Integer.class, this::getEventStreamingQueueSize).withDescription("size of the queue from which we take events and write to EventStream file").withUnit("count"));
+        metrics.getOrCreate(new FunctionGauge.Config<>(INFO_CATEGORY, "hashQueueSize", Integer.class, this::getHashQueueSize).withDescription("size of the queue from which we take events, calculate Hash and RunningHash").withUnit("count"));
         // receives consensus events from hashCalculator, calculates and set runningHash for this event
         final RunningHashCalculatorForStream<CesEvent> runningHashCalculator = new RunningHashCalculatorForStream<>();
-
         // receives consensus events from hashQueueThread, calculates this event's Hash, then passes to
         // runningHashCalculator
         final HashCalculatorForStream<CesEvent> hashCalculator = new HashCalculatorForStream<>(runningHashCalculator);
-        hashQueueThread = new QueueThreadObjectStreamConfiguration<CesEvent>(getStaticThreadManager())
-                .setNodeId(selfId)
-                .setComponent("event-stream")
-                .setThreadName("hash-queue")
-                .setCapacity(eventStreamQueueCapacity)
-                .setForwardTo(hashCalculator)
-                .build();
+        hashQueueThread = new QueueThreadObjectStreamConfiguration<CesEvent>(getStaticThreadManager()).setNodeId(selfId).setComponent("event-stream").setThreadName("hash-queue").setCapacity(eventStreamQueueCapacity).setForwardTo(hashCalculator).build();
         hashQueueThread.start();
-
-        multiStream = new MultiStream<>(
-                enableEventStreaming ? List.of(hashQueueThread, writeQueueThread) : List.of(hashQueueThread));
+        multiStream = new MultiStream<>(enableEventStreaming ? List.of(hashQueueThread, writeQueueThread) : List.of(hashQueueThread));
         multiStream.setRunningHash(initialHash);
-
         this.isLastEventInFreezeCheck = isLastEventInFreezeCheck;
     }
 
@@ -175,85 +139,25 @@ public class DefaultConsensusEventStream implements ConsensusEventStream {
      *                                 passes to nextStreams
      * @param isLastEventInFreezeCheck a predicate which checks whether this event is the last event before restart
      */
-    public DefaultConsensusEventStream(
-            @NonNull final Time time,
-            @NonNull final MultiStream<CesEvent> multiStream,
-            @NonNull final Predicate<CesEvent> isLastEventInFreezeCheck) {
+    public DefaultConsensusEventStream(@NonNull final Time time, @NonNull final MultiStream<CesEvent> multiStream, @NonNull final Predicate<CesEvent> isLastEventInFreezeCheck) {
         eventAfterFreezeLogger = new RateLimitedLogger(logger, Objects.requireNonNull(time), Duration.ofMinutes(1));
         this.multiStream = Objects.requireNonNull(multiStream);
         multiStream.setRunningHash(initialHash);
         this.isLastEventInFreezeCheck = Objects.requireNonNull(isLastEventInFreezeCheck);
     }
 
-    /**
-     * Closes the multistream.
-     * <p>
-     * IMPORTANT: For unit test purposes only.
-     */
     public void stop() {
-        writeQueueThread.stop();
-        hashQueueThread.stop();
-
-        streamFileWriter.close();
-        multiStream.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addEvents(@NonNull final List<CesEvent> events) {
-        events.forEach(event -> {
-            if (!freezePeriodStarted) {
-                multiStream.addObject(event);
-                if (isLastEventInFreezeCheck.test(event)) {
-                    freezePeriodStarted = true;
-                    logger.info(
-                            EVENT_STREAM.getMarker(),
-                            "ConsensusTimestamp of the last Event to be written into file before restarting: {}",
-                            event::getTimestamp);
-                    multiStream.close();
-                }
-            } else {
-                eventAfterFreezeLogger.warn(
-                        EVENT_STREAM.getMarker(),
-                        "Event {} dropped after freezePeriodStarted!",
-                        event.getPlatformEvent().getDescriptor());
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void legacyHashOverride(@NonNull final RunningEventHashOverride runningEventHashOverride) {
-        try {
-            if (hashQueueThread != null) {
-                hashQueueThread.pause();
-            }
-            if (writeQueueThread != null) {
-                writeQueueThread.pause();
-            }
-        } catch (final InterruptedException e) {
-            logger.error(EXCEPTION.getMarker(), "Failed to pause queue threads", e);
-            Thread.currentThread().interrupt();
-        }
-
-        if (streamFileWriter != null) {
-            streamFileWriter.setStartWriteAtCompleteWindow(runningEventHashOverride.isReconnect());
-        }
-
-        initialHash = new Hash(runningEventHashOverride.legacyRunningEventHash());
-        logger.info(EVENT_STREAM.getMarker(), "EventStreamManager::updateRunningHash: {}", initialHash);
-        multiStream.setRunningHash(initialHash);
-
-        if (hashQueueThread != null) {
-            hashQueueThread.resume();
-        }
-        if (writeQueueThread != null) {
-            writeQueueThread.resume();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

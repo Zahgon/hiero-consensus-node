@@ -4,7 +4,6 @@ package com.hedera.node.app.service.roster;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.hedera.node.app.spi.migrate.HederaMigrationContext;
@@ -30,39 +29,11 @@ import org.hiero.consensus.roster.WritableRosterStore;
  * <b>Important:</b> The latest {@link RosterService} schema should always implement this interface.
  */
 public interface RosterTransplantSchema {
+
     Logger log = LogManager.getLogger(RosterTransplantSchema.class);
 
-    /**
-     * Restart the {@link RosterService} by copying any roster overrides from the startup assets into the state.
-     *
-     * @param ctx the migration context
-     * @param onAdopt a callback to invoke with an outgoing roster being replaced by a new roster hash
-     * @param rosterStoreFactory the factory to use to create the writable roster store
-     */
-    default boolean restart(
-            @NonNull final HederaMigrationContext ctx,
-            @NonNull final BiConsumer<Roster, Roster> onAdopt,
-            @NonNull final Function<WritableStates, WritableRosterStore> rosterStoreFactory) {
-        requireNonNull(ctx);
-        final long roundNumber = ctx.roundNumber();
-        final StartupNetworks startupNetworks = ctx.startupNetworks();
-        final var overrideNetwork = startupNetworks.overrideNetworkFor(roundNumber, ctx.platformConfig());
-        overrideNetwork.ifPresent(network -> {
-            final long activeRoundNumber = roundNumber + 1;
-            log.info("Adopting roster from override network in round {}", activeRoundNumber);
-            final var rosterStore = rosterStoreFactory.apply(ctx.newStates());
-            final var outgoingRoster = requireNonNull(rosterStore.getActiveRoster());
-            final var overrideRoster = RosterUtils.rosterFrom(network);
-            final var networkAdminConfig = ctx.appConfig().getConfigData(NetworkAdminConfig.class);
-            final var roster = networkAdminConfig.preserveStateWeightsDuringOverride()
-                    ? withExtantNodeWeights(overrideRoster, rosterStore.getActiveRoster())
-                    : overrideRoster;
-            rosterStore.putActiveRoster(roster, activeRoundNumber);
-            rosterStore.updateTransplantInProgress(true);
-            onAdopt.accept(outgoingRoster, roster);
-            startupNetworks.setOverrideRound(roundNumber);
-        });
-        return overrideNetwork.isPresent();
+    default boolean restart(@NonNull final HederaMigrationContext ctx, @NonNull final BiConsumer<Roster, Roster> onAdopt, @NonNull final Function<WritableStates, WritableRosterStore> rosterStoreFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,12 +48,7 @@ public interface RosterTransplantSchema {
         if (from == null) {
             return to;
         }
-        final Map<Long, Long> fromNodeWeights =
-                from.rosterEntries().stream().collect(toMap(RosterEntry::nodeId, RosterEntry::weight));
-        return new Roster(to.rosterEntries().stream()
-                .map(entry -> entry.copyBuilder()
-                        .weight(fromNodeWeights.getOrDefault(entry.nodeId(), entry.weight()))
-                        .build())
-                .collect(toList()));
+        final Map<Long, Long> fromNodeWeights = from.rosterEntries().stream().collect(toMap(RosterEntry::nodeId, RosterEntry::weight));
+        return new Roster(to.rosterEntries().stream().map(entry -> entry.copyBuilder().weight(fromNodeWeights.getOrDefault(entry.nodeId(), entry.weight())).build()).collect(toList()));
     }
 }

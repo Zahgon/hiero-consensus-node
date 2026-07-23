@@ -16,7 +16,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.is
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.evm.frame.MessageFrame.State.COMPLETED_SUCCESS;
 import static org.hyperledger.besu.evm.frame.MessageFrame.State.EXCEPTIONAL_HALT;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.node.app.service.contract.impl.bonneville.BonnevilleEVM;
@@ -42,86 +41,37 @@ import org.hyperledger.besu.evm.processor.ContractCreationProcessor;
  */
 @Singleton
 public class FrameRunner {
+
     private final CustomGasCalculator gasCalculator;
+
     private final EntityIdFactory entityIdFactory;
 
     /**
      * @param gasCalculator the gas calculator to be used
      */
     @Inject
-    public FrameRunner(
-            @NonNull final CustomGasCalculator gasCalculator, @NonNull final EntityIdFactory entityIdFactory) {
+    public FrameRunner(@NonNull final CustomGasCalculator gasCalculator, @NonNull final EntityIdFactory entityIdFactory) {
         this.gasCalculator = gasCalculator;
         this.entityIdFactory = entityIdFactory;
     }
 
-    /**
-     * Runs the EVM transaction implied by the given {@link MessageFrame} to completion using the provided
-     * {@link org.hyperledger.besu.evm.processor.AbstractMessageProcessor} implementations, and returns the result.
-     *
-     * @param gasLimit the gas limit for the transaction
-     * @param frame the frame to run
-     * @param senderId the Hedera id of the sending account
-     * @param tracer the tracer to use
-     * @param messageCall the message call processor to use
-     * @param contractCreation the contract creation processor to use
-     * @return the result of the transaction
-     */
-    public HederaEvmTransactionResult runToCompletion(
-            final long gasLimit,
-            @NonNull AccountID senderId,
-            @NonNull MessageFrame frame,
-            @NonNull ActionSidecarContentTracer tracer,
-            @NonNull CustomMessageCallProcessor messageCall,
-            @NonNull ContractCreationProcessor contractCreation,
-            @NonNull HEVM hevm) {
-        var recipientAddress = frame.getRecipientAddress();
-        // We compute the called contract's Hedera id up front because it could
-        // self-destruct, preventing us from looking up its id after the fact
-        var recipientMetadata = computeRecipientMetadata(frame, recipientAddress);
-        tracer.traceOriginAction(frame);
-
-        if (hevm instanceof BonnevilleEVM bonneville) {
-            bonneville.setProcessors(messageCall, (CustomContractCreationProcessor) contractCreation);
-            runToCompletion(frame, tracer, messageCall, contractCreation);
-        } else {
-            // Now run the transaction implied by the frame
-            final var stack = frame.getMessageFrameStack();
-            while (!stack.isEmpty()) {
-                runToCompletion(stack.peekFirst(), tracer, messageCall, contractCreation);
-            }
-        }
-        tracer.sanitizeTracedActions(frame);
-
-        // And return the result, success or failure
-        final var gasUsed = effectiveGasUsed(gasLimit, frame);
-        if (frame.getState() == COMPLETED_SUCCESS) {
-            return successFrom(
-                    gasUsed,
-                    senderId,
-                    recipientMetadata.hederaId(),
-                    asEvmContractId(entityIdFactory, recipientAddress),
-                    frame,
-                    tracer,
-                    entityIdFactory);
-        } else {
-            return failureFrom(gasUsed, senderId, frame, recipientMetadata.postFailureHederaId(), tracer);
-        }
+    public HederaEvmTransactionResult runToCompletion(final long gasLimit, @NonNull AccountID senderId, @NonNull MessageFrame frame, @NonNull ActionSidecarContentTracer tracer, @NonNull CustomMessageCallProcessor messageCall, @NonNull ContractCreationProcessor contractCreation, @NonNull HEVM hevm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record RecipientMetadata(
-            boolean isPendingCreation, @NonNull ContractID hederaId) {
+    private record RecipientMetadata(boolean isPendingCreation, @NonNull ContractID hederaId) {
+
         private RecipientMetadata {
             requireNonNull(hederaId);
         }
 
-        public @Nullable ContractID postFailureHederaId() {
-            return isPendingCreation ? null : hederaId;
+        @Nullable
+        public ContractID postFailureHederaId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    private RecipientMetadata computeRecipientMetadata(
-            @NonNull final MessageFrame frame, @NonNull final Address address) {
+    private RecipientMetadata computeRecipientMetadata(@NonNull final MessageFrame frame, @NonNull final Address address) {
         if (isLongZero(address)) {
             return new RecipientMetadata(false, asNumberedContractId(entityIdFactory, address));
         } else {
@@ -130,18 +80,14 @@ public class FrameRunner {
         }
     }
 
-    private void runToCompletion(
-            @NonNull final MessageFrame frame,
-            @NonNull final ActionSidecarContentTracer tracer,
-            @NonNull final CustomMessageCallProcessor messageCall,
-            @NonNull final ContractCreationProcessor contractCreation) {
-        final var executor =
-                switch (frame.getType()) {
-                    case MESSAGE_CALL -> messageCall;
-                    case CONTRACT_CREATION -> contractCreation;
-                };
+    private void runToCompletion(@NonNull final MessageFrame frame, @NonNull final ActionSidecarContentTracer tracer, @NonNull final CustomMessageCallProcessor messageCall, @NonNull final ContractCreationProcessor contractCreation) {
+        final var executor = switch(frame.getType()) {
+            case MESSAGE_CALL ->
+                messageCall;
+            case CONTRACT_CREATION ->
+                contractCreation;
+        };
         executor.process(frame, tracer);
-
         frame.getExceptionalHaltReason().ifPresent(haltReason -> propagateHaltException(frame, haltReason));
         // For mono-service compatibility, we need to also halt the frame on the stack that
         // executed the CALL operation whose dispatched frame failed due to a missing receiver
@@ -153,25 +99,22 @@ public class FrameRunner {
                 f.setExceptionalHaltReason(maybeFailureToPropagate.exceptionalHaltReason());
                 // Finalize the CONTRACT_ACTION for the propagated halt frame as well
                 var reason = maybeFailureToPropagate.exceptionalHaltReasonOrNull();
-                if (reason != null) tracer.traceNotExecuting(f);
+                if (reason != null)
+                    tracer.traceNotExecuting(f);
             });
         }
     }
 
     private long effectiveGasUsed(final long gasLimit, @NonNull final MessageFrame frame) {
         final var nominalGasUsed = gasLimit - frame.getRemainingGas();
-
         // A gas refund limit as defined in EIP-3529
         final var nominalRefund = frame.getGasRefund();
         final var maxGasRefunded = nominalGasUsed / gasCalculator.getMaxRefundQuotient();
         final var actualGasToRefund = Math.min(maxGasRefunded, nominalRefund);
-
         final var gasUsedAfterRefund = nominalGasUsed - actualGasToRefund;
-
         // Hedera-specific restriction: the transaction can't use less gas than a certain percentage of gasLimit
         final var maxRefundPercentOfGasLimit = contractsConfigOf(frame).maxRefundPercentOfGasLimit();
         final var minimumGasUsed = gasLimit - gasLimit * maxRefundPercentOfGasLimit / 100;
-
         return Math.max(gasUsedAfterRefund, minimumGasUsed);
     }
 

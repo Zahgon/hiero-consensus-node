@@ -9,7 +9,6 @@ import static com.hedera.node.app.service.token.impl.handlers.staking.StakingUti
 import static com.hedera.node.app.service.token.impl.handlers.staking.StakingUtilities.roundedToHbar;
 import static com.hedera.node.app.service.token.impl.handlers.staking.StakingUtilities.totalStake;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.state.token.Account;
 import com.hedera.node.app.service.entityid.EntityIdFactory;
@@ -39,10 +38,15 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
+
     private static final Logger log = LogManager.getLogger(StakingRewardsHandlerImpl.class);
+
     private final StakingRewardsDistributor rewardsPayer;
+
     private final StakePeriodManager stakePeriodManager;
+
     private final StakeInfoHelper stakeInfoHelper;
+
     private final EntityIdFactory entityIdFactory;
 
     /**
@@ -52,184 +56,24 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
      * @param stakeInfoHelper the stake info helper
      */
     @Inject
-    public StakingRewardsHandlerImpl(
-            @NonNull final StakingRewardsDistributor rewardsPayer,
-            @NonNull final StakePeriodManager stakePeriodManager,
-            @NonNull final StakeInfoHelper stakeInfoHelper,
-            @NonNull final EntityIdFactory entityIdFactory) {
+    public StakingRewardsHandlerImpl(@NonNull final StakingRewardsDistributor rewardsPayer, @NonNull final StakePeriodManager stakePeriodManager, @NonNull final StakeInfoHelper stakeInfoHelper, @NonNull final EntityIdFactory entityIdFactory) {
         this.rewardsPayer = requireNonNull(rewardsPayer);
         this.stakePeriodManager = requireNonNull(stakePeriodManager);
         this.stakeInfoHelper = requireNonNull(stakeInfoHelper);
         this.entityIdFactory = requireNonNull(entityIdFactory);
     }
 
-    /** {@inheritDoc} */
     @Override
-    public Map<AccountID, Long> applyStakingRewards(
-            @NonNull final FinalizeContext context,
-            @NonNull final Set<AccountID> explicitRewardReceivers,
-            @NonNull final Map<AccountID, Long> prePaidRewards) {
-        requireNonNull(context);
-        requireNonNull(explicitRewardReceivers);
-        final var writableStore = context.writableStore(WritableAccountStore.class);
-        final var stakingRewardsStore = context.writableStore(WritableNetworkStakingRewardsStore.class);
-        final var stakingInfoStore = context.writableStore(WritableStakingInfoStore.class);
-        final var accountsConfig = context.configuration().getConfigData(AccountsConfig.class);
-
-        final var stakingRewardAccountId = entityIdFactory.newAccountId(accountsConfig.stakingRewardAccount());
-        final var consensusNow = context.consensusTime();
-        // When an account StakedIdType is FROM_ACCOUNT or TO_ACCOUNT, we need to assess if the staked accountId
-        // could be in a reward situation. So add those staked accountIds to the list of possible reward receivers
-        final var stakedToMeRewardReceivers = getStakedToMeRewardReceivers(writableStore);
-        // In addition to the above set, iterate through all modifications in state and
-        // get list of possible reward receivers which are staked to node
-        final var rewardReceivers =
-                getAllRewardReceivers(writableStore, stakedToMeRewardReceivers, explicitRewardReceivers);
-        // We don't want to repeat any rewards that have already been paid (in current implementation, this means during
-        // a SCHEDULED dispatch)
-        rewardReceivers.removeAll(prePaidRewards.keySet());
-        // Pay rewards to all possible reward receivers, returns all rewards paid
-        final var recordBuilder = context.userTransactionRecordBuilder(DeleteCapableTransactionStreamBuilder.class);
-        final var rewardsPaid = rewardsPayer.payRewardsIfPending(
-                rewardReceivers,
-                stakingRewardAccountId,
-                writableStore,
-                stakingRewardsStore,
-                stakingInfoStore,
-                consensusNow,
-                recordBuilder);
-
-        // Decrease staking reward account balance by rewardPaid amount
-        decreaseStakeRewardAccountBalance(rewardsPaid, stakingRewardAccountId, writableStore);
-
-        if (!context.isScheduleDispatch()) {
-            // We only manage stake metadata once, at the end of a transaction; but to do
-            // this correctly, we need to include information about any rewards paid during
-            // a SCHEDULED dispatch
-            rewardReceivers.addAll(prePaidRewards.keySet());
-            rewardsPaid.putAll(prePaidRewards);
-            // Apply all changes related to stakedId changes, and adjust stakedToMe
-            // for all accounts staking to an account
-            adjustStakedToMeForAccountStakees(writableStore);
-            // Adjust stakes for nodes and account's staking metadata
-            adjustStakeMetadata(
-                    writableStore, stakingInfoStore, stakingRewardsStore, consensusNow, rewardsPaid, rewardReceivers);
-
-            // Don't double-report prepaid rewards in the parent record
-            if (!prePaidRewards.isEmpty()) {
-                for (AccountID accountID : prePaidRewards.keySet()) {
-                    rewardsPaid.remove(accountID);
-                }
-            }
-        }
-
-        return rewardsPaid;
+    public Map<AccountID, Long> applyStakingRewards(@NonNull final FinalizeContext context, @NonNull final Set<AccountID> explicitRewardReceivers, @NonNull final Map<AccountID, Long> prePaidRewards) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Iterates through all modifications in state and sees if any account is staked to an account.
-     * If there is an account X that staked to account Y. If account Y is staked to a node, then
-     * change in X balance will contribute to Y's stakedToMe balance. This function will update
-     * Y's stakedToMe balance which will add Y to the state modifications. In adjustStakeMetadata step, we will
-     * assess if Y is staked to a node, and if so, we will update the node stake metadata.
-     *
-     * @param writableStore The store to write to for updated values
-     */
     public void adjustStakedToMeForAccountStakees(@NonNull final WritableAccountStore writableStore) {
-        // If there is a FROM_ACCOUNT_TO_* or FROM_*_TO_ACCOUNT stake change scenario, the set of
-        // modified accounts in the writable store can change inside the body of the for loop below;
-        // so we create a new ArrayList to iterate through just the accounts modified by the initial
-        // transaction
-        final var modifiedAccountIds = new ArrayList<>(writableStore.modifiedAccountsInState());
-        for (final var id : modifiedAccountIds) {
-            final var originalAccount = writableStore.getOriginalValue(id);
-            // In the current system, it is impossible for a user transaction to remove an account;
-            // it can only be marked deleted
-            final var modifiedAccount = requireNonNull(writableStore.get(id));
-            // check if stakedId has changed
-            final var scenario = StakeIdChangeType.forCase(originalAccount, modifiedAccount);
-            // If the stakedId is changed from account or to account. Then we need to update the
-            // stakedToMe balance of new account. This is needed in order to trigger next level rewards
-            // if the account is staked to node
-            if (scenario.equals(FROM_ACCOUNT_TO_ACCOUNT)
-                    && requireNonNull(originalAccount)
-                            .stakedAccountIdOrThrow()
-                            .equals(modifiedAccount.stakedAccountId())) {
-                final var roundedFinalBalance = roundedToHbar(modifiedAccount.tinybarBalance());
-                final var roundedInitialBalance = roundedToHbar(originalAccount.tinybarBalance());
-                final var delta = roundedFinalBalance - roundedInitialBalance;
-                // Even if the stakee's total stake hasn't changed, we still want to
-                // trigger a reward situation whenever the staker balance changes
-                if (modifiedAccount.tinybarBalance() != originalAccount.tinybarBalance()) {
-                    updateStakedToMeFor(modifiedAccount.stakedAccountId(), delta, writableStore);
-                }
-            } else {
-                if (scenario.withdrawsFromAccount()) {
-                    final var curStakedAccountId =
-                            requireNonNull(originalAccount).stakedAccountId();
-                    final var roundedInitialBalance = roundedToHbar(originalAccount.tinybarBalance());
-                    updateStakedToMeFor(curStakedAccountId, -roundedInitialBalance, writableStore);
-                }
-                if (scenario.awardsToAccount()) {
-                    final var newStakedAccountId = modifiedAccount.stakedAccountId();
-                    final var balance = modifiedAccount.tinybarBalance();
-                    final var roundedFinalBalance = roundedToHbar(balance);
-                    updateStakedToMeFor(newStakedAccountId, roundedFinalBalance, writableStore);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the special reward receivers. If an account is staked to an account, the stakedAccountId should be added
-     * to assess if that account is staked to a node, to trigger rewards. Even if the tinybarBalance of the account
-     * doesn't change in the transaction, we still want to check if it is a reward situation for the staked account.
-     * @param writableStore The store to write to for updated values
-     * @return the special reward receivers
-     */
     public Set<AccountID> getStakedToMeRewardReceivers(@NonNull final WritableAccountStore writableStore) {
-        // If there is a FROM_ACCOUNT_ or _TO_ACCOUNT stake change scenario, the set of modified
-        // accounts in the writable store can change inside the body of the for loop below; so we
-        // create a new ArrayList to iterate through just the accounts modified by the initial
-        // transaction
-        final var modifiedAccounts = new ArrayList<>(writableStore.modifiedAccountsInState());
-        Set<AccountID> specialRewardReceivers = null;
-        for (final var id : modifiedAccounts) {
-            final var originalAccount = writableStore.getOriginalValue(id);
-            final var modifiedAccount = requireNonNull(writableStore.get(id));
-
-            // check if stakedId has changed
-            final var scenario = StakeIdChangeType.forCase(originalAccount, modifiedAccount);
-
-            // If the stakedId is changed from account or to account. Then we need to update the
-            // stakedToMe balance of new account. This is needed in order to trigger next level rewards
-            // if the account is staked to node
-            if (scenario.equals(FROM_ACCOUNT_TO_ACCOUNT)
-                    && requireNonNull(originalAccount)
-                            .stakedAccountIdOrThrow()
-                            .equals(modifiedAccount.stakedAccountId())) {
-                // Even if the stakee's total stake hasn't changed, we still want to
-                // trigger a reward situation whenever the staker balance changes
-                if (modifiedAccount.tinybarBalance() != originalAccount.tinybarBalance()) {
-                    specialRewardReceivers =
-                            updateSpecialRewardReceivers(specialRewardReceivers, modifiedAccount, writableStore);
-                }
-            } else {
-                // When withdrawing from account stakedId, we are interested to assess the original account
-                // that has stakedAccountId
-                if (scenario.withdrawsFromAccount()) {
-                    specialRewardReceivers =
-                            updateSpecialRewardReceivers(specialRewardReceivers, originalAccount, writableStore);
-                }
-                // When adding from stakedAccountId to an account, we are interested to assess the modified account
-                // that has new stakedAccountId
-                if (scenario.awardsToAccount()) {
-                    specialRewardReceivers =
-                            updateSpecialRewardReceivers(specialRewardReceivers, modifiedAccount, writableStore);
-                }
-            }
-        }
-        return specialRewardReceivers == null ? Collections.emptySet() : specialRewardReceivers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -241,14 +85,10 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
      * @return the updated special reward receivers
      */
     @NonNull
-    private Set<AccountID> updateSpecialRewardReceivers(
-            @Nullable Set<AccountID> specialRewardReceivers,
-            @NonNull final Account account,
-            @NonNull final WritableAccountStore accountStore) {
+    private Set<AccountID> updateSpecialRewardReceivers(@Nullable Set<AccountID> specialRewardReceivers, @NonNull final Account account, @NonNull final WritableAccountStore accountStore) {
         // Always trigger a reward situation for the new stakee when they are
         // gaining an indirect staker, even if it doesn't change their total stake
-        var updatedSpecialRewardReceivers =
-                (specialRewardReceivers == null ? new LinkedHashSet<AccountID>() : specialRewardReceivers);
+        var updatedSpecialRewardReceivers = (specialRewardReceivers == null ? new LinkedHashSet<AccountID>() : specialRewardReceivers);
         final var stakedAccountId = account.stakedAccountId();
         final var stakedAccount = accountStore.getOriginalValue(stakedAccountId);
         // if the special reward receiver account is not staked to a node, it will not need to receive reward
@@ -269,13 +109,7 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
      * @param paidRewards        map of account to rewards paid
      * @param rewardReceivers   set of reward receivers
      */
-    private void adjustStakeMetadata(
-            final WritableAccountStore writableStore,
-            final WritableStakingInfoStore stakingInfoStore,
-            final WritableNetworkStakingRewardsStore stakingRewardStore,
-            final Instant consensusNow,
-            final Map<AccountID, Long> paidRewards,
-            final Set<AccountID> rewardReceivers) {
+    private void adjustStakeMetadata(final WritableAccountStore writableStore, final WritableStakingInfoStore stakingInfoStore, final WritableNetworkStakingRewardsStore stakingRewardStore, final Instant consensusNow, final Map<AccountID, Long> paidRewards, final Set<AccountID> rewardReceivers) {
         // We need to assess all the accounts modified in state and also possible rewardReceivers
         Set<AccountID> accountsToBeReviewed = writableStore.modifiedAccountsInState();
         if (!writableStore.modifiedAccountsInState().containsAll(rewardReceivers)) {
@@ -285,26 +119,15 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
         for (final var id : accountsToBeReviewed) {
             final var originalAccount = writableStore.getOriginalValue(id);
             var modifiedAccount = writableStore.get(id);
-
             final var scenario = StakeIdChangeType.forCase(originalAccount, modifiedAccount);
             final var containStakeMetaChanges = hasStakeMetaChanges(originalAccount, modifiedAccount);
-
             // If this scenario is changing StakedId from a node or to a node, change stake of those nodes
             if ((scenario.withdrawsFromNode() || scenario.awardsToNode())) {
-                adjustNodeStakes(
-                        scenario,
-                        originalAccount,
-                        modifiedAccount,
-                        stakingInfoStore,
-                        stakingRewardStore,
-                        containStakeMetaChanges,
-                        consensusNow);
+                adjustNodeStakes(scenario, originalAccount, modifiedAccount, stakingInfoStore, stakingRewardStore, containStakeMetaChanges, consensusNow);
             }
-
             // If the account is rewarded. The reward can also be zero, if the account has zero stake
             final var rewardSituation = paidRewards.containsKey(id);
             final var reward = paidRewards.getOrDefault(id, 0L);
-
             // If account chose to change decline reward field or stakeId field, we don't need
             // to update stakeAtStartOfLastRewardedPeriod because it is not rewarded for that period
             // Check if the stakeAtStartOfLastRewardedPeriod needs to be updated
@@ -314,25 +137,17 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
                 final var copy = modifiedAccount.copyBuilder();
                 copy.stakeAtStartOfLastRewardedPeriod(NOT_REWARDED_SINCE_LAST_STAKING_META_CHANGE);
                 writableStore.put(copy.build());
-            } else if (shouldUpdateStakeAtStartOfLastRewardPeriod(
-                    originalAccount, rewardSituation, reward, stakingRewardStore, consensusNow)) {
+            } else if (shouldUpdateStakeAtStartOfLastRewardPeriod(originalAccount, rewardSituation, reward, stakingRewardStore, consensusNow)) {
                 final var copy = modifiedAccount.copyBuilder();
                 copy.stakeAtStartOfLastRewardedPeriod(roundedToHbar(totalStake(originalAccount)));
                 writableStore.put(copy.build());
             }
-
             // Get latest account from store again since it is modified before
             modifiedAccount = writableStore.get(id);
-
             // Update stakePeriodStart if account is rewarded or if reward is zero and account has zero stake
             // If the account is autoCreated it will not be rewarded
-            final var wasRewarded = rewardSituation
-                    && (reward > 0
-                            || (reward == 0
-                                    && earnedZeroRewardsBecauseOfZeroStake(
-                                            originalAccount, stakingRewardStore, consensusNow)));
-            final var stakePeriodStart = stakePeriodManager.startUpdateFor(
-                    originalAccount, modifiedAccount, wasRewarded, containStakeMetaChanges);
+            final var wasRewarded = rewardSituation && (reward > 0 || (reward == 0 && earnedZeroRewardsBecauseOfZeroStake(originalAccount, stakingRewardStore, consensusNow)));
+            final var stakePeriodStart = stakePeriodManager.startUpdateFor(originalAccount, modifiedAccount, wasRewarded, containStakeMetaChanges);
             if (stakePeriodStart != -1) {
                 final var copy = modifiedAccount.copyBuilder();
                 copy.stakePeriodStart(stakePeriodStart);
@@ -355,22 +170,11 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
      * @param account an account presumed to have just earned zero rewards
      * @return whether the zero rewards were due to having zero stake
      */
-    private boolean earnedZeroRewardsBecauseOfZeroStake(
-            @NonNull final Account account,
-            @NonNull final ReadableNetworkStakingRewardsStore stakingRewardStore,
-            @NonNull final Instant consensusNow) {
-        return Objects.requireNonNull(account).stakePeriodStart()
-                < stakePeriodManager.firstNonRewardableStakePeriod(stakingRewardStore);
+    private boolean earnedZeroRewardsBecauseOfZeroStake(@NonNull final Account account, @NonNull final ReadableNetworkStakingRewardsStore stakingRewardStore, @NonNull final Instant consensusNow) {
+        return Objects.requireNonNull(account).stakePeriodStart() < stakePeriodManager.firstNonRewardableStakePeriod(stakingRewardStore);
     }
 
-    private void adjustNodeStakes(
-            final StakeIdChangeType scenario,
-            final Account originalAccount,
-            final Account modifiedAccount,
-            final WritableStakingInfoStore stakingInfoStore,
-            final WritableNetworkStakingRewardsStore stakingRewardStore,
-            final boolean containStakeMetaChanges,
-            final Instant consensusNow) {
+    private void adjustNodeStakes(final StakeIdChangeType scenario, final Account originalAccount, final Account modifiedAccount, final WritableStakingInfoStore stakingInfoStore, final WritableNetworkStakingRewardsStore stakingRewardStore, final boolean containStakeMetaChanges, final Instant consensusNow) {
         if (scenario.withdrawsFromNode()) {
             final var currentStakedNodeId = originalAccount.stakedNodeId();
             // SENTINEL_NODE_ID is a special value to remove the account's staked node ID.
@@ -383,10 +187,8 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
                     // So, it will be leaving some rewards from its current node unclaimed.
                     // We need to record that, so we don't include them in the pendingRewards
                     // calculation later
-                    final var effectiveStakeRewardStart =
-                            rewardableStakeStartFor(stakingRewardStore.isStakingRewardsActivated(), originalAccount);
-                    stakeInfoHelper.increaseUnclaimedStakeRewards(
-                            currentStakedNodeId, effectiveStakeRewardStart, stakingInfoStore);
+                    final var effectiveStakeRewardStart = rewardableStakeStartFor(stakingRewardStore.isStakingRewardsActivated(), originalAccount);
+                    stakeInfoHelper.increaseUnclaimedStakeRewards(currentStakedNodeId, effectiveStakeRewardStart, stakingInfoStore);
                 }
             }
         }
@@ -402,67 +204,8 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
         }
     }
 
-    /**
-     * List of condition sto validate if the account need to update stakeAtStartOfLastRewardedPeriod.
-     * @param account the account
-     * @param isRewarded if the account is rewarded
-     * @param reward the reward amount
-     * @param stakingRewardStore the staking reward store
-     * @param consensusNow the consensus time
-     * @return true if the account need to update stakeAtStartOfLastRewardedPeriod, false otherwise
-     */
-    public boolean shouldUpdateStakeAtStartOfLastRewardPeriod(
-            @Nullable final Account account,
-            final boolean isRewarded,
-            final long reward,
-            @NonNull final ReadableNetworkStakingRewardsStore stakingRewardStore,
-            @NonNull final Instant consensusNow) {
-        if (account == null
-                || account.stakedNodeIdOrElse(SENTINEL_NODE_ID) == SENTINEL_NODE_ID
-                || account.declineReward()) {
-            // If the account is created in this transaction, or it is not staking to a node,
-            // or it has chosen to decline reward, we don't need to remember stakeStart,
-            // because it can't receive reward today
-            return false;
-        }
-        if (!isRewarded) {
-            // If the account is not rewarded in current transaction, it mean stake of node will not be changed
-            return false;
-        } else if (reward > 0) {
-            // Alice earned a reward without changing her stake metadata, so she is still eligible
-            // for a reward today; since her total stake will change this txn, we remember its
-            // current value to reward her correctly for today no matter what happens later on
-            return true;
-        } else {
-            // At this point, Alice is an account staking to a node, accepting rewards, and in
-            // a reward situation---who nonetheless received zero rewards. There are essentially
-            // four scenarios:
-            //   1. Alice's stakePeriodStart is before the first non-rewardable period, but
-            //   she was either staking zero whole hbars during those periods (or the reward rate
-            //   was zero).
-            //   2. Alice's stakePeriodStart is the first non-rewardable period because she
-            //   was already rewarded earlier today.
-            //   3. Alice's stakePeriodStart is the first non-rewardable period, but she was not
-            //   rewarded today.
-            //   4. Alice's stakePeriodStart is the current period.
-            // We need to record her current stake as totalStakeAtStartOfLastRewardedPeriod in
-            // scenarios 1 and 3, but not 2 and 4. (As noted below, in scenario 2 we want to
-            // preserve an already-recorded memory of her stake at the beginning of this period.
-            // In scenario 4 there is no point in recording anything---her stake will go unused.)
-            if (earnedZeroRewardsBecauseOfZeroStake(account, stakingRewardStore, consensusNow)) {
-                return true;
-            }
-            if (account.stakeAtStartOfLastRewardedPeriod() != NOT_REWARDED_SINCE_LAST_STAKING_META_CHANGE) {
-                // Alice was in a reward situation, but did not earn anything because she already
-                // received a reward earlier today; we preserve our memory of her stake from then
-                return false;
-            }
-            // Alice was in a reward situation for the first time today, but received nothing---
-            // either because she is staking < 1 hbar, or because she started staking only
-            // today or yesterday; we don't care about the exact reason, we just remember
-            // her total stake as long as she didn't begin staking today exactly
-            return account.stakePeriodStart() < stakePeriodManager.currentStakePeriod();
-        }
+    public boolean shouldUpdateStakeAtStartOfLastRewardPeriod(@Nullable final Account account, final boolean isRewarded, final long reward, @NonNull final ReadableNetworkStakingRewardsStore stakingRewardStore, @NonNull final Instant consensusNow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long rewardableStakeStartFor(final boolean rewardsActivated, @NonNull final Account account) {
@@ -484,10 +227,7 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
         }
     }
 
-    private void decreaseStakeRewardAccountBalance(
-            final Map<AccountID, Long> rewardsPaid,
-            final AccountID stakingRewardAccountId,
-            final WritableAccountStore writableAccountStore) {
+    private void decreaseStakeRewardAccountBalance(final Map<AccountID, Long> rewardsPaid, final AccountID stakingRewardAccountId, final WritableAccountStore writableAccountStore) {
         if (!rewardsPaid.isEmpty()) {
             long totalPaidRewards = 0L;
             for (final var value : rewardsPaid.values()) {
@@ -503,10 +243,7 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
         }
     }
 
-    private void updateStakedToMeFor(
-            @Nullable final AccountID stakeeId,
-            final long roundedFinalBalance,
-            @NonNull final WritableAccountStore writableStore) {
+    private void updateStakedToMeFor(@Nullable final AccountID stakeeId, final long roundedFinalBalance, @NonNull final WritableAccountStore writableStore) {
         // stakeeId is null when SENTINEL_ACCOUNT_ID sent as staked_account_id in update crypto transaction
         if (stakeeId != null) {
             final var stakee = writableStore.get(stakeeId);
@@ -521,9 +258,7 @@ public class StakingRewardsHandlerImpl implements StakingRewardsHandler {
             if (finalStakedToMe < 0) {
                 log.error("StakedToMe for account {} is negative after reward distribution, set it to 0", stakeeId);
             }
-            final var copy = stakee.copyBuilder()
-                    .stakedToMe(finalStakedToMe < 0 ? 0 : finalStakedToMe)
-                    .build();
+            final var copy = stakee.copyBuilder().stakedToMe(finalStakedToMe < 0 ? 0 : finalStakedToMe).build();
             writableStore.put(copy);
         }
     }

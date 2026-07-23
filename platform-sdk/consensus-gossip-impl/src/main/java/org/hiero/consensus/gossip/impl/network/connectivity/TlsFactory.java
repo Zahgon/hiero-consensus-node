@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network.connectivity;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.Configuration;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
@@ -40,13 +39,19 @@ import org.hiero.consensus.model.node.NodeId;
 public class TlsFactory implements SocketFactory {
 
     private SSLServerSocketFactory sslServerSocketFactory;
+
     private SSLSocketFactory sslSocketFactory;
 
     private final Configuration configuration;
+
     private final NodeId selfId;
+
     private final SSLContext sslContext;
+
     private final SecureRandom nonDetRandom;
+
     private final KeyManagerFactory keyManagerFactory;
+
     private final TrustManagerFactory trustManagerFactory;
 
     /**
@@ -57,75 +62,30 @@ public class TlsFactory implements SocketFactory {
      * @param selfId the id of this node
      * @param configuration configuration for the platform
      */
-    public TlsFactory(
-            @NonNull final Certificate agrCert,
-            @NonNull final PrivateKey agrKey,
-            @NonNull final List<PeerInfo> peers,
-            @NonNull final NodeId selfId,
-            @NonNull final Configuration configuration)
-            throws NoSuchAlgorithmException, UnrecoverableKeyException, KeyStoreException {
+    public TlsFactory(@NonNull final Certificate agrCert, @NonNull final PrivateKey agrKey, @NonNull final List<PeerInfo> peers, @NonNull final NodeId selfId, @NonNull final Configuration configuration) throws NoSuchAlgorithmException, UnrecoverableKeyException, KeyStoreException {
         this.selfId = requireNonNull(selfId);
         this.configuration = requireNonNull(configuration);
         this.keyManagerFactory = CryptoUtils.createKeyManagerFactory(agrCert, agrKey, configuration);
         this.trustManagerFactory = TrustManagerFactory.getInstance(CryptoConstants.TRUST_MANAGER_FACTORY_TYPE);
         this.sslContext = SSLContext.getInstance(CryptoConstants.SSL_VERSION);
         this.nonDetRandom = CryptoUtils.getNonDetRandom();
-
         reload(peers);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ServerSocket createServerSocket(final int port) throws IOException {
-        final SSLServerSocket serverSocket = (SSLServerSocket) sslServerSocketFactory.createServerSocket();
-        serverSocket.setEnabledCipherSuites(new String[] {CryptoConstants.TLS_SUITE});
-        serverSocket.setWantClientAuth(true);
-        serverSocket.setNeedClientAuth(true);
-        final SocketConfig socketConfig = configuration.getConfigData(SocketConfig.class);
-        final GossipConfig gossipConfig = configuration.getConfigData(GossipConfig.class);
-        SocketFactory.configureAndBind(selfId, serverSocket, socketConfig, gossipConfig, port);
-        return serverSocket;
+    @NonNull
+    public ServerSocket createServerSocket(final int port) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Socket createClientSocket(@NonNull final String hostname, final int port) throws IOException {
-        requireNonNull(hostname);
-        synchronized (this) {
-            final SSLSocket clientSocket = (SSLSocket) sslSocketFactory.createSocket();
-            // ensure the connection is ALWAYS the exact cipher suite we've chosen
-            clientSocket.setEnabledCipherSuites(new String[] {CryptoConstants.TLS_SUITE});
-            clientSocket.setWantClientAuth(true);
-            clientSocket.setNeedClientAuth(true);
-            final SocketConfig socketConfig = configuration.getConfigData(SocketConfig.class);
-            SocketFactory.configureAndConnect(clientSocket, socketConfig, hostname, port);
-            clientSocket.startHandshake();
-            return clientSocket;
-        }
+    @NonNull
+    public Socket createClientSocket(@NonNull final String hostname, final int port) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reload(@NonNull final Collection<PeerInfo> peers) {
-        try {
-            synchronized (this) {
-                // we just reset the list for now, until the work to calculate diffs is done
-                // then, we will have two lists of peers to add and to remove
-                final KeyStore signingTrustStore = Utilities.createPublicKeyStore(requireNonNull(peers));
-                trustManagerFactory.init(signingTrustStore);
-                sslContext.init(
-                        keyManagerFactory.getKeyManagers(), trustManagerFactory.getTrustManagers(), nonDetRandom);
-                sslServerSocketFactory = sslContext.getServerSocketFactory();
-                sslSocketFactory = sslContext.getSocketFactory();
-            }
-        } catch (final KeyStoreException | KeyManagementException e) {
-            throw new PlatformConstructionException("A problem occurred while initializing the SocketFactory", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

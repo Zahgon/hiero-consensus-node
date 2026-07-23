@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.hevm;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.contract.ContractCreateTransactionBody;
@@ -29,6 +28,7 @@ import org.hyperledger.besu.evm.worldstate.WorldUpdater;
  * A {@link WorldUpdater} extension with additional methods for Hedera-specific operations.
  */
 public interface HederaWorldUpdater extends WorldUpdater {
+
     /**
      * Packages the (<b>very</b> provisionally named and organized) Hedera "enhancements" available
      * in an updater's context.
@@ -37,10 +37,8 @@ public interface HederaWorldUpdater extends WorldUpdater {
      * @param nativeOperations the enhanced native operations
      * @param systemOperations the enhanced system operations
      */
-    record Enhancement(
-            @NonNull HederaOperations operations,
-            @NonNull HederaNativeOperations nativeOperations,
-            @NonNull SystemContractOperations systemOperations) {
+    record Enhancement(@NonNull HederaOperations operations, @NonNull HederaNativeOperations nativeOperations, @NonNull SystemContractOperations systemOperations) {
+
         /**
          * @param operations the enhanced operations
          * @param nativeOperations the enhanced native operations
@@ -81,21 +79,9 @@ public interface HederaWorldUpdater extends WorldUpdater {
     @Nullable
     HederaEvmAccount getHederaAccount(@NonNull ContractID contractId);
 
-    /**
-     * Returns the {@link HederaEvmAccount} for the given address, or null if no
-     * such contract (or account).
-     *
-     * @param address the id of the contract to get
-     * @return the account, or null if no such account
-     */
     @Nullable
     default HederaEvmAccount getHederaAccount(@NonNull Address address) {
-        requireNonNull(address);
-        final var maybeAccount = get(address);
-        if (maybeAccount instanceof HederaEvmAccount account) {
-            return account;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -154,8 +140,7 @@ public interface HederaWorldUpdater extends WorldUpdater {
      * @param delegateCall    whether this transfer is done via code executed by a delegate call
      * @return an optional with the reason to halt if the transfer failed, empty otherwise
      */
-    Optional<ExceptionalHaltReason> tryTransfer(
-            @NonNull Address sendingContract, @NonNull Address recipient, long amount, boolean delegateCall);
+    Optional<ExceptionalHaltReason> tryTransfer(@NonNull Address sendingContract, @NonNull Address recipient, long amount, boolean delegateCall);
 
     /**
      * Attempts to lazy-create the account at the given address and decrement the gas remaining in the frame
@@ -176,8 +161,7 @@ public interface HederaWorldUpdater extends WorldUpdater {
      * @param frame
      * @return an optional {@link ExceptionalHaltReason} with the reason deletion could not be tracked
      */
-    Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(
-            @NonNull Address deleted, @NonNull Address beneficiary, MessageFrame frame);
+    Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(@NonNull Address deleted, @NonNull Address beneficiary, MessageFrame frame);
 
     /**
      * Tracks the given deletion of an account with the designated beneficiary.
@@ -288,12 +272,7 @@ public interface HederaWorldUpdater extends WorldUpdater {
      */
     void setContractNotRequired();
 
-    /**
-     * Returns the {@link EntityIdFactory}
-     *
-     * @return the {@link EntityIdFactory}
-     */
     default EntityIdFactory entityIdFactory() {
-        return enhancement().nativeOperations().entityIdFactory();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

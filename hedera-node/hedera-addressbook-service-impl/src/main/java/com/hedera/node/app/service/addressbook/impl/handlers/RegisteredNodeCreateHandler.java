@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_REGISTERED_ENDP
 import static com.hedera.node.app.service.addressbook.AddressBookHelper.checkRegisteredNodesEnabled;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.hapi.node.state.addressbook.RegisteredNode;
@@ -30,6 +29,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class RegisteredNodeCreateHandler implements TransactionHandler {
+
     private final AddressBookValidator addressBookValidator;
 
     @Inject
@@ -39,57 +39,22 @@ public class RegisteredNodeCreateHandler implements TransactionHandler {
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context, "context must not be null");
-        final var txn = context.body();
-        requireNonNull(txn, "txn must not be null");
-
-        final var op = txn.registeredNodeCreateOrThrow();
-        validateFalsePreCheck(op.serviceEndpoint().isEmpty(), INVALID_REGISTERED_ENDPOINT);
-        addressBookValidator.validateAdminKey(op.adminKey());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context, "context must not be null");
-        final var op = context.body().registeredNodeCreateOrThrow();
-        context.requireKeyOrThrow(op.adminKeyOrThrow(), INVALID_ADMIN_KEY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext handleContext) {
-        requireNonNull(handleContext, "handleContext must not be null");
-        final var op = handleContext.body().registeredNodeCreateOrThrow();
-        final var nodesConfig = handleContext.configuration().getConfigData(NodesConfig.class);
-
-        addressBookValidator.validateDescription(op.description(), nodesConfig);
-        addressBookValidator.validateRegisteredServiceEndpoints(op.serviceEndpoint(), nodesConfig);
-        handleContext.attributeValidator().validateKey(op.adminKeyOrThrow(), INVALID_ADMIN_KEY);
-
-        final var storeFactory = handleContext.storeFactory();
-        final var registeredNodeStore = storeFactory.writableStore(WritableRegisteredNodeStore.class);
-
-        final var registeredNodeId = registeredNodeStore.peekAtNextNodeId();
-        final var node = new RegisteredNode.Builder()
-                .registeredNodeId(registeredNodeId)
-                .adminKey(op.adminKeyOrThrow())
-                .description(op.description())
-                .serviceEndpoint(op.serviceEndpoint())
-                .build();
-        registeredNodeStore.putAndIncrement(node);
-
-        final var recordBuilder =
-                handleContext.savepointStack().getBaseBuilder(RegisteredNodeCreateStreamBuilder.class);
-        recordBuilder.registeredNodeID(registeredNodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext, "feeContext must not be null");
-        checkRegisteredNodesEnabled(feeContext);
-        final var calculator = feeContext.feeCalculatorFactory().feeCalculator(SubType.DEFAULT);
-        calculator.resetUsage();
-        calculator.addVerificationsPerTransaction(Math.max(0, feeContext.numTxnSignatures() - 1));
-        return calculator.calculate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

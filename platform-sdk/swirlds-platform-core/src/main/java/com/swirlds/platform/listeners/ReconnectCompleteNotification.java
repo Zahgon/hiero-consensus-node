@@ -12,7 +12,9 @@ import org.hiero.consensus.model.notification.Notification;
 public class ReconnectCompleteNotification extends AbstractNotification {
 
     private final long roundNumber;
+
     private final Instant consensusTimestamp;
+
     private final State state;
 
     public ReconnectCompleteNotification(final long roundNumber, final Instant consensusTimestamp, final State state) {
@@ -21,30 +23,15 @@ public class ReconnectCompleteNotification extends AbstractNotification {
         this.state = state;
     }
 
-    /**
-     * get round number from the {@link State}
-     *
-     * @return round number
-     */
     public long getRoundNumber() {
-        return roundNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The last consensus timestamp handled before the state was signed to the callback
-     *
-     * @return last consensus timestamp
-     */
     public Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * get the {@link State} instance
-     *
-     * @return State
-     */
     public State getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

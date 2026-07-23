@@ -24,7 +24,8 @@ public interface ReadableTokenStore {
     @Nullable
     TokenMetadata getTokenMeta(@NonNull TokenID id);
 
-    /** Represents the metadata for a token. This should be deprecated and use Token instead in the FUTURE.
+    /**
+     * Represents the metadata for a token. This should be deprecated and use Token instead in the FUTURE.
      * @param adminKey admin key of the token
      * @param kycKey kyc key of the token
      * @param wipeKey wipe key of the token
@@ -37,66 +38,34 @@ public interface ReadableTokenStore {
      * @param treasuryAccountId treasury account id of the token
      * @param decimals decimals of the token
      */
-    record TokenMetadata(
-            @Nullable Key adminKey,
-            @Nullable Key kycKey,
-            @Nullable Key wipeKey,
-            @Nullable Key freezeKey,
-            @Nullable Key supplyKey,
-            @Nullable Key feeScheduleKey,
-            @Nullable Key pauseKey,
-            @Nullable String symbol,
-            boolean hasRoyaltyWithFallback,
-            AccountID treasuryAccountId,
-            int decimals) {
-        /**
-         * Returns whether the token has an admin key.
-         * @return whether the token has an admin key
-         */
+    record TokenMetadata(@Nullable Key adminKey, @Nullable Key kycKey, @Nullable Key wipeKey, @Nullable Key freezeKey, @Nullable Key supplyKey, @Nullable Key feeScheduleKey, @Nullable Key pauseKey, @Nullable String symbol, boolean hasRoyaltyWithFallback, AccountID treasuryAccountId, int decimals) {
+
         public boolean hasAdminKey() {
-            return adminKey != null && !adminKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a kyc key.
-         * @return whether the token has a kyc key
-         */
+
         public boolean hasKycKey() {
-            return kycKey != null && !kycKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a wipe key.
-         * @return whether the token has a wipe key
-         */
+
         public boolean hasWipeKey() {
-            return wipeKey != null && !wipeKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a freeze key.
-         * @return whether the token has a freeze key
-         */
+
         public boolean hasFreezeKey() {
-            return freezeKey != null && !freezeKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a supply key.
-         * @return whether the token has a supply key
-         */
+
         public boolean hasSupplyKey() {
-            return supplyKey != null && !supplyKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a fee schedule key.
-         * @return whether the token has a fee schedule key
-         */
+
         public boolean hasFeeScheduleKey() {
-            return feeScheduleKey != null && !feeScheduleKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        /**
-         * Returns whether the token has a pause key.
-         * @return whether the token has a pause key
-         */
+
         public boolean hasPauseKey() {
-            return pauseKey != null && !pauseKey.key().kind().equals(KeyOneOfType.UNSET);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -115,12 +84,7 @@ public interface ReadableTokenStore {
      */
     long sizeOfState();
 
-    /**
-     * Warms the system by preloading a token into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param tokenId the token id
-     */
-    default void warm(@NonNull TokenID tokenId) {}
+    default void warm(@NonNull TokenID tokenId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

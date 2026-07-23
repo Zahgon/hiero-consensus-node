@@ -30,16 +30,16 @@ public class WrappedWritableSingletonState<T> extends WritableSingletonStateBase
 
     @Override
     protected void putIntoDataSource(@NonNull T value) {
-        delegate.put(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void removeFromDataSource() {
-        delegate.put(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected T readFromDataSource() {
-        return delegate.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

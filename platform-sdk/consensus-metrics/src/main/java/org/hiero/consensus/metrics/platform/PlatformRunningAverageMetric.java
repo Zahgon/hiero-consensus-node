@@ -15,7 +15,8 @@ import org.hiero.consensus.metrics.statistics.StatsRunningAverage;
 public class PlatformRunningAverageMetric extends AbstractDistributionMetric implements RunningAverageMetric {
 
     @SuppressWarnings("removal")
-    private final @NonNull StatsRunningAverage runningAverage;
+    @NonNull
+    private final StatsRunningAverage runningAverage;
 
     /**
      * Constructs a new PlatformRunningAverageMetric with the given configuration.
@@ -34,43 +35,27 @@ public class PlatformRunningAverageMetric extends AbstractDistributionMetric imp
         this.runningAverage = new StatsRunningAverage(halfLife, time);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @SuppressWarnings("removal")
     @Override
     public StatsBuffered getStatsBuffered() {
-        return runningAverage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("removal")
     @Override
     public void update(final double value) {
-        runningAverage.recordValue(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("removal")
     @Override
     public double get() {
-        return runningAverage.getWeightedMean();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("halfLife", halfLife)
-                .append("value", get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

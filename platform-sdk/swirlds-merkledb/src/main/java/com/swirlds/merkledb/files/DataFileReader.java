@@ -3,7 +3,6 @@ package com.swirlds.merkledb.files;
 
 import static com.hedera.pbj.runtime.ProtoParserTools.TAG_FIELD_OFFSET;
 import static com.swirlds.merkledb.files.DataFileCommon.FIELD_DATAFILE_ITEMS;
-
 import com.hedera.pbj.runtime.ProtoConstants;
 import com.hedera.pbj.runtime.ProtoWriterTools;
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
@@ -60,11 +59,14 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
 public final class DataFileReader implements Comparable<DataFileReader>, IndexedObject {
 
     private static final ThreadLocal<ByteBuffer> BUFFER_CACHE = new ThreadLocal<>();
+
     private static final ThreadLocal<BufferedData> BUFFEREDDATA_CACHE = new ThreadLocal<>();
 
     private final MerkleDbConfig dbConfig;
 
-    /** Max number of file channels to use for reading */
+    /**
+     * Max number of file channels to use for reading
+     */
     private final int maxFileChannels;
 
     /**
@@ -85,15 +87,26 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
      */
     private final AtomicReferenceArray<FileChannel> fileChannels;
 
-    /** Number of currently opened file channels */
+    /**
+     * Number of currently opened file channels
+     */
     private final AtomicInteger fileChannelsCount = new AtomicInteger(0);
-    /** Number of file channels currently in use by all threads working with this data file reader */
+
+    /**
+     * Number of file channels currently in use by all threads working with this data file reader
+     */
     private final AtomicInteger fileChannelsInUse = new AtomicInteger(0);
 
-    /** Indicates whether this file reader is open */
+    /**
+     * Indicates whether this file reader is open
+     */
     private final AtomicBoolean open = new AtomicBoolean(true);
-    /** The path to the file on disk */
+
+    /**
+     * The path to the file on disk
+     */
     private final Path path;
+
     /**
      * The metadata for this file. This is an {@link AtomicReference} because metadata is updated
      * after construction — {@link DataFileCollection#endWriting()} propagates the final
@@ -102,7 +115,10 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
      * ensures cross-thread visibility without explicit synchronization.
      */
     private final AtomicReference<DataFileMetadata> metadataRef = new AtomicReference<>();
-    /** A flag for if the underlying file is fully written and ready to be compacted. */
+
+    /**
+     * A flag for if the underlying file is fully written and ready to be compacted.
+     */
     private final AtomicBoolean fileCompleted = new AtomicBoolean(false);
 
     /**
@@ -144,222 +160,104 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
         threadsPerFileChannel = dbConfig.maxThreadsPerFileChannel();
         fileChannels = new AtomicReferenceArray<>(maxFileChannels);
         if (!Files.exists(path)) {
-            throw new IllegalArgumentException(
-                    "Tried to open a non existent data file [" + path.toAbsolutePath() + "].");
+            throw new IllegalArgumentException("Tried to open a non existent data file [" + path.toAbsolutePath() + "].");
         }
         this.path = path;
         this.metadataRef.set(metadata);
         openNewFileChannel(0);
     }
 
-    /**
-     * Returns if this file is completed and ready to be compacted.
-     *
-     * @return if true the file is completed (read only and ready to compact)
-     */
     public boolean isFileCompleted() {
-        return fileCompleted.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Marks the reader as completed, so it can be included into future compactions. If the reader
-     * is created for an existing file, it's usually marked as completed immediately. If the reader
-     * is created for a new file, which is still being written in a different thread, it's marked as
-     * completed right after the file is fully written and the writer is closed.
-     */
     void setFileCompleted() {
-        try {
-            fileSizeBytes.set(fileChannels.get(0).size());
-        } catch (final IOException e) {
-            throw new UncheckedIOException("Failed to update data file reader size", e);
-        } finally {
-            fileCompleted.set(true);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Marks this file as being actively compacted.
-     * @return {@code true} if the compaction flag successfully updated from {@code false} to {@code true}
-     */
     public boolean setCompactionInProgress() {
-        return compactionInProgress.compareAndSet(false, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the compaction flag, making this file visible to future scans.
-     * Called in the compaction task's finally block.
-     */
     public void resetCompactionInProgress() {
-        compactionInProgress.set(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this file is currently being compacted.
-     *
-     * @return {@code true} if a compaction task is processing this file
-     */
     public boolean isCompactionInProgress() {
-        return compactionInProgress.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get file index, the index is an ordered integer identifying the file in a set of files.
-     *
-     * @return file index
-     */
     public int getIndex() {
-        return metadataRef.get().getIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the metadata of this data file.
-     *
-     * @return file metadata
-     */
     public DataFileMetadata getMetadata() {
-        return metadataRef.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the metadata of this data file.
-     * @param metadata new metadata to set
-     */
     public void updateMetadata(final DataFileMetadata metadata) {
-        metadataRef.set(metadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the path to this data file.
-     *
-     * @return file path
-     */
     public Path getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create an iterator to iterate over the data items in this data file. It opens its own file
-     * handle so can be used in a separate thread. It must therefore be closed when you are finished
-     * with it.
-     *
-     * @return new data item iterator
-     * @throws IOException if there was a problem creating a new DataFileIterator
-     */
     public DataFileIterator createIterator() throws IOException {
-        return new DataFileIterator(dbConfig, path, metadataRef.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read a data item from the file at a given data location. Only data item data is included
-     * in the result buffer.
-     *
-     * @param dataLocation data item location, which combines data file index and offset in the file
-     * @return deserialized data item
-     * @throws IOException If there was a problem reading from data file
-     * @throws ClosedChannelException if the data file was closed
-     */
     public BufferedData readDataItem(final long dataLocation) throws IOException {
-        final long byteOffset = DataFileCommon.byteOffsetFromDataLocation(dataLocation);
-        return read(byteOffset, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read a data item from the file at a given data location. The result buffer includes data item
-     * tag and data item length, followed by data file data.
-     *
-     * @param dataLocation data item location, which combines data file index and offset in the file
-     * @return deserialized data item
-     * @throws IOException If there was a problem reading from data file
-     * @throws ClosedChannelException if the data file was closed
-     */
     public BufferedData readDataItemWithTag(final long dataLocation) throws IOException {
-        final long byteOffset = DataFileCommon.byteOffsetFromDataLocation(dataLocation);
-        return read(byteOffset, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the size of this file in bytes. This method should only be called for files available to
-     * merging (compaction), i.e. after they are fully written.
-     *
-     * @return file size in bytes
-     */
     public long getSize() {
-        return fileSizeBytes.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Equals for use when comparing in collections, based on matching file paths */
     @Override
     public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final DataFileReader that = (DataFileReader) o;
-        return path.equals(that.getPath());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** hashCode for use when comparing in collections, based on file path */
     @Override
     public int hashCode() {
-        return path.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Compares this Data File to another based on creation date and index */
     @Override
     public int compareTo(@NonNull final DataFileReader o) {
-        Objects.requireNonNull(o);
-        if (this == o) {
-            return 0;
-        }
-        final DataFileMetadata metadata = metadataRef.get();
-        final int res = metadata.getCreationDate().compareTo(o.getMetadata().getCreationDate());
-        return (res != 0)
-                ? res
-                : Integer.compare(metadata.getIndex(), o.getMetadata().getIndex());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** ToString for debugging */
     @Override
     public String toString() {
-        return Integer.toString(metadataRef.get().getIndex());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // For testing purpose
     int getMaxFileChannels() {
-        return maxFileChannels;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int getThreadsPerFileChannel() {
-        return threadsPerFileChannel;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get if the DataFile is open for reading.
-     *
-     * @return True if file is open for reading
-     */
     public boolean isOpen() {
-        return open.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() throws IOException {
-        if (!open.compareAndSet(true, false)) {
-            return;
-        }
-
-        for (int i = 0; i < maxFileChannels; i++) {
-            final FileChannel fileChannel = fileChannels.getAndSet(i, null);
-            if (fileChannel != null) {
-                fileChannel.close();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // Private methods
-
     /**
      * Opens a new file channel for reading the file, if the total number of channels opened is
      * less than {@link #maxFileChannels}. This method is safe to call from multiple threads.
@@ -408,33 +306,12 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
         }
     }
 
-    /**
-     * Returns an index of an opened file channel to read data and increments the lease count.
-     * Opens a new file channel, if possible, when the lease count per channel is greater than
-     * {@link #threadsPerFileChannel}.
-     *
-     * @return An index of a file channel to read data
-     * @throws IOException
-     *      If an I/O exception occurs
-     */
     int leaseFileChannel() throws IOException {
-        int count = fileChannelsCount.get();
-        final int inUse = fileChannelsInUse.incrementAndGet();
-        // Although openNewFileChannel() is thread safe, it makes sense to check the count here.
-        // Since the channels are never closed (other than when the data file reader is closed),
-        // it's safe to check count against MAX_FILE_CHANNELS
-        if ((inUse / count > threadsPerFileChannel) && (count < maxFileChannels)) {
-            openNewFileChannel(count);
-            count = fileChannelsCount.get();
-        }
-        return inUse % count;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decreases the number of opened file channels in use by one.
-     */
     void releaseFileChannel() {
-        fileChannelsInUse.decrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -475,21 +352,18 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
             try {
                 // Fill the byte buffer from the channel
                 readBB.clear();
-                readBB.limit(PRE_READ_BUF_SIZE); // No need to read more than that for a header
+                // No need to read more than that for a header
+                readBB.limit(PRE_READ_BUF_SIZE);
                 int bytesRead = MerkleDbFileUtils.completelyRead(fileChannel, readBB, byteOffsetInFile);
                 if (isFileCompleted() && (bytesRead != Math.min(PRE_READ_BUF_SIZE, getSize() - byteOffsetInFile))) {
-                    throw new IOException("Failed to read all bytes: toread="
-                            + Math.min(PRE_READ_BUF_SIZE, getSize() - byteOffsetInFile) + " read=" + bytesRead
-                            + " file=" + getIndex() + " off=" + byteOffsetInFile);
+                    throw new IOException("Failed to read all bytes: toread=" + Math.min(PRE_READ_BUF_SIZE, getSize() - byteOffsetInFile) + " read=" + bytesRead + " file=" + getIndex() + " off=" + byteOffsetInFile);
                 }
                 // Then read the tag and size from the read buffer, since it's wrapped over the byte buffer
                 readBuf.reset();
-                final int tag = readBuf.getVarInt(0, false); // tag
-                if (tag
-                        != ((FIELD_DATAFILE_ITEMS.number() << TAG_FIELD_OFFSET)
-                                | ProtoConstants.WIRE_TYPE_DELIMITED.ordinal())) {
-                    throw new IOException(
-                            "Unknown data item tag: tag=" + tag + " file=" + getIndex() + " off=" + byteOffsetInFile);
+                // tag
+                final int tag = readBuf.getVarInt(0, false);
+                if (tag != ((FIELD_DATAFILE_ITEMS.number() << TAG_FIELD_OFFSET) | ProtoConstants.WIRE_TYPE_DELIMITED.ordinal())) {
+                    throw new IOException("Unknown data item tag: tag=" + tag + " file=" + getIndex() + " off=" + byteOffsetInFile);
                 }
                 final int sizeOfTag = ProtoWriterTools.sizeOfUnsignedVarInt32(tag);
                 final int size = readBuf.getVarInt(sizeOfTag, false);
@@ -513,8 +387,7 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
                 }
                 bytesRead = MerkleDbFileUtils.completelyRead(fileChannel, readBB, byteOffsetInFile);
                 if (bytesRead != totalSize) {
-                    throw new IOException("Failed to read all bytes: toread=" + totalSize + " read=" + bytesRead
-                            + " file=" + getIndex() + " off=" + byteOffsetInFile);
+                    throw new IOException("Failed to read all bytes: toread=" + totalSize + " read=" + bytesRead + " file=" + getIndex() + " off=" + byteOffsetInFile);
                 }
                 readBuf.position(includeTag ? 0 : sizeOfTag + sizeOfSize);
                 readBuf.limit(totalSize);
@@ -535,8 +408,7 @@ public final class DataFileReader implements Comparable<DataFileReader>, Indexed
     }
 
     // Testing support
-
     int getFileChannelsCount() {
-        return fileChannelsCount.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

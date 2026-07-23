@@ -4,7 +4,6 @@ package org.hiero.consensus.hashgraph.impl.linking;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.metrics.api.Metrics.INTERNAL_CATEGORY;
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.metrics.api.LongAccumulator;
 import com.swirlds.metrics.api.Metrics;
@@ -24,6 +23,7 @@ import org.hiero.consensus.model.event.PlatformEvent;
  * Default implementation of {@link LinkerLogsAndMetrics}
  */
 public class DefaultLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
+
     /**
      * The minimum period between log messages for a specific mode of failure.
      */
@@ -32,11 +32,15 @@ public class DefaultLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
     private static final Logger logger = LogManager.getLogger(DefaultLinkerLogsAndMetrics.class);
 
     private final RateLimitedLogger missingParentLogger;
+
     private final RateLimitedLogger birthRoundMismatchLogger;
+
     private final RateLimitedLogger timeCreatedMismatchLogger;
 
     private final LongAccumulator missingParentAccumulator;
+
     private final LongAccumulator birthRoundMismatchAccumulator;
+
     private final LongAccumulator timeCreatedMismatchAccumulator;
 
     /**
@@ -44,10 +48,7 @@ public class DefaultLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
      */
     private final AtomicLong numEventsInMemory = new AtomicLong(0);
 
-    private static final RunningAverageMetric.Config AVG_EVENTS_IN_MEM_CONFIG = new RunningAverageMetric.Config(
-                    INTERNAL_CATEGORY, "eventsInMem")
-            .withDescription("total number of events in memory for this node averaged over time")
-            .withUnit("count");
+    private static final RunningAverageMetric.Config AVG_EVENTS_IN_MEM_CONFIG = new RunningAverageMetric.Config(INTERNAL_CATEGORY, "eventsInMem").withDescription("total number of events in memory for this node averaged over time").withUnit("count");
 
     /**
      * Constructor.
@@ -59,88 +60,35 @@ public class DefaultLinkerLogsAndMetrics implements LinkerLogsAndMetrics {
         this.missingParentLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.birthRoundMismatchLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
         this.timeCreatedMismatchLogger = new RateLimitedLogger(logger, time, MINIMUM_LOG_PERIOD);
-
-        missingParentAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "missingParents")
-                .withDescription("Parent child relationships where a parent was missing"));
-        birthRoundMismatchAccumulator = metrics.getOrCreate(
-                new LongAccumulator.Config(PLATFORM_CATEGORY, "parentBirthRoundMismatch")
-                        .withDescription(
-                                "Parent child relationships where claimed parent birth round did not match actual parent birth round"));
-        timeCreatedMismatchAccumulator = metrics.getOrCreate(
-                new LongAccumulator.Config(PLATFORM_CATEGORY, "timeCreatedMismatch")
-                        .withDescription(
-                                "Parent child relationships where child time created wasn't strictly after parent time created"));
-
+        missingParentAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "missingParents").withDescription("Parent child relationships where a parent was missing"));
+        birthRoundMismatchAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "parentBirthRoundMismatch").withDescription("Parent child relationships where claimed parent birth round did not match actual parent birth round"));
+        timeCreatedMismatchAccumulator = metrics.getOrCreate(new LongAccumulator.Config(PLATFORM_CATEGORY, "timeCreatedMismatch").withDescription("Parent child relationships where child time created wasn't strictly after parent time created"));
         final RunningAverageMetric avgEventsInMem = metrics.getOrCreate(AVG_EVENTS_IN_MEM_CONFIG);
         metrics.addUpdater(() -> avgEventsInMem.update(numEventsInMemory.get()));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void childHasMissingParent(
-            @NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor) {
-        missingParentLogger.error(
-                EXCEPTION.getMarker(),
-                "Child has a missing parent. This should not be possible. Child: {}, Parent EventDescriptor: {}",
-                child,
-                parentDescriptor);
-        missingParentAccumulator.update(1);
+    public void childHasMissingParent(@NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void parentHasIncorrectBirthRound(
-            @NonNull final PlatformEvent child,
-            @NonNull final EventDescriptorWrapper parentDescriptor,
-            @NonNull final EventImpl candidateParent) {
-        birthRoundMismatchLogger.warn(
-                EXCEPTION.getMarker(),
-                "Event has a parent with a different birth round than claimed. Child: {}, parent: {}, "
-                        + "claimed birth round: {}, actual birth round: {}",
-                child,
-                candidateParent,
-                parentDescriptor.eventDescriptor().birthRound(),
-                candidateParent.getBirthRound());
-        birthRoundMismatchAccumulator.update(1);
+    public void parentHasIncorrectBirthRound(@NonNull final PlatformEvent child, @NonNull final EventDescriptorWrapper parentDescriptor, @NonNull final EventImpl candidateParent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void childTimeIsNotAfterSelfParentTime(
-            @NonNull final PlatformEvent child,
-            @NonNull final EventImpl candidateParent,
-            @NonNull final Instant parentTimeCreated,
-            @NonNull final Instant childTimeCreated) {
-        timeCreatedMismatchLogger.error(
-                EXCEPTION.getMarker(),
-                "Child time created isn't strictly after self parent time created. "
-                        + "Child: {}, parent: {}, child time created: {}, parent time created: {}",
-                child,
-                candidateParent,
-                childTimeCreated,
-                parentTimeCreated);
-        timeCreatedMismatchAccumulator.update(1);
+    public void childTimeIsNotAfterSelfParentTime(@NonNull final PlatformEvent child, @NonNull final EventImpl candidateParent, @NonNull final Instant parentTimeCreated, @NonNull final Instant childTimeCreated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventLinked() {
-        numEventsInMemory.incrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventUnlinked() {
-        numEventsInMemory.decrementAndGet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

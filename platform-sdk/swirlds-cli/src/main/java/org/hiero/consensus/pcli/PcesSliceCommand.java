@@ -75,42 +75,36 @@ import picocli.CommandLine;
  *
  * <p>This allows the sliced graph to be loaded into a test network for replay and analysis.
  */
-@CommandLine.Command(
-        name = "slice",
-        mixinStandardHelpOptions = true,
-        description = "Extract a section of an event graph from PCES files and transform it to be "
-                + "replayable from genesis. Events are filtered by birth round or ngen for each creator, birth rounds are "
-                + "adjusted, and all events are re-hashed and re-signed with newly generated keys.")
+@CommandLine.Command(name = "slice", mixinStandardHelpOptions = true, description = "Extract a section of an event graph from PCES files and transform it to be " + "replayable from genesis. Events are filtered by birth round or ngen for each creator, birth rounds are " + "adjusted, and all events are re-hashed and re-signed with newly generated keys.")
 @SubcommandOf(PcesCommand.class)
 public class PcesSliceCommand extends AbstractCommand {
 
     private static final String ROSTER_JSON_FILENAME = "roster.json";
+
     private static final String KEYS_SUBDIRECTORY = "keys";
 
     private Path inputDirectory;
+
     private Path outputDirectory;
+
     private int nodeCount;
+
     private Long genesisBirthRound;
+
     private Path snapshotPath;
+
     private boolean forceOverwrite;
 
     // Per-node filter values (populated in call() from the raw lists)
     private final Map<Long, Long> nodeMinBirthRound = new HashMap<>();
+
     private final Map<Long, Long> nodeMinNgen = new HashMap<>();
 
     // Raw per-node filter strings from CLI
-    @CommandLine.Option(
-            names = {"--node-min-birth-round"},
-            split = ",",
-            description = "Per-node minimum birth round filter. Format: nodeId:value,nodeId:value (e.g., 0:100,1:150). "
-                    + "Events from the specified node with lower birth round are excluded.")
+    @CommandLine.Option(names = { "--node-min-birth-round" }, split = ",", description = "Per-node minimum birth round filter. Format: nodeId:value,nodeId:value (e.g., 0:100,1:150). " + "Events from the specified node with lower birth round are excluded.")
     private List<String> nodeMinBirthRoundRaw = new ArrayList<>();
 
-    @CommandLine.Option(
-            names = {"--node-min-ngen"},
-            split = ",",
-            description = "Per-node minimum ngen filter. Format: nodeId:value,nodeId:value (e.g., 0:150,1:200). "
-                    + "Events from the specified node with lower ngen are excluded.")
+    @CommandLine.Option(names = { "--node-min-ngen" }, split = ",", description = "Per-node minimum ngen filter. Format: nodeId:value,nodeId:value (e.g., 0:150,1:200). " + "Events from the specified node with lower ngen are excluded.")
     private List<String> nodeMinNgenRaw = new ArrayList<>();
 
     @CommandLine.Parameters(index = "0", description = "The input directory containing PCES files to slice.")
@@ -123,11 +117,7 @@ public class PcesSliceCommand extends AbstractCommand {
         this.outputDirectory = outputDirectory;
     }
 
-    @CommandLine.Option(
-            names = {"-n", "--nodes"},
-            description = "Number of nodes that generated the input PCES stream. "
-                    + "The output will use the same number of nodes with newly generated keys.",
-            required = true)
+    @CommandLine.Option(names = { "-n", "--nodes" }, description = "Number of nodes that generated the input PCES stream. " + "The output will use the same number of nodes with newly generated keys.", required = true)
     private void setNodeCount(final int nodeCount) {
         if (nodeCount < 1) {
             throw buildParameterException("Node count must be at least 1");
@@ -135,24 +125,17 @@ public class PcesSliceCommand extends AbstractCommand {
         this.nodeCount = nodeCount;
     }
 
-    @CommandLine.Option(
-            names = {"--genesis-birth-round"},
-            description =
-                    "Value by which all events' birth rounds are adjusted. Events with br lower or equals to this value receive a new br of 1. The rest it's actual BR value minus this value.")
+    @CommandLine.Option(names = { "--genesis-birth-round" }, description = "Value by which all events' birth rounds are adjusted. Events with br lower or equals to this value receive a new br of 1. The rest it's actual BR value minus this value.")
     private void setGenesisBirthRound(final Long genesisBirthRound) {
         this.genesisBirthRound = genesisBirthRound;
     }
 
-    @CommandLine.Option(
-            names = {"--snapshot"},
-            description = "Path to a consensus snapshot JSON file to initialize the consensus engine.")
+    @CommandLine.Option(names = { "--snapshot" }, description = "Path to a consensus snapshot JSON file to initialize the consensus engine.")
     private void setSnapshotPath(final Path snapshotPath) {
         this.snapshotPath = fileMustExist(snapshotPath).toPath();
     }
 
-    @CommandLine.Option(
-            names = {"-f", "--force"},
-            description = "Force overwrite of output directory without prompting for confirmation.")
+    @CommandLine.Option(names = { "-f", "--force" }, description = "Force overwrite of output directory without prompting for confirmation.")
     private void setForceOverwrite(final boolean forceOverwrite) {
         this.forceOverwrite = forceOverwrite;
     }
@@ -165,11 +148,10 @@ public class PcesSliceCommand extends AbstractCommand {
      * @return a record containing the parsed nodeId and value
      */
     @NonNull
-    private NodeFilterValue parseNodeFilter(final @NonNull String nodeFilter, final @NonNull String optionName) {
+    private NodeFilterValue parseNodeFilter(@NonNull final String nodeFilter, @NonNull final String optionName) {
         final String[] parts = nodeFilter.split(":");
         if (parts.length != 2) {
-            throw buildParameterException(
-                    optionName + " must be in format nodeId:value (e.g., 0:100), got: " + nodeFilter);
+            throw buildParameterException(optionName + " must be in format nodeId:value (e.g., 0:100), got: " + nodeFilter);
         }
         try {
             final long nodeId = Long.parseLong(parts[0].trim());
@@ -179,95 +161,19 @@ public class PcesSliceCommand extends AbstractCommand {
             }
             return new NodeFilterValue(nodeId, value);
         } catch (final NumberFormatException e) {
-            throw buildParameterException(
-                    optionName + " must contain valid numbers in format nodeId:value, got: " + nodeFilter);
+            throw buildParameterException(optionName + " must contain valid numbers in format nodeId:value, got: " + nodeFilter);
         }
     }
 
     /**
      * Record to hold parsed node filter values.
      */
-    private record NodeFilterValue(long nodeId, long value) {}
+    private record NodeFilterValue(long nodeId, long value) {
+    }
 
     @Override
     public Integer call() throws Exception {
-        // Parse per-node filters from raw CLI input
-        for (final String filter : nodeMinBirthRoundRaw) {
-            final var parsed = parseNodeFilter(filter, "--node-min-birth-round");
-            nodeMinBirthRound.put(parsed.nodeId, parsed.value);
-        }
-        for (final String filter : nodeMinNgenRaw) {
-            final var parsed = parseNodeFilter(filter, "--node-min-ngen");
-            nodeMinNgen.put(parsed.nodeId, parsed.value);
-        }
-
-        // Handle output directory: warn and prompt if it exists and is not empty
-        if (!prepareOutputDirectory()) {
-            System.out.println("Operation cancelled by user.");
-            return 1;
-        }
-
-        System.out.println("Slicing PCES files from: " + inputDirectory);
-        System.out.println("Output directory: " + outputDirectory);
-        System.out.println("Node count: " + nodeCount);
-
-        if (genesisBirthRound != null) {
-            System.out.println("Genesis birth round: " + genesisBirthRound);
-        }
-        if (!nodeMinBirthRound.isEmpty()) {
-            System.out.println("Per-node min birth round filters:");
-            nodeMinBirthRound.forEach((nodeId, value) -> System.out.println("  Node " + nodeId + ": " + value));
-        }
-        if (!nodeMinNgen.isEmpty()) {
-            System.out.println("Per-node min ngen filters:");
-            nodeMinNgen.forEach((nodeId, value) -> System.out.println("  Node " + nodeId + ": " + value));
-        }
-
-        // Parse consensus snapshot if provided
-        final ConsensusSnapshot consensusSnapshot = parseConsensusSnapshot();
-        if (consensusSnapshot != null) {
-            System.out.println("Using consensus snapshot from: " + snapshotPath);
-            System.out.println("Snapshot round: " + consensusSnapshot.round());
-        } else {
-
-            System.out.println("Using a genesys consensus snapshot");
-        }
-
-        // Generate node IDs and keys
-        final List<NodeId> nodeIds =
-                IntStream.range(0, nodeCount).mapToObj(NodeId::of).toList();
-        final Map<NodeId, KeysAndCerts> keysAndCertsMap = KeysAndCertsGenerator.generateKeysAndCerts(nodeIds);
-
-        System.out.println("Generated keys for " + nodeCount + " nodes.");
-
-        // Generate roster and write to JSON
-        final Roster roster = generateRoster(keysAndCertsMap);
-        writeRosterJson(roster);
-        System.out.println("Wrote roster to: " + outputDirectory.resolve(ROSTER_JSON_FILENAME));
-
-        // Write private keys and certificates to PEM files
-        final Path keysDirectory = outputDirectory.resolve(KEYS_SUBDIRECTORY);
-        writeKeysPem(keysAndCertsMap, keysDirectory);
-        System.out.println("Wrote keys to: " + keysDirectory);
-
-        // Build the slicer
-        final PcesGraphSlicer slicer = PcesGraphSlicer.builder()
-                .context(createDefaultPlatformContext())
-                .keysAndCertsMap(keysAndCertsMap)
-                .existingPcesFilesLocation(inputDirectory)
-                .exportPcesFileLocation(outputDirectory)
-                .graphEventFilter(this::filterEvent)
-                .graphEventCoreModifier(e -> e.copyBuilder()
-                        .birthRound(Long.max(e.birthRound() - (genesisBirthRound == null ? 0 : genesisBirthRound), 1))
-                        .build())
-                .consensusSnapshot(consensusSnapshot)
-                .build();
-
-        System.out.println("Starting slice operation...");
-        slicer.slice();
-        System.out.println("Slice operation completed successfully.");
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -277,17 +183,15 @@ public class PcesSliceCommand extends AbstractCommand {
      * @param event the event to filter
      * @return true if the event should be included, false otherwise
      */
-    private boolean filterEvent(final @NonNull PlatformEvent event) {
+    private boolean filterEvent(@NonNull final PlatformEvent event) {
         final long birthRound = event.getBirthRound();
         final long ngen = event.getNGen();
         final long creatorNodeId = event.getCreatorId().id();
-
         // Check per-node birth round filter
         final Long nodeMinBR = nodeMinBirthRound.get(creatorNodeId);
         if (nodeMinBR != null && birthRound < nodeMinBR) {
             return false;
         }
-
         // Check per-node ngen filter
         final Long nodeMinNG = nodeMinNgen.get(creatorNodeId);
         return nodeMinNG == null || ngen >= nodeMinNG;
@@ -311,17 +215,14 @@ public class PcesSliceCommand extends AbstractCommand {
                 System.out.println();
                 System.out.println("All existing contents will be DELETED if you proceed.");
                 System.out.println();
-
                 if (!promptForConfirmation()) {
                     return false;
                 }
             }
-
             // Delete the directory and its contents
             System.out.println("Deleting existing output directory...");
             FileUtils.deleteDirectory(outputDirectory);
         }
-
         // Create the output directory
         Files.createDirectories(outputDirectory);
         return true;
@@ -351,7 +252,6 @@ public class PcesSliceCommand extends AbstractCommand {
             System.out.println("No console available for confirmation. Use --force to skip confirmation.");
             return false;
         }
-
         System.out.print("Do you want to delete the existing directory and continue? (y/N): ");
         final String response = console.readLine();
         return response != null && response.trim().equalsIgnoreCase("y");
@@ -380,7 +280,7 @@ public class PcesSliceCommand extends AbstractCommand {
      * @param roster the roster to write
      * @throws IOException if an error occurs while writing the file
      */
-    private void writeRosterJson(final @NonNull Roster roster) throws IOException {
+    private void writeRosterJson(@NonNull final Roster roster) throws IOException {
         final Path rosterPath = outputDirectory.resolve(ROSTER_JSON_FILENAME);
         try (final FileOutputStream fos = new FileOutputStream(rosterPath.toFile())) {
             Roster.JSON.write(roster, new WritableStreamingData(fos));
@@ -400,59 +300,29 @@ public class PcesSliceCommand extends AbstractCommand {
      * @throws IOException if an error occurs while writing the files
      * @throws CertificateEncodingException if an error occurs while encoding a certificate
      */
-    private void writeKeysPem(
-            final @NonNull Map<NodeId, KeysAndCerts> keysAndCertsMap, final @NonNull Path keysDirectory)
-            throws IOException, CertificateEncodingException {
+    private void writeKeysPem(@NonNull final Map<NodeId, KeysAndCerts> keysAndCertsMap, @NonNull final Path keysDirectory) throws IOException, CertificateEncodingException {
         Files.createDirectories(keysDirectory);
-
         for (final Map.Entry<NodeId, KeysAndCerts> entry : keysAndCertsMap.entrySet()) {
             final NodeId nodeId = entry.getKey();
             final KeysAndCerts keysAndCerts = entry.getValue();
             final String nodeName = NodeUtilities.formatNodeName(nodeId);
-
             // Write private key PEM file
             final Path privateKeyPath = keysDirectory.resolve(String.format("s-private-%s.pem", nodeName));
-            EnhancedKeyStoreLoader.writePemFile(
-                    true, privateKeyPath, keysAndCerts.sigKeyPair().getPrivate().getEncoded());
-
+            EnhancedKeyStoreLoader.writePemFile(true, privateKeyPath, keysAndCerts.sigKeyPair().getPrivate().getEncoded());
             // Write public certificate PEM file
             final Path publicCertPath = keysDirectory.resolve(String.format("s-public-%s.pem", nodeName));
-            EnhancedKeyStoreLoader.writePemFile(
-                    false, publicCertPath, keysAndCerts.sigCert().getEncoded());
+            EnhancedKeyStoreLoader.writePemFile(false, publicCertPath, keysAndCerts.sigCert().getEncoded());
         }
     }
 
-    /**
-     * Creates a default platform context for CLI operations.
-     *
-     * @return a new platform context
-     */
     @NonNull
     public static PlatformContext createDefaultPlatformContext() {
-        try {
-            final Configuration configuration =
-                    DefaultConfiguration.buildBasicConfiguration(ConfigurationBuilder.create());
-            return PlatformContext.create(configuration);
-        } catch (final IOException e) {
-            throw new java.io.UncheckedIOException("Failed to create platform context", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Generates signers from the given keys and certificates map.
-     *
-     * @param keysAndCertsMap map of node IDs to their keys and certificates
-     * @param toSigner        function to create a signer from keys and certificates
-     * @param <S>             the signer type
-     * @return map of node IDs to their signers
-     */
     @NonNull
-    public static <S extends Signer> Map<NodeId, S> generateSigners(
-            @NonNull final Map<NodeId, KeysAndCerts> keysAndCertsMap,
-            @NonNull final Function<KeysAndCerts, S> toSigner) {
-        final Map<NodeId, S> signers = new HashMap<>();
-        keysAndCertsMap.forEach((nodeId, keysAndCerts) -> signers.put(nodeId, toSigner.apply(keysAndCerts)));
-        return signers;
+    public static <S extends Signer> Map<NodeId, S> generateSigners(@NonNull final Map<NodeId, KeysAndCerts> keysAndCertsMap, @NonNull final Function<KeysAndCerts, S> toSigner) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -475,20 +345,11 @@ public class PcesSliceCommand extends AbstractCommand {
      * Creates a roster entry for a single node.
      */
     @NonNull
-    private static RosterEntry createRosterEntry(
-            @NonNull final NodeId nodeId, @NonNull final KeysAndCerts keysAndCerts) {
+    private static RosterEntry createRosterEntry(@NonNull final NodeId nodeId, @NonNull final KeysAndCerts keysAndCerts) {
         try {
             final long id = nodeId.id();
             final byte[] certificate = keysAndCerts.sigCert().getEncoded();
-            return RosterEntry.newBuilder()
-                    .nodeId(id)
-                    .weight(500)
-                    .gossipCaCertificate(Bytes.wrap(certificate))
-                    .gossipEndpoint(ServiceEndpoint.newBuilder()
-                            .ipAddressV4(Bytes.wrap(new byte[] {127, 0, 0, 1}))
-                            .port(50000 + (int) id)
-                            .build())
-                    .build();
+            return RosterEntry.newBuilder().nodeId(id).weight(500).gossipCaCertificate(Bytes.wrap(certificate)).gossipEndpoint(ServiceEndpoint.newBuilder().ipAddressV4(Bytes.wrap(new byte[] { 127, 0, 0, 1 })).port(50000 + (int) id).build()).build();
         } catch (final CertificateEncodingException e) {
             throw new RuntimeException("Failed to encode certificate for node " + nodeId, e);
         }

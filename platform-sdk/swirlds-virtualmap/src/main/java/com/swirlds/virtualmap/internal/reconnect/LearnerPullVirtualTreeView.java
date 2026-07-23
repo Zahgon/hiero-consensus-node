@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.swirlds.common.merkle.synchronization.stats.ReconnectMapStats;
 import com.swirlds.common.merkle.synchronization.streams.AsyncInputStream;
@@ -99,11 +98,7 @@ public final class LearnerPullVirtualTreeView implements LearnerTreeView {
      * @param mapStats
      *      a ReconnectMapStats object to collect reconnect metrics
      */
-    public LearnerPullVirtualTreeView(
-            @NonNull final ReconnectConfig reconnectConfig,
-            @NonNull final VirtualMapLearner vmapLearner,
-            @NonNull final NodeTraversalOrder traversalOrder,
-            @NonNull final ReconnectMapStats mapStats) {
+    public LearnerPullVirtualTreeView(@NonNull final ReconnectConfig reconnectConfig, @NonNull final VirtualMapLearner vmapLearner, @NonNull final NodeTraversalOrder traversalOrder, @NonNull final ReconnectMapStats mapStats) {
         this.vmapLearner = Objects.requireNonNull(vmapLearner, "vmapLearner is null");
         this.originalState = vmapLearner.getOriginalState();
         this.reconnectState = vmapLearner.getReconnectState();
@@ -112,32 +107,9 @@ public final class LearnerPullVirtualTreeView implements LearnerTreeView {
         this.mapStats = Objects.requireNonNull(mapStats, "mapStats is null");
     }
 
-    /** {@inheritDoc} */
     @Override
-    public void startLearnerTasks(
-            final StandardWorkGroup workGroup, final AsyncInputStream in, final AsyncOutputStream out) {
-        // Perform the root-node (path 0) request/response handshake synchronously before forking
-        // any parallel tasks. The root response carries the teacher's first/last leaf path range,
-        // which must be known before the traversal order can be started and before any parallel
-        // send tasks can generate meaningful non-root requests.
-        exchangeRootNode(in, out);
-
-        final AtomicLong expectedResponses = new AtomicLong(0);
-        // FUTURE WORK: configurable number of tasks
-        for (int i = 0; i < 16; i++) {
-            final LearnerPullVirtualTreeReceiveTask learnerReceiveTask =
-                    new LearnerPullVirtualTreeReceiveTask(reconnectConfig, workGroup, in, this, expectedResponses);
-            learnerReceiveTask.exec();
-        }
-
-        // FUTURE WORK: configurable number of tasks
-        final int learnerSendTasks = 16;
-        final AtomicInteger tasksDone = new AtomicInteger(learnerSendTasks);
-        for (int i = 0; i < learnerSendTasks; i++) {
-            final LearnerPullVirtualTreeSendTask learnerSendTask =
-                    new LearnerPullVirtualTreeSendTask(workGroup, out, this, expectedResponses, tasksDone);
-            learnerSendTask.exec();
-        }
+    public void startLearnerTasks(final StandardWorkGroup workGroup, final AsyncInputStream in, final AsyncOutputStream out) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -162,97 +134,41 @@ public final class LearnerPullVirtualTreeView implements LearnerTreeView {
             throw new MerkleSynchronizationException("Interrupted while sending root node request", e);
         }
         mapStats.incrementTransfersFromLearner();
-
         // wait for response
-        final byte[] rootResponseBytes =
-                in.readAnticipatedMessageSync(reconnectConfig.pullLearnerRootResponseTimeout());
+        final byte[] rootResponseBytes = in.readAnticipatedMessageSync(reconnectConfig.pullLearnerRootResponseTimeout());
         if (rootResponseBytes == null) {
             throw new MerkleSynchronizationException("Stream closed before root node response was received");
         }
-        final PullVirtualTreeResponse rootResponse =
-                PullVirtualTreeResponse.parseFrom(BufferedData.wrap(rootResponseBytes));
+        final PullVirtualTreeResponse rootResponse = PullVirtualTreeResponse.parseFrom(BufferedData.wrap(rootResponseBytes));
         if (rootResponse.path() != Path.ROOT_PATH) {
-            throw new MerkleSynchronizationException(
-                    "Expected root node response, but received response for path " + rootResponse.path());
+            throw new MerkleSynchronizationException("Expected root node response, but received response for path " + rootResponse.path());
         }
         logger.info(RECONNECT.getMarker(), "Root node response received from teacher");
-
         // init with teacher key range
         final long firstLeafPath = rootResponse.firstLeafPath();
         final long lastLeafPath = rootResponse.lastLeafPath();
-        traversalOrder.start(
-                originalState.getFirstLeafPath(), originalState.getLastLeafPath(), firstLeafPath, lastLeafPath);
+        traversalOrder.start(originalState.getFirstLeafPath(), originalState.getLastLeafPath(), firstLeafPath, lastLeafPath);
         vmapLearner.init(firstLeafPath, lastLeafPath);
         handleResponse(rootResponse);
     }
 
     @Override
     public void onSuccessfulComplete() {
-        vmapLearner.finish();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Determines if a given path refers to a leaf of the tree.
-     *
-     * @param path a path
-     * @return true if leaf, false if internal
-     */
     public boolean isLeaf(long path) {
-        assert path <= reconnectState.getLastLeafPath();
-        return path >= reconnectState.getFirstLeafPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // This method is called concurrently from multiple threads
     long getNextPathToSend() {
-        // If the last leaf path request has been sent, don't send anything else
-        if (lastLeafSent.get()) {
-            return Path.INVALID_PATH;
-        }
-        final long intPath = traversalOrder.getNextInternalPathToSend();
-        if (intPath != Path.INVALID_PATH) {
-            assert (intPath < 0) || !isLeaf(intPath);
-            return intPath;
-        }
-        synchronized (this) {
-            // If the last leaf path is sent, all subsequent calls to getNextPathToSend()
-            // are expected to return INVALID_PATH, so there is no need to check
-            // lastLeafPath.get() here again
-            final long leafPath = traversalOrder.getNextLeafPathToSend();
-            if (leafPath == Path.INVALID_PATH) {
-                lastLeafSent.set(true);
-            } else {
-                assert (leafPath < 0) || isLeaf(leafPath);
-                if (leafPath > 0) {
-                    anticipatedLeafPaths.add(leafPath);
-                }
-            }
-            return leafPath;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // This method is called concurrently from multiple threads and called for non-root nodes (internal and leaves)
     void responseReceived(final PullVirtualTreeResponse response) {
-        final long responsePath = response.path();
-        if (!isLeaf(responsePath)) {
-            handleResponse(response);
-            mapStats.incrementInternalHashes(1, response.isClean() ? 1 : 0);
-        } else {
-            responses.put(responsePath, response);
-            // Handle responses in the same order as the corresponding requests were sent to the teacher
-            while (true) {
-                final Long nextExpectedPath = anticipatedLeafPaths.peek();
-                if (nextExpectedPath == null) {
-                    break;
-                }
-                final PullVirtualTreeResponse r = responses.remove(nextExpectedPath);
-                if (r == null) {
-                    break;
-                }
-                handleResponse(r);
-                anticipatedLeafPaths.remove();
-            }
-            mapStats.incrementLeafHashes(1, response.isClean() ? 1 : 0);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleResponse(final PullVirtualTreeResponse response) {
@@ -266,13 +182,13 @@ public final class LearnerPullVirtualTreeView implements LearnerTreeView {
         final boolean isLeaf = isLeaf(path);
         traversalOrder.nodeReceived(path, isClean);
         mapStats.incrementTransfersFromTeacher();
-
         if (isLeaf) {
             if (!isClean) {
                 final VirtualLeafBytes<?> leaf = response.leafData();
                 assert leaf != null;
                 assert path == leaf.path();
-                vmapLearner.onDirtyLeaf(leaf); // may block if hashing is slower than ingest
+                // may block if hashing is slower than ingest
+                vmapLearner.onDirtyLeaf(leaf);
             }
             mapStats.incrementLeafData(1, isClean ? 1 : 0);
         } else {
@@ -280,39 +196,12 @@ public final class LearnerPullVirtualTreeView implements LearnerTreeView {
         }
     }
 
-    /**
-     * Returns the ReconnectMapStats object.
-     *
-     * @return the ReconnectMapStats object
-     */
     @NonNull
     public ReconnectMapStats getMapStats() {
-        return mapStats;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the hash of a node. If this view represents a tree that has null nodes within it, those nodes should cause
-     * this method to return a {@link Cryptography#NULL_HASH null hash}.
-     *
-     * @param originalNodePath the original node path
-     * @return the hash of the node
-     */
     public Hash getNodeHash(final Long originalNodePath) {
-        // The path given is the _ORIGINAL_ node. Each call to this
-        // method will be made only for the original state from the original tree.
-
-        // Make sure the path is valid for the original state
-        if (originalNodePath > originalState.getLastLeafPath()) {
-            return Cryptography.NULL_HASH;
-        }
-
-        final Hash hash = vmapLearner.findHash(originalNodePath);
-        // The hash must have been specified by this point. The original tree was hashed before
-        // we started running on the learner, so either the hash is in cache or on disk, but it
-        // definitely exists at this point. If it is null, something bad happened elsewhere.
-        if (hash == null) {
-            throw new MerkleSynchronizationException("Node found, but hash was null. path=" + originalNodePath);
-        }
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

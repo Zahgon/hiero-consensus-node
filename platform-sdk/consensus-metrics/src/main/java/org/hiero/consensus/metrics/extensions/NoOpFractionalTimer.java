@@ -11,61 +11,45 @@ public class NoOpFractionalTimer implements FractionalTimer {
 
     private static final NoOpFractionalTimer INSTANCE = new NoOpFractionalTimer();
 
-    private NoOpFractionalTimer() {}
-
-    /**
-     * Get the singleton instance.
-     *
-     * @return the singleton instance
-     */
-    public static FractionalTimer getInstance() {
-        return INSTANCE;
+    private NoOpFractionalTimer() {
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void registerMetric(
-            @NonNull Metrics metrics, @NonNull String category, @NonNull String name, @NonNull String description) {}
+    public static FractionalTimer getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void activate(final long now) {}
+    public void registerMetric(@NonNull Metrics metrics, @NonNull String category, @NonNull String name, @NonNull String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void activate() {}
+    public void activate(final long now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void deactivate(final long now) {}
+    public void activate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void deactivate() {}
+    public void deactivate(final long now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    public void deactivate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     public double getActiveFraction() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getAndReset() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

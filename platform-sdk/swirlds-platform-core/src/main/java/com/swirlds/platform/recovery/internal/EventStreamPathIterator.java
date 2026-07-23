@@ -2,7 +2,6 @@
 package com.swirlds.platform.recovery.internal;
 
 import static com.swirlds.platform.recovery.internal.EventStreamLowerBound.UNBOUNDED;
-
 import com.swirlds.common.utility.BinarySearch;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.IOException;
@@ -40,23 +39,17 @@ public class EventStreamPathIterator implements Iterator<Path> {
      * @throws IOException
      * 		if there is a problem reading files
      */
-    public EventStreamPathIterator(@NonNull final Path eventStreamDirectory, @NonNull final EventStreamLowerBound bound)
-            throws IOException {
+    public EventStreamPathIterator(@NonNull final Path eventStreamDirectory, @NonNull final EventStreamLowerBound bound) throws IOException {
         Objects.requireNonNull(eventStreamDirectory, "the event stream directory must not be null");
         Objects.requireNonNull(bound, "the lower bound must not be null");
-
         final List<Path> eventStreamFiles = new ArrayList<>();
         try (final Stream<Path> walk = Files.walk(eventStreamDirectory)) {
-            walk.filter(EventStreamPathIterator::isFileAnEventStreamFile)
-                    .sorted(EventStreamPathIterator::compareEventStreamPaths)
-                    .forEachOrdered(eventStreamFiles::add);
+            walk.filter(EventStreamPathIterator::isFileAnEventStreamFile).sorted(EventStreamPathIterator::compareEventStreamPaths).forEachOrdered(eventStreamFiles::add);
         }
-
         if (eventStreamFiles.isEmpty()) {
             iterator = Collections.emptyIterator();
             return;
         }
-
         final CesEvent firstEvent = getFirstEventInEventStreamFile(eventStreamFiles.get(0));
         if (bound == UNBOUNDED || bound.compareTo(firstEvent) == 0) {
             // We are attempting to get events from the beginning of the event stream.
@@ -73,19 +66,14 @@ public class EventStreamPathIterator implements Iterator<Path> {
             } else {
                 usedBound = bound;
             }
-
             // If the bound has a round, this binary search is guaranteed to return a file that contains events
             // from the round before where we want to start. As long as there are no gaps in the event stream files,
             // this guarantees that we will observe all the events from the target round.
-            final int startingIndex =
-                    (int) BinarySearch.throwingSearch(0, eventStreamFiles.size(), (final Long index) -> {
-                        final Path eventStreamFile = eventStreamFiles.get(index.intValue());
-                        return usedBound.compareTo(getFirstEventInEventStreamFile(eventStreamFile));
-                    });
-
-            iterator = eventStreamFiles
-                    .subList(startingIndex, eventStreamFiles.size())
-                    .iterator();
+            final int startingIndex = (int) BinarySearch.throwingSearch(0, eventStreamFiles.size(), (final Long index) -> {
+                final Path eventStreamFile = eventStreamFiles.get(index.intValue());
+                return usedBound.compareTo(getFirstEventInEventStreamFile(eventStreamFile));
+            });
+            iterator = eventStreamFiles.subList(startingIndex, eventStreamFiles.size()).iterator();
         }
     }
 
@@ -121,19 +109,13 @@ public class EventStreamPathIterator implements Iterator<Path> {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        return iterator.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Path next() {
-        return iterator.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

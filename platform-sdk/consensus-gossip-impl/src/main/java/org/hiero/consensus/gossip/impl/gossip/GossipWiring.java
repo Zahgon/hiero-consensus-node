@@ -77,10 +77,12 @@ public class GossipWiring {
      * This wire is used to tell gossip the status of the platform.
      */
     private final BindableInputWire<PlatformStatus, Void> platformStatusInput;
+
     /**
      * This wire is used to pause gossip.
      */
     private final BindableInputWire<NoInput, Void> pauseInput;
+
     /**
      * This wire is used to resume gossip.
      */
@@ -88,16 +90,11 @@ public class GossipWiring {
 
     public GossipWiring(@NonNull final Configuration configuration, @NonNull final WiringModel model) {
         this.model = model;
-
-        scheduler = model.<Void>schedulerBuilder("gossip")
-                .configure(configuration.getConfigData(GossipWiringConfig.class).gossip())
-                .build();
-
+        scheduler = model.<Void>schedulerBuilder("gossip").configure(configuration.getConfigData(GossipWiringConfig.class).gossip()).build();
         eventInput = scheduler.buildInputWire("events to gossip");
         eventWindowInput = scheduler.buildInputWire("event window");
         eventOutput = scheduler.buildSecondaryOutputWire();
         syncProgressOutput = scheduler.buildSecondaryOutputWire();
-
         startInput = scheduler.buildInputWire("start");
         stopInput = scheduler.buildInputWire("stop");
         clearInput = scheduler.buildInputWire("clear");
@@ -107,140 +104,65 @@ public class GossipWiring {
         resumeInput = scheduler.buildInputWire("resume");
     }
 
-    /**
-     * Bind the wiring to a gossip implementation.
-     *
-     * @param gossip the gossip implementation
-     */
     public void bind(@NonNull final Gossip gossip) {
-        gossip.bind(
-                model,
-                eventInput,
-                eventWindowInput,
-                eventOutput,
-                startInput,
-                stopInput,
-                clearInput,
-                pauseInput,
-                resumeInput,
-                systemHealthInput,
-                platformStatusInput,
-                syncProgressOutput);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire for events to be gossiped to the network.
-     *
-     * @return the input wire for events
-     */
     @NonNull
     public InputWire<PlatformEvent> getEventInput() {
-        return eventInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire for the current event window.
-     *
-     * @return the input wire for the event window
-     */
     @NonNull
     public InputWire<EventWindow> getEventWindowInput() {
-        return eventWindowInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for events received from peers during gossip.
-     *
-     * @return the output wire for events
-     */
     @NonNull
     public OutputWire<PlatformEvent> getEventOutput() {
-        return eventOutput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for average sync lag during gossip
-     *
-     * @return the output wire for sync lag
-     */
     public OutputWire<SyncProgress> getSyncProgressOutput() {
-        return syncProgressOutput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to start gossip.
-     *
-     * @return the input wire to start gossip
-     */
     @NonNull
     public InputWire<NoInput> getStartInput() {
-        return startInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to stop gossip.
-     *
-     * @return the input wire to stop gossip
-     */
     @NonNull
     public InputWire<NoInput> getStopInput() {
-        return stopInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to pause gossip.
-     *
-     * @return the input wire to pause gossip
-     */
     @NonNull
     public InputWire<NoInput> pauseInput() {
-        return pauseInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to resume gossip.
-     *
-     * @return the input wire to resume gossip
-     */
     @NonNull
     public InputWire<NoInput> resumeInput() {
-        return resumeInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to clear the gossip state.
-     *
-     * @return the input wire to clear the gossip state
-     */
     @NonNull
     public InputWire<NoInput> getClearInput() {
-        return clearInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to tell gossip the health of the system.
-     *
-     * @return the input wire to tell gossip the health of the system
-     */
     @NonNull
     public InputWire<Duration> getSystemHealthInput() {
-        return systemHealthInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the input wire to tell gossip the status of the platform.
-     *
-     * @return the input wire to tell gossip the status of the platform
-     */
     @NonNull
     public InputWire<PlatformStatus> getPlatformStatusInput() {
-        return platformStatusInput;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flush the gossip scheduler.
-     */
     public void flush() {
-        scheduler.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

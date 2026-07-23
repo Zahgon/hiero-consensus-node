@@ -10,7 +10,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.pb
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.tuweniToPbjBytes;
 import static com.hedera.node.app.service.token.HookDispatchUtils.HTS_HOOKS_CONTRACT_NUM;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.state.contract.SlotKey;
 import com.hedera.hapi.node.state.contract.SlotValue;
@@ -36,22 +35,22 @@ import org.hyperledger.besu.evm.code.CodeFactory;
  * the executing hook's contract bytecode (fetched from the hook store).
  */
 public class HookEvmFrameState extends DispatchingEvmFrameState {
+
     private final EvmHookState hook;
+
     private final CodeFactory codeFactory;
+
     private final WritableEvmHookStore writableEvmHookStore;
+
     private final EntityIdFactory entityIdFactory;
+
     private final ContractID hooksContractId;
 
     /**
      * @param nativeOperations the Hedera native operation
      * @param contractStateStore the contract store that manages the key/value states
      */
-    public HookEvmFrameState(
-            @NonNull final HederaNativeOperations nativeOperations,
-            @NonNull final ContractStateStore contractStateStore,
-            @NonNull final WritableEvmHookStore writableEvmHookStore,
-            @NonNull final CodeFactory codeFactory,
-            @NonNull final EvmHookState hook) {
+    public HookEvmFrameState(@NonNull final HederaNativeOperations nativeOperations, @NonNull final ContractStateStore contractStateStore, @NonNull final WritableEvmHookStore writableEvmHookStore, @NonNull final CodeFactory codeFactory, @NonNull final EvmHookState hook) {
         super(nativeOperations, contractStateStore, codeFactory);
         this.entityIdFactory = requireNonNull(nativeOperations).entityIdFactory();
         this.hook = requireNonNull(hook);
@@ -60,103 +59,38 @@ public class HookEvmFrameState extends DispatchingEvmFrameState {
         this.hooksContractId = entityIdFactory.newContractId(HTS_HOOKS_CONTRACT_NUM);
     }
 
-    /**
-     * When accessing the account while executing hook, return a proxy account that
-     * fetches the bytecode from the hook store using the hookId.
-     * Otherwise, delegate to the parent class to handle.
-     */
     @Override
-    public @Nullable AbstractMutableEvmAccount getMutableAccount(@NonNull Address address) {
-        if (address.equals(HTS_HOOKS_CONTRACT_ADDRESS)) {
-            return new ProxyEvmHook(this, hook, codeFactory, entityIdFactory);
-        }
-        return super.getMutableAccount(address);
+    @Nullable
+    public AbstractMutableEvmAccount getMutableAccount(@NonNull Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Address getAddress(final long number) {
-        if (number == hooksContractId.contractNumOrThrow()) {
-            return HTS_HOOKS_CONTRACT_ADDRESS;
-        }
-        return super.getAddress(number);
+    @Nullable
+    public Address getAddress(final long number) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
-        if (hooksContractId.equals(contractID)) {
-            final var slotKey = minimalKey(hook.hookIdOrThrow(), Bytes.wrap(key.toArrayUnsafe()));
-            final var value = writableEvmHookStore.getSlotValue(slotKey);
-            if (value == null) {
-                return UInt256.ZERO;
-            }
-            return UInt256.fromBytes(pbjToTuweniBytes(value.value()));
-        }
-        return super.getStorageValue(contractID, key);
+    @NonNull
+    public UInt256 getStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getOriginalStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
-        if (hooksContractId.equals(contractID)) {
-            final var slotKey = minimalKey(hook.hookIdOrThrow(), Bytes.wrap(key.toArrayUnsafe()));
-            final var value = writableEvmHookStore.getOriginalSlotValue(slotKey);
-            if (value == null) {
-                return UInt256.ZERO;
-            }
-            return UInt256.fromBytes(pbjToTuweniBytes(value.value()));
-        }
-        return super.getOriginalStorageValue(contractID, key);
+    @NonNull
+    public UInt256 getOriginalStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void setStorageValue(
-            @NonNull final ContractID contractID, @NonNull final UInt256 key, @NonNull final UInt256 value) {
-        if (hooksContractId.equals(contractID)) {
-            final var slotKey = minimalKey(hook.hookIdOrThrow(), Bytes.wrap(key.toArrayUnsafe()));
-            final var oldSlotValue = writableEvmHookStore.getSlotValue(slotKey);
-            if (oldSlotValue == null && value.isZero()) {
-                return;
-            }
-            final var slotValue = new SlotValue(
-                    tuweniToPbjBytes(requireNonNull(value)),
-                    oldSlotValue == null ? com.hedera.pbj.runtime.io.buffer.Bytes.EMPTY : oldSlotValue.previousKey(),
-                    oldSlotValue == null ? com.hedera.pbj.runtime.io.buffer.Bytes.EMPTY : oldSlotValue.nextKey());
-            writableEvmHookStore.updateStorage(slotKey, slotValue);
-            return;
-        }
-        super.setStorageValue(contractID, key, value);
+    public void setStorageValue(@NonNull final ContractID contractID, @NonNull final UInt256 key, @NonNull final UInt256 value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull TxStorageUsage getTxStorageUsage(final boolean includeChangedKeys) {
-        final Map<ContractID, List<StorageAccess>> modifications = new TreeMap<>(CONTRACT_ID_COMPARATOR);
-        final Set<SlotKey> changedKeys = includeChangedKeys ? new HashSet<>() : null;
-        writableEvmHookStore.getModifiedEvmHookSlotKeys().forEach(slotKey -> {
-            final var access = StorageAccess.newWrite(
-                    slotKey.key().equals(ZERO_KEY) ? UInt256.ZERO : pbjToTuweniUInt256(slotKey.key()),
-                    valueOrZero(writableEvmHookStore.getOriginalSlotValue(slotKey)),
-                    valueOrZero(writableEvmHookStore.getSlotValue(slotKey)));
-            modifications
-                    .computeIfAbsent(hooksContractId, k -> new ArrayList<>())
-                    .add(access);
-            if (includeChangedKeys && access.isLogicalChange()) {
-                changedKeys.add(new SlotKey(hooksContractId, slotKey.key()));
-            }
-        });
-        final List<StorageAccesses> allChanges = new ArrayList<>();
-        modifications.forEach(
-                (number, storageAccesses) -> allChanges.add(new StorageAccesses(number, storageAccesses)));
-        // get super class changes too
-        final var contractStorageChanges = super.getTxStorageUsage(includeChangedKeys);
-        if (contractStorageChanges.accesses() != null) {
-            allChanges.addAll(contractStorageChanges.accesses());
-        }
-        if (includeChangedKeys && contractStorageChanges.changedKeys() != null) {
-            changedKeys.addAll(contractStorageChanges.changedKeys());
-        }
-
-        return new TxStorageUsage(allChanges, changedKeys);
+    @NonNull
+    public TxStorageUsage getTxStorageUsage(final boolean includeChangedKeys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

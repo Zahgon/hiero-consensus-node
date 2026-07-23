@@ -26,38 +26,11 @@ public class SyncInputStream extends SerializableDataInputStream {
         this.byteCounter = byteCounter;
     }
 
-    /**
-     * Create a new {@link SyncInputStream} that optionally decompresses the data using gzip compression and
-     * counts the number of bytes read from it.
-     *
-     * @param configuration the configuration to use to determine whether to use gzip compression
-     * @param in the input stream to read from
-     * @param bufferSize the buffer size to use when reading from the input stream
-     * @return a new {@link SyncInputStream}
-     */
-    public static SyncInputStream createSyncInputStream(
-            @NonNull final Configuration configuration, @NonNull final InputStream in, final int bufferSize) {
-
-        final boolean compress = configuration.getConfigData(SocketConfig.class).gzipCompression();
-
-        final CountingInputStream meteredStream = new CountingInputStream(in, CounterType.THREAD_SAFE);
-
-        final InputStream wrappedStream;
-        if (compress) {
-            wrappedStream = new InflaterInputStream(meteredStream, new Inflater(true), bufferSize);
-        } else {
-            wrappedStream = new BufferedInputStream(meteredStream, bufferSize);
-        }
-
-        return new SyncInputStream(wrappedStream, meteredStream.byteCounter());
+    public static SyncInputStream createSyncInputStream(@NonNull final Configuration configuration, @NonNull final InputStream in, final int bufferSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the byte counter that counts the number of bytes read from this stream.
-     *
-     * @return the {@link ByteCounter}
-     */
     public ByteCounter byteCounter() {
-        return byteCounter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -16,41 +16,77 @@ import javax.inject.Singleton;
 public class TokenHandlers {
 
     private final CryptoCreateHandler cryptoCreateHandler;
+
     private final CryptoUpdateHandler cryptoUpdateHandler;
+
     private final CryptoTransferHandler cryptoTransferHandler;
+
     private final CryptoDeleteHandler cryptoDeleteHandler;
+
     private final CryptoApproveAllowanceHandler cryptoApproveAllowanceHandler;
+
     private final CryptoDeleteAllowanceHandler cryptoDeleteAllowanceHandler;
+
     private final CryptoAddLiveHashHandler cryptoAddLiveHashHandler;
+
     private final CryptoDeleteLiveHashHandler cryptoDeleteLiveHashHandler;
+
     private final TokenCreateHandler tokenCreateHandler;
+
     private final TokenUpdateHandler tokenUpdateHandler;
+
     private final TokenMintHandler tokenMintHandler;
+
     private final TokenBurnHandler tokenBurnHandler;
+
     private final TokenDeleteHandler tokenDeleteHandler;
+
     private final TokenAccountWipeHandler tokenAccountWipeHandler;
+
     private final TokenFreezeAccountHandler tokenFreezeAccountHandler;
+
     private final TokenUnfreezeAccountHandler tokenUnfreezeAccountHandler;
+
     private final TokenGrantKycToAccountHandler tokenGrantKycToAccountHandler;
+
     private final TokenRevokeKycFromAccountHandler tokenRevokeKycFromAccountHandler;
+
     private final TokenAssociateToAccountHandler tokenAssociateToAccountHandler;
+
     private final TokenDissociateFromAccountHandler tokenDissociateFromAccountHandler;
+
     private final TokenFeeScheduleUpdateHandler tokenFeeScheduleUpdateHandler;
+
     private final TokenPauseHandler tokenPauseHandler;
+
     private final TokenUnpauseHandler tokenUnpauseHandler;
+
     private final CryptoGetAccountBalanceHandler cryptoGetAccountBalanceHandler;
+
     private final CryptoGetAccountInfoHandler cryptoGetAccountInfoHandler;
+
     private final CryptoGetAccountRecordsHandler cryptoGetAccountRecordsHandler;
+
     private final CryptoGetLiveHashHandler cryptoGetLiveHashHandler;
+
     private final CryptoGetStakersHandler cryptoGetStakersHandler;
+
     private final TokenGetInfoHandler tokenGetInfoHandler;
+
     private final TokenGetAccountNftInfosHandler tokenGetAccountNftInfosHandler;
+
     private final TokenGetNftInfoHandler tokenGetNftInfoHandler;
+
     private final TokenGetNftInfosHandler tokenGetNftInfosHandler;
+
     private final TokenUpdateNftsHandler tokenUpdateNftsHandler;
+
     private final TokenAirdropHandler tokenAirdropHandler;
+
     private final TokenRejectHandler tokenRejectHandler;
+
     private final TokenCancelAirdropHandler tokenCancelAirdropHandler;
+
     private final TokenClaimAirdropHandler tokenClaimAirdropHandler;
 
     /**
@@ -93,429 +129,191 @@ public class TokenHandlers {
      * @param tokenClaimAirdropHandler token claim airdrop handler
      */
     @Inject
-    public TokenHandlers(
-            @NonNull final CryptoCreateHandler cryptoCreateHandler,
-            @NonNull final CryptoUpdateHandler cryptoUpdateHandler,
-            @NonNull final CryptoTransferHandler cryptoTransferHandler,
-            @NonNull final CryptoDeleteHandler cryptoDeleteHandler,
-            @NonNull final CryptoApproveAllowanceHandler cryptoApproveAllowanceHandler,
-            @NonNull final CryptoDeleteAllowanceHandler cryptoDeleteAllowanceHandler,
-            @NonNull final CryptoAddLiveHashHandler cryptoAddLiveHashHandler,
-            @NonNull final CryptoDeleteLiveHashHandler cryptoDeleteLiveHashHandler,
-            @NonNull final TokenCreateHandler tokenCreateHandler,
-            @NonNull final TokenUpdateHandler tokenUpdateHandler,
-            @NonNull final TokenMintHandler tokenMintHandler,
-            @NonNull final TokenBurnHandler tokenBurnHandler,
-            @NonNull final TokenDeleteHandler tokenDeleteHandler,
-            @NonNull final TokenAccountWipeHandler tokenAccountWipeHandler,
-            @NonNull final TokenFreezeAccountHandler tokenFreezeAccountHandler,
-            @NonNull final TokenUnfreezeAccountHandler tokenUnfreezeAccountHandler,
-            @NonNull final TokenGrantKycToAccountHandler tokenGrantKycToAccountHandler,
-            @NonNull final TokenRevokeKycFromAccountHandler tokenRevokeKycFromAccountHandler,
-            @NonNull final TokenAssociateToAccountHandler tokenAssociateToAccountHandler,
-            @NonNull final TokenDissociateFromAccountHandler tokenDissociateFromAccountHandler,
-            @NonNull final TokenFeeScheduleUpdateHandler tokenFeeScheduleUpdateHandler,
-            @NonNull final TokenPauseHandler tokenPauseHandler,
-            @NonNull final TokenUnpauseHandler tokenUnpauseHandler,
-            @NonNull final CryptoGetAccountBalanceHandler cryptoGetAccountBalanceHandler,
-            @NonNull final CryptoGetAccountInfoHandler cryptoGetAccountInfoHandler,
-            @NonNull final CryptoGetAccountRecordsHandler cryptoGetAccountRecordsHandler,
-            @NonNull final CryptoGetLiveHashHandler cryptoGetLiveHashHandler,
-            @NonNull final CryptoGetStakersHandler cryptoGetStakersHandler,
-            @NonNull final TokenGetInfoHandler tokenGetInfoHandler,
-            @NonNull final TokenGetAccountNftInfosHandler tokenGetAccountNftInfosHandler,
-            @NonNull final TokenGetNftInfoHandler tokenGetNftInfoHandler,
-            @NonNull final TokenGetNftInfosHandler tokenGetNftInfosHandler,
-            @NonNull final TokenRejectHandler tokenRejectHandler,
-            @NonNull final TokenUpdateNftsHandler tokenUpdateNftsHandler,
-            @NonNull final TokenCancelAirdropHandler tokenCancelAirdropHandler,
-            @NonNull final TokenClaimAirdropHandler tokenClaimAirdropHandler,
-            @NonNull final TokenAirdropHandler tokenAirdropHandler) {
+    public TokenHandlers(@NonNull final CryptoCreateHandler cryptoCreateHandler, @NonNull final CryptoUpdateHandler cryptoUpdateHandler, @NonNull final CryptoTransferHandler cryptoTransferHandler, @NonNull final CryptoDeleteHandler cryptoDeleteHandler, @NonNull final CryptoApproveAllowanceHandler cryptoApproveAllowanceHandler, @NonNull final CryptoDeleteAllowanceHandler cryptoDeleteAllowanceHandler, @NonNull final CryptoAddLiveHashHandler cryptoAddLiveHashHandler, @NonNull final CryptoDeleteLiveHashHandler cryptoDeleteLiveHashHandler, @NonNull final TokenCreateHandler tokenCreateHandler, @NonNull final TokenUpdateHandler tokenUpdateHandler, @NonNull final TokenMintHandler tokenMintHandler, @NonNull final TokenBurnHandler tokenBurnHandler, @NonNull final TokenDeleteHandler tokenDeleteHandler, @NonNull final TokenAccountWipeHandler tokenAccountWipeHandler, @NonNull final TokenFreezeAccountHandler tokenFreezeAccountHandler, @NonNull final TokenUnfreezeAccountHandler tokenUnfreezeAccountHandler, @NonNull final TokenGrantKycToAccountHandler tokenGrantKycToAccountHandler, @NonNull final TokenRevokeKycFromAccountHandler tokenRevokeKycFromAccountHandler, @NonNull final TokenAssociateToAccountHandler tokenAssociateToAccountHandler, @NonNull final TokenDissociateFromAccountHandler tokenDissociateFromAccountHandler, @NonNull final TokenFeeScheduleUpdateHandler tokenFeeScheduleUpdateHandler, @NonNull final TokenPauseHandler tokenPauseHandler, @NonNull final TokenUnpauseHandler tokenUnpauseHandler, @NonNull final CryptoGetAccountBalanceHandler cryptoGetAccountBalanceHandler, @NonNull final CryptoGetAccountInfoHandler cryptoGetAccountInfoHandler, @NonNull final CryptoGetAccountRecordsHandler cryptoGetAccountRecordsHandler, @NonNull final CryptoGetLiveHashHandler cryptoGetLiveHashHandler, @NonNull final CryptoGetStakersHandler cryptoGetStakersHandler, @NonNull final TokenGetInfoHandler tokenGetInfoHandler, @NonNull final TokenGetAccountNftInfosHandler tokenGetAccountNftInfosHandler, @NonNull final TokenGetNftInfoHandler tokenGetNftInfoHandler, @NonNull final TokenGetNftInfosHandler tokenGetNftInfosHandler, @NonNull final TokenRejectHandler tokenRejectHandler, @NonNull final TokenUpdateNftsHandler tokenUpdateNftsHandler, @NonNull final TokenCancelAirdropHandler tokenCancelAirdropHandler, @NonNull final TokenClaimAirdropHandler tokenClaimAirdropHandler, @NonNull final TokenAirdropHandler tokenAirdropHandler) {
         this.cryptoCreateHandler = Objects.requireNonNull(cryptoCreateHandler, "cryptoCreateHandler must not be null");
         this.cryptoUpdateHandler = Objects.requireNonNull(cryptoUpdateHandler, "cryptoUpdateHandler must not be null");
-        this.cryptoTransferHandler =
-                Objects.requireNonNull(cryptoTransferHandler, "cryptoTransferHandler must not be null");
+        this.cryptoTransferHandler = Objects.requireNonNull(cryptoTransferHandler, "cryptoTransferHandler must not be null");
         this.cryptoDeleteHandler = Objects.requireNonNull(cryptoDeleteHandler, "cryptoDeleteHandler must not be null");
-        this.cryptoApproveAllowanceHandler =
-                Objects.requireNonNull(cryptoApproveAllowanceHandler, "cryptoApproveAllowanceHandler must not be null");
-        this.cryptoDeleteAllowanceHandler =
-                Objects.requireNonNull(cryptoDeleteAllowanceHandler, "cryptoDeleteAllowanceHandler must not be null");
-        this.cryptoAddLiveHashHandler =
-                Objects.requireNonNull(cryptoAddLiveHashHandler, "cryptoAddLiveHashHandler must not be null");
-        this.cryptoDeleteLiveHashHandler =
-                Objects.requireNonNull(cryptoDeleteLiveHashHandler, "cryptoDeleteLiveHashHandler must not be null");
+        this.cryptoApproveAllowanceHandler = Objects.requireNonNull(cryptoApproveAllowanceHandler, "cryptoApproveAllowanceHandler must not be null");
+        this.cryptoDeleteAllowanceHandler = Objects.requireNonNull(cryptoDeleteAllowanceHandler, "cryptoDeleteAllowanceHandler must not be null");
+        this.cryptoAddLiveHashHandler = Objects.requireNonNull(cryptoAddLiveHashHandler, "cryptoAddLiveHashHandler must not be null");
+        this.cryptoDeleteLiveHashHandler = Objects.requireNonNull(cryptoDeleteLiveHashHandler, "cryptoDeleteLiveHashHandler must not be null");
         this.tokenCreateHandler = Objects.requireNonNull(tokenCreateHandler, "tokenCreateHandler must not be null");
         this.tokenUpdateHandler = Objects.requireNonNull(tokenUpdateHandler, "tokenUpdateHandler must not be null");
         this.tokenMintHandler = Objects.requireNonNull(tokenMintHandler, "tokenMintHandler must not be null");
         this.tokenBurnHandler = Objects.requireNonNull(tokenBurnHandler, "tokenBurnHandler must not be null");
         this.tokenDeleteHandler = Objects.requireNonNull(tokenDeleteHandler, "tokenDeleteHandler must not be null");
-        this.tokenAccountWipeHandler =
-                Objects.requireNonNull(tokenAccountWipeHandler, "tokenAccountWipeHandler must not be null");
-        this.tokenFreezeAccountHandler =
-                Objects.requireNonNull(tokenFreezeAccountHandler, "tokenFreezeAccountHandler must not be null");
-        this.tokenUnfreezeAccountHandler =
-                Objects.requireNonNull(tokenUnfreezeAccountHandler, "tokenUnfreezeAccountHandler must not be null");
-        this.tokenGrantKycToAccountHandler =
-                Objects.requireNonNull(tokenGrantKycToAccountHandler, "tokenGrantKycToAccountHandler must not be null");
-        this.tokenRevokeKycFromAccountHandler = Objects.requireNonNull(
-                tokenRevokeKycFromAccountHandler, "tokenRevokeKycFromAccountHandler must not be null");
-        this.tokenAssociateToAccountHandler = Objects.requireNonNull(
-                tokenAssociateToAccountHandler, "tokenAssociateToAccountHandler must not be null");
-        this.tokenDissociateFromAccountHandler = Objects.requireNonNull(
-                tokenDissociateFromAccountHandler, "tokenDissociateFromAccountHandler must not be null");
-        this.tokenFeeScheduleUpdateHandler =
-                Objects.requireNonNull(tokenFeeScheduleUpdateHandler, "tokenFeeScheduleUpdateHandler must not be null");
+        this.tokenAccountWipeHandler = Objects.requireNonNull(tokenAccountWipeHandler, "tokenAccountWipeHandler must not be null");
+        this.tokenFreezeAccountHandler = Objects.requireNonNull(tokenFreezeAccountHandler, "tokenFreezeAccountHandler must not be null");
+        this.tokenUnfreezeAccountHandler = Objects.requireNonNull(tokenUnfreezeAccountHandler, "tokenUnfreezeAccountHandler must not be null");
+        this.tokenGrantKycToAccountHandler = Objects.requireNonNull(tokenGrantKycToAccountHandler, "tokenGrantKycToAccountHandler must not be null");
+        this.tokenRevokeKycFromAccountHandler = Objects.requireNonNull(tokenRevokeKycFromAccountHandler, "tokenRevokeKycFromAccountHandler must not be null");
+        this.tokenAssociateToAccountHandler = Objects.requireNonNull(tokenAssociateToAccountHandler, "tokenAssociateToAccountHandler must not be null");
+        this.tokenDissociateFromAccountHandler = Objects.requireNonNull(tokenDissociateFromAccountHandler, "tokenDissociateFromAccountHandler must not be null");
+        this.tokenFeeScheduleUpdateHandler = Objects.requireNonNull(tokenFeeScheduleUpdateHandler, "tokenFeeScheduleUpdateHandler must not be null");
         this.tokenPauseHandler = Objects.requireNonNull(tokenPauseHandler, "tokenPauseHandler must not be null");
         this.tokenUnpauseHandler = Objects.requireNonNull(tokenUnpauseHandler, "tokenUnpauseHandler must not be null");
-        this.cryptoGetAccountBalanceHandler = Objects.requireNonNull(
-                cryptoGetAccountBalanceHandler, "cryptoGetAccountBalanceHandler must not be null");
-        this.cryptoGetAccountInfoHandler =
-                Objects.requireNonNull(cryptoGetAccountInfoHandler, "cryptoGetAccountInfoHandler must not be null");
-        this.cryptoGetAccountRecordsHandler = Objects.requireNonNull(
-                cryptoGetAccountRecordsHandler, "cryptoGetAccountRecordsHandler must not be null");
-        this.cryptoGetLiveHashHandler =
-                Objects.requireNonNull(cryptoGetLiveHashHandler, "cryptoGetLiveHashHandler must not be null");
-        this.cryptoGetStakersHandler =
-                Objects.requireNonNull(cryptoGetStakersHandler, "cryptoGetStakersHandler must not be null");
+        this.cryptoGetAccountBalanceHandler = Objects.requireNonNull(cryptoGetAccountBalanceHandler, "cryptoGetAccountBalanceHandler must not be null");
+        this.cryptoGetAccountInfoHandler = Objects.requireNonNull(cryptoGetAccountInfoHandler, "cryptoGetAccountInfoHandler must not be null");
+        this.cryptoGetAccountRecordsHandler = Objects.requireNonNull(cryptoGetAccountRecordsHandler, "cryptoGetAccountRecordsHandler must not be null");
+        this.cryptoGetLiveHashHandler = Objects.requireNonNull(cryptoGetLiveHashHandler, "cryptoGetLiveHashHandler must not be null");
+        this.cryptoGetStakersHandler = Objects.requireNonNull(cryptoGetStakersHandler, "cryptoGetStakersHandler must not be null");
         this.tokenGetInfoHandler = Objects.requireNonNull(tokenGetInfoHandler, "tokenGetInfoHandler must not be null");
-        this.tokenGetAccountNftInfosHandler = Objects.requireNonNull(
-                tokenGetAccountNftInfosHandler, "tokenGetAccountNftInfosHandler must not be null");
-        this.tokenGetNftInfoHandler =
-                Objects.requireNonNull(tokenGetNftInfoHandler, "tokenGetNftInfoHandler must not be null");
-        this.tokenGetNftInfosHandler =
-                Objects.requireNonNull(tokenGetNftInfosHandler, "tokenGetNftInfosHandler must not be null");
-        this.tokenUpdateNftsHandler =
-                Objects.requireNonNull(tokenUpdateNftsHandler, "tokenUpdateNftsHandler must not be null");
+        this.tokenGetAccountNftInfosHandler = Objects.requireNonNull(tokenGetAccountNftInfosHandler, "tokenGetAccountNftInfosHandler must not be null");
+        this.tokenGetNftInfoHandler = Objects.requireNonNull(tokenGetNftInfoHandler, "tokenGetNftInfoHandler must not be null");
+        this.tokenGetNftInfosHandler = Objects.requireNonNull(tokenGetNftInfosHandler, "tokenGetNftInfosHandler must not be null");
+        this.tokenUpdateNftsHandler = Objects.requireNonNull(tokenUpdateNftsHandler, "tokenUpdateNftsHandler must not be null");
         this.tokenRejectHandler = Objects.requireNonNull(tokenRejectHandler, "tokenRejectHandler must not be null");
         this.tokenAirdropHandler = Objects.requireNonNull(tokenAirdropHandler, "tokenAirdropsHandler must not be null");
-        this.tokenCancelAirdropHandler =
-                Objects.requireNonNull(tokenCancelAirdropHandler, "tokenCancelAirdropHandler must not be null");
-        this.tokenClaimAirdropHandler =
-                Objects.requireNonNull(tokenClaimAirdropHandler, "tokenClaimAirdropHandler must not be null");
+        this.tokenCancelAirdropHandler = Objects.requireNonNull(tokenCancelAirdropHandler, "tokenCancelAirdropHandler must not be null");
+        this.tokenClaimAirdropHandler = Objects.requireNonNull(tokenClaimAirdropHandler, "tokenClaimAirdropHandler must not be null");
     }
 
-    /**
-     * Gets the cryptoCreateHandler.
-     *
-     * @return the cryptoCreateHandler
-     */
     public CryptoCreateHandler cryptoCreateHandler() {
-        return cryptoCreateHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoUpdateHandler.
-     *
-     * @return the cryptoUpdateHandler
-     */
     public CryptoUpdateHandler cryptoUpdateHandler() {
-        return cryptoUpdateHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoTransferHandler.
-     *
-     * @return the cryptoTransferHandler
-     */
     public CryptoTransferHandler cryptoTransferHandler() {
-        return cryptoTransferHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoDeleteHandler.
-     *
-     * @return the cryptoDeleteHandler
-     */
     public CryptoDeleteHandler cryptoDeleteHandler() {
-        return cryptoDeleteHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoApproveAllowanceHandler.
-     *
-     * @return the cryptoApproveAllowanceHandler
-     */
     public CryptoApproveAllowanceHandler cryptoApproveAllowanceHandler() {
-        return cryptoApproveAllowanceHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoDeleteAllowanceHandler.
-     *
-     * @return the cryptoDeleteAllowanceHandler
-     */
     public CryptoDeleteAllowanceHandler cryptoDeleteAllowanceHandler() {
-        return cryptoDeleteAllowanceHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoAddLiveHashHandler.
-     *
-     * @return the cryptoAddLiveHashHandler
-     */
     public CryptoAddLiveHashHandler cryptoAddLiveHashHandler() {
-        return cryptoAddLiveHashHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoDeleteLiveHashHandler.
-     *
-     * @return the cryptoDeleteLiveHashHandler
-     */
     public CryptoDeleteLiveHashHandler cryptoDeleteLiveHashHandler() {
-        return cryptoDeleteLiveHashHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenCreateHandler.
-     *
-     * @return the tokenCreateHandler
-     */
     public TokenCreateHandler tokenCreateHandler() {
-        return tokenCreateHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenUpdateHandler.
-     *
-     * @return the tokenUpdateHandler
-     */
     public TokenUpdateHandler tokenUpdateHandler() {
-        return tokenUpdateHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenMintHandler.
-     *
-     * @return the tokenMintHandler
-     */
     public TokenMintHandler tokenMintHandler() {
-        return tokenMintHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenBurnHandler.
-     *
-     * @return the tokenBurnHandler
-     */
     public TokenBurnHandler tokenBurnHandler() {
-        return tokenBurnHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenDeleteHandler.
-     *
-     * @return the tokenDeleteHandler
-     */
     public TokenDeleteHandler tokenDeleteHandler() {
-        return tokenDeleteHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenAccountWipeHandler.
-     *
-     * @return the tokenAccountWipeHandler
-     */
     public TokenAccountWipeHandler tokenAccountWipeHandler() {
-        return tokenAccountWipeHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenFreezeAccountHandler.
-     *
-     * @return the tokenFreezeAccountHandler
-     */
     public TokenFreezeAccountHandler tokenFreezeAccountHandler() {
-        return tokenFreezeAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenUnfreezeAccountHandler.
-     *
-     * @return the tokenUnfreezeAccountHandler
-     */
     public TokenUnfreezeAccountHandler tokenUnfreezeAccountHandler() {
-        return tokenUnfreezeAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenGrantKycToAccountHandler.
-     *
-     * @return the tokenGrantKycToAccountHandler
-     */
     public TokenGrantKycToAccountHandler tokenGrantKycToAccountHandler() {
-        return tokenGrantKycToAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenRevokeKycFromAccountHandler.
-     *
-     * @return the tokenRevokeKycFromAccountHandler
-     */
     public TokenRevokeKycFromAccountHandler tokenRevokeKycFromAccountHandler() {
-        return tokenRevokeKycFromAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenAssociateToAccountHandler.
-     *
-     * @return the tokenAssociateToAccountHandler
-     */
     public TokenAssociateToAccountHandler tokenAssociateToAccountHandler() {
-        return tokenAssociateToAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenDissociateFromAccountHandler.
-     *
-     * @return the tokenDissociateFromAccountHandler
-     */
     public TokenDissociateFromAccountHandler tokenDissociateFromAccountHandler() {
-        return tokenDissociateFromAccountHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenFeeScheduleUpdateHandler.
-     *
-     * @return the tokenFeeScheduleUpdateHandler
-     */
     public TokenFeeScheduleUpdateHandler tokenFeeScheduleUpdateHandler() {
-        return tokenFeeScheduleUpdateHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenPauseHandler.
-     *
-     * @return the tokenPauseHandler
-     */
     public TokenPauseHandler tokenPauseHandler() {
-        return tokenPauseHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenUnpauseHandler.
-     *
-     * @return the tokenUnpauseHandler
-     */
     public TokenUnpauseHandler tokenUnpauseHandler() {
-        return tokenUnpauseHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoGetAccountBalanceHandler.
-     *
-     * @return the cryptoGetAccountBalanceHandler
-     */
     public CryptoGetAccountBalanceHandler cryptoGetAccountBalanceHandler() {
-        return cryptoGetAccountBalanceHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoGetAccountInfoHandler.
-     *
-     * @return the cryptoGetAccountInfoHandler
-     */
     public CryptoGetAccountInfoHandler cryptoGetAccountInfoHandler() {
-        return cryptoGetAccountInfoHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoGetAccountRecordsHandler.
-     *
-     * @return the cryptoGetAccountRecordsHandler
-     */
     public CryptoGetAccountRecordsHandler cryptoGetAccountRecordsHandler() {
-        return cryptoGetAccountRecordsHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoGetLiveHashHandler.
-     *
-     * @return the cryptoGetLiveHashHandler
-     */
     public CryptoGetLiveHashHandler cryptoGetLiveHashHandler() {
-        return cryptoGetLiveHashHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the cryptoGetStakersHandler.
-     *
-     * @return the cryptoGetStakersHandler
-     */
     public CryptoGetStakersHandler cryptoGetStakersHandler() {
-        return cryptoGetStakersHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenGetInfoHandler.
-     *
-     * @return the tokenGetInfoHandler
-     */
     public TokenGetInfoHandler tokenGetInfoHandler() {
-        return tokenGetInfoHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenGetAccountNftInfosHandler.
-     *
-     * @return the tokenGetAccountNftInfosHandler
-     */
     public TokenGetAccountNftInfosHandler tokenGetAccountNftInfosHandler() {
-        return tokenGetAccountNftInfosHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenGetNftInfoHandler.
-     *
-     * @return the tokenGetNftInfoHandler
-     */
     public TokenGetNftInfoHandler tokenGetNftInfoHandler() {
-        return tokenGetNftInfoHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenGetNftInfosHandler.
-     *
-     * @return the tokenGetNftInfosHandler
-     */
     public TokenGetNftInfosHandler tokenGetNftInfosHandler() {
-        return tokenGetNftInfosHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenUpdateNftsHandler.
-     *
-     * @return the tokenUpdateNftsHandler
-     */
     public TokenUpdateNftsHandler tokenUpdateNftsHandler() {
-        return tokenUpdateNftsHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the tokenRejectHandler.
-     *
-     * @return the tokenRejectHandler
-     */
     public TokenRejectHandler tokenRejectHandler() {
-        return tokenRejectHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Gets the tokenCancelAirdropHandler.
-     *
-     * @return the tokenCancelAirdropHandler
-     */
+
     public TokenCancelAirdropHandler tokenCancelAirdropHandler() {
-        return tokenCancelAirdropHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Gets the tokenClaimAirdropHandler.
-     * @return the tokenClaimAirdropHandler
-     */
+
     public TokenClaimAirdropHandler tokenClaimAirdropHandler() {
-        return tokenClaimAirdropHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TokenAirdropHandler tokenAirdropsHandler() {
-        return tokenAirdropHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

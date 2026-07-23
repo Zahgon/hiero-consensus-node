@@ -6,7 +6,6 @@ import static com.hedera.services.bdd.spec.transactions.TxnVerbs.nodeUpdate;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.keyFromFile;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.noOp;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ServiceEndpoint;
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
@@ -26,9 +25,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class UpdateNodeSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(UpdateNodeSuite.class);
 
     private final ConfigManager configManager;
+
     private final long nodeId;
 
     @Nullable
@@ -66,21 +67,7 @@ public class UpdateNodeSuite extends HapiSuite {
     @Nullable
     private final List<Long> associatedRegisteredNode;
 
-    public UpdateNodeSuite(
-            @NonNull final ConfigManager configManager,
-            final long nodeId,
-            @Nullable final AccountID accountId,
-            @Nullable final String feeAccountKeyLoc,
-            @Nullable final String adminKeyLoc,
-            @Nullable final String newAdminKeyLoc,
-            @Nullable final String description,
-            @Nullable final List<ServiceEndpoint> gossipEndpoints,
-            @Nullable final List<ServiceEndpoint> hapiEndpoints,
-            @Nullable final byte[] gossipCaCertificate,
-            @Nullable final byte[] hapiCertificateHash,
-            @Nullable final Boolean declineRewards,
-            @Nullable final ServiceEndpoint grpcProxyEndpoint,
-            @Nullable final List<Long> associatedRegisteredNode) {
+    public UpdateNodeSuite(@NonNull final ConfigManager configManager, final long nodeId, @Nullable final AccountID accountId, @Nullable final String feeAccountKeyLoc, @Nullable final String adminKeyLoc, @Nullable final String newAdminKeyLoc, @Nullable final String description, @Nullable final List<ServiceEndpoint> gossipEndpoints, @Nullable final List<ServiceEndpoint> hapiEndpoints, @Nullable final byte[] gossipCaCertificate, @Nullable final byte[] hapiCertificateHash, @Nullable final Boolean declineRewards, @Nullable final ServiceEndpoint grpcProxyEndpoint, @Nullable final List<Long> associatedRegisteredNode) {
         this.configManager = requireNonNull(configManager);
         this.nodeId = nodeId;
         this.accountId = accountId;
@@ -99,27 +86,11 @@ public class UpdateNodeSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(doUpdate());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> doUpdate() {
-        final var adminKey = "adminKey";
-        final var newAdminKey = "newAdminKey";
-        final var feeAccountKey = "feeAccountKey";
-        final var spec =
-                new HapiSpec("UpdateNode", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    feeAccountKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(feeAccountKey, feeAccountKeyLoc).yahcliLogged(),
-                    adminKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(adminKey, adminKeyLoc).yahcliLogged(),
-                    newAdminKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(newAdminKey, newAdminKeyLoc).yahcliLogged(),
-                    updateOp()
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiNodeUpdate updateOp() {
@@ -174,6 +145,6 @@ public class UpdateNodeSuite extends HapiSuite {
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

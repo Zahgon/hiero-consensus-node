@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.roster.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.node.app.service.roster.impl.schemas.V0540RosterSchema;
 import com.hedera.node.app.spi.migrate.StartupNetworks;
@@ -24,6 +23,7 @@ import org.hiero.consensus.roster.WritableRosterStore;
  * Not exposed outside `hedera-app`.
  */
 public class RosterServiceImpl implements Service {
+
     public static final int MIGRATION_ORDER = PlatformStateService.PLATFORM_MIGRATION_ORDER - 1;
 
     public static final String NAME = "RosterService";
@@ -33,6 +33,7 @@ public class RosterServiceImpl implements Service {
      * adopted at an upgrade boundary.
      */
     private final Predicate<Roster> canAdopt;
+
     /**
      * A callback to invoke with an outgoing roster being replaced by a new roster hash.
      */
@@ -40,10 +41,7 @@ public class RosterServiceImpl implements Service {
 
     private final Supplier<StartupNetworks> startupNetworks;
 
-    public RosterServiceImpl(
-            @NonNull final Predicate<Roster> canAdopt,
-            @NonNull final BiConsumer<Roster, Roster> onAdopt,
-            @NonNull final Supplier<StartupNetworks> startupNetworks) {
+    public RosterServiceImpl(@NonNull final Predicate<Roster> canAdopt, @NonNull final BiConsumer<Roster, Roster> onAdopt, @NonNull final Supplier<StartupNetworks> startupNetworks) {
         this.onAdopt = requireNonNull(onAdopt);
         this.canAdopt = requireNonNull(canAdopt);
         this.startupNetworks = requireNonNull(startupNetworks);
@@ -52,28 +50,21 @@ public class RosterServiceImpl implements Service {
     @NonNull
     @Override
     public String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int migrationOrder() {
-        return MIGRATION_ORDER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        registry.register(new V0540RosterSchema(onAdopt, canAdopt, WritableRosterStore::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        final var rosterStore = new WritableRosterStore(writableStates);
-        final var genesisNetwork = startupNetworks.get().genesisNetworkOrThrow(configuration);
-        rosterStore.putActiveRoster(RosterUtils.rosterFrom(genesisNetwork), 0L);
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

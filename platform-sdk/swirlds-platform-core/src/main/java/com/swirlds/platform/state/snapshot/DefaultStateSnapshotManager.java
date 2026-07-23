@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.STATE_TO_DISK;
 import static org.hiero.base.file.FileUtils.deleteDirectoryAndLog;
 import static org.hiero.consensus.state.snapshot.StateToDiskReason.UNKNOWN;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.common.context.PlatformContext;
 import com.swirlds.config.api.Configuration;
@@ -88,13 +87,7 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
      * @param swirldName    the name of the swirld
      * @param stateLifecycleManager the state lifecycle manager
      */
-    public DefaultStateSnapshotManager(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final String mainClassName,
-            @NonNull final NodeId selfId,
-            @NonNull final String swirldName,
-            @NonNull final StateLifecycleManager stateLifecycleManager) {
-
+    public DefaultStateSnapshotManager(@NonNull final PlatformContext platformContext, @NonNull final String mainClassName, @NonNull final NodeId selfId, @NonNull final String swirldName, @NonNull final StateLifecycleManager stateLifecycleManager) {
         this.platformContext = Objects.requireNonNull(platformContext);
         this.fileSystemManager = platformContext.getFileSystemManager();
         this.time = platformContext.getTime();
@@ -105,76 +98,15 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
         metrics = new StateSnapshotManagerMetrics(platformContext);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @Nullable
     public StateSavingResult saveStateTask(@NonNull final ReservedSignedState reservedSignedState) {
-        final long start = time.nanoTime();
-        final StateSavingResult stateSavingResult;
-
-        // The state is reserved before it is handed to this method, and it is released in the snapshot
-        // saving process (see SignedStateFileWriter#writeSignedStateFilesToDirectory).
-        // This try-finally ensures the state is closed on early returns (e.g., already saved to disk)
-        // or if an error occurs before reaching the inner close logic.
-        try {
-            final SignedState signedState = reservedSignedState.get();
-            if (signedState.hasStateBeenSavedToDisk()) {
-                logger.info(
-                        EXCEPTION.getMarker(),
-                        "Not saving signed state for round {} to disk because it has already been saved.",
-                        signedState.getRound());
-                return null;
-            }
-            checkSignatures(signedState);
-            final boolean success = saveStateTask(reservedSignedState, getSignedStateDir(signedState.getRound()));
-            if (!success) {
-                return null;
-            }
-            signedState.stateSavedToDisk();
-            final long minBirthRound = deleteOldStates();
-            stateSavingResult = new StateSavingResult(
-                    signedState.getRound(),
-                    signedState.isFreezeState(),
-                    signedState.getConsensusTimestamp(),
-                    minBirthRound);
-        } finally {
-            if (!reservedSignedState.isClosed()) {
-                reservedSignedState.close();
-            }
-        }
-
-        metrics.getStateToDiskTimeMetric().update(TimeUnit.NANOSECONDS.toMillis(time.nanoTime() - start));
-        metrics.getWriteStateToDiskTimeMetric().update(TimeUnit.NANOSECONDS.toMillis(time.nanoTime() - start));
-
-        return stateSavingResult;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void dumpStateTask(@NonNull final StateDumpRequest request) {
-        final ReservedSignedState reservedSignedState = request.reservedSignedState();
-        final SignedState signedState = reservedSignedState.get();
-
-        // The state is reserved before it is handed to this method, and it is released in the snapshot
-        // saving process (see SignedStateFileWriter#writeSignedStateFilesToDirectory);
-        // additionally, this try-finally ensures cleanup if an error occurs before reaching that point.
-        try {
-            saveStateTask(
-                    reservedSignedState,
-                    fileSystemManager
-                            .resolve(getReason(signedState).getDescription())
-                            .resolve(String.format("node%d_round%d", selfId.id(), signedState.getRound())));
-        } finally {
-            if (!reservedSignedState.isClosed()) {
-                reservedSignedState.close();
-            }
-        }
-
-        request.finishedCallback().run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -196,26 +128,13 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
      * @param directory           the target directory for the state files
      * @return {@code true} if the state was written successfully, {@code false} otherwise
      */
-    private boolean saveStateTask(
-            @NonNull final ReservedSignedState reservedSignedState, @NonNull final Path directory) {
+    private boolean saveStateTask(@NonNull final ReservedSignedState reservedSignedState, @NonNull final Path directory) {
         final SignedState signedState = reservedSignedState.get();
-
         try {
-            SignedStateFileWriter.writeSignedStateToDisk(
-                    platformContext,
-                    selfId,
-                    directory,
-                    getReason(signedState),
-                    reservedSignedState,
-                    stateLifecycleManager);
+            SignedStateFileWriter.writeSignedStateToDisk(platformContext, selfId, directory, getReason(signedState), reservedSignedState, stateLifecycleManager);
             return true;
         } catch (final Throwable e) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "Unable to write signed state to disk for round {} to {}.",
-                    signedState.getRound(),
-                    directory,
-                    e);
+            logger.error(EXCEPTION.getMarker(), "Unable to write signed state to disk for round {} to {}.", signedState.getRound(), directory, e);
             return false;
         }
     }
@@ -236,44 +155,23 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
             return;
         }
         metrics.getTotalUnsignedDiskStatesMetric().increment();
-
         final long signingWeight2 = reservedState.getSigningWeight();
         final long totalWeight2 = RosterUtils.computeTotalWeight(reservedState.getRoster());
-
         // don't log an error if this is a freeze state. they are expected to lack signatures
         if (reservedState.isFreezeState()) {
-            final double signingWeightPercent = (((double) reservedState.getSigningWeight())
-                            / ((double) RosterUtils.computeTotalWeight(reservedState.getRoster())))
-                    * 100.0;
-
-            logger.info(
-                    STATE_TO_DISK.getMarker(),
-                    """
-                            Freeze state written to disk for round {} was not fully signed. This is expected.
-                            Collected signatures representing {}/{} ({}%) weight.
-                            """,
-                    reservedState.getRound(),
-                    reservedState.getSigningWeight(),
-                    RosterUtils.computeTotalWeight(reservedState.getRoster()),
-                    signingWeightPercent);
+            final double signingWeightPercent = (((double) reservedState.getSigningWeight()) / ((double) RosterUtils.computeTotalWeight(reservedState.getRoster()))) * 100.0;
+            logger.info(STATE_TO_DISK.getMarker(), """
+                Freeze state written to disk for round {} was not fully signed. This is expected.
+                Collected signatures representing {}/{} ({}%) weight.
+                """, reservedState.getRound(), reservedState.getSigningWeight(), RosterUtils.computeTotalWeight(reservedState.getRoster()), signingWeightPercent);
         } else {
             final double signingWeight1Percent = (((double) signingWeight1) / ((double) totalWeight1)) * 100.0;
             final double signingWeight2Percent = (((double) signingWeight2) / ((double) totalWeight2)) * 100.0;
-
             logger.info(STATE_TO_DISK.getMarker(), new InsufficientSignaturesPayload(("""
-                                    State written to disk for round %d did not have enough signatures.
-                                    This log adds debug information for #11422.
-                                    Pre-check weight: %d/%d (%f%%)  Post-check weight: %d/%d (%f%%)
-                                    Pre-check threshold: %s   Post-check threshold: %s""".formatted(
-                            reservedState.getRound(),
-                            signingWeight1,
-                            totalWeight1,
-                            signingWeight1Percent,
-                            signingWeight2,
-                            totalWeight2,
-                            signingWeight2Percent,
-                            Threshold.SUPER_MAJORITY.isSatisfiedBy(signingWeight1, totalWeight1),
-                            Threshold.SUPER_MAJORITY.isSatisfiedBy(signingWeight2, totalWeight2)))));
+                State written to disk for round %d did not have enough signatures.
+                This log adds debug information for #11422.
+                Pre-check weight: %d/%d (%f%%)  Post-check weight: %d/%d (%f%%)
+                Pre-check threshold: %s   Post-check threshold: %s""".formatted(reservedState.getRound(), signingWeight1, totalWeight1, signingWeight1Percent, signingWeight2, totalWeight2, signingWeight2Percent, Threshold.SUPER_MAJORITY.isSatisfiedBy(signingWeight1, totalWeight1), Threshold.SUPER_MAJORITY.isSatisfiedBy(signingWeight2, totalWeight2)))));
         }
     }
 
@@ -295,12 +193,10 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
      */
     private long deleteOldStates() {
         final List<SavedStateInfo> savedStates = signedStateFilePath.getSavedStateFiles();
-
         // States are returned newest to oldest. So delete from the end of the list to delete the oldest states.
         int index = savedStates.size() - 1;
         final StateConfig stateConfig = configuration.getConfigData(StateConfig.class);
         for (; index >= stateConfig.signedStateDisk(); index--) {
-
             final SavedStateInfo savedStateInfo = savedStates.get(index);
             try {
                 deleteDirectoryAndLog(savedStateInfo.stateDirectory());
@@ -308,7 +204,6 @@ public class DefaultStateSnapshotManager implements StateSnapshotManager {
                 // Intentionally ignored, deleteDirectoryAndLog will log any exceptions that happen
             }
         }
-
         if (index < 0) {
             return EventConstants.GENERATION_UNDEFINED;
         }

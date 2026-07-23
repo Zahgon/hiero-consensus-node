@@ -7,7 +7,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_TX_RECORD_SIZE
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.FEE_MATRICES_CONST;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.INT_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.RECEIPT_STORAGE_TIME_SEC;
-
 import com.hederahashgraph.api.proto.java.FeeComponents;
 import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.SubType;
@@ -15,65 +14,30 @@ import com.hederahashgraph.api.proto.java.TransactionBody;
 import com.hederahashgraph.api.proto.java.TransferList;
 
 public enum SingletonEstimatorUtils implements EstimatorUtils {
+
     ESTIMATOR_UTILS;
 
     @Override
     public long baseNetworkRbs() {
-        return BASIC_RECEIPT_SIZE * RECEIPT_STORAGE_TIME_SEC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public UsageEstimate baseEstimate(TransactionBody txn, SigUsage sigUsage) {
-        var base = FeeComponents.newBuilder()
-                .setBpr(INT_SIZE)
-                .setVpt(sigUsage.numSigs())
-                .setBpt(baseBodyBytes(txn) + sigUsage.sigsSize());
-        var estimate = new UsageEstimate(base);
-        estimate.addRbs(baseRecordBytes(txn) * RECEIPT_STORAGE_TIME_SEC);
-        return estimate;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData withDefaultTxnPartitioning(FeeComponents usage, SubType subType, long networkRbh, int numPayerKeys) {
-        var usages = FeeData.newBuilder();
-
-        var network = FeeComponents.newBuilder()
-                .setConstant(FEE_MATRICES_CONST)
-                .setBpt(usage.getBpt())
-                .setVpt(usage.getVpt())
-                .setRbh(networkRbh);
-        var node = FeeComponents.newBuilder()
-                .setConstant(FEE_MATRICES_CONST)
-                .setBpt(usage.getBpt())
-                .setVpt(numPayerKeys)
-                .setBpr(usage.getBpr())
-                .setSbpr(usage.getSbpr());
-        var service = FeeComponents.newBuilder()
-                .setConstant(FEE_MATRICES_CONST)
-                .setRbh(usage.getRbh())
-                .setSbh(usage.getSbh())
-                .setTv(usage.getTv());
-        return usages.setNetworkdata(network)
-                .setNodedata(node)
-                .setServicedata(service)
-                .setSubType(subType)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FeeData withDefaultQueryPartitioning(FeeComponents usage) {
-        var usages = FeeData.newBuilder();
-        var node = FeeComponents.newBuilder()
-                .setConstant(FEE_MATRICES_CONST)
-                .setBpt(usage.getBpt())
-                .setBpr(usage.getBpr())
-                .setSbpr(usage.getSbpr());
-        return usages.setNodedata(node).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int baseRecordBytes(TransactionBody txn) {
-        return BASIC_TX_RECORD_SIZE
-                + txn.getMemoBytes().size()
-                + transferListBytes(txn.getCryptoTransfer().getTransfers());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int transferListBytes(TransferList transfers) {

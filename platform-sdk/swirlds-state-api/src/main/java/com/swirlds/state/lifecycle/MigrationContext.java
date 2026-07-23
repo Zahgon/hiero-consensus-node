@@ -15,6 +15,7 @@ import java.util.Map;
  * @param <V> - version type
  */
 public interface MigrationContext<V> {
+
     /**
      * Returns the round number of the state being migrated, zero at genesis.
      */
@@ -73,11 +74,8 @@ public interface MigrationContext<V> {
      */
     Map<String, Object> sharedValues();
 
-    /**
-     * Returns whether this is a genesis migration.
-     */
     default boolean isGenesis() {
-        return previousVersion() == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,15 +85,7 @@ public interface MigrationContext<V> {
      */
     Comparator<V> getVersionComparator();
 
-    /**
-     * Returns whether the current version is an upgrade from the previous version, relative to the ordering
-     * implied by the given functions used to compare the version in the current app configuration and the
-     * previous state version.
-     * @param currentVersion the function to compute the current version from the app configuration
-     * @return whether the current version is an upgrade from the previous version
-     * @param <T> the type of the version
-     */
     default <T extends Comparable<? super T>> boolean isUpgrade(@NonNull final V currentVersion) {
-        return getVersionComparator().compare(currentVersion, previousVersion()) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

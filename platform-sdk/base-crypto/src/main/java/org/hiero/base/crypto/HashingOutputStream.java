@@ -9,7 +9,9 @@ import java.security.MessageDigest;
  * An OutputStream which creates a hash of all the bytes that go through it
  */
 public class HashingOutputStream extends OutputStream {
+
     OutputStream out = null;
+
     MessageDigest md;
 
     /**
@@ -38,50 +40,21 @@ public class HashingOutputStream extends OutputStream {
         this.md = md;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void write(int arg0) throws IOException {
-        md.update((byte) arg0);
-        if (out != null) {
-            out.write(arg0);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void write(byte[] b, int off, int len) throws IOException {
-        if (b == null) {
-            throw new NullPointerException();
-        } else if ((off < 0) || (off > b.length) || (len < 0) || ((off + len) > b.length) || ((off + len) < 0)) {
-            throw new IndexOutOfBoundsException();
-        } else if (len == 0) {
-            return;
-        }
-
-        md.update(b, off, len);
-        if (out != null) {
-            out.write(b, off, len);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reset the digest used by the stream
-     */
     public void resetDigest() {
-        md.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculates and returns the digest of all the bytes that have been written to this stream. It also resets the
-     * digest.
-     *
-     * @return the digest of all bytes written to the stream
-     */
     public byte[] getDigest() {
-        return md.digest();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

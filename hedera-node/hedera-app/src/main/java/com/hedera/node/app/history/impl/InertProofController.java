@@ -2,7 +2,6 @@
 package com.hedera.node.app.history.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.history.HistoryProofVote;
 import com.hedera.node.app.history.ReadableHistoryStore.ProofKeyPublication;
 import com.hedera.node.app.history.ReadableHistoryStore.WrapsMessagePublication;
@@ -14,6 +13,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.time.Instant;
 
 public class InertProofController implements ProofController {
+
     private final long constructionId;
 
     public InertProofController(final long constructionId) {
@@ -22,59 +22,36 @@ public class InertProofController implements ProofController {
 
     @Override
     public long constructionId() {
-        return constructionId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isStillInProgress(@NonNull final TssConfig tssConfig) {
-        requireNonNull(tssConfig);
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void advanceConstruction(
-            @NonNull final Instant now,
-            @Nullable final Bytes metadata,
-            @NonNull final WritableHistoryStore historyStore,
-            final boolean isActive,
-            @NonNull final TssConfig tssConfig) {
-        requireNonNull(now);
-        requireNonNull(historyStore);
-        requireNonNull(tssConfig);
-        // No-op
+    public void advanceConstruction(@NonNull final Instant now, @Nullable final Bytes metadata, @NonNull final WritableHistoryStore historyStore, final boolean isActive, @NonNull final TssConfig tssConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addProofKeyPublication(@NonNull final ProofKeyPublication publication) {
-        requireNonNull(publication);
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void addProofVote(
-            final long nodeId,
-            @NonNull final HistoryProofVote vote,
-            @NonNull final Instant now,
-            @NonNull final WritableHistoryStore historyStore,
-            @NonNull final TssConfig tssConfig) {
-        requireNonNull(vote);
-        requireNonNull(now);
-        requireNonNull(historyStore);
-        requireNonNull(tssConfig);
-        // No-op
+    public void addProofVote(final long nodeId, @NonNull final HistoryProofVote vote, @NonNull final Instant now, @NonNull final WritableHistoryStore historyStore, @NonNull final TssConfig tssConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean addWrapsMessagePublication(
-            @NonNull final WrapsMessagePublication publication,
-            @NonNull final WritableHistoryStore writableHistoryStore) {
-        requireNonNull(publication);
-        requireNonNull(writableHistoryStore);
-        return false;
+    public boolean addWrapsMessagePublication(@NonNull final WrapsMessagePublication publication, @NonNull final WritableHistoryStore writableHistoryStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancelPendingWork() {
-        // No-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

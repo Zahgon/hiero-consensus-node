@@ -8,6 +8,7 @@ import java.util.Objects;
  * The reason for writing the state to disk
  */
 public enum StateToDiskReason {
+
     /**
      * The state was written to disk because the platform is starting up without a previous saved state
      */
@@ -57,13 +58,8 @@ public enum StateToDiskReason {
         this.description = Objects.requireNonNull(description);
     }
 
-    /**
-     * Get the description of the reason
-     *
-     * @return the description of the reason
-     */
     @NonNull
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

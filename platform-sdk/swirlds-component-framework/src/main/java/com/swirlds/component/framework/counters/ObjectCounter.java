@@ -17,7 +17,7 @@ public abstract class ObjectCounter {
     public abstract void onRamp(long delta);
 
     public final void onRamp() {
-        onRamp(1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -29,7 +29,7 @@ public abstract class ObjectCounter {
     public abstract boolean attemptOnRamp(long delta);
 
     public final boolean attemptOnRamp() {
-        return attemptOnRamp(1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -39,7 +39,7 @@ public abstract class ObjectCounter {
     public abstract void forceOnRamp(long delta);
 
     public final void forceOnRamp() {
-        forceOnRamp(1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -48,7 +48,7 @@ public abstract class ObjectCounter {
     public abstract void offRamp(long delta);
 
     public final void offRamp() {
-        offRamp(1L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

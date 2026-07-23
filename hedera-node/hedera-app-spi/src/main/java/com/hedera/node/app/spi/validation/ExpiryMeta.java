@@ -21,39 +21,19 @@ public record ExpiryMeta(long expiry, long autoRenewPeriod, @Nullable AccountID 
      */
     public static long NA = Long.MIN_VALUE;
 
-    /**
-     * Returns true if the expiry is explicitly set.
-     *
-     * @return whether this metadata has explicit expiry
-     */
     public boolean hasExplicitExpiry() {
-        return expiry != NA;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the auto-renew period is explicitly set.
-     *
-     * @return whether this metadata has explicit auto-renew period
-     */
     public boolean hasAutoRenewPeriod() {
-        return autoRenewPeriod != NA;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the auto-renew account is explicitly set.
-     *
-     * @return whether this metadata has explicit auto-renew account
-     */
     public boolean hasAutoRenewAccountId() {
-        return autoRenewAccountId != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the auto-renew period and account are both explicitly set.
-     *
-     * @return whether this metadata has explicit auto-renew period and account
-     */
     public boolean hasFullAutoRenewSpec() {
-        return hasAutoRenewAccountId() && hasAutoRenewPeriod();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

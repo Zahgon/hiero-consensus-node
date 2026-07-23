@@ -45,50 +45,24 @@ public abstract class AbstractDistributionMetric extends AbstractMetric {
      */
     public abstract double get();
 
-    /**
-     * Getter of the {@code halfLife}
-     *
-     * @return the {@code halfLife}
-     */
     public double getHalfLife() {
-        return halfLife;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Double get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        return switch (valueType) {
-            case VALUE -> get();
-            case MAX -> getStatsBuffered().getMax();
-            case MIN -> getStatsBuffered().getMin();
-            case STD_DEV -> getStatsBuffered().getStdDev();
-            default -> throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        final StatsBuffered statsBuffered = getStatsBuffered();
-        return List.of(
-                new SnapshotEntry(ValueType.VALUE, get()),
-                new SnapshotEntry(ValueType.MAX, statsBuffered.getMax()),
-                new SnapshotEntry(ValueType.MIN, statsBuffered.getMin()),
-                new SnapshotEntry(ValueType.STD_DEV, statsBuffered.getStdDev()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        getStatsBuffered().reset(halfLife);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

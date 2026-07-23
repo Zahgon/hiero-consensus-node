@@ -2,7 +2,6 @@
 package com.swirlds.platform.config;
 
 import static org.hiero.base.file.FileUtils.getAbsolutePath;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.config.api.ConfigurationBuilder;
 import com.swirlds.config.api.source.ConfigSource;
@@ -18,41 +17,18 @@ import java.nio.file.Path;
  * Can be used in cli tools to build a basic configuration.
  */
 public class DefaultConfiguration {
+
     private DefaultConfiguration() {
         // Avoid instantiation for utility class
     }
 
-    /**
-     * Build a basic configuration with the default configuration sources and paths. Reads configuration form
-     * "settings.txt".
-     *
-     * @param configurationBuilder the configuration builder that will be used to build the configuration
-     * @return the configuration object
-     * @throws IOException if there is an error reading the configuration files
-     */
     @NonNull
-    public static Configuration buildBasicConfiguration(@NonNull final ConfigurationBuilder configurationBuilder)
-            throws IOException {
-        return buildBasicConfiguration(configurationBuilder, getAbsolutePath("settings.txt"));
+    public static Configuration buildBasicConfiguration(@NonNull final ConfigurationBuilder configurationBuilder) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a basic configuration with the default configuration sources and paths.
-     *
-     * @param configurationBuilder the configuration builder that will be used to build the configuration
-     * @param settingsPath         the path to the settings.txt file
-     * @return the configuration object
-     * @throws IOException if there is an error reading the configuration files
-     */
     @NonNull
-    public static Configuration buildBasicConfiguration(
-            @NonNull final ConfigurationBuilder configurationBuilder, @NonNull final Path settingsPath)
-            throws IOException {
-        final ConfigSource settingsConfigSource = LegacyFileConfigSource.ofSettingsFile(settingsPath);
-        final ConfigSource mappedSettingsConfigSource = ConfigMappings.addConfigMapping(settingsConfigSource);
-
-        configurationBuilder.autoDiscoverExtensions().withSource(mappedSettingsConfigSource);
-
-        return configurationBuilder.build();
+    public static Configuration buildBasicConfiguration(@NonNull final ConfigurationBuilder configurationBuilder, @NonNull final Path settingsPath) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

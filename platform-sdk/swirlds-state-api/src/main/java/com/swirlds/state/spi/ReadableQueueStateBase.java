@@ -17,10 +17,14 @@ public abstract class ReadableQueueStateBase<E> implements ReadableQueueState<E>
 
     protected final String label;
 
-    /** State label used in logs, typically serviceName.stateKey */
+    /**
+     * State label used in logs, typically serviceName.stateKey
+     */
     protected final int stateId;
 
-    /** Create a new instance */
+    /**
+     * Create a new instance
+     */
     protected ReadableQueueStateBase(final int stateId, @NonNull final String label) {
         this.label = Objects.requireNonNull(label);
         this.stateId = stateId;
@@ -28,22 +32,19 @@ public abstract class ReadableQueueStateBase<E> implements ReadableQueueState<E>
 
     @Override
     public final int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E peek() {
-        if (peekedElement == null) {
-            peekedElement = peekOnDataSource();
-        }
-        return peekedElement;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Iterator<E> iterator() {
-        return iterateOnDataSource();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable

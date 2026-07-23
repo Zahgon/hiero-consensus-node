@@ -64,7 +64,6 @@ public class RandomAccessDeque<T> implements Iterable<T> {
         if (capacity < 1) {
             throw new IllegalArgumentException("capacity must be greater than 0, requested capacity is " + capacity);
         }
-
         data = new Object[capacity];
     }
 
@@ -73,206 +72,67 @@ public class RandomAccessDeque<T> implements Iterable<T> {
      */
     private void expand() {
         final Object[] newData = new Object[data.length * 2];
-
         int firstSegmentLength = data.length - firstIndex;
         int secondSegmentLength = data.length - firstSegmentLength;
-
         System.arraycopy(data, firstIndex, newData, 0, firstSegmentLength);
         System.arraycopy(data, 0, newData, firstSegmentLength, secondSegmentLength);
-
         firstIndex = 0;
         nextIndex = data.length;
         data = newData;
     }
 
-    /**
-     * Get the number of objects in this queue.
-     *
-     * @return the number of objects in this queue
-     */
     public int size() {
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this queue is full. If full, the next addition will cause the queue to resize itself.
-     *
-     * @return true if this queue is totally full
-     */
     public boolean isFull() {
-        return data.length - size == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add an element to the beginning of the queue.
-     * O(1) if there is capacity, O(N) if the queue needs to be expanded.
-     *
-     * @param element
-     * 		the element to add
-     */
     public void addFirst(final T element) {
-        if (isFull()) {
-            expand();
-        }
-
-        firstIndex = (firstIndex - 1 + data.length) % data.length;
-        data[firstIndex] = element;
-        size++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add an element to the end of the queue.
-     * O(1) if there is capacity, O(N) if the queue needs to be expanded.
-     *
-     * @param value
-     * 		the value to add
-     */
     public void addLast(final T value) {
-        if (isFull()) {
-            expand();
-        }
-
-        data[nextIndex] = value;
-        nextIndex = (nextIndex + 1) % data.length;
-        size++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the element from the beginning of the queue. O(1)
-     *
-     * @return the element that was removed
-     */
     public T removeFirst() {
-        final T removed = set(0, null);
-        firstIndex = (firstIndex + 1) % data.length;
-        size--;
-        return removed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove the element from the end of the queue. O(1)
-     *
-     * @return the element that was removed
-     */
     public T removeLast() {
-        final T removed = set(size() - 1, null);
-        nextIndex = (nextIndex - 1 + data.length) % data.length;
-        size--;
-        return removed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an element at an index relative to the first element.
-     *
-     * @param index
-     * 		the index to get
-     * @return the element at the specified index
-     */
     @SuppressWarnings("unchecked")
     public T get(final int index) {
-        if (index < 0) {
-            throw new IllegalArgumentException("negative indices not supported");
-        }
-        if (index >= size()) {
-            throw new NoSuchElementException("can't get element at index " + index + " in queue of size " + size());
-        }
-        return (T) data[(firstIndex + index) % data.length];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the first element in the queue.
-     *
-     * @return the first element in the queue
-     */
     public T getFirst() {
-        return get(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the last element in the queue.
-     *
-     * @return the last element in the queue
-     */
     public T getLast() {
-        return get(size() - 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set an element at an index relative to the first element.
-     *
-     * @param index
-     * 		the index to set
-     * @param value
-     * 		the value to put at the specified index
-     * @return the previous value
-     */
     @SuppressWarnings("unchecked")
     public T set(final int index, final T value) {
-        if (index < 0) {
-            throw new IllegalArgumentException("negative indices not supported");
-        }
-        if (index >= size()) {
-            throw new IllegalStateException("can't put element at index " + index + " in queue of size " + size());
-        }
-        final int adjustedIndex = (firstIndex + index) % data.length;
-        final T prev = (T) data[adjustedIndex];
-        data[adjustedIndex] = value;
-        return prev;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterator<T> iterator() {
-        if (size == 0) {
-            return Collections.emptyIterator();
-        }
-
-        return iterator(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns an iterator that walks over all elements starting at a given index.
-     *
-     * @param startingIndex
-     * 		the index of the first value to return with the iterator
-     * @return an iterator that walks over objects starting at an index
-     */
     public Iterator<T> iterator(final int startingIndex) {
-        if (startingIndex >= size()) {
-            throw new IllegalArgumentException("startingIndex is " + startingIndex + " but size is " + size());
-        }
-
-        if (size == 0) {
-            return Collections.emptyIterator();
-        }
-
-        return new Iterator<>() {
-            private int offset = startingIndex;
-
-            @Override
-            public boolean hasNext() {
-                return offset < size();
-            }
-
-            @Override
-            public T next() {
-                if (!hasNext()) {
-                    throw new NoSuchElementException();
-                }
-                final T next = get(offset);
-                offset++;
-                return next;
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Clears all data from the deque making it the same as a new instance */
     public void clear() {
-        Arrays.fill(data, null);
-        size = 0;
-        firstIndex = 0;
-        nextIndex = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

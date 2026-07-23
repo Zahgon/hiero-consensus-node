@@ -4,7 +4,6 @@ package com.hedera.node.app.records.impl;
 import static com.hedera.node.app.records.impl.producers.BlockRecordFormat.TAG_TYPE_BITS;
 import static com.hedera.node.app.records.impl.producers.BlockRecordFormat.WIRE_TYPE_DELIMITED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.internal.WrappedRecordFileBlockHashes;
 import com.hedera.hapi.block.internal.WrappedRecordFileBlockHashesLog;
 import com.hedera.node.app.metrics.BlockStreamMetrics;
@@ -35,6 +34,7 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
+
     private static final Logger logger = LogManager.getLogger(WrappedRecordFileBlockHashesDiskWriter.class);
 
     public static final String DEFAULT_FILE_NAME = "wrapped-record-hashes.pb";
@@ -45,123 +45,38 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
     private static final int ENTRIES_FIELD_NUMBER = 1;
 
     private final ConfigProvider configProvider;
+
     private final FileSystem fileSystem;
+
     private final BlockStreamMetrics blockStreamMetrics;
 
     private final ExecutorService executor;
-    private final AtomicReference<CompletableFuture<Void>> tail =
-            new AtomicReference<>(CompletableFuture.completedFuture(null));
+
+    private final AtomicReference<CompletableFuture<Void>> tail = new AtomicReference<>(CompletableFuture.completedFuture(null));
+
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+
     private final WrappedRecordHashesIndex index = new WrappedRecordHashesIndex();
 
     @Inject
-    public WrappedRecordFileBlockHashesDiskWriter(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final FileSystem fileSystem,
-            @NonNull final BlockStreamMetrics blockStreamMetrics) {
+    public WrappedRecordFileBlockHashesDiskWriter(@NonNull final ConfigProvider configProvider, @NonNull final FileSystem fileSystem, @NonNull final BlockStreamMetrics blockStreamMetrics) {
         this.configProvider = requireNonNull(configProvider);
         this.fileSystem = requireNonNull(fileSystem);
         this.blockStreamMetrics = requireNonNull(blockStreamMetrics);
         this.executor = Executors.newSingleThreadExecutor();
     }
 
-    /**
-     * Enqueues an async task that computes and appends a single entry to the on-disk log file.
-     * The task also updates min/max/gap metrics for the file after a successful append.
-     *
-     * <p>Tasks are executed in order on a single thread to preserve append order and avoid concurrent writes.
-     *
-     * @param input the immutable snapshot of record-block inputs
-     * @return a future completed when the append task has finished
-     */
     public CompletableFuture<Void> appendAsync(@NonNull final WrappedRecordFileBlockHashesComputationInput input) {
-        requireNonNull(input);
-        if (!configProvider
-                .getConfiguration()
-                .getConfigData(BlockRecordStreamConfig.class)
-                .writeWrappedRecordFileBlockHashesToDisk()) {
-            return CompletableFuture.completedFuture(null);
-        }
-
-        if (input.recordStreamItems().isEmpty()) {
-            logger.warn(
-                    "Skipping wrapped record-file block hashes append for block {} because recordStreamItems is empty; "
-                            + "input{startRunningHashLen={}, endRunningHashLen={}, sidecars={}}",
-                    input.blockNumber(),
-                    input.startRunningHash().length(),
-                    input.endRunningHash().length(),
-                    input.sidecarRecords().size());
-            return CompletableFuture.completedFuture(null);
-        }
-
-        ensureInitialized();
-
-        return tail.updateAndGet(prev -> prev.thenRunAsync(
-                        () -> {
-                            final WrappedRecordFileBlockHashes entry;
-                            try {
-                                entry = WrappedRecordFileBlockHashesCalculator.compute(input);
-                            } catch (final Exception e) {
-                                logger.error(
-                                        "Failed to compute wrapped record-file block hashes for block {}",
-                                        input.blockNumber(),
-                                        e);
-                                return;
-                            }
-
-                            if (index.contains(entry.blockNumber())) {
-                                logger.info(
-                                        "Skipping wrapped record-file block hashes append for block {} because it is already present in {}",
-                                        entry.blockNumber(),
-                                        DEFAULT_FILE_NAME);
-                                return;
-                            }
-
-                            if (logger.isDebugEnabled()) {
-                                logger.debug(
-                                        "Appending wrapped record-file block hashes for block {}: consensusTimestampLeafHash {}, outputItemsRootHash {}",
-                                        entry.blockNumber(),
-                                        entry.consensusTimestampHash().toHex(),
-                                        entry.outputItemsTreeRootHash().toHex());
-                            }
-
-                            if (!appendInternal(entry)) {
-                                return;
-                            }
-
-                            final var newlyLoggedGaps = index.addAndGetNewGaps(entry.blockNumber());
-                            for (final var gap : newlyLoggedGaps) {
-                                logger.info(
-                                        "Wrapped record hashes file has a gap: missing record blocks {}..{} (observed range {}..{})",
-                                        gap.startInclusive(),
-                                        gap.endInclusive(),
-                                        index.lowestBlock(),
-                                        index.highestBlock());
-                            }
-
-                            blockStreamMetrics.recordWrappedRecordHashesLowestBlock(index.lowestBlock());
-                            blockStreamMetrics.recordWrappedRecordHashesHighestBlock(index.highestBlock());
-                            blockStreamMetrics.recordWrappedRecordHashesHasGaps(index.hasGaps());
-                        },
-                        executor)
-                .exceptionally(ex -> {
-                    // Swallow to keep the chain alive; errors are logged in-task.
-                    logger.info(
-                            "Error in wrapped record-file block hashes append task; skipping. Error: {}",
-                            ex.getMessage());
-                    return null;
-                }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void ensureInitialized() {
         if (!initialized.compareAndSet(false, true)) {
             return;
         }
-
         final var cfg = configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class);
         final Path dir = fileSystem.getPath(cfg.wrappedRecordHashesDir());
         final Path file = dir.resolve(DEFAULT_FILE_NAME);
-
         if (!Files.exists(file)) {
             // Seed metrics for an empty/non-existent file.
             blockStreamMetrics.recordWrappedRecordHashesLowestBlock(-1);
@@ -169,7 +84,6 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
             blockStreamMetrics.recordWrappedRecordHashesHasGaps(false);
             return;
         }
-
         try {
             final var allBytes = Files.readAllBytes(file);
             if (allBytes.length == 0) {
@@ -178,16 +92,10 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
                 blockStreamMetrics.recordWrappedRecordHashesHasGaps(false);
                 return;
             }
-
             // The file contents are an append-only sequence of occurrences of the `entries` field,
             // which is a valid protobuf encoding of the container message.
             // parseStrict shorthand omitted: we also need to validate max length, requiring the multi-arg overload.
-            final var log = WrappedRecordFileBlockHashesLog.PROTOBUF.parse(
-                    com.hedera.pbj.runtime.io.buffer.Bytes.wrap(allBytes).toReadableSequentialData(),
-                    true,
-                    false,
-                    Codec.DEFAULT_MAX_DEPTH,
-                    allBytes.length + allBytes.length / 10);
+            final var log = WrappedRecordFileBlockHashesLog.PROTOBUF.parse(com.hedera.pbj.runtime.io.buffer.Bytes.wrap(allBytes).toReadableSequentialData(), true, false, Codec.DEFAULT_MAX_DEPTH, allBytes.length + allBytes.length / 10);
             for (final var entry : log.entries()) {
                 index.add(entry.blockNumber());
             }
@@ -198,31 +106,20 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
             try {
                 index.reset();
                 Files.createDirectories(dir);
-                try (final var ignored = Files.newOutputStream(
-                        file,
-                        StandardOpenOption.CREATE,
-                        StandardOpenOption.TRUNCATE_EXISTING,
-                        StandardOpenOption.WRITE)) {
+                try (final var ignored = Files.newOutputStream(file, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
                     // Intentionally empty; truncates/creates file.
                 }
             } catch (final Exception ex) {
                 logger.warn("Failed to recreate corrupt wrapped record hashes file {} as empty", file, ex);
             }
         }
-
         // If there are already gaps in the file, log them once at startup and remember we logged them.
         if (index.highestBlock() >= 0) {
             final var initGaps = index.addAndGetNewGaps(index.highestBlock());
             for (final var gap : initGaps) {
-                logger.info(
-                        "Wrapped record hashes file has a gap: missing record blocks {}..{} (observed range {}..{})",
-                        gap.startInclusive(),
-                        gap.endInclusive(),
-                        index.lowestBlock(),
-                        index.highestBlock());
+                logger.info("Wrapped record hashes file has a gap: missing record blocks {}..{} (observed range {}..{})", gap.startInclusive(), gap.endInclusive(), index.lowestBlock(), index.highestBlock());
             }
         }
-
         blockStreamMetrics.recordWrappedRecordHashesLowestBlock(index.lowestBlock());
         blockStreamMetrics.recordWrappedRecordHashesHighestBlock(index.highestBlock());
         blockStreamMetrics.recordWrappedRecordHashesHasGaps(index.hasGaps());
@@ -238,13 +135,11 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
         final var cfg = configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class);
         final Path dir = fileSystem.getPath(cfg.wrappedRecordHashesDir());
         final Path file = dir.resolve(DEFAULT_FILE_NAME);
-
         try {
             Files.createDirectories(dir);
-            try (final var out = Files.newOutputStream(
-                            file, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND);
-                    final var buffered = new BufferedOutputStream(out);
-                    final var stream = new WritableStreamingData(buffered)) {
+            try (final var out = Files.newOutputStream(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND);
+                final var buffered = new BufferedOutputStream(out);
+                final var stream = new WritableStreamingData(buffered)) {
                 final var bytes = WrappedRecordFileBlockHashes.PROTOBUF.toBytes(entry);
                 stream.writeVarInt((ENTRIES_FIELD_NUMBER << TAG_TYPE_BITS) | WIRE_TYPE_DELIMITED, false);
                 stream.writeVarInt((int) bytes.length(), false);
@@ -252,25 +147,13 @@ public class WrappedRecordFileBlockHashesDiskWriter implements AutoCloseable {
             }
             return true;
         } catch (final IOException | UncheckedIOException e) {
-            logger.error(
-                    "Failed to append wrapped record-file block hashes for block {} to {}",
-                    entry.blockNumber(),
-                    file,
-                    e);
+            logger.error("Failed to append wrapped record-file block hashes for block {} to {}", entry.blockNumber(), file, e);
             return false;
         }
     }
 
     @Override
     public void close() {
-        // Ensure all queued appends are flushed to disk before shutting down.
-        try {
-            tail.get().join();
-        } catch (final Exception e) {
-            // The chain should swallow exceptions, but be defensive.
-            logger.warn("Error while awaiting completion of wrapped record hashes append chain", e);
-        } finally {
-            executor.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

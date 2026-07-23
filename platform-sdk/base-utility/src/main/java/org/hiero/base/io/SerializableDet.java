@@ -12,13 +12,7 @@ import org.hiero.base.constructable.RuntimeConstructable;
  */
 public interface SerializableDet extends RuntimeConstructable, Versioned {
 
-    /**
-     * Any version lower than this is not supported and will cause
-     * an exception to be thrown if it is attempted to be used.
-     *
-     * @return minimum supported version number
-     */
     default int getMinimumSupportedVersion() {
-        return 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

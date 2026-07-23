@@ -18,6 +18,7 @@ import java.util.Objects;
 public final class ThreadLocalContext implements Context {
 
     private static final class InstanceHolder {
+
         private static final ThreadLocalContext INSTANCE = new ThreadLocalContext();
     }
 
@@ -32,59 +33,25 @@ public final class ThreadLocalContext implements Context {
 
     @Override
     public AutoCloseable add(@NonNull String key, @NonNull String value) {
-        Objects.requireNonNull(key, "key must not be null");
-        Objects.requireNonNull(value, "value must not be null");
-
-        Map<String, String> contextMap = contextThreadLocal.get();
-        if (contextMap == null) {
-            contextMap = new HashMap<>();
-            contextThreadLocal.set(contextMap);
-        }
-        contextMap.put(key, value);
-        return () -> remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void remove(@NonNull String key) {
-        Objects.requireNonNull(key, "key must not be null");
-        Map<String, String> contextMap = contextThreadLocal.get();
-        if (contextMap != null) {
-            contextMap.remove(key);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the context map for the current thread.
-     */
     public void clear() {
-        Map<String, String> contextMap = contextThreadLocal.get();
-        if (contextMap != null) {
-            contextMap.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the singleton instance of the {@link ThreadLocalContext}.
-     *
-     * @return the singleton instance of the {@link ThreadLocalContext}
-     */
     @NonNull
     public static ThreadLocalContext getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * returns the content of the context of the current thread as an immutable map. This method should only be used by
-     * the base apis.
-     *
-     * @return the content of the context of the current thread as an immutable map
-     */
     @NonNull
     public static Map<String, String> getContextMap() {
-        final Map<String, String> current = InstanceHolder.INSTANCE.contextThreadLocal.get();
-        if (current != null) {
-            return Collections.unmodifiableMap(current);
-        }
-        return Map.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

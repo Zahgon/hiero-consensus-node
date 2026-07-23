@@ -24,7 +24,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.tu
 import static com.hedera.node.app.service.token.AliasUtils.extractEvmAddress;
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.evm.frame.ExceptionalHaltReason.ILLEGAL_STATE_CHANGE;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.Key;
@@ -70,14 +69,16 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * TODO - get a little further to clarify DI strategy, then bring back a code cache.
  */
 public class DispatchingEvmFrameState implements EvmFrameState {
+
     /**
      * Default value for the key of hollow accounts
      */
-    public static final Key HOLLOW_ACCOUNT_KEY =
-            Key.newBuilder().keyList(KeyList.DEFAULT).build();
+    public static final Key HOLLOW_ACCOUNT_KEY = Key.newBuilder().keyList(KeyList.DEFAULT).build();
 
     private final HederaNativeOperations nativeOperations;
+
     final ContractStateStore contractStateStore;
+
     private final CodeFactory codeFactory;
 
     /**
@@ -85,521 +86,226 @@ public class DispatchingEvmFrameState implements EvmFrameState {
      * @param contractStateStore the contract store that manages the key/value states
      * @param codeFactory the
      */
-    public DispatchingEvmFrameState(
-            @NonNull final HederaNativeOperations nativeOperations,
-            @NonNull final ContractStateStore contractStateStore,
-            @NonNull final CodeFactory codeFactory) {
+    public DispatchingEvmFrameState(@NonNull final HederaNativeOperations nativeOperations, @NonNull final ContractStateStore contractStateStore, @NonNull final CodeFactory codeFactory) {
         this.nativeOperations = requireNonNull(nativeOperations);
         this.contractStateStore = requireNonNull(contractStateStore);
         this.codeFactory = codeFactory;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void setStorageValue(
-            @NonNull final ContractID contractID, @NonNull final UInt256 key, @NonNull final UInt256 value) {
-        final var slotKey = new SlotKey(contractID, tuweniToPbjBytes(requireNonNull(key)));
-        final var oldSlotValue = contractStateStore.getSlotValue(slotKey);
-        if (oldSlotValue == null && value.isZero()) {
-            // Small optimization---don't put zero into an empty slot
-            return;
-        }
-        // Ensure we don't change any prev/next keys until the base commit
-        final var slotValue = new SlotValue(
-                tuweniToPbjBytes(requireNonNull(value)),
-                oldSlotValue == null ? com.hedera.pbj.runtime.io.buffer.Bytes.EMPTY : oldSlotValue.previousKey(),
-                oldSlotValue == null ? com.hedera.pbj.runtime.io.buffer.Bytes.EMPTY : oldSlotValue.nextKey());
-        // We don't call remove() here when the new value is zero, again because we
-        // want to preserve the prev/next key information until the base commit; only
-        // then will we remove the zeroed out slot from the K/V state
-        contractStateStore.putSlot(slotKey, slotValue);
+    public void setStorageValue(@NonNull final ContractID contractID, @NonNull final UInt256 key, @NonNull final UInt256 value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull UInt256 getStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
-        final var slotKey = new SlotKey(contractID, tuweniToPbjBytes(requireNonNull(key)));
-        return valueOrZero(contractStateStore.getSlotValue(slotKey));
+    @NonNull
+    public UInt256 getStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull UInt256 getOriginalStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
-        final var slotKey = new SlotKey(contractID, tuweniToPbjBytes(requireNonNull(key)));
-        return valueOrZero(contractStateStore.getOriginalSlotValue(slotKey));
+    @NonNull
+    public UInt256 getOriginalStorageValue(final ContractID contractID, @NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull TxStorageUsage getTxStorageUsage(final boolean includeChangedKeys) {
-        final Map<ContractID, List<StorageAccess>> modifications = new TreeMap<>(CONTRACT_ID_COMPARATOR);
-        final Set<SlotKey> changedKeys = includeChangedKeys ? new HashSet<>() : null;
-        contractStateStore.getModifiedSlotKeys().forEach(slotKey -> {
-            final var access = StorageAccess.newWrite(
-                    pbjToTuweniUInt256(slotKey.key()),
-                    valueOrZero(contractStateStore.getOriginalSlotValue(slotKey)),
-                    valueOrZero(contractStateStore.getSlotValue(slotKey)));
-            modifications
-                    .computeIfAbsent(slotKey.contractID(), k -> new ArrayList<>())
-                    .add(access);
-            if (includeChangedKeys && access.isLogicalChange()) {
-                changedKeys.add(slotKey);
-            }
-        });
-        final List<StorageAccesses> allChanges = new ArrayList<>();
-        modifications.forEach(
-                (number, storageAccesses) -> allChanges.add(new StorageAccesses(number, storageAccesses)));
-        return new TxStorageUsage(allChanges, changedKeys);
+    @NonNull
+    public TxStorageUsage getTxStorageUsage(final boolean includeChangedKeys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getKvStateSize() {
-        return contractStateStore.getNumSlots();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public @NonNull RentFactors getRentFactorsFor(@NonNull final ContractID contractID) {
-        final var account = validatedAccount(contractID);
-        return new RentFactors(account.contractKvPairsNumber(), account.expirationSecond());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull RentFactors getRentFactorsFor(@NonNull final AccountID accountId) {
-        final var account = validatedAccount(accountId);
-        return new RentFactors(account.contractKvPairsNumber(), account.expirationSecond());
+    @NonNull
+    public RentFactors getRentFactorsFor(@NonNull final ContractID contractID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull EntityIdFactory entityIdFactory() {
-        return nativeOperations.entityIdFactory();
+    @NonNull
+    public RentFactors getRentFactorsFor(@NonNull final AccountID accountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Bytes getCode(@NonNull final ContractID contractID) {
-        requireNonNull(contractID);
-        final var numberedBytecode = contractStateStore.getBytecode(contractID);
-        if (numberedBytecode == null) {
-            return Bytes.EMPTY;
-        } else {
-            final var code = numberedBytecode.code();
-            return pbjToTuweniBytes(code);
-        }
+    @NonNull
+    public EntityIdFactory entityIdFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @NonNull
+    public Bytes getCode(@NonNull final ContractID contractID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
      *  Return PBJ bytes to avoid a copy
      */
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ(ContractID contractID) {
-        return contractStateStore.getBytecode(contractID).code();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Hash getCodeHash(@NonNull final ContractID contractID, @NonNull final CodeFactory codeFactory) {
-        requireNonNull(contractID);
-
-        final var numberedBytecode = contractStateStore.getBytecode(contractID);
-        if (numberedBytecode == null) {
-            return Hash.EMPTY;
-        } else {
-            return codeFactory
-                    .createCode(pbjToTuweniBytes(numberedBytecode.code()), false)
-                    .getCodeHash();
-        }
+    @NonNull
+    public Hash getCodeHash(@NonNull final ContractID contractID, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Bytes getTokenRedirectCode(@NonNull final Address address) {
-        return RedirectBytecodeUtils.tokenProxyBytecodeFor(address);
+    @NonNull
+    public Bytes getTokenRedirectCode(@NonNull final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public com.hedera.pbj.runtime.io.buffer.Bytes getTokenRedirectCodePBJ(Address address) {
-        return RedirectBytecodeUtils.tokenProxyBytecodePjb(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Hash getTokenRedirectCodeHash(@NonNull final Address address) {
-        return codeFactory
-                .createCode(RedirectBytecodeUtils.tokenProxyBytecodeFor(address), false)
-                .getCodeHash();
+    @NonNull
+    public Hash getTokenRedirectCodeHash(@NonNull final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Bytes getAccountRedirectCode(@Nullable final Address address) {
-        return RedirectBytecodeUtils.accountProxyBytecodeFor(address);
+    @NonNull
+    public Bytes getAccountRedirectCode(@Nullable final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public com.hedera.pbj.runtime.io.buffer.Bytes getAccountRedirectCodePBJ(Address address) {
-        return RedirectBytecodeUtils.accountProxyBytecodePjb(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Hash getAccountRedirectCodeHash(@Nullable final Address address) {
-        return codeFactory
-                .createCode(RedirectBytecodeUtils.accountProxyBytecodeFor(address), false)
-                .getCodeHash();
+    @NonNull
+    public Hash getAccountRedirectCodeHash(@Nullable final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Bytes getScheduleRedirectCode(@Nullable final Address address) {
-        return RedirectBytecodeUtils.scheduleProxyBytecodeFor(address);
+    @NonNull
+    public Bytes getScheduleRedirectCode(@Nullable final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Hash getScheduleRedirectCodeHash(@Nullable final Address address) {
-        return codeFactory
-                .createCode(RedirectBytecodeUtils.scheduleProxyBytecodeFor(address), false)
-                .getCodeHash();
+    @NonNull
+    public Hash getScheduleRedirectCodeHash(@Nullable final Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getNonce(final AccountID accountID) {
-        return validatedAccount(accountID).ethereumNonce();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.hapi.node.state.token.Account getNativeAccount(final AccountID accountID) {
-        return validatedAccount(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNumTreasuryTitles(final AccountID accountID) {
-        return validatedAccount(accountID).numberTreasuryTitles();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isContract(final AccountID accountID) {
-        return validatedAccount(accountID).smartContract();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNumPositiveTokenBalances(final AccountID accountID) {
-        return validatedAccount(accountID).numberPositiveBalances();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setCode(final ContractID contractID, @NonNull final Bytes code) {
-        contractStateStore.putBytecode(contractID, new Bytecode(tuweniToPbjBytes(requireNonNull(code))));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setNonce(final long number, final long nonce) {
-        nativeOperations.setNonce(number, nonce);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Wei getBalance(final AccountID accountID) {
-        return Wei.of(validatedAccount(accountID).tinybarBalance());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getIdNumber(@NonNull final Address address) {
-        final var number = maybeMissingNumberOf(address, nativeOperations);
-        if (number == MISSING_ENTITY_NUMBER) {
-            throw new IllegalArgumentException("Address " + address + " has no associated Hedera id");
-        }
-        return number;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable Address getAddress(final long number) {
-        final AccountID accountID = entityIdFactory().newAccountId(number);
-        final var account = nativeOperations.getAccount(accountID);
-        if (account != null) {
-            if (account.deleted()) {
-                return null;
-            }
-
-            final var evmAddress = extractEvmAddress(account.alias());
-            return evmAddress == null ? asLongZeroAddress(number) : pbjToBesuAddress(evmAddress);
-        }
-        final var token = nativeOperations.getToken(entityIdFactory().newTokenId(number));
-        final var schedule = nativeOperations.getSchedule(entityIdFactory().newScheduleId(number));
-        if (token != null || schedule != null) {
-            // If the token or schedule  is deleted or expired, the system contract executed by the redirect
-            // bytecode will fail with a more meaningful error message, so don't check that here
-            return asLongZeroAddress(number);
-        }
-        throw new IllegalArgumentException("No account, token or schedule has number " + number);
+    @Nullable
+    public Address getAddress(final long number) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable Address getAddress(final AccountID accountID) {
-        final var account = nativeOperations.getAccount(accountID);
-        if (account == null) {
-            throw new IllegalArgumentException("No account has id " + accountID);
-        }
-
-        if (account.deleted()) {
-            return null;
-        }
-
-        final var evmAddress = extractEvmAddress(account.alias());
-        return evmAddress == null ? asLongZeroAddress(accountID) : pbjToBesuAddress(evmAddress);
+    @Nullable
+    public Address getAddress(final AccountID accountID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isHollowAccount(@NonNull final Address address) {
-        final var number = maybeMissingNumberOf(address, nativeOperations);
-        if (number == MISSING_ENTITY_NUMBER) {
-            return false;
-        }
-        final AccountID accountID = AccountID.newBuilder().accountNum(number).build();
-        final var account = nativeOperations.getAccount(accountID);
-        if (account == null) {
-            return false;
-        }
-        return HOLLOW_ACCOUNT_KEY.equals(account.key());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void finalizeHollowAccount(@NonNull final Address address) {
-        nativeOperations.finalizeHollowAccountAsContract(tuweniToPbjBytes(address));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numBytecodesInState() {
-        return contractStateStore.getNumBytecodes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Optional<ExceptionalHaltReason> tryTransfer(
-            @NonNull final Address sendingContract,
-            @NonNull final Address recipient,
-            final long amount,
-            final boolean delegateCall) {
-        final var from = (AbstractProxyEvmAccount) getAccount(sendingContract);
-        if (from == null) {
-            return Optional.of(INVALID_SOLIDITY_ADDRESS);
-        }
-        final var to = getAccount(recipient);
-        if (to == null) {
-            return Optional.of(INVALID_SOLIDITY_ADDRESS);
-        } else if (to instanceof TokenEvmAccount || to instanceof ScheduleEvmAccount) {
-            return Optional.of(ILLEGAL_STATE_CHANGE);
-        }
-        // Note we can still use top-level signatures to meet receiver signature requirements
-        final var status = nativeOperations.transferWithReceiverSigCheck(
-                amount,
-                from.hederaId(),
-                to.hederaId(),
-                new ActiveContractVerificationStrategy(
-                        from.hederaContractId(),
-                        tuweniToPbjBytes(from.getAddress()),
-                        delegateCall,
-                        UseTopLevelSigs.YES));
-        if (status != OK) {
-            if (status == INVALID_SIGNATURE) {
-                return Optional.of(CustomExceptionalHaltReason.INVALID_SIGNATURE);
-            } else {
-                throw new IllegalStateException("Transfer from 0.0." + from.accountID
-                        + " to 0.0." + ((AbstractProxyEvmAccount) to).accountID
-                        + " failed with status " + status + " despite valid preconditions");
-            }
-        } else {
-            return Optional.empty();
-        }
+    public Optional<ExceptionalHaltReason> tryTransfer(@NonNull final Address sendingContract, @NonNull final Address recipient, final long amount, final boolean delegateCall) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<ExceptionalHaltReason> tryLazyCreation(@NonNull final Address address) {
-        if (isLongZero(address)) {
-            return Optional.of(INVALID_ALIAS_KEY);
-        }
-        final var number = maybeMissingNumberOf(address, nativeOperations);
-        if (number != MISSING_ENTITY_NUMBER) {
-            final AccountID accountID =
-                    AccountID.newBuilder().accountNum(number).build();
-            final var account = nativeOperations.getAccount(accountID);
-            if (account != null) {
-                if (account.expiredAndPendingRemoval()) {
-                    return Optional.of(FAILURE_DURING_LAZY_ACCOUNT_CREATION);
-                } else {
-                    throw new IllegalArgumentException(
-                            "Unexpired account 0.0." + number + " already exists at address " + address);
-                }
-            }
-        }
-        final var status = nativeOperations.createHollowAccount(tuweniToPbjBytes(address));
-        if (status != SUCCESS) {
-            return status == MAX_CHILD_RECORDS_EXCEEDED
-                    ? Optional.of(INSUFFICIENT_CHILD_RECORDS)
-                    : Optional.of(FAILURE_DURING_LAZY_ACCOUNT_CREATION);
-        }
-        return Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(
-            @NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
-        requireNonNull(deleted);
-        requireNonNull(beneficiary);
-        requireNonNull(frame);
-        if (deleted.equals(beneficiary)) {
-            return Optional.of(SELF_DESTRUCT_TO_SELF);
-        }
-        final var beneficiaryAccount = getAccount(beneficiary);
-        if (beneficiaryAccount == null
-                || beneficiaryAccount instanceof TokenEvmAccount
-                || beneficiaryAccount instanceof ScheduleEvmAccount) {
-            return Optional.of(INVALID_SOLIDITY_ADDRESS);
-        }
-        // Token addresses don't have bytecode that could run a selfdestruct, so this cast is safe
-        final var deletedAccount = (AbstractProxyEvmAccount) requireNonNull(getAccount(deleted));
-        if (deletedAccount.numTreasuryTitles() > 0) {
-            return Optional.of(CONTRACT_IS_TREASURY);
-        }
-        if (deletedAccount.numPositiveTokenBalances() > 0) {
-            return Optional.of(CONTRACT_STILL_OWNS_NFTS);
-        }
-        nativeOperations.trackSelfDestructBeneficiary(deletedAccount.hederaId(), beneficiaryAccount.hederaId(), frame);
-        return Optional.empty();
+    public Optional<ExceptionalHaltReason> tryTrackingSelfDestructBeneficiary(@NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void trackSelfDestructBeneficiary(
-            @NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
-        requireNonNull(deleted);
-        requireNonNull(beneficiary);
-
-        final var beneficiaryAccount = getAccount(beneficiary);
-        final var deletedAccount = (AbstractProxyEvmAccount) requireNonNull(getAccount(deleted));
-
-        nativeOperations.trackSelfDestructBeneficiary(deletedAccount.hederaId(), beneficiaryAccount.hederaId(), frame);
+    public void trackSelfDestructBeneficiary(@NonNull final Address deleted, @NonNull final Address beneficiary, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable AbstractMutableEvmAccount getAccount(@NonNull Address address) {
-        return getMutableAccount(address);
+    @Nullable
+    public AbstractMutableEvmAccount getAccount(@NonNull Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable AbstractMutableEvmAccount getMutableAccount(@NonNull Address address) {
-        final var number = maybeMissingNumberOf(address, nativeOperations);
-        if (number == MISSING_ENTITY_NUMBER) {
-            return null;
-        }
-        final AccountID accountID = entityIdFactory().newAccountId(number);
-        final var account = nativeOperations.getAccount(accountID);
-        if (account != null) {
-            if (account.deleted() || account.expiredAndPendingRemoval() || isNotPriority(address, account)) {
-                return null;
-            }
-            if (account.smartContract()) {
-                return new ProxyEvmContract(account.accountId(), this, codeFactory);
-            } else {
-                return new ProxyEvmAccount(account.accountId(), this);
-            }
-        }
-        final var token = nativeOperations.getToken(entityIdFactory().newTokenId(number));
-        if (token != null) {
-            // If the token is deleted or expired, the system contract executed by the redirect
-            // bytecode will fail with a more meaningful error message, so don't check that here
-            return new TokenEvmAccount(address, this);
-        }
-        final var schedule =
-                nativeOperations.getSchedule(nativeOperations.entityIdFactory().newScheduleId(number));
-        if (schedule != null) {
-            // If the schedule is deleted or expired, the system contract executed by the redirect
-            // bytecode will fail with a more meaningful error message, so don't check that here
-            return new ScheduleEvmAccount(address, this);
-        }
-        return null;
+    @Nullable
+    public AbstractMutableEvmAccount getMutableAccount(@NonNull Address address) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean isNotPriority(
-            final Address address, final @NonNull com.hedera.hapi.node.state.token.Account account) {
+    private boolean isNotPriority(final Address address, @NonNull final com.hedera.hapi.node.state.token.Account account) {
         requireNonNull(account);
         final var maybeEvmAddress = extractEvmAddress(account.alias());
         return maybeEvmAddress != null && !address.equals(pbjToBesuAddress(maybeEvmAddress));
@@ -622,6 +328,6 @@ public class DispatchingEvmFrameState implements EvmFrameState {
     }
 
     protected UInt256 valueOrZero(@Nullable final SlotValue slotValue) {
-        return (slotValue == null) ? UInt256.ZERO : pbjToTuweniUInt256(slotValue.value());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

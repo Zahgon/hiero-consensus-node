@@ -7,9 +7,11 @@ package com.swirlds.logging.legacy.payload;
 public class PlatformStatusPayload extends AbstractLogPayload {
 
     private String oldStatus;
+
     private String newStatus;
 
-    public PlatformStatusPayload() {}
+    public PlatformStatusPayload() {
+    }
 
     /**
      * @param message
@@ -26,18 +28,18 @@ public class PlatformStatusPayload extends AbstractLogPayload {
     }
 
     public String getOldStatus() {
-        return oldStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOldStatus(String oldStatus) {
-        this.oldStatus = oldStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNewStatus() {
-        return newStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNewStatus(String newStatus) {
-        this.newStatus = newStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

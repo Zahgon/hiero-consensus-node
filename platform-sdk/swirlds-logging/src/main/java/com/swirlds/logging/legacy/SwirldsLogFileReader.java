@@ -14,6 +14,7 @@ import java.io.InputStreamReader;
 public class SwirldsLogFileReader<T> extends SwirldsLogReader<T> {
 
     private final SwirldsLogParser<T> parser;
+
     private final BufferedReader fileReader;
 
     /**
@@ -31,26 +32,8 @@ public class SwirldsLogFileReader<T> extends SwirldsLogReader<T> {
         this.fileReader = new BufferedReader(new InputStreamReader(new FileInputStream(logFile)));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected T readNextEntry() throws IOException {
-        while (true) {
-            String line = fileReader.readLine();
-            if (line == null) {
-                return null;
-            }
-
-            // skip empty lines
-            if (line.strip().isEmpty()) {
-                continue;
-            }
-
-            T entry = parser.parse(line);
-            if (entry != null) {
-                return entry;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

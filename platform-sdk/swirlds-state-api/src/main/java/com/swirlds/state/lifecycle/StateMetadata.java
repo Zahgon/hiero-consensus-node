@@ -3,7 +3,6 @@ package com.swirlds.state.lifecycle;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.utility.CommonUtils.getNormalisedStringBytes;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import org.hiero.base.utility.NonCryptographicHashing;
 
@@ -14,8 +13,11 @@ import org.hiero.base.utility.NonCryptographicHashing;
  * @param <V> The type of the state value
  */
 public final class StateMetadata<K, V> {
+
     private final String serviceName;
+
     private final StateDefinition<K, V> stateDefinition;
+
     /**
      * Create an instance.
      *
@@ -31,10 +33,7 @@ public final class StateMetadata<K, V> {
     // Will be moved to `NonCryptographicHashing` with
     // https://github.com/swirlds/swirlds-platform/issues/6421
     public static long hashString(@NonNull final String s) {
-        // Normalize the string so things are deterministic (different JVMs might be using different
-        // default internal representation for strings, and we need to normalize that)
-        final var data = getNormalisedStringBytes(s);
-        return hashBytes(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Will be moved to `NonCryptographicHashing` with
@@ -56,7 +55,6 @@ public final class StateMetadata<K, V> {
             hash ^= (bytes[i + 7]);
             hash = NonCryptographicHashing.hash64(hash);
         }
-
         // There may be 0 <= N <= 7 remaining bytes. Process these bytes
         final int numRemainingBytes = bytes.length - (numBlocks * 8);
         if (numRemainingBytes > 0) {
@@ -65,91 +63,31 @@ public final class StateMetadata<K, V> {
             }
             hash = NonCryptographicHashing.hash64(hash);
         }
-
         // We're done!
         return hash;
     }
 
-    /**
-     * Verifies the service name meets all the validation requirements.
-     *
-     * @param serviceName The service name
-     * @return The service name provided as the argument
-     * @throws NullPointerException if the service name is null
-     * @throws IllegalArgumentException if any other validation criteria fails
-     */
     @NonNull
     public static String validateServiceName(@NonNull final String serviceName) {
-        if (requireNonNull(serviceName).isEmpty()) {
-            throw new IllegalArgumentException("The service name must have characters");
-        }
-
-        return validateIdentifier(serviceName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Verifies the state key meets all the validation requirements.
-     *
-     * @param stateKey The state key
-     * @return The state key provided as the argument
-     * @throws NullPointerException if the state key is null
-     * @throws IllegalArgumentException if any other validation criteria fails
-     */
     @NonNull
     public static String validateStateKey(@NonNull final String stateKey) {
-        if (requireNonNull(stateKey).isEmpty()) {
-            throw new IllegalArgumentException("The state key must have characters");
-        }
-
-        return validateIdentifier(stateKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Verifies the identifier meets all the validation requirements.
-     *
-     * @param stateKey The identifier
-     * @return The identifier provided as the argument
-     * @throws NullPointerException if the identifier is null
-     * @throws IllegalArgumentException if any other validation criteria fails
-     */
     @NonNull
     public static String validateIdentifier(@NonNull final String stateKey) {
-        if (requireNonNull(stateKey).isEmpty()) {
-            throw new IllegalArgumentException("The identifier must have characters");
-        }
-
-        for (int i = 0; i < stateKey.length(); i++) {
-            final var c = stateKey.charAt(i);
-            if (!isAsciiUnderscoreOrDash(c) && !isAsciiLetter(c) && !isAsciiNumber(c)) {
-                throw new IllegalArgumentException("Illegal character '" + c + "' at position " + i);
-            }
-        }
-
-        return stateKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the label for a Merkle node given the service name and state key. The label is computed
-     * as "serviceName.stateKey"
-     *
-     * @param serviceName the service name
-     * @param stateKey    the state key
-     * @return the computed label
-     */
     public static String computeLabel(@NonNull final String serviceName, @NonNull final String stateKey) {
-        return requireNonNull(serviceName) + "." + requireNonNull(stateKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the label for a Merkle node given the service name and state ID. The label is computed
-     * as "serviceName.stateId".
-     *
-     * @param serviceName the service name
-     * @param stateId     the state ID
-     * @return the computed label
-     */
     public static String computeLabel(@NonNull final String serviceName, final int stateId) {
-        return requireNonNull(serviceName) + "." + stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -184,10 +122,11 @@ public final class StateMetadata<K, V> {
     }
 
     public String serviceName() {
-        return serviceName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull StateDefinition<K, V> stateDefinition() {
-        return stateDefinition;
+    @NonNull
+    public StateDefinition<K, V> stateDefinition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

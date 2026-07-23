@@ -23,26 +23,8 @@ public class MinLengthConstraint implements ConfigPropertyConstraint<String> {
         this.minLength = minLength;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ConfigViolation check(final PropertyMetadata<String> metadata) {
-        Objects.requireNonNull(metadata, "metadata must not be null");
-        if (!metadata.exists()) {
-            final String message = "Property '" + metadata.getName() + "' must be defined";
-            return DefaultConfigViolation.of(metadata, message);
-        }
-        if (metadata.getRawValue() == null) {
-            final String message = "Property '" + metadata.getName() + "' must not be null.";
-            return DefaultConfigViolation.of(metadata, message);
-        }
-        final int valueLength = metadata.getRawValue().length();
-        if (valueLength < minLength) {
-            final String message = "String value of Property '" + metadata.getName() + "' must have a minimum "
-                    + "length of '" + minLength + "'";
-            return DefaultConfigViolation.of(metadata, message);
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

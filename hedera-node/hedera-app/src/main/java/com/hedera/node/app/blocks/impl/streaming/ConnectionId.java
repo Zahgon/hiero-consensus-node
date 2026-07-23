@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.EnumMap;
 import java.util.Map;
@@ -19,15 +18,19 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </ul>
  */
 public class ConnectionId {
+
     public enum ConnectionType {
+
         /**
          * Denotes a connection that intends to stream block data to a block node.
          */
-        BLOCK_STREAMING("STR"), // block STReaming
+        // block STReaming
+        BLOCK_STREAMING("STR"),
         /**
          * Denotes a connection that intends to query server information from a block node.
          */
-        SERVER_STATUS("SVC"); // block node SerViCe
+        // block node SerViCe
+        SERVER_STATUS("SVC");
 
         private final String key;
 
@@ -48,8 +51,11 @@ public class ConnectionId {
     }
 
     private final long nodeId;
+
     private final ConnectionType type;
+
     private final int sequenceNumber;
+
     private final String asString;
 
     /**
@@ -64,50 +70,38 @@ public class ConnectionId {
         this.nodeId = nodeId;
         this.type = requireNonNull(type, "Type is required");
         this.sequenceNumber = sequenceNumber;
-
         asString = "N" + nodeId + "-" + type.key + sequenceNumber;
     }
 
     public long nodeId() {
-        return nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConnectionType type() {
-        return type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int sequenceNumber() {
-        return sequenceNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull String toString() {
-        return asString;
+    @NonNull
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final ConnectionId that = (ConnectionId) o;
-        return nodeId == that.nodeId && sequenceNumber == that.sequenceNumber && type == that.type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nodeId, type, sequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new connection ID for the specified connection type and node.
-     *
-     * @param nodeId the local node ID
-     * @param type the type of connection being created
-     * @return the new connection ID
-     */
     public static ConnectionId newConnectionId(final long nodeId, @NonNull final ConnectionType type) {
-        final int id = connIdCtrByType.get(type).incrementAndGet();
-        return new ConnectionId(nodeId, type, id);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

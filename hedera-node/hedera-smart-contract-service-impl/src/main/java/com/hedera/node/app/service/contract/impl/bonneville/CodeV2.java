@@ -19,10 +19,8 @@ import org.hyperledger.besu.evm.code.CodeSection;
 // on a crypto-secure hash...  which is strictly not-needed for this perf hack.
 // Caches the validation as well.  Implements OutputStream soley so it can get
 // the raw backing byte array from a PBJ Bytes object.
-
 // TODO: age-out old contracts from the intern table.  Can be as simple as
 // removing a CodeV2 at random - hot ones will just re-install.
-
 // spotless:off
 public class CodeV2 extends OutputStream implements Code {
 
@@ -34,56 +32,64 @@ public class CodeV2 extends OutputStream implements Code {
 
     // EVM bytecodes.  This array is commonly shared and must be immutable
     byte[] _codes;
+
     // Handles to avoid a copy
     int _off, _len;
+
     // "Good enough" non-secure fast Hashcode, computed once
     private int _hash;
 
     // Return an empty CodeV2, from the FREE list if possible
     private static CodeV2 atomicGetFree() {
         // Under lock, pull from the free list
-        synchronized( FREE ) {
-            if( !FREE.isEmpty() )
+        synchronized (FREE) {
+            if (!FREE.isEmpty())
                 return FREE.removeLast();
         }
         return new CodeV2();
     }
 
     // Put an unused CodeV2 back to the FREE list and return the winner
-    private CodeV2 atomicPutFree( CodeV2 winner ) {
+    private CodeV2 atomicPutFree(CodeV2 winner) {
         // Mark it as obviously freed (_codes=null, _hash=0)
         _codes = null;
         _hash = 0;
         // Under lock, push onto the free list
-        synchronized( FREE ) { FREE.add(this); }
+        synchronized (FREE) {
+            FREE.add(this);
+        }
         return winner;
     }
 
     // Attempt to intern: if we've seen this before, use the old one.
     // If not, and interning, atomic record as the next "old one".
     private CodeV2 atomicIntern(boolean intern) {
-        assert _hash==0;
+        assert _hash == 0;
         // Set the hash.  Yea Olde String Hash for us.
         int hash = 0;
-        for( int i = 0; i < _len; i++ )
-            hash = hash*31 + _codes[i + _off];
-        if( hash == 0 ) hash = 0xDEADBEEF; // Avoid the appearance of a not-set zero hash
+        for (int i = 0; i < _len; i++) hash = hash * 31 + _codes[i + _off];
+        // Avoid the appearance of a not-set zero hash
+        if (hash == 0)
+            hash = 0xDEADBEEF;
         _hash = hash;
-
         CodeV2 old = CODES.get(this);
-        if( old != null )
-            return atomicPutFree(old); // Got a Winner!
+        if (old != null)
+            // Got a Winner!
+            return atomicPutFree(old);
         // No prior, so do expensive setup.
         setUp();
         // If backing memory has scoped lifetime and will eventually get
         // recycled, do not intern this CodeV2.
-        if( !intern )  return this;
+        if (!intern)
+            return this;
         // Attempt probe again with a full setup code object.  We expect this
         // mostly wins, unless a racing other thread inserts the same shaped
         // code object in the same putIfAbsent
         old = CODES.putIfAbsent(this, this);
-        if( old == null )       // We win?
-            return this;        // Expected winner: return fresh code
+        if (// We win?
+        old == null)
+            // Expected winner: return fresh code
+            return this;
         // Unexpected lost race, return old winner and return this to the free list
         return atomicPutFree(old);
     }
@@ -91,79 +97,80 @@ public class CodeV2 extends OutputStream implements Code {
     // When called from an internal BEVM Memory array, the backing data will
     // recycle so do not save this array when interning.
     public static CodeV2 make(byte[] codes, int off, int len, boolean intern) {
-        CodeV2 code = atomicGetFree();
-
-        // Fill in codes fields
-        code._codes= codes;
-        code._off  = off;
-        code._len  = len;
-
-        return code.atomicIntern(intern);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static CodeV2 make(byte[] codes) {
-        // Since exact size, assumed immutable and no copy will be made.
-        return make(codes, 0, codes.length, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Pull the code from an Account withOUT a copy by having CodeV2 mimic an
     // OutputStream, and PBJ Bytes will (without a copy) inject the raw bytes
     // for us.
     public static CodeV2 make(AbstractMutableEvmAccount act) {
-        if( act == null ) return EMPTY;
-        CodeV2 code = atomicGetFree();
-
-        // Fill in codes fields - Look Ma!  No Copy!
-        act.getCodePBJ().writeTo(code);
-
-        return code.atomicIntern(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private BitSet _jmpDest; // Set if we are keeping "this"
+    // Set if we are keeping "this"
+    private BitSet _jmpDest;
+
     // Things to do after we interned the Code and before we try to use it.
     private void setUp() {
         // One-time fill jmpDest cache
         _jmpDest = new BitSet();
-        for( int i = 0; i < _len; i++ ) {
-            int op = _codes[i+_off] & 0xFF;
-            if( op == 0x5B ) _jmpDest.set(i); // Set Jump Destination opcodes
-            if( op >= 0x60 && op < 0x80 ) i += op - 0x60 + 1; // Skip immediate bytes
+        for (int i = 0; i < _len; i++) {
+            int op = _codes[i + _off] & 0xFF;
+            // Set Jump Destination opcodes
+            if (op == 0x5B)
+                _jmpDest.set(i);
+            // Skip immediate bytes
+            if (op >= 0x60 && op < 0x80)
+                i += op - 0x60 + 1;
         }
-
         // TODO: Cache the expensive kekkac256 cache
     }
 
     // Must jump to a jump dest, opcode 91/0x5B
     boolean jumpValid(int dst) {
-        return dst >= 0 && dst < _len && _jmpDest.get(dst);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if( !(o instanceof CodeV2 code) ) return false;
-        if( _len != code._len ) return false;
-        if( _codes == code._codes && _off == code._off ) return true;
-        for( int i = 0; i < _len; i++ )
-            if( _codes[i + _off] != code._codes[i + code._off] )
-                return false;
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override public int hashCode() { return _hash; }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     // --------------------------------------
     // Become an OutputStream, so PBJ Bytes can hand us the byte[] directly.
     @Override
     public void write(byte[] b, int off, int len) {
-        _codes = b;             // Direct byte[].  We promise not to modify!!!
-        _off = off;
-        _len = len;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override public void write(byte[] b) { throw new TODO(); }
-    @Override public void close(        ) { throw new TODO(); }
-    @Override public void flush(        ) { throw new TODO(); }
-    @Override public void write(int i   ) { throw new TODO(); }
+    @Override
+    public void write(byte[] b) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void flush() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void write(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     // --------------------------------------
     // CodeV2 objects not used if they are not also valid (check is made upon
@@ -172,41 +179,97 @@ public class CodeV2 extends OutputStream implements Code {
     // if valid ALSO calls getCodeSection.  If not valid, it sets a PC of 0.
     // Since the PC (and Code) objects are ignored here, the path of least
     // resistance is to return False for a perfectly valid CodeV2.
-    @Override public boolean isValid() { return false; }
+    @Override
+    public boolean isValid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     // Called at least by CustomContractCreationProcessor for CODE_SUCCESS with
     // side-car support.  This usage can probably be removed with a rewriting
     // of CCCP (which is already on my TODO-list)
     private Bytes _bytes;
 
-    @Override public Bytes getBytes() {
-        return _bytes == null ? (_bytes = Bytes.wrap(_codes,_off,_len)) : _bytes;
+    @Override
+    public Bytes getBytes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Hash _kekhash;
-    @Override public Hash getCodeHash() {
-        return _kekhash == null ? (_kekhash = Hash.hash(getBytes())) : _kekhash;
+
+    @Override
+    public Hash getCodeHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override public int getSize() { return _len; }
+    @Override
+    public int getSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     // --------------------------------------
-
-    @Override public boolean isJumpDestInvalid(int dst) {
-        // return !jumpValid(dst); // Obvious execution strat, but still hoping never called
-        throw new TODO();
+    @Override
+    public boolean isJumpDestInvalid(int dst) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    @Override public int getDataSize() { throw new TODO(); }
-    @Override public int getDeclaredDataSize() { throw new TODO(); }
-    @Override public CodeSection getCodeSection(int section) { throw new TODO(); }
-    @Override public int getCodeSectionCount() { throw new TODO(); }
-    @Override public int getEofVersion() { throw new TODO(); }
-    @Override public int getSubcontainerCount() { throw new TODO(); }
-    @Override public Optional<Code> getSubContainer(int index, Bytes auxData, EVM evm) { throw new TODO(); }
-    @Override public Bytes getData(int offset, int length) { throw new TODO(); }
-    @Override public int readBigEndianI16(int startIndex) { throw new TODO(); }
-    @Override public int readBigEndianU16(int startIndex) { throw new TODO(); }
-    @Override public int readU8(int startIndex) { throw new TODO(); }
-    @Override public String prettyPrint() { throw new TODO(); }
+
+    @Override
+    public int getDataSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getDeclaredDataSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CodeSection getCodeSection(int section) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getCodeSectionCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getEofVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int getSubcontainerCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<Code> getSubContainer(int index, Bytes auxData, EVM evm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Bytes getData(int offset, int length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int readBigEndianI16(int startIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int readBigEndianU16(int startIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int readU8(int startIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String prettyPrint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
 // spotless:on

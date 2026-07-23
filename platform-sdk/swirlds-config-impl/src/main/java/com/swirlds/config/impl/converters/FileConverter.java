@@ -11,11 +11,8 @@ import java.io.File;
  */
 public final class FileConverter implements ConfigConverter<File> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public File convert(@NonNull final String value) throws IllegalArgumentException {
-        return new File(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

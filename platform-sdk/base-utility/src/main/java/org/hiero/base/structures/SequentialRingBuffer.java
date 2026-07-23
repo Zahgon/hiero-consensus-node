@@ -12,12 +12,22 @@ import org.apache.logging.log4j.Logger;
  * without throwing.
  */
 public class SequentialRingBuffer<T> {
+
     private static final Logger logger = LogManager.getLogger(SequentialRingBuffer.class);
-    /** the default capacity for elements */
+
+    /**
+     * the default capacity for elements
+     */
     private static final int DEFAULT_CAPACITY = 1000;
-    /** a deque of elements */
+
+    /**
+     * a deque of elements
+     */
     private final RandomAccessDeque<T> elements;
-    /** the minimum index stored */
+
+    /**
+     * the minimum index stored
+     */
     private long minIndex;
 
     /**
@@ -33,135 +43,46 @@ public class SequentialRingBuffer<T> {
         this(startingIndex, DEFAULT_CAPACITY);
     }
 
-    /**
-     * Reset this instance. Remove all elements currently stored and sets the minimum index as supplied.
-     *
-     * @param minIndex the lowest index to store
-     */
     public void reset(final long minIndex) {
-        elements.clear();
-        this.minIndex = minIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if this index exists
-     *
-     * @param index the index number to check
-     * @return true if this index exists
-     */
     public boolean exists(final long index) {
-        return index >= minIndex && index < nextIndex();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create the element with the supplied index. The expectation is that this should always be called with the index
-     * value of {@link #nextIndex()}. If it is called with another value, the instance will try its best to comply,
-     * logging the issue.
-     *
-     * @param index   the index number to store the value at
-     * @param element the element to add
-     */
     public void add(final long index, @Nullable final T element) {
-        if (index < minIndex) {
-            logger.error(
-                    LogMarker.EXCEPTION.getMarker(),
-                    "SequentialRingBuffer.add called for an old, discarded index."
-                            + " Index requested:{}, Min index:{}, Next index:{} ",
-                    index,
-                    minIndex,
-                    nextIndex());
-            return;
-        }
-        if (index < nextIndex()) {
-            logger.error(
-                    LogMarker.EXCEPTION.getMarker(),
-                    "SequentialRingBuffer.add called for an existing index."
-                            + " Index requested:{}, Min index:{}, Next index:{} ",
-                    index,
-                    minIndex,
-                    nextIndex());
-            elements.set(dequeIndex(index), element);
-            return;
-        }
-        if (index != nextIndex()) {
-            logger.error(
-                    LogMarker.EXCEPTION.getMarker(),
-                    "SequentialRingBuffer.add called for a index that is not the next one."
-                            + " Index requested:{}, Min index:{}, Next index:{} ",
-                    index,
-                    minIndex,
-                    nextIndex());
-            for (long i = nextIndex(); i < index; i++) {
-                elements.addLast(null);
-            }
-            elements.addLast(element);
-            return;
-        }
-        elements.addLast(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all indexes later than the supplied one
-     *
-     * @param index the latest index to keep
-     */
     public void removeNewerThan(final long index) {
-        for (long i = maxIndex(); i > index && exists(i); i--) {
-            elements.removeLast();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all indexes older than the supplied index
-     *
-     * @param index the oldest index to keep
-     */
     public void removeOlderThan(final long index) {
-        while (minIndex < index && minIndex <= maxIndex()) {
-            elements.removeFirst();
-            minIndex++;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the requested element
-     *
-     * @param index the index number
-     * @return the element or null if it doesn't exist
-     */
-    public @Nullable T get(final long index) {
-        if (exists(index)) {
-            return elements.get(dequeIndex(index));
-        }
-        return null;
+    @Nullable
+    public T get(final long index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the latest element stored, or null if none are stored
-     */
-    public @Nullable T getLatest() {
-        return get(maxIndex());
+    @Nullable
+    public T getLatest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the minimum index stored
-     */
     public long minIndex() {
-        return minIndex;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the maximum index stored
-     */
     public long maxIndex() {
-        return nextIndex() - 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the next index in line to be created
-     */
     public long nextIndex() {
-        return minIndex + elements.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int dequeIndex(final long index) {

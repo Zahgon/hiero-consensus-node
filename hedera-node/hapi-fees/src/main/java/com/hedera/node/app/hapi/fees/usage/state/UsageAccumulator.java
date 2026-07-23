@@ -9,7 +9,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_TX_RECORD_SIZE
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.HRS_DIVISOR;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.INT_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.RECEIPT_STORAGE_TIME_SEC;
-
 import com.google.common.base.MoreObjects;
 import com.hedera.node.app.hapi.fees.pricing.ResourceProvider;
 import com.hedera.node.app.hapi.fees.pricing.UsableResource;
@@ -53,266 +52,177 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
  * </ol>
  */
 public class UsageAccumulator {
+
     private static final long LONG_BASIC_TX_BODY_SIZE = BASIC_TX_BODY_SIZE;
 
     /* Captures how much signature verification work was done exclusively by the submitting node. */
     private long numPayerKeys;
 
     private long bpt;
+
     private long bpr;
+
     private long sbpr;
+
     private long vpt;
+
     private long gas;
+
     /* For storage resources, we use a finer-grained estimate in
      * units of seconds rather than hours, since expiration times
      * are given in seconds since the (consensus) epoch. */
     private long rbs;
+
     private long sbs;
+
     private long networkRbs;
+
     private long tv;
 
     public static UsageAccumulator fromGrpc(final FeeData usage) {
-        final var into = new UsageAccumulator();
-
-        /* Network */
-        final var networkUsage = usage.getNetworkdata();
-        into.setUniversalBpt(networkUsage.getBpt());
-        into.setVpt(networkUsage.getVpt());
-        into.setNetworkRbs(networkUsage.getRbh() * HRS_DIVISOR);
-
-        /* Node */
-        final var nodeUsage = usage.getNodedata();
-        into.setNumPayerKeys(nodeUsage.getVpt());
-        into.setBpr(nodeUsage.getBpr());
-        into.setSbpr(nodeUsage.getSbpr());
-
-        /* Service */
-        final var serviceUsage = usage.getServicedata();
-        into.setRbs(serviceUsage.getRbh() * HRS_DIVISOR);
-        into.setSbs(serviceUsage.getSbh() * HRS_DIVISOR);
-        into.setTv(into.getServiceTv());
-
-        return into;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void resetForTransaction(final BaseTransactionMeta baseMeta, final SigUsage sigUsage) {
-        final int memoBytes = baseMeta.memoUtf8Bytes();
-        final int numTransfers = baseMeta.numExplicitTransfers();
-
-        gas = sbs = sbpr = tv = 0;
-
-        bpr = INT_SIZE;
-        vpt = sigUsage.numSigs();
-        bpt = LONG_BASIC_TX_BODY_SIZE + memoBytes + sigUsage.sigsSize();
-        rbs = RECEIPT_STORAGE_TIME_SEC * (BASIC_TX_RECORD_SIZE + memoBytes + BASIC_ACCOUNT_AMT_SIZE * numTransfers);
-
-        networkRbs = RECEIPT_STORAGE_TIME_SEC * BASIC_RECEIPT_SIZE;
-        numPayerKeys = sigUsage.numPayerKeys();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This is only called in when calculating TokenMintUsage for non-fungible unique tokens,
-     * because it only depends on the number of serials minted and doesn't need all other fields.
-     * Resets all the fields in the accumulator.
-     */
     public void reset() {
-        numPayerKeys = 0;
-        bpt = 0;
-        bpr = 0;
-        sbpr = 0;
-        vpt = 0;
-        gas = 0;
-        rbs = 0;
-        sbs = 0;
-        networkRbs = 0;
-        tv = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* Resource accumulator methods */
     public void addBpt(final long amount) {
-        bpt += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addBpr(final long amount) {
-        bpr += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addSbpr(final long amount) {
-        sbpr += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addVpt(final long amount) {
-        vpt += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addGas(final long amount) {
-        gas += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addRbs(final long amount) {
-        rbs += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addSbs(final long amount) {
-        sbs += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void addNetworkRbs(final long amount) {
-        networkRbs += amount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* Provider-scoped usage estimates (pure functions of the total resource usage) */
     /* -- NETWORK & NODE -- */
     public long getUniversalBpt() {
-        return bpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* -- NETWORK -- */
     public long getNetworkVpt() {
-        return vpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNetworkRbh() {
-        return ESTIMATOR_UTILS.nonDegenerateDiv(networkRbs, HRS_DIVISOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* -- NODE -- */
     public long getNodeBpr() {
-        return bpr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNodeSbpr() {
-        return sbpr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNodeVpt() {
-        return numPayerKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* -- SERVICE -- */
     public long getServiceRbh() {
-        return ESTIMATOR_UTILS.nonDegenerateDiv(rbs, HRS_DIVISOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getServiceSbh() {
-        return ESTIMATOR_UTILS.nonDegenerateDiv(sbs, HRS_DIVISOR);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getServiceGas() {
-        return gas;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getServiceTv() {
-        return tv;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long get(final ResourceProvider provider, final UsableResource resource) {
-        switch (provider) {
-            case NETWORK:
-                switch (resource) {
-                    case BPT:
-                        return getUniversalBpt();
-                    case VPT:
-                        return getNetworkVpt();
-                    case RBH:
-                        return getNetworkRbh();
-                    case CONSTANT:
-                        return 1L;
-                    default:
-                        return 0L;
-                }
-            case NODE:
-                switch (resource) {
-                    case BPT:
-                        return getUniversalBpt();
-                    case BPR:
-                        return getNodeBpr();
-                    case SBPR:
-                        return getNodeSbpr();
-                    case VPT:
-                        return getNodeVpt();
-                    case CONSTANT:
-                        return 1L;
-                    default:
-                        return 0L;
-                }
-            case SERVICE:
-                switch (resource) {
-                    case RBH:
-                        return getServiceRbh();
-                    case SBH:
-                        return getServiceSbh();
-                    case CONSTANT:
-                        return 1L;
-                    default:
-                        return 0L;
-                }
-        }
-        return 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("universalBpt", getUniversalBpt())
-                .add("networkVpt", getNetworkVpt())
-                .add("networkRbh", getNetworkRbh())
-                .add("nodeBpr", getNodeBpr())
-                .add("nodeSbpr", getNodeSbpr())
-                .add("nodeVpt", getNodeVpt())
-                .add("serviceSbh", getServiceSbh())
-                .add("serviceRbh", getServiceRbh())
-                .add("gas", getServiceGas())
-                .add("rbs", getRbs())
-                .add("serviceTv", getServiceTv())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /* Helpers for test coverage */
     long getBpt() {
-        return bpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getBpr() {
-        return bpr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getSbpr() {
-        return sbpr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getVpt() {
-        return vpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getRbs() {
-        return rbs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getSbs() {
-        return sbs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getNetworkRbs() {
-        return networkRbs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long getNumPayerKeys() {
-        return numPayerKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNumPayerKeys(final long numPayerKeys) {
-        this.numPayerKeys = numPayerKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setUniversalBpt(final long bpt) {

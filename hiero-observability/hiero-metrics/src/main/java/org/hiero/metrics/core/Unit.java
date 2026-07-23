@@ -9,6 +9,7 @@ import java.util.Objects;
  * Common units used in metrics.
  */
 public enum Unit {
+
     /**
      * No unit (empty unit).
      */
@@ -48,24 +49,13 @@ public enum Unit {
         this.stringValue = stringValue;
     }
 
-    /**
-     * Unit for time, based on the provided ChronoUnit. If the ChronoUnit is not
-     * one of NANOS, MICROS, MILLIS, or SECONDS, an {@link #NO_UNIT} is returned.
-     */
     @NonNull
     public static Unit fromChronoUnit(final ChronoUnit timeUnit) {
-        Objects.requireNonNull(timeUnit, "timeUnit must not be null");
-        return switch (timeUnit) {
-            case NANOS -> NANOSECOND_UNIT;
-            case MICROS -> MICROSECOND_UNIT;
-            case MILLIS -> MILLISECOND_UNIT;
-            case SECONDS -> SECOND_UNIT;
-            default -> NO_UNIT;
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return stringValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -17,7 +17,10 @@ import org.hiero.consensus.gossip.impl.network.protocol.ProtocolRunnable;
  * Continuously runs protocol negotiation and protocols over connections supplied by the connection manager
  */
 public class ProtocolNegotiatorThread implements InterruptableRunnable {
-    /** A duration between reporting full stack traces for socket exceptions. */
+
+    /**
+     * A duration between reporting full stack traces for socket exceptions.
+     */
     private static final Duration SOCKET_EXCEPTION_DURATION = Duration.ofMinutes(1);
 
     /**
@@ -26,8 +29,11 @@ public class ProtocolNegotiatorThread implements InterruptableRunnable {
     private final int sleepMillis;
 
     private final ConnectionManager connectionManager;
+
     private final List<ProtocolRunnable> handshakeProtocols;
+
     private final NegotiationProtocols protocols;
+
     private final RateLimiter socketExceptionRateLimiter;
 
     /**
@@ -37,13 +43,7 @@ public class ProtocolNegotiatorThread implements InterruptableRunnable {
      * @param protocols          the protocols to negotiate and run
      * @param time               the Time object
      */
-    public ProtocolNegotiatorThread(
-            final ConnectionManager connectionManager,
-            final int sleepMillis,
-            final List<ProtocolRunnable> handshakeProtocols,
-            final NegotiationProtocols protocols,
-            final Time time) {
-
+    public ProtocolNegotiatorThread(final ConnectionManager connectionManager, final int sleepMillis, final List<ProtocolRunnable> handshakeProtocols, final NegotiationProtocols protocols, final Time time) {
         this.connectionManager = connectionManager;
         this.sleepMillis = sleepMillis;
         this.handshakeProtocols = handshakeProtocols;
@@ -53,19 +53,6 @@ public class ProtocolNegotiatorThread implements InterruptableRunnable {
 
     @Override
     public void run() throws InterruptedException {
-        final Connection currentConn = connectionManager.waitForConnection();
-        final Negotiator negotiator = new Negotiator(protocols, currentConn, sleepMillis);
-        try {
-            // run the handshake protocols on every new connection
-            for (final ProtocolRunnable handshakeProtocol : handshakeProtocols) {
-                handshakeProtocol.runProtocol(currentConn);
-            }
-
-            while (currentConn.connected()) {
-                negotiator.execute();
-            }
-        } catch (final RuntimeException | IOException | NetworkProtocolException | NegotiationException e) {
-            NetworkUtils.handleNetworkException(e, currentConn, socketExceptionRateLimiter);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -15,26 +15,15 @@ public final class MetricRegistrySnapshot implements Iterable<MetricSnapshot> {
     @NonNull
     @Override
     public Iterator<MetricSnapshot> iterator() {
-        return snapshots.stream().iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update all metric snapshots in this registry snapshot with the latest measurement values.
-     * Package private method, because it is called by the {@link MetricRegistry} each time exporter collects metrics snapshots.
-     *
-     * @return this registry snapshot
-     */
     @NonNull
     synchronized MetricRegistrySnapshot update() {
-        snapshots.forEach(MetricSnapshot::update);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Internal method to add a metric snapshot to this registry snapshot.
-     * Package private method, because it is called by the {@link MetricRegistry} internally during metric registration.
-     */
     void addMetricSnapshot(MetricSnapshot metricSnapshot) {
-        snapshots.add(metricSnapshot);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

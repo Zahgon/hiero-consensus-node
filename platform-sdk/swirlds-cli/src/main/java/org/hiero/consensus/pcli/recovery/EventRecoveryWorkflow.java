@@ -11,7 +11,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.creationSoftw
 import static org.hiero.consensus.platformstate.PlatformStateUtils.freezeTimeOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.legacyRunningEventHashOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.updateLastFrozenTime;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
 import com.hedera.hapi.platform.state.JudgeId;
@@ -76,122 +75,11 @@ public final class EventRecoveryWorkflow {
 
     private static final Logger logger = LogManager.getLogger(EventRecoveryWorkflow.class);
 
-    private EventRecoveryWorkflow() {}
+    private EventRecoveryWorkflow() {
+    }
 
-    /**
-     * Read a signed state from disk and apply events from an event stream on disk. Write the resulting signed state to
-     * disk.
-     *
-     * @param platformContext         the platform context
-     * @param signedStateDir         the bootstrap signed state file
-     * @param eventStreamDirectory    a directory containing the event stream
-     * @param finalRound              stop reapplying events after this round has been generated
-     * @param resultingStateDirectory the location where the resulting state will be written
-     * @param selfId                  the self ID of the node
-     * @param allowPartialRounds      if true then allow the last round to be missing events, if false then ignore the
-     *                                last round if it does not have all of its events
-     * @param loadSigningKeys         if true then load the signing keys
-     */
-    public static void recoverState(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final Path signedStateDir,
-            @NonNull final Path eventStreamDirectory,
-            @NonNull final Boolean allowPartialRounds,
-            @NonNull final Long finalRound,
-            @NonNull final Path resultingStateDirectory,
-            @NonNull final NodeId selfId,
-            final boolean loadSigningKeys,
-            final long transactionOffsetNanos)
-            throws IOException, ParseException {
-        Objects.requireNonNull(platformContext);
-        Objects.requireNonNull(signedStateDir, "signedStateDir must not be null");
-        Objects.requireNonNull(eventStreamDirectory, "eventStreamDirectory must not be null");
-        Objects.requireNonNull(allowPartialRounds, "allowPartialRounds must not be null");
-        Objects.requireNonNull(finalRound, "finalRound must not be null");
-        Objects.requireNonNull(resultingStateDirectory, "resultingStateDirectory must not be null");
-        Objects.requireNonNull(selfId, "selfId must not be null");
-
-        setupConstructableRegistry();
-
-        if (!Files.exists(resultingStateDirectory)) {
-            Files.createDirectories(resultingStateDirectory);
-        }
-
-        logger.info(STARTUP.getMarker(), "Loading state from {}", signedStateDir);
-        // FUTURE-WORK: Follow Browser approach
-        final SwirldMain hederaApp = HederaUtils.createHederaAppMain(platformContext);
-
-        final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager =
-                new VirtualMapStateLifecycleManager(
-                        platformContext.getMetrics(),
-                        platformContext.getTime(),
-                        platformContext.getConfiguration(),
-                        platformContext.getFileSystemManager());
-
-        final DeserializedSignedState deserializedSignedState =
-                SignedStateFileReader.readState(signedStateDir, platformContext, stateLifecycleManager);
-
-        try (final ReservedSignedState initialState = deserializedSignedState.reservedSignedState()) {
-            HederaUtils.updateStateHash(hederaApp, deserializedSignedState);
-
-            logger.info(
-                    STARTUP.getMarker(),
-                    "State from round {} loaded.",
-                    initialState.get().getRound());
-            logger.info(STARTUP.getMarker(), "Loading event stream at {}", eventStreamDirectory);
-
-            final IOIterator<StreamedRound> roundIterator = new EventStreamRoundIterator(
-                    initialState.get().getRoster(),
-                    eventStreamDirectory,
-                    initialState.get().getRound() + 1,
-                    allowPartialRounds,
-                    transactionOffsetNanos);
-
-            logger.info(STARTUP.getMarker(), "Reapplying transactions");
-
-            final RecoveredState recoveredState = reapplyTransactions(
-                    platformContext,
-                    initialState.getAndReserve("recoverState()"),
-                    hederaApp,
-                    roundIterator,
-                    finalRound,
-                    selfId,
-                    loadSigningKeys);
-
-            logger.info(
-                    STARTUP.getMarker(),
-                    "Finished reapplying transactions, writing state to {}",
-                    resultingStateDirectory);
-
-            // forcing the state in recoveredState to be immutable.
-            stateLifecycleManager.initWithState(recoveredState.state().get().getState());
-
-            SignedStateFileWriter.writeSignedStateFilesToDirectory(
-                    platformContext, selfId, resultingStateDirectory, recoveredState.state(), stateLifecycleManager);
-
-            logger.info(STARTUP.getMarker(), "Signed state written to disk");
-
-            final PcesFile preconsensusEventFile = PcesFile.of(
-                    Instant.now(),
-                    0,
-                    recoveredState.judge().getBirthRound(),
-                    recoveredState.judge().getBirthRound(),
-                    recoveredState.state().get().getRound(),
-                    resultingStateDirectory);
-            final PcesFileWriterType type = platformContext
-                    .getConfiguration()
-                    .getConfigData(PcesConfig.class)
-                    .pcesFileWriterType();
-            final PcesMutableFile mutableFile = preconsensusEventFile.getMutableFile(type);
-            mutableFile.writeEvent(recoveredState.judge());
-            mutableFile.close();
-
-            recoveredState.state().close();
-            stateLifecycleManager.getMutableState().release();
-            stateLifecycleManager.getLatestImmutableState().release();
-
-            logger.info(STARTUP.getMarker(), "Recovery process completed");
-        }
+    public static void recoverState(@NonNull final PlatformContext platformContext, @NonNull final Path signedStateDir, @NonNull final Path eventStreamDirectory, @NonNull final Boolean allowPartialRounds, @NonNull final Long finalRound, @NonNull final Path resultingStateDirectory, @NonNull final NodeId selfId, final boolean loadSigningKeys, final long transactionOffsetNanos) throws IOException, ParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -200,117 +88,20 @@ public final class EventRecoveryWorkflow {
      * @param notificationEngine the notification engine used to dispatch the notification
      * @param recoveredState     the recovered state
      */
-    private static void notifyStateRecovered(
-            final NotificationEngine notificationEngine, final SignedState recoveredState) {
-        final NewRecoveredStateNotification notification = new NewRecoveredStateNotification(
-                recoveredState.getState(), recoveredState.getRound(), recoveredState.getConsensusTimestamp());
+    private static void notifyStateRecovered(final NotificationEngine notificationEngine, final SignedState recoveredState) {
+        final NewRecoveredStateNotification notification = new NewRecoveredStateNotification(recoveredState.getState(), recoveredState.getRound(), recoveredState.getConsensusTimestamp());
         notificationEngine.dispatch(NewRecoveredStateListener.class, notification);
     }
 
-    /**
-     * Apply transactions on top of a state to produce a new state
-     *
-     * @param platformContext the platform context
-     * @param initialSignedState    the starting signed state
-     * @param appMain         the {@link SwirldMain} for the app. Ignored if null.
-     * @param roundIterator   an iterator that walks over transactions
-     * @param finalRound      the last round to apply to the state (inclusive), will stop earlier if the event stream
-     *                        does not have events from the final round
-     * @param selfId          the self ID of the node
-     * @param loadSigningKeys if true then load the signing keys
-     * @return the resulting signed state
-     * @throws IOException if there is a problem reading from the event stream file
-     */
     @NonNull
-    public static RecoveredState reapplyTransactions(
-            @NonNull final PlatformContext platformContext,
-            @NonNull final ReservedSignedState initialSignedState,
-            @NonNull final SwirldMain appMain,
-            @NonNull final IOIterator<StreamedRound> roundIterator,
-            final long finalRound,
-            @NonNull final NodeId selfId,
-            final boolean loadSigningKeys)
-            throws IOException {
-
-        Objects.requireNonNull(platformContext, "platformContext must not be null");
-        Objects.requireNonNull(initialSignedState, "initialSignedState must not be null");
-        Objects.requireNonNull(appMain, "appMain must not be null");
-        Objects.requireNonNull(roundIterator, "roundIterator must not be null");
-        Objects.requireNonNull(selfId, "selfId must not be null");
-
-        final Configuration configuration = platformContext.getConfiguration();
-        final FileSystemManager fileSystemManager = platformContext.getFileSystemManager();
-
-        final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager =
-                new VirtualMapStateLifecycleManager(
-                        platformContext.getMetrics(), platformContext.getTime(), configuration, fileSystemManager);
-        stateLifecycleManager.initWithState(initialSignedState.get().getState());
-
-        final ReservedSignedState workingSignedState =
-                ensureMutableState(initialSignedState, stateLifecycleManager, configuration);
-        final VirtualMapState initialState = workingSignedState.get().getState();
-        initialState.throwIfImmutable("initial state must be mutable");
-
-        logger.info(STARTUP.getMarker(), "Initializing application state");
-
-        final RecoveryPlatform platform =
-                new RecoveryPlatform(configuration, workingSignedState.get(), selfId, loadSigningKeys);
-
-        final ConsensusStateEventHandler consensusStateEventHandler = appMain.newConsensusStateEvenHandler();
-        final SemanticVersion softwareVersion = creationSoftwareVersionOf(initialState);
-        final var notificationEngine = platform.getNotificationEngine();
-        notificationEngine.register(
-                NewRecoveredStateListener.class,
-                notification -> consensusStateEventHandler.onNewRecoveredState(notification.getState()));
-        consensusStateEventHandler.onStateInitialized(
-                initialState, platform, InitTrigger.EVENT_STREAM_RECOVERY, softwareVersion);
-
-        ReservedSignedState signedState = workingSignedState;
-
-        // Apply events to the state
-        ConsensusEvent lastEvent = null;
-        while (roundIterator.hasNext()
-                && (finalRound == -1 || roundIterator.peek().getRoundNum() <= finalRound)) {
-            final StreamedRound round = roundIterator.next();
-
-            logger.info(
-                    STARTUP.getMarker(),
-                    "Applying {} events from round {}",
-                    round.getEventCount(),
-                    round.getRoundNum());
-
-            signedState = handleNextRound(consensusStateEventHandler, platformContext, stateLifecycleManager, round);
-            platform.setLatestState(signedState.get());
-            lastEvent = getLastEvent(round);
-        }
-
-        logger.info(STARTUP.getMarker(), "Hashing resulting signed state");
-        signedState.get().getState().getHash();
-        logger.info(STARTUP.getMarker(), "Hashing complete");
-
-        // Let the application know about the recovered state
-        notifyStateRecovered(platform.getNotificationEngine(), signedState.get());
-
-        platform.close();
-
-        return new RecoveredState(signedState, ((CesEvent) Objects.requireNonNull(lastEvent)).getPlatformEvent());
+    public static RecoveredState reapplyTransactions(@NonNull final PlatformContext platformContext, @NonNull final ReservedSignedState initialSignedState, @NonNull final SwirldMain appMain, @NonNull final IOIterator<StreamedRound> roundIterator, final long finalRound, @NonNull final NodeId selfId, final boolean loadSigningKeys) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static ReservedSignedState ensureMutableState(
-            @NonNull final ReservedSignedState initialSignedState,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager,
-            @NonNull final Configuration configuration) {
+    private static ReservedSignedState ensureMutableState(@NonNull final ReservedSignedState initialSignedState, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager, @NonNull final Configuration configuration) {
         final SignedState signedState = initialSignedState.get();
-        final SignedState mutableSignedState = new SignedState(
-                configuration,
-                CryptoUtils::verifySignature,
-                stateLifecycleManager.getMutableState(),
-                "EventRecoveryWorkflow.ensureMutableState()",
-                signedState.isFreezeState(),
-                false,
-                signedState.isPcesRound());
+        final SignedState mutableSignedState = new SignedState(configuration, CryptoUtils::verifySignature, stateLifecycleManager.getMutableState(), "EventRecoveryWorkflow.ensureMutableState()", signedState.isFreezeState(), false, signedState.isPcesRound());
         mutableSignedState.setSigSet(signedState.getSigSet().copy());
-
         initialSignedState.close();
         return mutableSignedState.reserve("EventRecoveryWorkflow.ensureMutableState()");
     }
@@ -323,138 +114,48 @@ public final class EventRecoveryWorkflow {
      * @param round           the next round
      * @return the resulting signed state
      */
-    private static ReservedSignedState handleNextRound(
-            @NonNull final ConsensusStateEventHandler consensusStateEventHandler,
-            @NonNull final PlatformContext platformContext,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager,
-            @NonNull final StreamedRound round) {
-
+    private static ReservedSignedState handleNextRound(@NonNull final ConsensusStateEventHandler consensusStateEventHandler, @NonNull final PlatformContext platformContext, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager, @NonNull final StreamedRound round) {
         final Instant currentRoundTimestamp = getRoundTimestamp(round);
         final VirtualMapState newState = stateLifecycleManager.copyMutableState();
         final VirtualMapState latestImmutableState = stateLifecycleManager.getLatestImmutableState();
         final PlatformEvent lastEvent = ((CesEvent) getLastEvent(round)).getPlatformEvent();
         final ConsensusConfig config = platformContext.getConfiguration().getConfigData(ConsensusConfig.class);
         new DefaultEventHasher().hashEvent(lastEvent);
-
         bulkUpdateOf(newState, v -> {
             v.setRound(round.getRoundNum());
             v.setLegacyRunningEventHash(getHashEventsCons(legacyRunningEventHashOf(newState), round));
             v.setConsensusTimestamp(currentRoundTimestamp);
-            v.setSnapshot(generateSyntheticSnapshot(
-                    round.getRoundNum(), lastEvent.getConsensusOrder(), currentRoundTimestamp, config, lastEvent));
-
+            v.setSnapshot(generateSyntheticSnapshot(round.getRoundNum(), lastEvent.getConsensusOrder(), currentRoundTimestamp, config, lastEvent));
             v.setCreationSoftwareVersion(creationSoftwareVersionOf(latestImmutableState));
         });
-
         applyTransactions(consensusStateEventHandler, latestImmutableState, newState, round);
-
-        final boolean isFreezeState = isFreezeState(
-                consensusTimestampOf(latestImmutableState), currentRoundTimestamp, freezeTimeOf(newState));
+        final boolean isFreezeState = isFreezeState(consensusTimestampOf(latestImmutableState), currentRoundTimestamp, freezeTimeOf(newState));
         if (isFreezeState) {
             updateLastFrozenTime(newState);
         }
-
-        final SignedState signedState = new SignedState(
-                platformContext.getConfiguration(),
-                CryptoUtils::verifySignature,
-                newState,
-                "EventRecoveryWorkflow.handleNextRound()",
-                isFreezeState,
-                false,
-                false);
+        final SignedState signedState = new SignedState(platformContext.getConfiguration(), CryptoUtils::verifySignature, newState, "EventRecoveryWorkflow.handleNextRound()", isFreezeState, false, false);
         final ReservedSignedState reservedSignedState = signedState.reserve("recovery");
-
         return reservedSignedState;
     }
 
-    /**
-     * Calculate the running hash at the end of a round.
-     *
-     * @param previousRunningHash the previous running hash
-     * @param round               the current round
-     * @return the running event hash at the end of the current round
-     */
     static Hash getHashEventsCons(final Hash previousRunningHash, final StreamedRound round) {
-        final RunningHashCalculatorForStream<CesEvent> hashCalculator = new RunningHashCalculatorForStream<>();
-        hashCalculator.setRunningHash(previousRunningHash);
-
-        for (final ConsensusEvent event : round) {
-            hashCalculator.addObject((CesEvent) event);
-        }
-
-        final Hash runningHash = hashCalculator.getRunningHash();
-        hashCalculator.close();
-
-        return runningHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the timestamp for a round (equivalent to the timestamp of the last event).
-     *
-     * @param round the current round
-     * @return the round's timestamp
-     */
     static Instant getRoundTimestamp(final Round round) {
-        return getLastEvent(round).getConsensusTimestamp();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ConsensusEvent getLastEvent(final Round round) {
-        final Iterator<ConsensusEvent> iterator = round.iterator();
-
-        while (iterator.hasNext()) {
-            final ConsensusEvent event = iterator.next();
-
-            if (!iterator.hasNext()) {
-                return event;
-            }
-        }
-
-        throw new IllegalStateException("round has no events");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Apply the next round of transactions and produce a new swirld state.
-     *
-     * @param immutableState the immutable swirld state for the previous round
-     * @param mutableState   the swirld state for the current round
-     * @param round          the current round
-     */
-    static void applyTransactions(
-            final ConsensusStateEventHandler consensusStateEventHandler,
-            final VirtualMapState immutableState,
-            final VirtualMapState mutableState,
-            final Round round) {
-
-        mutableState.throwIfImmutable();
-
-        for (final ConsensusEvent event : round) {
-            consensusStateEventHandler.onPreHandle(event, immutableState, NO_OP_CONSUMER);
-        }
-
-        consensusStateEventHandler.onHandleConsensusRound(round, mutableState, NO_OP_CONSUMER);
-
-        // FUTURE WORK: there are currently no system transactions that are capable of modifying
-        //  the state. If/when system transactions capable of modifying state are added, this workflow
-        //  must be updated to reflect that behavior.
+    static void applyTransactions(final ConsensusStateEventHandler consensusStateEventHandler, final VirtualMapState immutableState, final VirtualMapState mutableState, final Round round) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this state should be a freeze state.
-     *
-     * @param previousRoundTimestamp the timestamp of the previous round
-     * @param currentRoundTimestamp  the timestamp of the current round
-     * @param freezeTime             the freeze time in the state
-     * @return true if this round will create a freeze state
-     */
-    static boolean isFreezeState(
-            final Instant previousRoundTimestamp, final Instant currentRoundTimestamp, final Instant freezeTime) {
-
-        if (freezeTime == null) {
-            return false;
-        }
-
-        return CompareTo.isLessThan(previousRoundTimestamp, freezeTime)
-                && CompareTo.isGreaterThanOrEqualTo(currentRoundTimestamp, freezeTime);
+    static boolean isFreezeState(final Instant previousRoundTimestamp, final Instant currentRoundTimestamp, final Instant freezeTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -472,25 +173,9 @@ public final class EventRecoveryWorkflow {
      * @param judge              the judge event
      * @return the synthetic snapshot
      */
-    private static @NonNull ConsensusSnapshot generateSyntheticSnapshot(
-            final long round,
-            final long lastConsensusOrder,
-            @NonNull final Instant roundTimestamp,
-            @NonNull final ConsensusConfig config,
-            @NonNull final PlatformEvent judge) {
-        final List<MinimumJudgeInfo> minimumJudgeInfos = LongStream.range(
-                        RoundCalculationUtils.getOldestNonAncientRound(config.roundsNonAncient(), round), round + 1)
-                .mapToObj(r -> new MinimumJudgeInfo(r, judge.getBirthRound()))
-                .toList();
-        return ConsensusSnapshot.newBuilder()
-                .round(round)
-                .judgeIds(List.of(JudgeId.newBuilder()
-                        .creatorId(judge.getCreatorId().id())
-                        .judgeHash(judge.getHash().getBytes())
-                        .build()))
-                .minimumJudgeInfoList(minimumJudgeInfos)
-                .nextConsensusNumber(lastConsensusOrder + 1)
-                .consensusTimestamp(toPbjTimestamp(ConsensusUtils.calcMinTimestampForNextEvent(roundTimestamp)))
-                .build();
+    @NonNull
+    private static ConsensusSnapshot generateSyntheticSnapshot(final long round, final long lastConsensusOrder, @NonNull final Instant roundTimestamp, @NonNull final ConsensusConfig config, @NonNull final PlatformEvent judge) {
+        final List<MinimumJudgeInfo> minimumJudgeInfos = LongStream.range(RoundCalculationUtils.getOldestNonAncientRound(config.roundsNonAncient(), round), round + 1).mapToObj(r -> new MinimumJudgeInfo(r, judge.getBirthRound())).toList();
+        return ConsensusSnapshot.newBuilder().round(round).judgeIds(List.of(JudgeId.newBuilder().creatorId(judge.getCreatorId().id()).judgeHash(judge.getHash().getBytes()).build())).minimumJudgeInfoList(minimumJudgeInfos).nextConsensusNumber(lastConsensusOrder + 1).consensusTimestamp(toPbjTimestamp(ConsensusUtils.calcMinTimestampForNextEvent(roundTimestamp))).build();
     }
 }

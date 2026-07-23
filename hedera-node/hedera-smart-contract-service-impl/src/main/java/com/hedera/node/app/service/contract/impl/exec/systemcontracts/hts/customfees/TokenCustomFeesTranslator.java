@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.custo
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.fromHeadlongAddress;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -22,36 +21,23 @@ import javax.inject.Singleton;
 @Singleton
 public class TokenCustomFeesTranslator extends AbstractCallTranslator<HtsCallAttempt> {
 
-    public static final SystemContractMethod TOKEN_CUSTOM_FEES = SystemContractMethod.declare(
-                    "getTokenCustomFees(address)", ReturnTypes.RESPONSE_CODE_CUSTOM_FEES)
-            .withModifier(Modifier.VIEW)
-            .withVariant(Variant.WITH_CUSTOM_FEES)
-            .withCategory(Category.TOKEN_QUERY);
+    public static final SystemContractMethod TOKEN_CUSTOM_FEES = SystemContractMethod.declare("getTokenCustomFees(address)", ReturnTypes.RESPONSE_CODE_CUSTOM_FEES).withModifier(Modifier.VIEW).withVariant(Variant.WITH_CUSTOM_FEES).withCategory(Category.TOKEN_QUERY);
 
     @Inject
-    public TokenCustomFeesTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public TokenCustomFeesTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(TOKEN_CUSTOM_FEES);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(TOKEN_CUSTOM_FEES);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        final var args = TOKEN_CUSTOM_FEES.decodeCall(attempt.input().toArrayUnsafe());
-        final var token = attempt.linkedToken(fromHeadlongAddress(args.get(0)));
-        return new TokenCustomFeesCall(
-                attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.isStaticCall(), token);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

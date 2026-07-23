@@ -10,11 +10,8 @@ import java.util.Set;
  */
 public class ConcurrentConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(BasicCommonConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.contract.impl.exec.processors.Processo
 import static com.hedera.node.app.service.contract.impl.exec.processors.ProcessorModule.REQUIRE_CODE_DEPOSIT_TO_SUCCEED;
 import static org.hyperledger.besu.evm.MainnetEVMs.registerCancunOperations;
 import static org.hyperledger.besu.evm.operation.SStoreOperation.FRONTIER_MINIMUM;
-
 import com.hedera.node.app.service.contract.impl.annotations.CustomOps;
 import com.hedera.node.app.service.contract.impl.annotations.ServicesV065;
 import com.hedera.node.app.service.contract.impl.exec.AddressChecks;
@@ -70,7 +69,8 @@ import org.hyperledger.besu.evm.processor.ContractCreationProcessor;
 @Module
 public interface V065Module {
 
-    /** Initialization that must be performed when module is created - typically stuff from Besu's
+    /**
+     * Initialization that must be performed when module is created - typically stuff from Besu's
      * `BesuCommand.run()`
      */
     private static void oneTimeEVMModuleInitialization() {
@@ -81,74 +81,36 @@ public interface V065Module {
     @Provides
     @Singleton
     @ServicesV065
-    static TransactionProcessor provideTransactionProcessor(
-            @NonNull final FrameBuilder frameBuilder,
-            @NonNull final FrameRunner frameRunner,
-            @ServicesV065 @NonNull final CustomMessageCallProcessor messageCallProcessor,
-            @ServicesV065 @NonNull final ContractCreationProcessor contractCreationProcessor,
-            @NonNull final CustomGasCharging gasCharging,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags,
-            @NonNull final CodeFactory codeFactory) {
-        return new TransactionProcessor(
-                frameBuilder,
-                frameRunner,
-                gasCharging,
-                messageCallProcessor,
-                contractCreationProcessor,
-                featureFlags,
-                codeFactory,
-                null);
+    static TransactionProcessor provideTransactionProcessor(@NonNull final FrameBuilder frameBuilder, @NonNull final FrameRunner frameRunner, @ServicesV065 @NonNull final CustomMessageCallProcessor messageCallProcessor, @ServicesV065 @NonNull final ContractCreationProcessor contractCreationProcessor, @NonNull final CustomGasCharging gasCharging, @ServicesV065 @NonNull final FeatureFlags featureFlags, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @ServicesV065
-    static ContractCreationProcessor provideContractCreationProcessor(
-            @ServicesV065 @NonNull final HEVM evm, @NonNull final Set<ContractValidationRule> validationRules) {
-        return new CustomContractCreationProcessor(
-                evm, REQUIRE_CODE_DEPOSIT_TO_SUCCEED, List.copyOf(validationRules), INITIAL_CONTRACT_NONCE);
+    static ContractCreationProcessor provideContractCreationProcessor(@ServicesV065 @NonNull final HEVM evm, @NonNull final Set<ContractValidationRule> validationRules) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @ServicesV065
-    static CustomMessageCallProcessor provideMessageCallProcessor(
-            @ServicesV065 @NonNull final HEVM evm,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final PrecompileContractRegistry registry,
-            @NonNull final Map<Address, HederaSystemContract> systemContracts,
-            @NonNull final ContractMetrics contractMetrics) {
-        return new CustomMessageCallProcessor(
-                evm, featureFlags, registry, addressChecks, systemContracts, contractMetrics);
+    static CustomMessageCallProcessor provideMessageCallProcessor(@ServicesV065 @NonNull final HEVM evm, @ServicesV065 @NonNull final FeatureFlags featureFlags, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final PrecompileContractRegistry registry, @NonNull final Map<Address, HederaSystemContract> systemContracts, @NonNull final ContractMetrics contractMetrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @ServicesV065
-    static HEVM provideEVM(
-            @ServicesV065 @NonNull final Set<Operation> customOperations,
-            @NonNull final EvmConfiguration evmConfiguration,
-            @NonNull final GasCalculator gasCalculator,
-            @CustomOps @NonNull final Set<Operation> customOps) {
-
-        oneTimeEVMModuleInitialization();
-
-        final var operationRegistry = new OperationRegistry();
-        registerCancunOperations(operationRegistry, gasCalculator, BigInteger.ZERO);
-        customOperations.forEach(operationRegistry::put);
-        customOps.forEach(operationRegistry::put);
-        // Create a return a custom HederaEVM instance
-        return new HederaEVM(operationRegistry, gasCalculator, evmConfiguration, EvmSpecVersion.CANCUN);
+    static HEVM provideEVM(@ServicesV065 @NonNull final Set<Operation> customOperations, @NonNull final EvmConfiguration evmConfiguration, @NonNull final GasCalculator gasCalculator, @CustomOps @NonNull final Set<Operation> customOps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @ServicesV065
     static PrecompileContractRegistry providePrecompileContractRegistry(@NonNull final GasCalculator gasCalculator) {
-        final var precompileContractRegistry = new PrecompileContractRegistry();
-        MainnetPrecompiledContracts.populateForCancun(precompileContractRegistry, gasCalculator);
-        return precompileContractRegistry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
@@ -162,76 +124,57 @@ public interface V065Module {
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideBalanceOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomBalanceOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideBalanceOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideDelegateCallOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomDelegateCallOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideDelegateCallOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideCallCodeOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomCallCodeOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideCallCodeOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideStaticCallOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomStaticCallOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideStaticCallOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideCallOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags,
-            @ServicesV065 @NonNull final AddressChecks addressChecks) {
-        return new CustomCallOperation(featureFlags, gasCalculator, addressChecks);
+    static Operation provideCallOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags, @ServicesV065 @NonNull final AddressChecks addressChecks) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
     static Operation provideChainIdOperation(@NonNull final GasCalculator gasCalculator) {
-        return new CustomChainIdOperation(gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideCreateOperation(
-            @NonNull final GasCalculator gasCalculator, @NonNull final CodeFactory codeFactory) {
-        return new CustomCreateOperation(gasCalculator, codeFactory);
+    static Operation provideCreateOperation(@NonNull final GasCalculator gasCalculator, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideCreate2Operation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags,
-            @NonNull final CodeFactory codeFactory) {
-        return new CustomCreate2Operation(gasCalculator, featureFlags, codeFactory);
+    static Operation provideCreate2Operation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -239,7 +182,7 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation provideLog0Operation(@NonNull final GasCalculator gasCalculator) {
-        return new CustomLogOperation(0, gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -247,7 +190,7 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation provideLog1Operation(final GasCalculator gasCalculator) {
-        return new CustomLogOperation(1, gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -255,7 +198,7 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation provideLog2Operation(final GasCalculator gasCalculator) {
-        return new CustomLogOperation(2, gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -263,7 +206,7 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation provideLog3Operation(final GasCalculator gasCalculator) {
-        return new CustomLogOperation(3, gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -271,40 +214,31 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation provideLog4Operation(final GasCalculator gasCalculator) {
-        return new CustomLogOperation(4, gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @ServicesV065
-    static Operation provideExtCodeHashOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomExtCodeHashOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideExtCodeHashOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @ServicesV065
-    static Operation provideExtCodeSizeOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomExtCodeSizeOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideExtCodeSizeOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @ServicesV065
-    static Operation provideExtCodeCopyOperation(
-            @NonNull final GasCalculator gasCalculator,
-            @ServicesV065 @NonNull final AddressChecks addressChecks,
-            @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomExtCodeCopyOperation(gasCalculator, addressChecks, featureFlags);
+    static Operation provideExtCodeCopyOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
@@ -312,31 +246,28 @@ public interface V065Module {
     @IntoSet
     @ServicesV065
     static Operation providePrevRandaoOperation(@NonNull final GasCalculator gasCalculator) {
-        return new CustomPrevRandaoOperation(gasCalculator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @ServicesV065
-    static Operation provideSelfDestructOperation(
-            @NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks) {
-        return new CustomSelfDestructOperation(gasCalculator, addressChecks, UseEIP6780Semantics.YES);
+    static Operation provideSelfDestructOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final AddressChecks addressChecks) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideSLoadOperation(
-            @NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomSLoadOperation(featureFlags, new SLoadOperation(gasCalculator));
+    static Operation provideSLoadOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @IntoSet
     @ServicesV065
-    static Operation provideSStoreOperation(
-            @NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
-        return new CustomSStoreOperation(featureFlags, new SStoreOperation(gasCalculator, FRONTIER_MINIMUM));
+    static Operation provideSStoreOperation(@NonNull final GasCalculator gasCalculator, @ServicesV065 @NonNull final FeatureFlags featureFlags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.wipe;
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.DispatchForResponseCodeHtsCall.FailureCustomizer.NOOP_CUSTOMIZER;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.DispatchType;
@@ -26,68 +25,47 @@ import javax.inject.Singleton;
 @Singleton
 public class WipeTranslator extends AbstractCallTranslator<HtsCallAttempt> {
 
-    /** Selector for wipeTokenAccount(address,address,uint32) method. */
-    public static final SystemContractMethod WIPE_FUNGIBLE_V1 = SystemContractMethod.declare(
-                    "wipeTokenAccount(address,address,uint32)", ReturnTypes.INT)
-            .withVariants(Variant.V1, Variant.FT)
-            .withCategories(Category.WIPE);
-    /** Selector for wipeTokenAccount(address,address,int64) method. */
-    public static final SystemContractMethod WIPE_FUNGIBLE_V2 = SystemContractMethod.declare(
-                    "wipeTokenAccount(address,address,int64)", ReturnTypes.INT)
-            .withVariants(Variant.V2, Variant.FT)
-            .withCategories(Category.WIPE);
-    /** Selector for wipeTokenAccountNFT(address,address,int64[]) method. */
-    public static final SystemContractMethod WIPE_NFT = SystemContractMethod.declare(
-                    "wipeTokenAccountNFT(address,address,int64[])", ReturnTypes.INT)
-            .withVariant(Variant.NFT)
-            .withCategories(Category.WIPE);
+    /**
+     * Selector for wipeTokenAccount(address,address,uint32) method.
+     */
+    public static final SystemContractMethod WIPE_FUNGIBLE_V1 = SystemContractMethod.declare("wipeTokenAccount(address,address,uint32)", ReturnTypes.INT).withVariants(Variant.V1, Variant.FT).withCategories(Category.WIPE);
+
+    /**
+     * Selector for wipeTokenAccount(address,address,int64) method.
+     */
+    public static final SystemContractMethod WIPE_FUNGIBLE_V2 = SystemContractMethod.declare("wipeTokenAccount(address,address,int64)", ReturnTypes.INT).withVariants(Variant.V2, Variant.FT).withCategories(Category.WIPE);
+
+    /**
+     * Selector for wipeTokenAccountNFT(address,address,int64[]) method.
+     */
+    public static final SystemContractMethod WIPE_NFT = SystemContractMethod.declare("wipeTokenAccountNFT(address,address,int64[])", ReturnTypes.INT).withVariant(Variant.NFT).withCategories(Category.WIPE);
 
     private final WipeDecoder decoder;
 
     @Inject
-    public WipeTranslator(
-            @NonNull final WipeDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public WipeTranslator(@NonNull final WipeDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(WIPE_FUNGIBLE_V1, WIPE_FUNGIBLE_V2, WIPE_NFT);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        return attempt.isMethod(WIPE_FUNGIBLE_V1, WIPE_FUNGIBLE_V2, WIPE_NFT);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        final var body = bodyForClassic(attempt);
-        final var isFungibleWipe = body.tokenWipeOrThrow().serialNumbers().isEmpty();
-        return new DispatchForResponseCodeHtsCall(
-                attempt,
-                body,
-                isFungibleWipe ? WipeTranslator::fungibleWipeGasRequirement : WipeTranslator::nftWipeGasRequirement,
-                NOOP_CUSTOMIZER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long fungibleWipeGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.WIPE_FUNGIBLE, payerId);
+    public static long fungibleWipeGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long nftWipeGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.WIPE_NFT, payerId);
+    public static long nftWipeGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(@NonNull final HtsCallAttempt attempt) {

@@ -4,7 +4,6 @@ package com.hedera.node.app.state.recordcache;
 import static com.hedera.node.app.blocks.BlockItemsTranslator.BLOCK_ITEMS_TRANSLATOR;
 import static com.hedera.node.app.spi.records.RecordCache.isChild;
 import static java.util.Objects.requireNonNull;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.node.base.TransactionID;
@@ -25,7 +24,9 @@ import java.util.function.Consumer;
  * lists of {@link BlockItem}s and corresponding {@link TranslationContext}s.
  */
 public class BlockRecordSource implements RecordSource {
+
     private final BlockItemsTranslator blockItemsTranslator;
+
     private final List<BlockStreamBuilder.Output> outputs;
 
     @Nullable
@@ -49,55 +50,33 @@ public class BlockRecordSource implements RecordSource {
      * @param outputs the outputs
      */
     @VisibleForTesting
-    public BlockRecordSource(
-            @NonNull final BlockItemsTranslator blockItemsTranslator,
-            @NonNull final List<BlockStreamBuilder.Output> outputs) {
+    public BlockRecordSource(@NonNull final BlockItemsTranslator blockItemsTranslator, @NonNull final List<BlockStreamBuilder.Output> outputs) {
         this.blockItemsTranslator = requireNonNull(blockItemsTranslator);
         this.outputs = requireNonNull(outputs);
     }
 
-    /**
-     * For each {@link BlockItem} in the source, apply the given action.
-     *
-     * @param action the action to apply
-     */
     public void forEachItem(@NonNull final Consumer<BlockItem> action) {
-        requireNonNull(action);
-        outputs.forEach(output -> output.forEachItem(action));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<IdentifiedReceipt> identifiedReceipts() {
-        return computedReceipts();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEachTxnRecord(@NonNull final Consumer<TransactionRecord> action) {
-        requireNonNull(action);
-        computedRecords().forEach(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionReceipt receiptOf(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        for (final var receipt : computedReceipts()) {
-            if (txnId.equals(receipt.txnId())) {
-                return receipt.receipt();
-            }
-        }
-        throw new IllegalArgumentException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TransactionReceipt> childReceiptsOf(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        final List<TransactionReceipt> receipts = new ArrayList<>();
-        for (final var receipt : computedReceipts()) {
-            if (isChild(txnId, receipt.txnId())) {
-                receipts.add(receipt.receipt());
-            }
-        }
-        return receipts;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<IdentifiedReceipt> computedReceipts() {

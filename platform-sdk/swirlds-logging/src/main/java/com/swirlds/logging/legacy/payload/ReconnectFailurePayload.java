@@ -7,6 +7,7 @@ package com.swirlds.logging.legacy.payload;
 public class ReconnectFailurePayload extends AbstractLogPayload {
 
     public enum CauseOfFailure {
+
         /**
          * Reconnect failed due to a socket exception.
          */
@@ -23,7 +24,8 @@ public class ReconnectFailurePayload extends AbstractLogPayload {
 
     private CauseOfFailure causeOfFailure;
 
-    public ReconnectFailurePayload() {}
+    public ReconnectFailurePayload() {
+    }
 
     /**
      * @param message
@@ -37,10 +39,10 @@ public class ReconnectFailurePayload extends AbstractLogPayload {
     }
 
     public CauseOfFailure getCauseOfFailure() {
-        return causeOfFailure;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCauseOfFailure(final CauseOfFailure causeOfFailure) {
-        this.causeOfFailure = causeOfFailure;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

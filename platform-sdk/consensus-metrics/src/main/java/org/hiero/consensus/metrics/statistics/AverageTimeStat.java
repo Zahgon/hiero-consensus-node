@@ -10,31 +10,28 @@ import org.hiero.consensus.metrics.StatEntry;
  * it is both thread safe and performant.
  */
 public class AverageTimeStat {
+
     private static final String FORMAT_DEFAULT = "%,10.3f";
+
     private static final String FORMAT_SECONDS = "%,5.4f";
+
     private static final String FORMAT_MILLIS = "%,10.1f";
 
     private final ChronoUnit unit;
+
     private final AtomicAverage average;
+
     private final StatEntry avgEntry;
 
-    public AverageTimeStat(
-            final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc) {
+    public AverageTimeStat(final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc) {
         this(metrics, unit, category, name, desc, AverageStat.WEIGHT_SMOOTH);
     }
 
-    public AverageTimeStat(
-            final Metrics metrics,
-            final ChronoUnit unit,
-            final String category,
-            final String name,
-            final String desc,
-            final double weight) {
+    public AverageTimeStat(final Metrics metrics, final ChronoUnit unit, final String category, final String name, final String desc, final double weight) {
         this.unit = unit;
         average = new AtomicAverage(weight);
-
         final String format;
-        switch (unit) {
+        switch(unit) {
             case MILLIS:
                 format = FORMAT_MILLIS;
                 break;
@@ -44,10 +41,7 @@ public class AverageTimeStat {
             default:
                 format = FORMAT_DEFAULT;
         }
-        avgEntry = metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, this::getAvg)
-                .withDescription(desc)
-                .withFormat(format)
-                .withReset(this::resetAvg));
+        avgEntry = metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, this::getAvg).withDescription(desc).withFormat(format).withReset(this::resetAvg));
     }
 
     private double convert(final double nanos) {
@@ -63,16 +57,14 @@ public class AverageTimeStat {
     }
 
     public void update(final long startTime) {
-        update(startTime, System.nanoTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(final long start, final long end) {
-        // the value is stored as nanos and converted upon retrieval
-        final long nanos = end - start;
-        average.update(nanos);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatEntry getAverageStat() {
-        return avgEntry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

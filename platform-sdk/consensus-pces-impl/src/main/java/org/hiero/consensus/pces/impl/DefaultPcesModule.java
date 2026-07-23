@@ -3,7 +3,6 @@ package org.hiero.consensus.pces.impl;
 
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.CompareTo.isLessThan;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.component.framework.component.ComponentWiring;
 import com.swirlds.component.framework.model.WiringModel;
@@ -61,177 +60,59 @@ public class DefaultPcesModule implements PcesModule {
     @Nullable
     private PcesCoordinator pcesCoordinator;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void initialize(
-            @NonNull final WiringModel model,
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final NodeId selfId,
-            @NonNull final RecycleBin recycleBin,
-            @NonNull final FileSystemManager fileSystemManager,
-            final long startingRound,
-            @NonNull final Runnable flushIntake,
-            @NonNull final Runnable flushTransactionHandling,
-            @NonNull final Supplier<ReservedSignedState> latestImmutableStateSupplier,
-            @NonNull final Consumer<PlatformStatusAction> statusActionConsumer,
-            @NonNull final Runnable stateHasherFlusher,
-            @NonNull final Runnable signalEndOfPcesReplay,
-            @Nullable final EventPipelineTracker pipelineTracker) {
-        //noinspection VariableNotUsedInsideIf
-        if (pcesWriterWiring != null) {
-            throw new IllegalStateException("Already initialized");
-        }
-
-        // Set up wiring
-        final PcesWiringConfig wiringConfig = configuration.getConfigData(PcesWiringConfig.class);
-        this.pcesWriterWiring = new ComponentWiring<>(model, InlinePcesWriter.class, wiringConfig.pcesInlineWriter());
-        this.pcesReplayerWiring = PcesReplayerWiring.create(model);
-        pcesReplayerWiring
-                .doneStreamingPcesOutputWire()
-                .solderTo(pcesWriterWiring.getInputWire(InlinePcesWriter::beginStreamingNewEvents));
-
-        // Wire metrics
-        if (pipelineTracker != null) {
-            pipelineTracker.registerMetric("pces");
-            this.pcesWriterWiring
-                    .getOutputWire()
-                    .solderForMonitoring(platformEvent -> pipelineTracker.recordEvent("pces", platformEvent));
-        }
-
-        // Force not soldered wires to be built
-        pcesWriterWiring.getInputWire(InlinePcesWriter::registerDiscontinuity);
-
-        // Create and bind components
-        try {
-            final Path databaseDirectory = PcesUtilities.getDatabaseDirectory(configuration, fileSystemManager, selfId);
-            final boolean permitGaps =
-                    configuration.getConfigData(PcesConfig.class).permitGaps();
-            initialPcesFiles = PcesFileReader.readFilesFromDisk(
-                    configuration, recycleBin, databaseDirectory, startingRound, permitGaps);
-            final PcesFileManager fileManager = new PcesFileManager(
-                    configuration, metrics, time, initialPcesFiles, databaseDirectory, startingRound);
-            commonPcesWriter = new CommonPcesWriter(configuration, fileManager);
-            final InlinePcesWriter pcesWriter =
-                    new DefaultInlinePcesWriter(configuration, metrics, time, commonPcesWriter, selfId);
-            pcesWriterWiring.bind(pcesWriter);
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
-
-        final Duration replayHealthThreshold =
-                configuration.getConfigData(PcesConfig.class).replayHealthThreshold();
-        final PcesReplayer pcesReplayer = new PcesReplayer(
-                configuration,
-                time,
-                pcesReplayerWiring.eventOutput(),
-                flushIntake,
-                flushTransactionHandling,
-                latestImmutableStateSupplier,
-                () -> isLessThan(model.getUnhealthyDuration(), replayHealthThreshold));
-        pcesReplayerWiring.bind(pcesReplayer);
-
-        this.pcesCoordinator = new PcesCoordinator(
-                time,
-                initialPcesFiles,
-                pcesReplayerWiring,
-                statusActionConsumer,
-                stateHasherFlusher,
-                signalEndOfPcesReplay);
+    public void initialize(@NonNull final WiringModel model, @NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final NodeId selfId, @NonNull final RecycleBin recycleBin, @NonNull final FileSystemManager fileSystemManager, final long startingRound, @NonNull final Runnable flushIntake, @NonNull final Runnable flushTransactionHandling, @NonNull final Supplier<ReservedSignedState> latestImmutableStateSupplier, @NonNull final Consumer<PlatformStatusAction> statusActionConsumer, @NonNull final Runnable stateHasherFlusher, @NonNull final Runnable signalEndOfPcesReplay, @Nullable final EventPipelineTracker pipelineTracker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void replayPcesEvents(final long pcesReplayLowerBound, final long startingRound) {
-        requireNonNull(pcesCoordinator, "Not initialized").replayPcesEvents(pcesReplayLowerBound, startingRound);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public OutputWire<PlatformEvent> pcesEventsToReplay() {
-        return requireNonNull(pcesReplayerWiring, "Not initialized").eventOutput();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<PlatformEvent> eventsToWriteInputWire() {
-        return requireNonNull(pcesWriterWiring, "Not initialized").getInputWire(InlinePcesWriter::writeEvent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public OutputWire<PlatformEvent> writtenEventsOutputWire() {
-        return requireNonNull(pcesWriterWiring, "Not initialized").getOutputWire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<EventWindow> eventWindowInputWire() {
-        return requireNonNull(pcesWriterWiring, "Not initialized")
-                .getInputWire(InlinePcesWriter::updateNonAncientEventBoundary);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<Long> minimumBirthRoundInputWire() {
-        return requireNonNull(pcesWriterWiring, "Not initialized")
-                .getInputWire(InlinePcesWriter::setMinimumBirthRoundToStore);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public InputWire<Long> discontinuityInputWire() {
-        return requireNonNull(pcesWriterWiring, "Not initialized")
-                .getInputWire(InlinePcesWriter::registerDiscontinuity);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        requireNonNull(pcesWriterWiring, "Not initialized").flush();
-        // After the wiring flush, all writeEvent() calls have completed.
-        // Sync the current file to ensure data is durable on disk.
-        requireNonNull(commonPcesWriter, "Not initialized").syncCurrentFile();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void copyPcesFilesRetryOnFailure(
-            @NonNull final Configuration configuration,
-            @NonNull final NodeId selfId,
-            @NonNull final FileSystemManager fileSystemManager,
-            @NonNull final Path destinationDirectory,
-            final long lowerBound,
-            final long round) {
-        requireNonNull(fileSystemManager, "Not initialized");
-        BestEffortPcesFileCopy.copyPcesFilesRetryOnFailure(
-                configuration, selfId, destinationDirectory, fileSystemManager, lowerBound, round);
+    public void copyPcesFilesRetryOnFailure(@NonNull final Configuration configuration, @NonNull final NodeId selfId, @NonNull final FileSystemManager fileSystemManager, @NonNull final Path destinationDirectory, final long lowerBound, final long round) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,36 +30,21 @@ public class PcesEventGraphSource implements EventGraphSource {
      */
     public PcesEventGraphSource(@NonNull final Path pcesLocation, @NonNull final PlatformContext context) {
         try {
-            final PcesFileTracker pcesFileTracker = PcesFileReader.readFilesFromDisk(
-                    context.getConfiguration(), context.getRecycleBin(), pcesLocation, 0, false);
+            final PcesFileTracker pcesFileTracker = PcesFileReader.readFilesFromDisk(context.getConfiguration(), context.getRecycleBin(), pcesLocation, 0, false);
             this.eventIterator = pcesFileTracker.getEventIterator(0, 0);
         } catch (final IOException e) {
             throw new UncheckedIOException("Error initializing PCES file reader", e);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public PlatformEvent next() {
-        try {
-            return eventIterator.next();
-        } catch (final IOException e) {
-            throw new UncheckedIOException("Error reading next event from PCES files", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() {
-        try {
-            return eventIterator.hasNext();
-        } catch (final IOException e) {
-            throw new UncheckedIOException("Error checking for next event in PCES files", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

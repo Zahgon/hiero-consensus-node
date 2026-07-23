@@ -7,7 +7,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_QUERY_HEADER;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_QUERY_RES_HEADER;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.FEE_MATRICES_CONST;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
 import com.hedera.hapi.node.base.ResponseHeader;
@@ -33,21 +32,14 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class NetworkGetVersionInfoHandler extends PaidQueryHandler {
-    private static final com.hedera.hapi.node.base.FeeComponents ZERO_USAGE =
-            com.hedera.hapi.node.base.FeeComponents.DEFAULT;
+
+    private static final com.hedera.hapi.node.base.FeeComponents ZERO_USAGE = com.hedera.hapi.node.base.FeeComponents.DEFAULT;
 
     private static final int BYTES_PER_SEMANTIC_VERSION = 12;
-    private static final com.hedera.hapi.node.base.FeeComponents GET_VERSION_INFO_NODE_USAGE =
-            com.hedera.hapi.node.base.FeeComponents.newBuilder()
-                    .constant(FEE_MATRICES_CONST)
-                    .bpt(BASIC_QUERY_HEADER)
-                    .bpr(BASIC_QUERY_RES_HEADER + 2 * BYTES_PER_SEMANTIC_VERSION)
-                    .build();
-    private static final com.hedera.hapi.node.base.FeeData FIXED_USAGE = com.hedera.hapi.node.base.FeeData.newBuilder()
-            .networkdata(ZERO_USAGE)
-            .servicedata(ZERO_USAGE)
-            .nodedata(GET_VERSION_INFO_NODE_USAGE)
-            .build();
+
+    private static final com.hedera.hapi.node.base.FeeComponents GET_VERSION_INFO_NODE_USAGE = com.hedera.hapi.node.base.FeeComponents.newBuilder().constant(FEE_MATRICES_CONST).bpt(BASIC_QUERY_HEADER).bpr(BASIC_QUERY_RES_HEADER + 2 * BYTES_PER_SEMANTIC_VERSION).build();
+
+    private static final com.hedera.hapi.node.base.FeeData FIXED_USAGE = com.hedera.hapi.node.base.FeeData.newBuilder().networkdata(ZERO_USAGE).servicedata(ZERO_USAGE).nodedata(GET_VERSION_INFO_NODE_USAGE).build();
 
     @Inject
     public NetworkGetVersionInfoHandler() {
@@ -56,55 +48,27 @@ public class NetworkGetVersionInfoHandler extends PaidQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.networkGetVersionInfoOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = NetworkGetVersionInfoResponse.newBuilder().header(header);
-        return Response.newBuilder().networkGetVersionInfo(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var query = context.query();
-        query.networkGetVersionInfoOrThrow();
-        // no further validation needed - NetworkGetVersionInfoQuery does not require any parameters
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var versionConfig = context.configuration().getConfigData(VersionConfig.class);
-        final var hederaConfig = context.configuration().getConfigData(HederaConfig.class);
-        final var query = context.query();
-        final var op = query.networkGetVersionInfoOrThrow();
-        final NetworkGetVersionInfoResponse.Builder responseBuilder = NetworkGetVersionInfoResponse.newBuilder();
-        final ResponseType responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        responseBuilder.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final var servicesVersion = (hederaConfig.configVersion() == 0)
-                    ? versionConfig.servicesVersion()
-                    : versionConfig
-                            .servicesVersion()
-                            .copyBuilder()
-                            .build("" + hederaConfig.configVersion())
-                            .build();
-            responseBuilder.hederaServicesVersion(servicesVersion).hapiProtoVersion(versionConfig.hapiVersion());
-        }
-
-        return Response.newBuilder().networkGetVersionInfo(responseBuilder).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext queryContext) {
-        requireNonNull(queryContext);
-
-        return queryContext.feeCalculator().legacyCalculate(sigValueObj -> CommonPbjConverters.fromPbj(FIXED_USAGE));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

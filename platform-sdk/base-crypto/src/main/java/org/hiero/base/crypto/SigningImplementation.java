@@ -2,13 +2,13 @@
 package org.hiero.base.crypto;
 
 import static org.hiero.base.crypto.SigningSchema.RSA;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 /**
  * An enumeration of the different implementations of {@link SigningSchema} supported.
  */
 public enum SigningImplementation {
+
     /**
      * RSA implementation using Bouncy Castle as the security provider.
      */
@@ -27,6 +27,7 @@ public enum SigningImplementation {
     ED25519_SUN(SigningSchema.ED25519, "SunEC");
 
     private final SigningSchema signingSchema;
+
     private final String provider;
 
     /**
@@ -40,22 +41,13 @@ public enum SigningImplementation {
         this.provider = provider;
     }
 
-    /**
-     * Gets the signing schema
-     *
-     * @return the signing schema
-     */
-    public @NonNull SigningSchema getSigningSchema() {
-        return signingSchema;
+    @NonNull
+    public SigningSchema getSigningSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the security provider name. Note: this name may or may not correspond to an actual security provider
-     * installed in the JVM. Some implementations use native libraries that do not register as security providers.
-     *
-     * @return the security provider name
-     */
-    public @NonNull String getProvider() {
-        return provider;
+    @NonNull
+    public String getProvider() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

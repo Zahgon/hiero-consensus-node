@@ -3,7 +3,6 @@ package org.hiero.consensus.concurrent.framework.config;
 
 import static com.swirlds.base.units.UnitConstants.NANOSECONDS_TO_SECONDS;
 import static com.swirlds.base.units.UnitConstants.SECONDS_TO_NANOSECONDS;
-
 import java.time.Duration;
 import org.hiero.base.concurrent.interrupt.InterruptableRunnable;
 import org.hiero.consensus.concurrent.framework.Stoppable;
@@ -17,13 +16,14 @@ import org.hiero.consensus.concurrent.manager.ThreadManager;
  * @param <C> the type of the class extending this class
  * @param <T> the type of the object that provides a run method
  */
-public abstract class AbstractStoppableThreadConfiguration<
-                C extends AbstractStoppableThreadConfiguration<C, T>, T extends InterruptableRunnable>
-        extends AbstractThreadConfiguration<C> {
+public abstract class AbstractStoppableThreadConfiguration<C extends AbstractStoppableThreadConfiguration<C, T>, T extends InterruptableRunnable> extends AbstractThreadConfiguration<C> {
 
     public static final Stoppable.StopBehavior DEFAULT_STOP_BEHAVIOR = Stoppable.StopBehavior.INTERRUPTABLE;
+
     public static final int DEFAULT_JOIN_WAIT_MS = 50;
+
     public static final Duration DEFAULT_HANGING_PERIOD = Duration.ofMinutes(1);
+
     public static final Duration DEFAULT_LOG_AFTER_PAUSE_DURATION = Duration.ZERO;
 
     /**
@@ -74,7 +74,6 @@ public abstract class AbstractStoppableThreadConfiguration<
      */
     protected AbstractStoppableThreadConfiguration(final AbstractStoppableThreadConfiguration<C, T> that) {
         super(that);
-
         this.stopBehavior = that.stopBehavior;
         this.joinWaitMs = that.joinWaitMs;
         this.work = that.work;
@@ -89,207 +88,83 @@ public abstract class AbstractStoppableThreadConfiguration<
     @Override
     public abstract AbstractStoppableThreadConfiguration<C, T> copy();
 
-    /**
-     * Build a stoppable thread using the current configuration.
-     *
-     * @param start if true then start the thread
-     * @return a stoppable thread
-     */
     protected TypedStoppableThread<T> buildStoppableThread(final boolean start) {
-        final TypedStoppableThread<T> thread = new StoppableThreadImpl<>(this);
-
-        if (start) {
-            thread.start();
-        }
-
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a seed for a stoppable thread.
-     *
-     * @param stoppableThread the stoppable thread to build a seed from
-     * @return an injectable seed
-     */
     ThreadSeed buildStoppableThreadSeed(final StoppableThreadImpl<T> stoppableThread) {
-        stoppableThread.setInjected();
-        return () -> {
-            stoppableThread.markAsStarted(Thread.currentThread());
-            buildThreadSeed().inject();
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the method that will be run after the thread is stopped. Ignored if {@link #stopBehavior} is
-     * {@link org.hiero.consensus.concurrent.framework.Stoppable.StopBehavior#INTERRUPTABLE INTERRUPTABLE}.
-     */
     protected InterruptableRunnable getFinalCycleWork() {
-        return finalCycleWork;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the method that will be run after the thread is stopped. Ignored if {@link #stopBehavior} is
-     * {@link org.hiero.consensus.concurrent.framework.Stoppable.StopBehavior#INTERRUPTABLE INTERRUPTABLE}.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     protected C setFinalCycleWork(final InterruptableRunnable finalCycleWork) {
-        throwIfImmutable();
-        this.finalCycleWork = finalCycleWork;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the work that will be run on the thread.
-     */
     protected T getWork() {
-        return work;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the work that will be run on the thread.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     protected C setWork(final T work) {
-        throwIfImmutable();
-        this.work = work;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the stop behavior of threads created by this object
-     *
-     * @return the value of {@link #stopBehavior}
-     */
     public Stoppable.StopBehavior getStopBehavior() {
-        return stopBehavior;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the stop behavior of threads created by this object
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setStopBehavior(final Stoppable.StopBehavior stopBehavior) {
-        throwIfImmutable();
-        this.stopBehavior = stopBehavior;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the minimum amount of time that a single cycle is allowed to take, or null if no such minimum is defined.
-     *
-     * @return the minimum cycle time
-     */
     public Duration getMinimumPeriod() {
-        return minimumPeriod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the minimum amount of time that a single cycle is allowed to take, or null if no such minimum is defined.
-     *
-     * @param minimumPeriod the minimum cycle time
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setMinimumPeriod(final Duration minimumPeriod) {
-        throwIfImmutable();
-        this.minimumPeriod = minimumPeriod;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the maximum rate in cycles per second that this operation is permitted to run at.
-     *
-     * @return the maximum rate
-     */
     public double getMaximumRate() {
-        if (minimumPeriod == null) {
-            return -1;
-        }
-
-        return 1 / (minimumPeriod.toNanos() * NANOSECONDS_TO_SECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the maximum rate in cycles per second that this operation is permitted to run at.
-     *
-     * @param hz the rate, in hertz
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setMaximumRate(final double hz) {
-        throwIfImmutable();
-        if (hz <= 0) {
-            throw new IllegalArgumentException("invalid hertz value " + hz);
-        }
-
-        minimumPeriod = Duration.ofNanos((long) ((1 / hz) * SECONDS_TO_NANOSECONDS));
-
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the amount of time that this object will wait after being closed before interrupting.
-     */
     public int getJoinWaitMs() {
-        return joinWaitMs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the amount of time that this object will wait after being closed before interrupting.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setJoinWaitMs(final int joinWaitMs) {
-        throwIfImmutable();
-        this.joinWaitMs = joinWaitMs;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the period of time that must elapse after a stop request before this thread is considered to be a hanging
-     * thread. A value of 0 means that the thread will never be considered to be a hanging thread.
-     */
     public Duration getHangingThreadPeriod() {
-        return hangingThreadPeriod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the period of time that must elapse after a stop request before this thread is considered to be a hanging
-     * thread. A value of 0 means that the thread will never be considered to be a hanging thread.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setHangingThreadPeriod(final Duration hangingThreadPeriod) {
-        throwIfImmutable();
-        this.hangingThreadPeriod = hangingThreadPeriod;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the amount of time to wait for the thread to pause before logging a stack trace. A value of *
-     * {@link Duration#ZERO} means never log.
-     */
     public Duration getLogAfterPauseDuration() {
-        return logAfterPauseDuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the amount of time to wait for the thread to pause before logging a stack trace. A value of
-     * {@link Duration#ZERO} means never log.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setLogAfterPauseDuration(final Duration logAfterPauseDuration) {
-        this.logAfterPauseDuration = logAfterPauseDuration;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -3,7 +3,6 @@ package org.hiero.consensus.pces.impl.common;
 
 import static com.swirlds.base.formatting.StringFormattingUtils.parseSanitizedTimestamp;
 import static com.swirlds.base.formatting.StringFormattingUtils.sanitizeTimestamp;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.io.IOException;
@@ -126,35 +125,22 @@ public final class PcesFile implements Comparable<PcesFile> {
      * @param origin         the origin of the stream file, signals the round from which the stream is unbroken
      * @param path           the location where this file can be found
      */
-    private PcesFile(
-            @NonNull final Instant timestamp,
-            final long sequenceNumber,
-            final long lowerBound,
-            final long upperBound,
-            final long origin,
-            @NonNull final Path path) {
-
+    private PcesFile(@NonNull final Instant timestamp, final long sequenceNumber, final long lowerBound, final long upperBound, final long origin, @NonNull final Path path) {
         if (sequenceNumber < 0) {
             throw new IllegalArgumentException("sequence number " + lowerBound + " is negative");
         }
-
         if (lowerBound < 0) {
             throw new IllegalArgumentException("lower bound " + lowerBound + " is negative");
         }
-
         if (upperBound < 0) {
             throw new IllegalArgumentException("upper bound " + upperBound + " is negative");
         }
-
         if (origin < 0) {
             throw new IllegalArgumentException("origin " + origin + " is negative");
         }
-
         if (upperBound < lowerBound) {
-            throw new IllegalArgumentException(
-                    "upper bound " + upperBound + " is less than the lower bound " + lowerBound);
+            throw new IllegalArgumentException("upper bound " + upperBound + " is less than the lower bound " + lowerBound);
         }
-
         this.sequenceNumber = sequenceNumber;
         this.lowerBound = lowerBound;
         this.upperBound = upperBound;
@@ -163,216 +149,63 @@ public final class PcesFile implements Comparable<PcesFile> {
         this.path = Objects.requireNonNull(path);
     }
 
-    /**
-     * Create a new event file descriptor.
-     *
-     * @param timestamp      the timestamp when this file was created (wall clock time)
-     * @param sequenceNumber the sequence number of the descriptor
-     * @param minimumBound   the minimum event birth round permitted to be in this file (inclusive)
-     * @param maximumBound   the maximum event birth round permitted to be in this file (inclusive)
-     * @param origin         the origin round number, i.e. the round after which the stream is unbroken
-     * @param rootDirectory  the directory where event stream files are stored
-     * @return a description of the file
-     */
     @NonNull
-    public static PcesFile of(
-            @NonNull final Instant timestamp,
-            final long sequenceNumber,
-            final long minimumBound,
-            final long maximumBound,
-            final long origin,
-            @NonNull final Path rootDirectory) {
-
-        final Path parentDirectory = buildParentDirectory(rootDirectory, timestamp);
-        final String fileName = buildFileName(timestamp, sequenceNumber, minimumBound, maximumBound, origin);
-        final Path path = parentDirectory.resolve(fileName);
-
-        return new PcesFile(timestamp, sequenceNumber, minimumBound, maximumBound, origin, path);
+    public static PcesFile of(@NonNull final Instant timestamp, final long sequenceNumber, final long minimumBound, final long maximumBound, final long origin, @NonNull final Path rootDirectory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new event file descriptor by parsing a file path.
-     *
-     * @param filePath the path to the file
-     * @return a description of the file
-     * @throws IOException if the file could not be parsed
-     */
     @NonNull
     public static PcesFile of(@NonNull final Path filePath) throws IOException {
-        Objects.requireNonNull(filePath, "filePath");
-
-        if (!filePath.toString().endsWith(EVENT_FILE_EXTENSION)) {
-            throw new IOException("File " + filePath + " has the wrong type");
-        }
-
-        final String fileName = filePath.getFileName().toString();
-
-        final String[] elements = fileName.substring(0, fileName.length() - EVENT_FILE_EXTENSION.length())
-                .split(EVENT_FILE_SEPARATOR);
-
-        if (elements.length != 5) {
-            throw new IOException("Unable to parse fields from " + filePath);
-        }
-
-        try {
-            return new PcesFile(
-                    parseSanitizedTimestamp(elements[0]),
-                    Long.parseLong(elements[1].replace(SEQUENCE_NUMBER_PREFIX, "")),
-                    Long.parseLong(elements[2].replace(MINIMUM_BIRTH_ROUND_PREFIX, "")),
-                    Long.parseLong(elements[3].replace(MAXIMUM_BIRTH_ROUND_PREFIX, "")),
-                    Long.parseLong(elements[4].replace(ORIGIN_PREFIX, "")),
-                    filePath);
-        } catch (final DateTimeParseException | IllegalArgumentException ex) {
-            throw new IOException("unable to parse " + filePath, ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new event file descriptor for span compaction.
-     *
-     * @param maximumBoundaryValueInFile the maximum boundary value for events actually present in the file. Based on the birth round of events.
-     * @return a description of the new file
-     */
     @NonNull
     public PcesFile buildFileWithCompressedSpan(final long maximumBoundaryValueInFile) {
-        if (maximumBoundaryValueInFile < lowerBound) {
-            throw new IllegalArgumentException("maximumBoundaryValueInFile " + maximumBoundaryValueInFile
-                    + " is less than lowerBound " + lowerBound);
-        }
-
-        if (maximumBoundaryValueInFile > upperBound) {
-            throw new IllegalArgumentException("maximumBoundaryValueInFile " + maximumBoundaryValueInFile
-                    + " is greater than upperBound " + upperBound);
-        }
-
-        final Path parentDirectory = path.getParent();
-        final String fileName =
-                buildFileName(timestamp, sequenceNumber, lowerBound, maximumBoundaryValueInFile, origin);
-        final Path newPath = parentDirectory.resolve(fileName);
-
-        return new PcesFile(timestamp, sequenceNumber, lowerBound, maximumBoundaryValueInFile, origin, newPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the timestamp when this file was created (wall clock time)
-     */
     @NonNull
     public Instant getTimestamp() {
-        return timestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the sequence number of the file. All file sequence numbers are unique. Sequence numbers are allocated in
-     * monotonically increasing order.
-     */
     public long getSequenceNumber() {
-        return sequenceNumber;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the minimum event bound permitted to be in this file (inclusive), based on the birth round of events.
-     */
     public long getLowerBound() {
-        return lowerBound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the maximum event generation permitted to be in this file (inclusive), based on the birth round of events.
-     */
     public long getUpperBound() {
-        return upperBound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the origin of the stream containing this file. A stream's origin is defined as the round number after which
-     * the stream is unbroken. When the origin of two sequential files is different, this signals a discontinuity in the
-     * stream (i.e. the end of one stream and the beginning of another). When replaying events, it is never ok to stream
-     * events from files with different origins.
-     *
-     * @return the origin round number
-     */
     public long getOrigin() {
-        return origin;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the path to this file
-     */
     @NonNull
     public Path getPath() {
-        return path;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an object that can be used to write events to this file. Throws if there already exists a file on disk with
-     * the same path.
-     *
-     * @return a writer for this file
-     * @param pcesFileWriterType the type of writer to use
-     */
     @NonNull
     public PcesMutableFile getMutableFile(@NonNull final PcesFileWriterType pcesFileWriterType) throws IOException {
-        return new PcesMutableFile(this, pcesFileWriterType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete a file (permanently). Automatically deletes parent directories if empty up until the root directory is
-     * reached, which is never deleted.
-     *
-     * @param rootDirectory the root directory where event files are stored
-     */
     public void deleteFile(@NonNull final Path rootDirectory) throws IOException {
-        deleteFile(rootDirectory, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete a file (permanently). Automatically deletes parent directories if empty up until the root directory is
-     * reached, which is never deleted.
-     *
-     * @param rootDirectory the root directory where event files are stored
-     * @param recycleBin  if not null, then recycle the files instead of deleting them
-     */
-    public void deleteFile(@NonNull final Path rootDirectory, @Nullable final RecycleBin recycleBin)
-            throws IOException {
-        if (!Files.exists(path)) {
-            // Nothing to delete.
-            return;
-        }
-
-        if (recycleBin == null) {
-            Files.delete(path);
-        } else {
-            recycleBin.recycle(path);
-        }
-
-        // Delete parent directories if they are empty
-        Path target = path.getParent();
-        while (!target.equals(rootDirectory)) {
-            try (final Stream<Path> list = Files.list(target)) {
-                if (list.findAny().isPresent()) {
-                    // This directory is not empty, stop deleting
-                    return;
-                }
-            }
-
-            // This will fail if we attempt to delete a non-empty directory, so there is no danger
-            // of this loop walking all the way up to / and deleting the entire file system.
-            Files.delete(target);
-
-            target = target.getParent();
-        }
+    public void deleteFile(@NonNull final Path rootDirectory, @Nullable final RecycleBin recycleBin) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an iterator that walks over the events in this file. The iterator will only return events that have an
-     * ancient indicator that is greater than or equal to the lower bound.
-     *
-     * @param lowerBound lower bound of the events to return, based on the birth round of events.
-     * @return an iterator over the events in this file
-     */
     @NonNull
     public PcesFileIterator iterator(final long lowerBound) throws IOException {
-        return new PcesFileIterator(this, lowerBound);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -385,10 +218,7 @@ public final class PcesFile implements Comparable<PcesFile> {
     @NonNull
     private static Path buildParentDirectory(@NonNull final Path rootDirectory, @NonNull final Instant timestamp) {
         final ZonedDateTime zonedDateTime = timestamp.atZone(ZoneId.systemDefault());
-        return rootDirectory
-                .resolve(String.format("%04d", zonedDateTime.getYear()))
-                .resolve(String.format("%02d", zonedDateTime.getMonthValue()))
-                .resolve(String.format("%02d", zonedDateTime.getDayOfMonth()));
+        return rootDirectory.resolve(String.format("%04d", zonedDateTime.getYear())).resolve(String.format("%02d", zonedDateTime.getMonthValue())).resolve(String.format("%02d", zonedDateTime.getDayOfMonth()));
     }
 
     /**
@@ -402,88 +232,36 @@ public final class PcesFile implements Comparable<PcesFile> {
      * @return the file name
      */
     @NonNull
-    private static String buildFileName(
-            @NonNull final Instant timestamp,
-            final long sequenceNumber,
-            final long minimumBound,
-            final long maximumBound,
-            final long origin) {
-
-        return new StringBuilder(STRING_BUILDER_INITIAL_CAPACITY)
-                .append(sanitizeTimestamp(timestamp))
-                .append(EVENT_FILE_SEPARATOR)
-                .append(SEQUENCE_NUMBER_PREFIX)
-                .append(sequenceNumber)
-                .append(EVENT_FILE_SEPARATOR)
-                .append(MINIMUM_BIRTH_ROUND_PREFIX)
-                .append(minimumBound)
-                .append(EVENT_FILE_SEPARATOR)
-                .append(MAXIMUM_BIRTH_ROUND_PREFIX)
-                .append(maximumBound)
-                .append(EVENT_FILE_SEPARATOR)
-                .append(ORIGIN_PREFIX)
-                .append(origin)
-                .append(EVENT_FILE_EXTENSION)
-                .toString();
+    private static String buildFileName(@NonNull final Instant timestamp, final long sequenceNumber, final long minimumBound, final long maximumBound, final long origin) {
+        return new StringBuilder(STRING_BUILDER_INITIAL_CAPACITY).append(sanitizeTimestamp(timestamp)).append(EVENT_FILE_SEPARATOR).append(SEQUENCE_NUMBER_PREFIX).append(sequenceNumber).append(EVENT_FILE_SEPARATOR).append(MINIMUM_BIRTH_ROUND_PREFIX).append(minimumBound).append(EVENT_FILE_SEPARATOR).append(MAXIMUM_BIRTH_ROUND_PREFIX).append(maximumBound).append(EVENT_FILE_SEPARATOR).append(ORIGIN_PREFIX).append(origin).append(EVENT_FILE_EXTENSION).toString();
     }
 
-    /**
-     * Get the file name of this file.
-     *
-     * @return this file's name
-     */
     @NonNull
     public String getFileName() {
-        return path.getFileName().toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if it is legal for the file described by this object to contain a particular event.
-     *
-     * @param eventSequenceNumber a sequence number that describes which file an event should be in, based on the birth round of events.
-     * @return true if it is legal for this event to be in the file described by this object
-     */
     public boolean canContain(final long eventSequenceNumber) {
-        return eventSequenceNumber >= lowerBound && eventSequenceNumber <= upperBound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(@NonNull final PcesFile that) {
-        return Long.compare(sequenceNumber, that.sequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return getFileName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(@Nullable final Object obj) {
-        if (obj == this) {
-            return true;
-        }
-
-        if (obj instanceof final PcesFile that) {
-            return this.sequenceNumber == that.sequenceNumber;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return NonCryptographicHashing.hash32(sequenceNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

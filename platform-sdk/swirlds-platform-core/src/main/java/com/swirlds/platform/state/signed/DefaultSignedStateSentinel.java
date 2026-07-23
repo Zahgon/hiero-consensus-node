@@ -2,7 +2,6 @@
 package com.swirlds.platform.state.signed;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.common.context.PlatformContext;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -42,31 +41,8 @@ public class DefaultSignedStateSentinel implements SignedStateSentinel {
         rateLimiter = new RateLimiter(Time.getCurrent(), rateLimitPeriod);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void checkSignedStates(@NonNull final Instant now) {
-        if (!rateLimiter.request()) {
-            return;
-        }
-        final RuntimeObjectRecord oldest = RuntimeObjectRegistry.getOldestActiveObjectRecord(SignedState.class);
-        if (oldest == null) {
-            return;
-        }
-        final RuntimeObjectRecord newest = RuntimeObjectRegistry.getNewestActiveObjectRecord(SignedState.class);
-        if (newest == null) {
-            return;
-        }
-
-        final Duration signedStateGap = Duration.between(oldest.getCreationTime(), newest.getCreationTime());
-
-        if (CompareTo.isGreaterThan(signedStateGap, maxSignedStateAge) && rateLimiter.requestAndTrigger()) {
-            final SignedStateHistory history = oldest.getMetadata();
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "Old signed state detected. The most likely causes are either that the node has gotten stuck or that there has been a memory leak.\n{}",
-                    history);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

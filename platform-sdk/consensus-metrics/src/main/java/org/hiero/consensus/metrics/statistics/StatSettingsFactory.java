@@ -8,23 +8,15 @@ public final class StatSettingsFactory {
 
     private static StatSettings settings;
 
-    private StatSettingsFactory() {}
-
-    /**
-     * Specify the settings that should be used for the statistics.
-     */
-    public static synchronized void configure(StatSettings settings) {
-        StatSettingsFactory.settings = settings;
+    private StatSettingsFactory() {
     }
 
-    /**
-     * Get the settings for statistics.
-     */
+    public static synchronized void configure(StatSettings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public static synchronized StatSettings get() {
-        if (settings == null) {
-            settings = getDefaultSettings();
-        }
-        return settings;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -35,17 +27,17 @@ public final class StatSettingsFactory {
 
             @Override
             public int getBufferSize() {
-                return 100;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public double getRecentSeconds() {
-                return 63;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public double getSkipSeconds() {
-                return 60;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
     }

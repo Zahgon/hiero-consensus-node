@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.hapi.utils.EthSigsUtils;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -23,21 +22,11 @@ import org.bouncycastle.crypto.params.ECPublicKeyParameters;
  * Encapsulates the logic for reading blocked accounts from file.
  */
 public class BlocklistParser {
+
     private static final Logger log = LogManager.getLogger(BlocklistParser.class);
 
-    /**
-     * Makes sure that all blocked accounts contained in the blocklist resource are present in state,
-     * and creates their definitions (if necessary).
-     *
-     * <p><b>Note: this method assumes that blocklists are enabled</b> – it does not check that config property
-     * @param blocklistResourceName the blocklist resource
-     * @return a list of blocked account info records
-     */
     public List<BlockedInfo> parse(@NonNull final String blocklistResourceName) {
-        final List<String> fileLines = readFileLines(blocklistResourceName);
-        if (fileLines.isEmpty()) return Collections.emptyList();
-
-        return parseBlockList(fileLines);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<String> readFileLines(@NonNull final String blocklistResourceName) {
@@ -52,12 +41,11 @@ public class BlocklistParser {
     private static List<BlockedInfo> parseBlockList(final List<String> fileLines) {
         final List<BlockedInfo> blocklist;
         try {
-            final var columnHeaderLine = fileLines.get(0); // Assume that the first line is the header
+            // Assume that the first line is the header
+            final var columnHeaderLine = fileLines.get(0);
             final var blocklistLines = fileLines.subList(1, fileLines.size());
             final var columnCount = columnHeaderLine.split(",").length;
-            blocklist = blocklistLines.stream()
-                    .map(line -> parseCSVLine(line, columnCount))
-                    .toList();
+            blocklist = blocklistLines.stream().map(line -> parseCSVLine(line, columnCount)).toList();
         } catch (IllegalArgumentException iae) {
             log.error("Failed to parse blocklist", iae);
             return Collections.emptyList();
@@ -68,7 +56,7 @@ public class BlocklistParser {
     @NonNull
     private static List<String> readPrivateKeyBlocklist(@NonNull final String fileName) {
         try (final var inputStream = BlocklistParser.class.getClassLoader().getResourceAsStream(fileName);
-                final var reader = new BufferedReader(new InputStreamReader(requireNonNull(inputStream)))) {
+            final var reader = new BufferedReader(new InputStreamReader(requireNonNull(inputStream)))) {
             return reader.lines().toList();
         } catch (IOException e) {
             throw new RuntimeException("Failed to load blocklist", e);
@@ -91,19 +79,17 @@ public class BlocklistParser {
      * @return blocked account info record
      */
     @NonNull
-    private static BlockedInfo parseCSVLine(final @NonNull String line, final int columnCount) {
+    private static BlockedInfo parseCSVLine(@NonNull final String line, final int columnCount) {
         final var parts = line.split(",", -1);
         if (parts.length != columnCount) {
             throw new IllegalArgumentException("Invalid line in blocklist resource: " + line);
         }
-
         final byte[] privateKeyBytes;
         try {
             privateKeyBytes = HexFormat.of().parseHex(parts[0]);
         } catch (IllegalArgumentException iae) {
             throw new IllegalArgumentException("Failed to decode line " + line, iae);
         }
-
         final var publicKeyBytes = ecdsaPrivateToPublicKey(privateKeyBytes);
         final var evmAddressBytes = EthSigsUtils.recoverAddressFromPubKey(publicKeyBytes);
         return new BlockedInfo(Bytes.wrap(evmAddressBytes), parts[1]);
@@ -117,11 +103,7 @@ public class BlocklistParser {
      */
     private static byte[] ecdsaPrivateToPublicKey(byte[] privateKeyBytes) {
         final var ecdsaSecp256K1Curve = SECNamedCurves.getByName("secp256k1");
-        final var ecdsaSecp256K1Domain = new ECDomainParameters(
-                ecdsaSecp256K1Curve.getCurve(),
-                ecdsaSecp256K1Curve.getG(),
-                ecdsaSecp256K1Curve.getN(),
-                ecdsaSecp256K1Curve.getH());
+        final var ecdsaSecp256K1Domain = new ECDomainParameters(ecdsaSecp256K1Curve.getCurve(), ecdsaSecp256K1Curve.getG(), ecdsaSecp256K1Curve.getN(), ecdsaSecp256K1Curve.getH());
         final var privateKeyData = new BigInteger(1, privateKeyBytes);
         var q = ecdsaSecp256K1Domain.getG().multiply(privateKeyData);
         var publicParams = new ECPublicKeyParameters(q, ecdsaSecp256K1Domain);
@@ -133,5 +115,6 @@ public class BlocklistParser {
      * @param evmAddress the EVM address of the blocked account
      * @param memo      the memo of the blocked account
      */
-    public record BlockedInfo(@NonNull Bytes evmAddress, @NonNull String memo) {}
+    public record BlockedInfo(@NonNull Bytes evmAddress, @NonNull String memo) {
+    }
 }

@@ -14,12 +14,9 @@ public abstract class MeasurementSnapshot {
         this.dynamicLabelValues = dynamicLabelValues;
     }
 
-    /**
-     * @return the dynamic label values associated with this measurement snapshot.
-     */
     @NonNull
     public LabelValues getDynamicLabelValues() {
-        return dynamicLabelValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -31,6 +28,6 @@ public abstract class MeasurementSnapshot {
 
     @Override
     public String toString() {
-        return "labelValues=" + dynamicLabelValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

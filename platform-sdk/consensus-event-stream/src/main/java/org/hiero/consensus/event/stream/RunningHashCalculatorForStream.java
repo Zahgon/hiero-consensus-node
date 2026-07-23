@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.stream;
 
 import static com.swirlds.logging.legacy.LogMarker.OBJECT_STREAM;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hiero.base.crypto.Cryptography;
@@ -18,58 +17,46 @@ import org.hiero.base.crypto.SerializableHashable;
  * @param <T>
  * 		type of the objects
  */
-public class RunningHashCalculatorForStream<T extends RunningHashable & SerializableHashable>
-        extends AbstractLinkedObjectStream<T> {
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+public class RunningHashCalculatorForStream<T extends RunningHashable & SerializableHashable> extends AbstractLinkedObjectStream<T> {
+
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(RunningHashCalculatorForStream.class);
-    /** Used for hashing */
+
+    /**
+     * Used for hashing
+     */
     private static final Cryptography cryptography = CryptographyProvider.getInstance();
-    /** current running Hash */
+
+    /**
+     * current running Hash
+     */
     private Hash runningHash;
 
-    public RunningHashCalculatorForStream() {}
+    public RunningHashCalculatorForStream() {
+    }
 
     public RunningHashCalculatorForStream(final LinkedObjectStream<T> nextStream) {
         super(nextStream);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addObject(T t) {
-        // if Hash of this object is not set yet, calculates and sets its Hash
-        if (t.getHash() == null) {
-            cryptography.digestSync(t);
-        }
-
-        final Hash newHashToAdd = t.getHash();
-        // calculates and updates runningHash
-        runningHash = cryptography.calcRunningHash(runningHash, newHashToAdd);
-        t.getRunningHash().setHash(runningHash);
-        super.addObject(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        super.close();
-        logger.info(OBJECT_STREAM.getMarker(), "RunningHashCalculatorForStream is closed");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Hash getRunningHash() {
-        return runningHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setRunningHash(final Hash hash) {
-        this.runningHash = hash;
-        super.setRunningHash(hash);
-        logger.info(OBJECT_STREAM.getMarker(), "RunningHashCalculatorForStream :: setRunningHash: {}", hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

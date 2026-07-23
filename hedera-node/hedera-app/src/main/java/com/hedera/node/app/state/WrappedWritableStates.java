@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.CommittableWritableStates;
 import com.swirlds.state.spi.WrappedWritableKVState;
 import com.swirlds.state.spi.WrappedWritableQueueState;
@@ -25,7 +24,9 @@ public class WrappedWritableStates implements WritableStates {
     private final WritableStates delegate;
 
     private final Map<Integer, WrappedWritableKVState<?, ?>> writableKVStateMap = new HashMap<>();
+
     private final Map<Integer, WrappedWritableSingletonState<?>> writableSingletonStateMap = new HashMap<>();
+
     private final Map<Integer, WrappedWritableQueueState<?>> writableQueueStateMap = new HashMap<>();
 
     /**
@@ -40,76 +41,41 @@ public class WrappedWritableStates implements WritableStates {
 
     @Override
     public boolean contains(final int stateId) {
-        return delegate.contains(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<Integer> stateIds() {
-        return delegate.stateIds();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public <K, V> WritableKVState<K, V> get(final int stateId) {
-        return (WritableKVState<K, V>)
-                writableKVStateMap.computeIfAbsent(stateId, s -> new WrappedWritableKVState<>(delegate.get(stateId)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public <T> WritableSingletonState<T> getSingleton(final int stateId) {
-        return (WritableSingletonState<T>) writableSingletonStateMap.computeIfAbsent(
-                stateId, s -> new WrappedWritableSingletonState<>(delegate.getSingleton(stateId)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public <E> WritableQueueState<E> getQueue(final int stateId) {
-        return (WritableQueueState<E>) writableQueueStateMap.computeIfAbsent(
-                stateId, s -> new WrappedWritableQueueState<>(delegate.getQueue(stateId)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns {@code true} if the state of this {@link WrappedWritableStates} has been modified.
-     *
-     * @return {@code true}, if the state has been modified; otherwise {@code false}
-     */
     public boolean isModified() {
-        for (WrappedWritableKVState<?, ?> kvState : writableKVStateMap.values()) {
-            if (kvState.isModified()) {
-                return true;
-            }
-        }
-        for (WrappedWritableQueueState<?> queueState : writableQueueStateMap.values()) {
-            if (queueState.isModified()) {
-                return true;
-            }
-        }
-        for (WrappedWritableSingletonState<?> singletonState : writableSingletonStateMap.values()) {
-            if (singletonState.isModified()) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes all modifications to the underlying {@link WritableStates}.
-     */
     public void commit() {
-        // Ensure all commits always happen in lexicographic order by state ID
-        writableKVStateMap.keySet().stream().sorted().forEach(stateId -> (writableKVStateMap.get(stateId)).commit());
-        writableQueueStateMap.keySet().stream().sorted().forEach(stateId -> (writableQueueStateMap.get(stateId))
-                .commit());
-        writableSingletonStateMap.keySet().stream().sorted().forEach(stateId -> (writableSingletonStateMap.get(stateId))
-                .commit());
-
-        if (delegate instanceof CommittableWritableStates terminalStates) {
-            terminalStates.commit();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

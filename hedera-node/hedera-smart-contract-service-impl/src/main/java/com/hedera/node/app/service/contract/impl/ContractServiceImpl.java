@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.ContractService;
 import com.hedera.node.app.service.contract.impl.calculator.ContractCallFeeCalculator;
 import com.hedera.node.app.service.contract.impl.calculator.ContractCallLocalFeeCalculator;
@@ -65,91 +64,48 @@ public class ContractServiceImpl implements ContractService {
      * @param addOnTracers all action sidecar content tracer callbacks
      * @param customOps any additional custom operations to use when constructing the EVM
      */
-    public ContractServiceImpl(
-            @NonNull final AppContext appContext,
-            @NonNull final Metrics metrics,
-            @Nullable final VerificationStrategies verificationStrategies,
-            @Nullable final Supplier<List<ActionSidecarContentTracer>> addOnTracers,
-            @NonNull final Set<Operation> customOps) {
+    public ContractServiceImpl(@NonNull final AppContext appContext, @NonNull final Metrics metrics, @Nullable final VerificationStrategies verificationStrategies, @Nullable final Supplier<List<ActionSidecarContentTracer>> addOnTracers, @NonNull final Set<Operation> customOps) {
         requireNonNull(appContext);
         requireNonNull(customOps);
         requireNonNull(metrics);
-        final Supplier<ContractsConfig> contractsConfigSupplier =
-                () -> appContext.configSupplier().get().getConfigData(ContractsConfig.class);
+        final Supplier<ContractsConfig> contractsConfigSupplier = () -> appContext.configSupplier().get().getConfigData(ContractsConfig.class);
         final var systemContractMethodRegistry = new SystemContractMethodRegistry();
         final var contractMetrics = new ContractMetrics(metrics, contractsConfigSupplier, systemContractMethodRegistry);
         final var nativeLibVerifier = new NativeLibVerifier(contractsConfigSupplier);
-
-        this.component = DaggerContractServiceComponent.factory()
-                .create(
-                        appContext.instantSource(),
-                        // (FUTURE) Inject the signature verifier instance into the IsAuthorizedSystemContract
-                        // C.f. https://github.com/hashgraph/hedera-services/issues/14248
-                        appContext.signatureVerifier(),
-                        Optional.ofNullable(verificationStrategies).orElseGet(DefaultVerificationStrategies::new),
-                        addOnTracers,
-                        contractMetrics,
-                        systemContractMethodRegistry,
-                        customOps,
-                        contractsConfigSupplier,
-                        appContext.idFactory(),
-                        nativeLibVerifier);
+        this.component = DaggerContractServiceComponent.factory().create(appContext.instantSource(), // (FUTURE) Inject the signature verifier instance into the IsAuthorizedSystemContract
+        // C.f. https://github.com/hashgraph/hedera-services/issues/14248
+        appContext.signatureVerifier(), Optional.ofNullable(verificationStrategies).orElseGet(DefaultVerificationStrategies::new), addOnTracers, contractMetrics, systemContractMethodRegistry, customOps, contractsConfigSupplier, appContext.idFactory(), nativeLibVerifier);
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        registry.registerAll(new V0490ContractSchema(), new V065ContractSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        return Set.of(
-                new HookStoreHandler.FeeCalculator(),
-                new HookDispatchHandler.FeeCalculator(),
-                new ContractCreateFeeCalculator(),
-                new ContractCallFeeCalculator(),
-                new ContractDeleteFeeCalculator(),
-                new ContractUpdateFeeCalculator(),
-                new EthereumFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<QueryFeeCalculator> queryFeeCalculators() {
-        return Set.of(
-                new ContractCallLocalFeeCalculator(),
-                new ContractGetByteCodeFeeCalculator(),
-                new ContractGetInfoFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void createMetrics() {
-        final var contractMetrics = requireNonNull(component.contractMetrics());
-
-        // Force call translators to be instantiated now, so that all the system contract methods
-        // will be registered, so the secondary metrics can be created.  (Left to its own devices
-        // Dagger would delay instantiating them until transactions started flowing.)
-        final var allTranslators = allCallTranslators();
-
-        contractMetrics.createContractPrimaryMetrics();
-        contractMetrics.createContractSecondaryMetrics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return all contract transaction handlers
-     */
     public ContractHandlers handlers() {
-        return component.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link NativeLibVerifier} instance used to verify the native libraries required by the Hedera smart
-     * contract service.
-     * @return the {@link NativeLibVerifier} instance
-     */
     public NativeLibVerifier nativeLibVerifier() {
-        return component.nativeLibVerifier();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull List<CallTranslator<? extends AbstractCallAttempt<?>>> allCallTranslators() {
+    @NonNull
+    private List<CallTranslator<? extends AbstractCallAttempt<?>>> allCallTranslators() {
         final var allCallTranslators = new ArrayList<CallTranslator<? extends AbstractCallAttempt<?>>>();
         allCallTranslators.addAll(component.hasCallTranslators().get());
         allCallTranslators.addAll(component.hssCallTranslators().get());

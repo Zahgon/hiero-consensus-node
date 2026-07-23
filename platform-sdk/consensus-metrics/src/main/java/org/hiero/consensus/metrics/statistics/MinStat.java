@@ -5,6 +5,7 @@ import com.swirlds.metrics.api.Metrics;
 import org.hiero.consensus.metrics.StatEntry;
 
 public class MinStat {
+
     private final AtomicMin min;
 
     /**
@@ -21,32 +22,16 @@ public class MinStat {
      * @param minCeiling
      *      a default 'min' value, to avoid exploding metrics if value is never updated
      */
-    public MinStat(
-            final Metrics metrics,
-            final String category,
-            final String name,
-            final String desc,
-            final String format,
-            final long minCeiling) {
+    public MinStat(final Metrics metrics, final String category, final String name, final String desc, final String format, final long minCeiling) {
         min = new AtomicMin(minCeiling);
-        metrics.getOrCreate(new StatEntry.Config<>(category, name, Long.class, min::get)
-                .withDescription(desc)
-                .withFormat(format)
-                .withReset(this::resetMin)
-                .withResetStatsStringSupplier(min::getAndReset));
+        metrics.getOrCreate(new StatEntry.Config<>(category, name, Long.class, min::get).withDescription(desc).withFormat(format).withReset(this::resetMin).withResetStatsStringSupplier(min::getAndReset));
     }
 
     private void resetMin(final double unused) {
         min.reset();
     }
 
-    /**
-     * Update the max value
-     *
-     * @param value
-     * 		the value to update with
-     */
     public void update(long value) {
-        min.update(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

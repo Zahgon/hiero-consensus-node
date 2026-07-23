@@ -2,7 +2,6 @@
 package com.swirlds.config.extensions.sources;
 
 import static com.swirlds.config.extensions.sources.ConfigSourceOrdinalConstants.PROGRAMMATIC_VALUES_ORDINAL;
-
 import com.swirlds.base.ArgumentUtils;
 import com.swirlds.config.api.source.ConfigSource;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -25,6 +24,7 @@ import java.util.stream.Stream;
 public final class SimpleConfigSource implements ConfigSource {
 
     private final Map<String, String> internalProperties;
+
     private final Map<String, List<String>> internalListProperties;
 
     private int ordinal = PROGRAMMATIC_VALUES_ORDINAL;
@@ -47,8 +47,7 @@ public final class SimpleConfigSource implements ConfigSource {
     /**
      * Creates an instance with the given config properties and list properties.
      */
-    public SimpleConfigSource(
-            @NonNull final Map<String, String> properties, @NonNull final Map<String, List<String>> listProperties) {
+    public SimpleConfigSource(@NonNull final Map<String, String> properties, @NonNull final Map<String, List<String>> listProperties) {
         // defensive copy
         internalProperties = new HashMap<>(Objects.requireNonNull(properties));
         internalListProperties = new HashMap<>(Objects.requireNonNull(listProperties));
@@ -125,140 +124,58 @@ public final class SimpleConfigSource implements ConfigSource {
         withValue(propertyName, value);
     }
 
-    /**
-     * Adds a string value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     public SimpleConfigSource withValue(final String propertyName, final String value) {
-        setValue(propertyName, value, v -> v);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds an int value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     public SimpleConfigSource withValue(final String propertyName, final Integer value) {
-        setValue(propertyName, value, v -> Integer.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a double value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     public SimpleConfigSource withValue(final String propertyName, final Double value) {
-        setValue(propertyName, value, v -> Double.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a float value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     public SimpleConfigSource withValue(final String propertyName, final Float value) {
-        setValue(propertyName, value, v -> Float.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a long value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     public SimpleConfigSource withValue(final String propertyName, final Long value) {
-        setValue(propertyName, value, v -> Long.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a boolean value to this source.
-     *
-     * @param propertyName name of the property
-     * @param value        default value
-     */
     @NonNull
     public SimpleConfigSource withValue(@NonNull final String propertyName, @NonNull final Boolean value) {
-        setValue(propertyName, value, v -> Boolean.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T> void setValue(
-            @NonNull final String propertyName, @Nullable final T value, @NonNull Function<T, String> converter) {
+    private <T> void setValue(@NonNull final String propertyName, @Nullable final T value, @NonNull Function<T, String> converter) {
         ArgumentUtils.throwArgBlank(propertyName, "propertyName");
         Objects.requireNonNull(converter, "converter must not be null");
-        internalProperties.put(
-                propertyName, Optional.ofNullable(value).map(converter::apply).orElse(null));
+        internalProperties.put(propertyName, Optional.ofNullable(value).map(converter::apply).orElse(null));
     }
 
-    /**
-     * Adds a list value to this source.
-     *
-     * @param propertyName name of the property
-     * @param values       default values list
-     */
     public SimpleConfigSource withBooleanValues(final String propertyName, final List<Boolean> values) {
-        setValues(propertyName, values, v -> Boolean.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a list value to this source.
-     *
-     * @param propertyName name of the property
-     * @param values       default values list
-     */
     public SimpleConfigSource withIntegerValues(final String propertyName, final List<Integer> values) {
-        setValues(propertyName, values, v -> Integer.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a list value to this source.
-     *
-     * @param propertyName name of the property
-     * @param values       default values list
-     */
     public SimpleConfigSource withLongValues(final String propertyName, final List<Long> values) {
-        setValues(propertyName, values, v -> Long.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a list value to this source.
-     *
-     * @param propertyName name of the property
-     * @param values       default values list
-     */
     public SimpleConfigSource withDoubleValues(final String propertyName, final List<Double> values) {
-        setValues(propertyName, values, v -> Double.toString(v));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a list value to this source.
-     *
-     * @param propertyName name of the property
-     * @param values       default values list
-     */
     public SimpleConfigSource withStringValues(final String propertyName, final List<String> values) {
-        setValues(propertyName, values, v -> v);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private <T> void setValues(
-            @NonNull final String propertyName,
-            @Nullable final List<T> values,
-            @NonNull Function<T, String> converter) {
+    private <T> void setValues(@NonNull final String propertyName, @Nullable final List<T> values, @NonNull Function<T, String> converter) {
         ArgumentUtils.throwArgBlank(propertyName, "propertyName");
         Objects.requireNonNull(converter, "converter must not be null");
         if (values == null) {
@@ -271,71 +188,39 @@ public final class SimpleConfigSource implements ConfigSource {
         }
     }
 
-    /**
-     * Specify the ordinal of this source. Default is {@link ConfigSourceOrdinalConstants#PROGRAMMATIC_VALUES_ORDINAL}.
-     *
-     * @param ordinal the ordinal
-     * @return this
-     */
     public SimpleConfigSource withOrdinal(final int ordinal) {
-        this.ordinal = ordinal;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes all default properties.
-     */
     public void reset() {
-        internalProperties.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        return Stream.concat(internalProperties.keySet().stream(), internalListProperties.keySet().stream())
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public String getValue(@NonNull final String propertyName) throws NoSuchElementException {
-        if (internalProperties.containsKey(propertyName)) {
-            return internalProperties.get(propertyName);
-        }
-        throw new NoSuchElementException("Property " + propertyName + " not found");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        return internalListProperties.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        if (internalListProperties.containsKey(propertyName)) {
-            return internalListProperties.get(propertyName);
-        }
-        throw new NoSuchElementException("Property " + propertyName + " not found");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOrdinal() {
-        return ordinal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

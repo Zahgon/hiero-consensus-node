@@ -2,7 +2,6 @@
 package com.hedera.node.app.services;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.output.StateChanges;
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.node.app.config.ConfigProviderImpl;
@@ -35,64 +34,11 @@ import org.apache.logging.log4j.Logger;
  * we'll just migrate the entity ID service first.
  */
 public class OrderedServiceMigrator implements ServiceMigrator {
+
     private static final Logger logger = LogManager.getLogger(OrderedServiceMigrator.class);
 
-    /**
-     * Migrates the services registered with the {@link ServicesRegistry}
-     *
-     * @param state The state to migrate
-     * @param servicesRegistry The services registry to use for the migrations
-     * @param previousVersion The previous version of the state
-     * @param currentVersion The current version of the state
-     * @param appConfig The system configuration to use at the time of migration
-     * @param platformConfig The platform configuration to use for subsequent object initializations
-     * This is only used in genesis case
-     * @param startupNetworks The startup networks to use for the migrations
-     * @param storeMetricsService The store metrics service to use for the migrations
-     * @param configProvider The config provider to use for the migrations
-     * @param trigger the init trigger
-     * @return The list of state changes that occurred during the migrations
-     */
     @Override
-    public List<StateChanges.Builder> doMigrations(
-            @NonNull final State state,
-            @NonNull final ServicesRegistry servicesRegistry,
-            @Nullable final SemanticVersion previousVersion,
-            @NonNull final SemanticVersion currentVersion,
-            @NonNull final Configuration appConfig,
-            @NonNull final Configuration platformConfig,
-            @NonNull final StartupNetworks startupNetworks,
-            @NonNull final StoreMetricsServiceImpl storeMetricsService,
-            @NonNull final ConfigProviderImpl configProvider,
-            @NonNull final InitTrigger trigger) {
-        requireNonNull(state);
-        requireNonNull(currentVersion);
-        requireNonNull(appConfig);
-        requireNonNull(platformConfig);
-        requireNonNull(startupNetworks);
-        requireNonNull(configProvider);
-        requireNonNull(trigger);
-
-        final Map<String, Object> sharedValues = new HashMap<>();
-        final var migrationStateChanges = new MigrationStateChanges(state, appConfig, storeMetricsService);
-        servicesRegistry.registrations().forEach(registration -> {
-            // FUTURE We should have metrics here to keep track of how long it takes to
-            // migrate each service
-            final var service = registration.service();
-            final var serviceName = service.getServiceName();
-            logger.info("Migrating Service {}", serviceName);
-            final var registry = (MerkleSchemaRegistry) registration.registry();
-            registry.migrate(
-                    state,
-                    previousVersion,
-                    currentVersion,
-                    appConfig,
-                    platformConfig,
-                    sharedValues,
-                    migrationStateChanges,
-                    startupNetworks,
-                    trigger);
-        });
-        return migrationStateChanges.getStateChanges();
+    public List<StateChanges.Builder> doMigrations(@NonNull final State state, @NonNull final ServicesRegistry servicesRegistry, @Nullable final SemanticVersion previousVersion, @NonNull final SemanticVersion currentVersion, @NonNull final Configuration appConfig, @NonNull final Configuration platformConfig, @NonNull final StartupNetworks startupNetworks, @NonNull final StoreMetricsServiceImpl storeMetricsService, @NonNull final ConfigProviderImpl configProvider, @NonNull final InitTrigger trigger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

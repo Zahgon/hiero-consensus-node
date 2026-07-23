@@ -15,31 +15,16 @@ public interface ByteCounter {
      */
     long getCount();
 
-    /**
-     * Get the number of bytes, in kibibytes.
-     *
-     * @return the number of bytes that have passed by this stream since the last reset
-     */
     default double getKibiBytes() {
-        return getCount() * UnitConstants.BYTES_TO_KIBIBYTES;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of bytes, in mebibytes.
-     *
-     * @return the number of bytes that have passed by this stream since the last reset
-     */
     default double getMebiBytes() {
-        return getCount() * UnitConstants.BYTES_TO_MEBIBYTES;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of bytes, in gibibytes.
-     *
-     * @return the number of bytes that have passed by this stream since the last reset
-     */
     default double getGibiBytes() {
-        return getCount() * UnitConstants.BYTES_TO_GIBIBYTES;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

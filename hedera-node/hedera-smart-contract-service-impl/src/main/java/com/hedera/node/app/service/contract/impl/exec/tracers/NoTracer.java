@@ -10,31 +10,46 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
 import org.hyperledger.besu.evm.operation.Operation;
 
 public class NoTracer implements ActionSidecarContentTracer {
+
     public static final NoTracer NO_TRACER = new NoTracer();
 
     @Override
-    public void traceOriginAction(MessageFrame frame) {}
-
-    @Override
-    public void sanitizeTracedActions(MessageFrame frame) {}
-
-    @Override
-    public void tracePrecompileResult(MessageFrame frame, ContractActionType type) {}
-
-    @Override
-    public void tracePostExecution(MessageFrame frame, Operation.OperationResult operationResult) {}
-
-    @Override
-    public List contractActions() {
-        return null;
+    public void traceOriginAction(MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void tracePerOpcode(MessageFrame frame, long gas, ExceptionalHaltReason halt, Operation op) {}
+    public void sanitizeTracedActions(MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void traceSuspended(MessageFrame parent, MessageFrame child, CallOperationType opCall) {}
+    public void tracePrecompileResult(MessageFrame frame, ContractActionType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void traceNotExecuting(MessageFrame child) {}
+    public void tracePostExecution(MessageFrame frame, Operation.OperationResult operationResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List contractActions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void tracePerOpcode(MessageFrame frame, long gas, ExceptionalHaltReason halt, Operation op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void traceSuspended(MessageFrame parent, MessageFrame child, CallOperationType opCall) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void traceNotExecuting(MessageFrame child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

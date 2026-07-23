@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.OK;
 import static com.hedera.hapi.node.base.ResponseType.COST_ANSWER;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.utility.CommonUtils.hex;
-
 import com.hedera.hapi.node.base.FileID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -46,7 +45,9 @@ import org.hiero.base.crypto.CryptographyProvider;
  */
 @Singleton
 public class FileGetInfoHandler extends FileQueryBase {
+
     private final FileOpsUsage fileOpsUsage;
+
     private final Cryptography cryptography;
 
     /**
@@ -60,71 +61,32 @@ public class FileGetInfoHandler extends FileQueryBase {
     }
 
     @Override
-    public @NonNull QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.fileGetInfoOrThrow().header();
+    @NonNull
+    public QueryHeader extractHeader(@NonNull final Query query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = FileGetInfoResponse.newBuilder().header(header);
-        return Response.newBuilder().fileGetInfo(response).build();
+    @NonNull
+    public Response createEmptyResponse(@NonNull final ResponseHeader header) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        final var query = context.query();
-        final FileGetInfoQuery op = query.fileGetInfoOrThrow();
-        if (!op.hasFileID()) {
-            throw new PreCheckException(INVALID_FILE_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Fees computeFees(@NonNull QueryContext queryContext) {
-        final var query = queryContext.query();
-        final var fileStore = queryContext.createStore(ReadableFileStore.class);
-        final var op = query.fileGetInfoOrThrow();
-        final var fileId = op.fileIDOrElse(FileID.DEFAULT);
-        final File file = fileStore.getFileLeaf(fileId);
-
-        return queryContext
-                .feeCalculator()
-                .legacyCalculate(sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(query), file));
+    @NonNull
+    public Fees computeFees(@NonNull QueryContext queryContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var query = context.query();
-        final var fileStore = context.createStore(ReadableFileStore.class);
-        final var upgradeFileStore = context.createStore(ReadableUpgradeFileStore.class);
-        final var fileServiceConfig = context.configuration().getConfigData(FilesConfig.class);
-        final var op = query.fileGetInfoOrThrow();
-        final var responseBuilder = FileGetInfoResponse.newBuilder();
-        final var file = op.fileIDOrThrow();
-
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        responseBuilder.header(header);
-        if (header.nodeTransactionPrecheckCode() == OK && responseType != COST_ANSWER) {
-            final Optional<FileInfo> optionalInfo;
-            try {
-                optionalInfo = infoForFile(file, fileStore, context.ledgerId(), upgradeFileStore, fileServiceConfig);
-            } catch (IOException e) {
-                throw new UncheckedIOException("Unable to read file contents", e);
-            }
-
-            if (optionalInfo.isEmpty()) {
-                responseBuilder.header(header.copyBuilder()
-                        .nodeTransactionPrecheckCode(INVALID_FILE_ID)
-                        .build());
-            } else {
-                responseBuilder.fileInfo(optionalInfo.get());
-            }
-        }
-
-        return Response.newBuilder().fileGetInfo(responseBuilder).build();
+    @NonNull
+    public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -134,42 +96,25 @@ public class FileGetInfoHandler extends FileQueryBase {
      * @param ledgerId the ledger id to surface in the query response
      * @return the information about the file
      */
-    @SuppressWarnings("java:S5738") // Suppress the warning that we are using deprecated class(CryptographyHolder)
-    private Optional<FileInfo> infoForFile(
-            @NonNull final FileID fileID,
-            @NonNull final ReadableFileStore fileStore,
-            @NonNull final Bytes ledgerId,
-            @NonNull final ReadableUpgradeFileStore upgradeFileStore,
-            @NonNull final FilesConfig fileServiceConfig)
-            throws IOException {
-
+    // Suppress the warning that we are using deprecated class(CryptographyHolder)
+    @SuppressWarnings("java:S5738")
+    private Optional<FileInfo> infoForFile(@NonNull final FileID fileID, @NonNull final ReadableFileStore fileStore, @NonNull final Bytes ledgerId, @NonNull final ReadableUpgradeFileStore upgradeFileStore, @NonNull final FilesConfig fileServiceConfig) throws IOException {
         FileMetadata meta = null;
         long contentSize = 0L;
         // upgrade is for the entire network, not a node. It's across shards and realms, however, which is why we ignore
         // the shard and realm values.
-        if (fileID.fileNum() >= fileServiceConfig.softwareUpdateRange().left()
-                && fileID.fileNum() <= fileServiceConfig.softwareUpdateRange().right()) {
+        if (fileID.fileNum() >= fileServiceConfig.softwareUpdateRange().left() && fileID.fileNum() <= fileServiceConfig.softwareUpdateRange().right()) {
             final var file = upgradeFileStore.peek(fileID);
             if (file != null) {
                 // The "memo" of a special upgrade file is its hexed SHA-384 hash for DevOps convenience
                 final var contents = upgradeFileStore.getFull(fileID).toByteArray();
                 contentSize = contents.length;
                 final var upgradeHash = hex(cryptography.digestBytesSync(contents));
-                meta = new FileMetadata(
-                        file.fileId(),
-                        Timestamp.newBuilder().seconds(file.expirationSecond()).build(),
-                        file.keys(),
-                        Bytes.EMPTY,
-                        upgradeHash,
-                        file.deleted(),
-                        Timestamp.newBuilder()
-                                .seconds(file.preSystemDeleteExpirationSecond())
-                                .build());
+                meta = new FileMetadata(file.fileId(), Timestamp.newBuilder().seconds(file.expirationSecond()).build(), file.keys(), Bytes.EMPTY, upgradeHash, file.deleted(), Timestamp.newBuilder().seconds(file.preSystemDeleteExpirationSecond()).build());
             }
         } else {
             meta = fileStore.getFileMetadata(fileID);
         }
-
         if (meta == null) {
             return Optional.empty();
         } else {
@@ -185,19 +130,13 @@ public class FileGetInfoHandler extends FileQueryBase {
         }
     }
 
-    private FeeData usageGiven(
-            @NonNull final com.hederahashgraph.api.proto.java.Query query, @Nullable final File file) {
+    private FeeData usageGiven(@NonNull final com.hederahashgraph.api.proto.java.Query query, @Nullable final File file) {
         requireNonNull(query);
         if (file == null) {
             return FeeData.getDefaultInstance();
         }
         final com.hederahashgraph.api.proto.java.File details = CommonPbjConverters.fromPbj(file);
-        final var ctx = ExtantFileContext.newBuilder()
-                .setCurrentSize(details.getContents().toByteArray().length)
-                .setCurrentWacl(details.getKeys())
-                .setCurrentMemo(details.getMemo())
-                .setCurrentExpiry(details.getExpirationSecond())
-                .build();
+        final var ctx = ExtantFileContext.newBuilder().setCurrentSize(details.getContents().toByteArray().length).setCurrentWacl(details.getKeys()).setCurrentMemo(details.getMemo()).setCurrentExpiry(details.getExpirationSecond()).build();
         return fileOpsUsage.fileInfoUsage(query, ctx);
     }
 }

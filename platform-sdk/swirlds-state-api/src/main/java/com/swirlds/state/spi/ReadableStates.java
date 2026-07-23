@@ -51,21 +51,11 @@ public interface ReadableStates {
     @NonNull
     Set<Integer> stateIds();
 
-    /**
-     * Gets the number of states contained in this instance.
-     *
-     * @return The number of states. The value will be non-negative.
-     */
     default int size() {
-        return stateIds().size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether this instance is empty, that is, it has no states.
-     *
-     * @return True if there are no states in this instance.
-     */
     default boolean isEmpty() {
-        return stateIds().isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -20,6 +20,7 @@ import org.hiero.consensus.pces.actions.StartedReplayingEventsAction;
  * Class containing the state machine logic for the {@link PlatformStatus#BEHIND} status.
  */
 public class BehindStatusLogic implements PlatformStatusLogic {
+
     /**
      * The platform status config
      */
@@ -39,138 +40,63 @@ public class BehindStatusLogic implements PlatformStatusLogic {
         this.config = config;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#BEHIND} status unconditionally transitions to {@link PlatformStatus#CATASTROPHIC_FAILURE}
-     * when a {@link CatastrophicFailureAction} is processed.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processCatastrophicFailureAction(@NonNull final CatastrophicFailureAction action) {
-        return new CatastrophicFailureStatusLogic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link DoneReplayingEventsAction} while in {@link PlatformStatus#BEHIND} throws an exception, since
-     * this is not conceivable in standard operation.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processDoneReplayingEventsAction(@NonNull final DoneReplayingEventsAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link FallenBehindAction} while in {@link PlatformStatus#BEHIND} throws an exception, since this is
-     * not conceivable in standard operation. It shouldn't be possible to receive another fallen behind notification
-     * while already behind.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processFallenBehindAction(@NonNull final FallenBehindAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link FreezePeriodEnteredAction} while in {@link PlatformStatus#BEHIND} doesn't ever result in a
-     * status transition, but this logic method does record the freeze round, to be able to pass that information on the
-     * {@link ReconnectCompleteStatusLogic} once reconnect is complete.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processFreezePeriodEnteredAction(@NonNull final FreezePeriodEnteredAction action) {
-        if (freezeRound != null) {
-            throw new IllegalPlatformStatusException(
-                    "Received duplicate freeze period notification in BEHIND status. Previous notification was for round "
-                            + freezeRound + ", new notification is for round " + action.freezeRound());
-        }
-
-        freezeRound = action.freezeRound();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#BEHIND} status unconditionally transitions to {@link PlatformStatus#RECONNECT_COMPLETE}
-     * when a {@link ReconnectCompleteAction} is processed.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processReconnectCompleteAction(@NonNull final ReconnectCompleteAction action) {
-        return new ReconnectCompleteStatusLogic(action.reconnectStateRound(), freezeRound, config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link SelfEventReachedConsensusAction} while in {@link PlatformStatus#BEHIND} has no effect on the
-     * state machine.
-     */
     @NonNull
     @Override
-    public PlatformStatusLogic processSelfEventReachedConsensusAction(
-            @NonNull final SelfEventReachedConsensusAction action) {
-
-        return this;
+    public PlatformStatusLogic processSelfEventReachedConsensusAction(@NonNull final SelfEventReachedConsensusAction action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link StartedReplayingEventsAction} while in {@link PlatformStatus#BEHIND} throws an exception,
-     * since this is not conceivable in standard operation.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processStartedReplayingEventsAction(@NonNull final StartedReplayingEventsAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link StateWrittenToDiskAction} while in {@link PlatformStatus#BEHIND} causes a transition to
-     * {@link PlatformStatus#FREEZE_COMPLETE} if it's a freeze state.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processStateWrittenToDiskAction(@NonNull final StateWrittenToDiskAction action) {
-        Objects.requireNonNull(action);
-
-        return action.isFreezeState() ? new FreezeCompleteStatusLogic() : this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link TimeElapsedAction} while in {@link PlatformStatus#BEHIND} has no effect on the state machine.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processTimeElapsedAction(@NonNull final TimeElapsedAction action) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public PlatformStatus getStatus() {
-        return PlatformStatus.BEHIND;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -66,8 +66,7 @@ public interface ConfigurationBuilder {
      * @throws IllegalStateException if this method is called after the config has been created
      */
     @NonNull
-    <T> ConfigurationBuilder withConverter(@NonNull Class<T> converterType, @NonNull ConfigConverter<T> converter)
-            throws IllegalStateException;
+    <T> ConfigurationBuilder withConverter(@NonNull Class<T> converterType, @NonNull ConfigConverter<T> converter) throws IllegalStateException;
 
     /**
      * Adds converters (see {@link ConfigConverter}). If this method is called after the config has been created (see
@@ -146,15 +145,9 @@ public interface ConfigurationBuilder {
     @NonNull
     Configuration build();
 
-    /**
-     * This is the main entry point to us the config API. By calling this method a new {@link ConfigurationBuilder} is
-     * created that can be used to create a {@link Configuration}.
-     *
-     * @return a new {@link ConfigurationBuilder} instance
-     */
     @NonNull
     static ConfigurationBuilder create() {
-        return ConfigurationProvider.getInstance().createBuilder();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

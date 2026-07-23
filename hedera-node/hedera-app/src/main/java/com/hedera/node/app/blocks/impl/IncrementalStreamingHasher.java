@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl;
 
 import static com.hedera.node.app.blocks.impl.BlockImplUtils.hashLeaf;
-
 import com.hedera.node.app.blocks.BlockStreamManager;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import java.io.DataInputStream;
@@ -60,16 +59,25 @@ import java.util.List;
  */
 public class IncrementalStreamingHasher {
 
-    /** The hashing algorithm used for computing the hashes. */
+    /**
+     * The hashing algorithm used for computing the hashes.
+     */
     private final MessageDigest digest;
-    /** A list to store intermediate hashes as we build the tree. */
+
+    /**
+     * A list to store intermediate hashes as we build the tree.
+     */
     private final LinkedList<byte[]> hashList = new LinkedList<>();
-    /** The count of leaves in the tree. */
+
+    /**
+     * The count of leaves in the tree.
+     */
     private long leafCount;
 
-    /** Create a StreamingHasher with an existing intermediate hashing state. */
-    public IncrementalStreamingHasher(
-            final MessageDigest digest, List<byte[]> intermediateHashingState, final long leafCount) {
+    /**
+     * Create a StreamingHasher with an existing intermediate hashing state.
+     */
+    public IncrementalStreamingHasher(final MessageDigest digest, List<byte[]> intermediateHashingState, final long leafCount) {
         if (digest == null) {
             throw new IllegalArgumentException("digest must not be null");
         }
@@ -79,130 +87,32 @@ public class IncrementalStreamingHasher {
         this.leafCount = leafCount;
     }
 
-    /**
-     * Adds a new leaf to the Merkle tree.
-     *
-     * <p>The leaf data is hashed with prefix {@code 0x00}, then the streaming fold-up
-     * algorithm combines any complete sibling pairs into internal nodes.
-     *
-     * <p>Time complexity: O(log n) hash operations in the worst case, O(1) amortized.
-     *
-     * @param data the raw data for the new leaf
-     */
     public void addLeaf(final byte[] data) {
-        addNodeByHash(hashLeaf(digest, data));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a pre-hashed node to the Merkle tree. This is needed for a tree of other trees. Where each node at the
-     * bottom of this tree is the root hash of another tree.
-     *
-     * @param hash the 48-byte SHA-384 hash of the node to add (must already include the prefixing)
-     */
     public void addNodeByHash(byte[] hash) {
-        hashList.add(hash);
-        // Fold up: combine sibling pairs while the current position is odd
-        for (long n = leafCount; (n & 1L) == 1; n >>= 1) {
-            final byte[] y = hashList.removeLast();
-            final byte[] x = hashList.removeLast();
-            hashList.add(hashInternalNode(x, y));
-        }
-        leafCount++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the Merkle tree root hash from the current state.
-     *
-     * <p>This method folds all pending subtree roots from right to left to produce
-     * the final root hash. The internal state is not modified, so more leaves can
-     * be added after calling this method.
-     *
-     * <p>Time complexity: O(log n) where n is the leaf count.
-     *
-     * <p>For an empty tree (no leaves added), this method returns the predefined
-     * {@link BlockStreamManager#HASH_OF_ZERO} which is {@code sha384Hash(new byte[]{0x00})}.
-     *
-     * @return the 48-byte SHA-384 Merkle tree root hash, or {@link BlockStreamManager#HASH_OF_ZERO_BYTES}
-     *         if no leaves have been added
-     */
     public byte[] computeRootHash() {
-        if (hashList.isEmpty()) {
-            // This value is precomputed as the hash of an empty tree; therefore it should _not_ be hashed as a leaf
-            return BlockStreamManager.HASH_OF_ZERO_BYTES;
-        }
-        if (hashList.size() == 1) {
-            // This value should already have been hashed as a leaf, and therefore should _not_ be re-hashed
-            return hashList.getFirst();
-        }
-
-        byte[] merkleRootHash = hashList.getLast();
-        for (int i = hashList.size() - 2; i >= 0; i--) {
-            merkleRootHash = hashInternalNode(hashList.get(i), merkleRootHash);
-        }
-        return merkleRootHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the current intermediate hashing state (pending subtree roots).
-     *
-     * <p>This can be used to inspect or save the state for later resumption.
-     * The returned list is the internal list, not a copy.
-     *
-     * @return the list of pending subtree root hashes
-     */
     public List<Bytes> intermediateHashingState() {
-        return hashList.stream().map(Bytes::wrap).toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of leaves added to the tree so far.
-     *
-     * @return the number of leaves
-     */
     public long leafCount() {
-        return leafCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Saves the current hashing state to a binary file.
-     *
-     * <p>File format:
-     * <ul>
-     *   <li>8 bytes: leaf count (long)</li>
-     *   <li>4 bytes: hash count (int)</li>
-     *   <li>48 bytes × hash count: the pending subtree root hashes</li>
-     * </ul>
-     *
-     * @param filePath the path to the file where the state will be saved
-     * @throws Exception if an I/O error occurs
-     */
     public void save(Path filePath) throws Exception {
-        try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(filePath))) {
-            out.writeLong(leafCount);
-            out.writeInt(hashList.size());
-            for (byte[] hash : hashList) { // all hashes are 48 bytes (SHA-384)
-                out.write(hash);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Loads the hashing state from a binary file, replacing any current state.
-     *
-     * @param filePath the path to the file from which the state will be loaded
-     * @throws Exception if an I/O error occurs or the file format is invalid
-     */
     public void load(Path filePath) throws Exception {
-        try (DataInputStream din = new DataInputStream(Files.newInputStream(filePath))) {
-            leafCount = din.readLong();
-            int hashCount = din.readInt();
-            hashList.clear();
-            for (int i = 0; i < hashCount; i++) {
-                byte[] hash = new byte[48]; // SHA-384 produces 48-byte hashes
-                din.readFully(hash);
-                hashList.add(hash);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

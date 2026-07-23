@@ -24,6 +24,7 @@ import org.hiero.consensus.model.node.NodeId;
  * Signatures of the hash of a state.
  */
 public class SigSet implements FastCopyable, Iterable<NodeId> {
+
     /**
      * The maximum allowed signature count. Used to prevent serialization DOS attacks.
      */
@@ -34,7 +35,8 @@ public class SigSet implements FastCopyable, Iterable<NodeId> {
     /**
      * Zero arg constructor.
      */
-    public SigSet() {}
+    public SigSet() {
+    }
 
     /**
      * Copy constructor.
@@ -45,153 +47,50 @@ public class SigSet implements FastCopyable, Iterable<NodeId> {
         this.signatures.putAll(that.signatures);
     }
 
-    /**
-     * Add a signature to the sigset. Does not validate the signature.
-     *
-     * @param nodeId    the ID of the node that provided the signature
-     * @param signature the signature to add
-     */
     public void addSignature(@NonNull final NodeId nodeId, @NonNull final Signature signature) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        Objects.requireNonNull(signature, "signature must not be null");
-        signatures.put(nodeId, signature);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove a signature from the sigset.
-     *
-     * @param nodeId the ID of the signature to remove
-     */
     public void removeSignature(@NonNull final NodeId nodeId) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        signatures.remove(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the signature for the given node ID, or null if there is no signature for the requested node.
-     *
-     * @param nodeId the ID of the node
-     * @return a signature for the node, or null if there is no signature for the node
-     */
     @Nullable
     public Signature getSignature(@NonNull final NodeId nodeId) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        return signatures.get(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this sigset has a signature for a given node.
-     *
-     * @param nodeId the node ID in question
-     * @return true if a signature from this node is present
-     */
     public boolean hasSignature(@NonNull final NodeId nodeId) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        return signatures.containsKey(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get an iterator that walks over the set of nodes that have signed the state.
-     */
     @Override
     @NonNull
     public Iterator<NodeId> iterator() {
-        final Iterator<NodeId> iterator = signatures.keySet().iterator();
-
-        // Wrap the iterator so that it can't be used to modify the SigSet.
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                return iterator.hasNext();
-            }
-
-            @Override
-            public NodeId next() {
-                return iterator.next();
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a list of all signing nodes. This list is safe to modify without affecting the SigSet.
-     *
-     * @return a list of all signing nodes
-     */
     @NonNull
     public List<NodeId> getSigningNodes() {
-        return new ArrayList<>(signatures.keySet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of signatures.
-     *
-     * @return the number of signatures
-     */
     public int size() {
-        return signatures.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     @NonNull
     public SigSet copy() {
-        return new SigSet(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Serialize this object to a PBJ stream.
-     *
-     * @param out the stream to write to
-     * @throws IOException if an I/O error occurs
-     */
     public void serialize(@NonNull final WritableStreamingData out) throws IOException {
-        final List<NodeId> sortedIds = getSigningNodes().stream().sorted().toList();
-        final List<NodeIdSignaturePair> signaturePairs = new ArrayList<>(sortedIds.size());
-        for (final NodeId nodeId : sortedIds) {
-            final Signature signature = signatures.get(nodeId);
-            final Bytes signatureBytes = signature.getBytes();
-
-            signaturePairs.add(
-                    new NodeIdSignaturePair(nodeId.id(), signature.getType().ordinal(), signatureBytes));
-        }
-
-        final com.hedera.hapi.platform.state.SigSet sigSet = new com.hedera.hapi.platform.state.SigSet(signaturePairs);
-        out.writeVarInt(com.hedera.hapi.platform.state.SigSet.PROTOBUF.measureRecord(sigSet), false);
-        com.hedera.hapi.platform.state.SigSet.PROTOBUF.write(sigSet, out);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Deserialize this object from a PBJ stream.
-     *
-     * @param in the stream to read from
-     * @throws ParseException if a parse error occurs
-     */
     public void deserialize(@NonNull final ReadableStreamingData in) throws IOException, ParseException {
-        signatures.clear();
-
-        final long length = in.readVarInt(false);
-        final long limitBefore = in.limit();
-        in.limit(in.position() + length);
-
-        final com.hedera.hapi.platform.state.SigSet sigSet =
-                com.hedera.hapi.platform.state.SigSet.PROTOBUF.parseStrict(in);
-        in.limit(limitBefore);
-
-        final List<NodeIdSignaturePair> nodeIdSignaturePairs = sigSet.nodeIdSignaturePairs();
-        if (nodeIdSignaturePairs.size() > MAX_SIGNATURE_COUNT) {
-            throw new IOException(
-                    "Signature count of " + signatures.size() + " exceeds maximum of " + MAX_SIGNATURE_COUNT);
-        }
-
-        for (NodeIdSignaturePair nodeIdSignaturePair : nodeIdSignaturePairs) {
-            signatures.put(
-                    NodeId.of(nodeIdSignaturePair.nodeId()),
-                    new Signature(
-                            SignatureType.from(nodeIdSignaturePair.signatureType(), SignatureType.RSA),
-                            nodeIdSignaturePair.signatureBytes()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -7,7 +7,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.OK;
 import static com.hedera.hapi.node.base.ResponseType.ANSWER_ONLY;
 import static com.hedera.node.app.hapi.utils.CommonPbjConverters.fromPbjResponseType;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
@@ -50,76 +49,28 @@ public class ContractGetBytecodeHandler extends AbstractContractPaidQueryHandler
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.contractGetBytecodeOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = ContractGetBytecodeResponse.newBuilder().header(header);
-        return Response.newBuilder().contractGetBytecodeResponse(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        final ContractID contractId;
-        final Account contract;
-        final Token token;
-        final Schedule schedule;
-        if ((contractId = getContractId(context)) == null) {
-            throw new PreCheckException(INVALID_CONTRACT_ID);
-        } else if ((contract = accountFrom(context, contractId)) != null) {
-            if (contract.deleted()) {
-                throw new PreCheckException(CONTRACT_DELETED);
-            }
-        } else if ((token = tokenFrom(context, contractId)) != null) {
-            if (token.deleted()) {
-                throw new PreCheckException(CONTRACT_DELETED);
-            }
-        } else if ((schedule = scheduleFrom(context, contractId)) != null) {
-            if (schedule.deleted()) {
-                throw new PreCheckException(CONTRACT_DELETED);
-            }
-        } else {
-            throw new PreCheckException(INVALID_CONTRACT_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        final var contractGetBytecode = ContractGetBytecodeResponse.newBuilder().header(header);
-
-        // although ResponseType enum includes an unsupported field ResponseType#ANSWER_STATE_PROOF,
-        // the response returned ONLY when both
-        // the ResponseHeader#nodeTransactionPrecheckCode is OK and the requested response type is
-        // ResponseType#ANSWER_ONLY
-        if (header.nodeTransactionPrecheckCode() == OK && header.responseType() == ANSWER_ONLY) {
-            var effectiveBytecode = bytecodeFrom(context);
-            if (effectiveBytecode != null) {
-                contractGetBytecode.bytecode(effectiveBytecode);
-            }
-        }
-        return Response.newBuilder()
-                .contractGetBytecodeResponse(contractGetBytecode)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees computeFees(@NonNull final QueryContext context) {
-        var effectiveBytecode = bytecodeFrom(context);
-        if (effectiveBytecode == null) {
-            effectiveBytecode = Bytes.EMPTY;
-        }
-        final var op = getOperation(context);
-        final var responseType = op.headerOrElse(QueryHeader.DEFAULT).responseType();
-        final var usage = feeBuilder.getContractByteCodeQueryFeeMatrices(
-                (int) effectiveBytecode.length(), fromPbjResponseType(responseType));
-        return context.feeCalculator().legacyCalculate(sigValueObj -> usage);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -142,22 +93,19 @@ public class ContractGetBytecodeHandler extends AbstractContractPaidQueryHandler
             } else if (account.smartContract()) {
                 return bytecodeFrom(context, account);
             } else {
-                return RedirectBytecodeUtils.accountProxyBytecodePjb(
-                        ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
+                return RedirectBytecodeUtils.accountProxyBytecodePjb(ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
             }
         } else if ((token = tokenFrom(context, contractId)) != null) {
             if (token.deleted()) {
                 return null;
             } else {
-                return RedirectBytecodeUtils.tokenProxyBytecodePjb(
-                        ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
+                return RedirectBytecodeUtils.tokenProxyBytecodePjb(ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
             }
         } else if ((schedule = scheduleFrom(context, contractId)) != null) {
             if (schedule.deleted()) {
                 return null;
             } else {
-                return RedirectBytecodeUtils.scheduleProxyBytecodePjb(
-                        ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
+                return RedirectBytecodeUtils.scheduleProxyBytecodePjb(ConversionUtils.contractIDToBesuAddress(entityIdFactory, contractId));
             }
         } else {
             return null;

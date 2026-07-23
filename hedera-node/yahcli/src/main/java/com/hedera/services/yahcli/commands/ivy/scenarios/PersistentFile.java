@@ -2,22 +2,24 @@
 package com.hedera.services.yahcli.commands.ivy.scenarios;
 
 public class PersistentFile {
+
     Long num;
+
     String contents;
 
     public Long getNum() {
-        return num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNum(Long num) {
-        this.num = num;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getContents() {
-        return contents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setContents(String contents) {
-        this.contents = contents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

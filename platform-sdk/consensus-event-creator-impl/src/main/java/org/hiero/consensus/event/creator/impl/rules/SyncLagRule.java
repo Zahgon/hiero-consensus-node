@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.creator.impl.rules;
 
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.ROUND_LAG;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.function.Supplier;
 import org.hiero.consensus.event.creator.impl.EventCreationStatus;
@@ -13,6 +12,7 @@ import org.hiero.consensus.event.creator.impl.EventCreationStatus;
 public class SyncLagRule implements EventCreationRule {
 
     private final int maxAllowedSyncLag;
+
     private final Supplier<Double> getSyncRoundLag;
 
     public SyncLagRule(final int maxAllowedSyncLag, final Supplier<Double> getSyncRoundLag) {
@@ -20,28 +20,19 @@ public class SyncLagRule implements EventCreationRule {
         this.getSyncRoundLag = getSyncRoundLag;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEventCreationPermitted() {
-        return getSyncRoundLag.get() < maxAllowedSyncLag;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventWasCreated() {
-        // do nothing
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EventCreationStatus getEventCreationStatus() {
-        return ROUND_LAG;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

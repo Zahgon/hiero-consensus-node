@@ -14,6 +14,7 @@ import org.hiero.consensus.gossip.impl.gossip.rpc.SyncData;
  * Shouldn't be really used by any other parties, it is very specific to current RpcPeerHandler implementation.
  */
 class RpcPeerState {
+
     /**
      * Events they for sure have based on the tips they have sent, to be merged with known tips they respond for our
      * tipset
@@ -55,38 +56,11 @@ class RpcPeerState {
      */
     boolean peerStillSendingEvents = false;
 
-    /**
-     * Clear internal state in preparation for a new sync in the future. In particular, this method closes
-     * {@link #shadowWindow} if one was allocated previously. It does NOT clear peerStillSendingEvents.
-     *
-     * @param lastSyncTime time when synchronization has finished, in most cases same as time when this method is
-     *                     called
-     */
     public void clear(@NonNull final Instant lastSyncTime) {
-        if (shadowWindow != null) {
-            shadowWindow.close();
-            shadowWindow = null;
-        }
-        remoteSyncData = null;
-        mySyncData = null;
-        myTips = null;
-        eventsTheyHave.clear();
-        lastSyncFinishedTime = lastSyncTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Peer told us that he is ready to sync
-     * @param syncMessage synchronization data peer has passed to us
-     */
     public void syncInitiated(final SyncData syncMessage) {
-        if (remoteSyncData != null) {
-            throw new IllegalStateException(
-                    "Already received remoteSyncData " + remoteSyncData + " but got it again with " + syncMessage);
-        }
-
-        // if they are sending us sync data, they are no longer behind compared to the self node
-        peerIsBehind = false;
-        peerStillSendingEvents = false;
-        remoteSyncData = syncMessage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

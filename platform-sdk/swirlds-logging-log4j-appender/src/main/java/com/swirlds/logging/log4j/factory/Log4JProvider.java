@@ -27,15 +27,8 @@ public class Log4JProvider extends AbstractLogProvider {
         super(CONFIG_KEY, configuration);
     }
 
-    /**
-     * Installs the {@link LogEventFactory} and {@link LogEventConsumer} to the {@link BaseLoggerContext}.
-     *
-     * @param logEventFactory the log event factory
-     * @param logEventConsumer the log event consumer
-     */
     @Override
-    public void install(
-            @NonNull final LogEventFactory logEventFactory, @NonNull final LogEventConsumer logEventConsumer) {
-        BaseLoggerContext.initBaseLogging(logEventFactory, logEventConsumer);
+    public void install(@NonNull final LogEventFactory logEventFactory, @NonNull final LogEventConsumer logEventConsumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

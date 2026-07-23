@@ -11,6 +11,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class Version034FeatureFlags extends Version030FeatureFlags {
+
     @Inject
     public Version034FeatureFlags() {
         // Dagger2
@@ -18,6 +19,6 @@ public class Version034FeatureFlags extends Version030FeatureFlags {
 
     @Override
     public boolean isImplicitCreationEnabled() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

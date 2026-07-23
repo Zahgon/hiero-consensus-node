@@ -16,27 +16,12 @@ import org.hiero.base.crypto.Hash;
  */
 public interface BinaryState {
 
-    /**
-     * Get the merkle path of the queue element
-     * @param stateId The state ID of the queue state.
-     * @param expectedValue The expected value of the queue element to retrieve the path for
-     * @return The merkle path of the queue element or {@code com.swirlds.virtualmap.internal.Path#INVALID_PATH} if stateId is unknown or element is not found.
-     * @param <V> The type of the value of the queue element
-     */
     default <V> long getQueueElementPath(int stateId, @NonNull V expectedValue, @NonNull Codec<V> valueCodec) {
-        return getQueueElementPath(stateId, valueCodec.toBytes(expectedValue));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the merkle path of the key-value pair in the state by its state ID and key.
-     * @param stateId The state ID of the key-value pair.
-     * @param key The key of the key-value pair.
-     * @return The merkle path of the key-value pair or {@code com.swirlds.virtualmap.internal.Path#INVALID_PATH}
-     * if the key is not found or the stateId is unknown.
-     * @param <V> The type of the value of the queue element
-     */
     default <V> long getKvPath(int stateId, @NonNull V key, @NonNull Codec<V> keyCodec) {
-        return getKvPath(stateId, keyCodec.toBytes(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

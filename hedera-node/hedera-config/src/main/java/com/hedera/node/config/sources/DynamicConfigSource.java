@@ -19,40 +19,38 @@ public class DynamicConfigSource implements ConfigSource {
     }
 
     public void setProperty(@NonNull final String name, @Nullable final String value) {
-        Objects.requireNonNull(name, "name cannot be null");
-        properties.setProperty(name, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void removeProperty(@NonNull final String name) {
-        Objects.requireNonNull(name, "name cannot be null");
-        properties.remove(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Set<String> getPropertyNames() {
-        return properties.stringPropertyNames();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public String getValue(@NonNull final String s) throws NoSuchElementException {
-        return properties.getProperty(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isListProperty(@NonNull final String propertyName) throws NoSuchElementException {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<String> getListValue(@NonNull final String propertyName) throws NoSuchElementException {
-        return List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getOrdinal() {
-        return 500;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

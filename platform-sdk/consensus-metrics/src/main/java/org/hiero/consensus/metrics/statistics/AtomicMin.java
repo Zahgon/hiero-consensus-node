@@ -9,7 +9,10 @@ import java.util.concurrent.atomic.AtomicLong;
 public class AtomicMin {
 
     private final AtomicLong min;
-    /** the value to return before any values update the min */
+
+    /**
+     * the value to return before any values update the min
+     */
     private final long uninitializedValue;
 
     public AtomicMin(final long uninitializedValue) {
@@ -22,18 +25,18 @@ public class AtomicMin {
     }
 
     public long get() {
-        return min.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void reset() {
-        min.set(uninitializedValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getAndReset() {
-        return min.getAndSet(uninitializedValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void update(final long value) {
-        min.accumulateAndGet(value, Math::min);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

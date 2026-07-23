@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.contract.impl.exec.failure.CustomExcep
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.HtsSystemContract.HTS_HOOKS_CONTRACT_ADDRESS;
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.contractRequired;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.isLongZero;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.node.app.service.contract.impl.exec.AddressChecks;
 import com.hedera.node.app.service.contract.impl.exec.FeatureFlags;
@@ -36,10 +35,11 @@ import org.hyperledger.besu.evm.processor.MessageCallProcessor;
  * makes to {@link HandleHederaNativeOperations#transferWithReceiverSigCheck(long, AccountID, AccountID, VerificationStrategy)}.
  */
 public class CustomCallOperation extends CallOperation {
-    private static final Operation.OperationResult UNDERFLOW_RESPONSE =
-            new Operation.OperationResult(0, ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
+
+    private static final Operation.OperationResult UNDERFLOW_RESPONSE = new Operation.OperationResult(0, ExceptionalHaltReason.INSUFFICIENT_STACK_ITEMS);
 
     private final FeatureFlags featureFlags;
+
     private final AddressChecks addressChecks;
 
     /**
@@ -48,10 +48,7 @@ public class CustomCallOperation extends CallOperation {
      * @param addressChecks checks against addresses reserved for Hedera
      * @param featureFlags current evm module feature flags
      */
-    public CustomCallOperation(
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final AddressChecks addressChecks) {
+    public CustomCallOperation(@NonNull final FeatureFlags featureFlags, @NonNull final GasCalculator gasCalculator, @NonNull final AddressChecks addressChecks) {
         super(gasCalculator);
         this.featureFlags = Objects.requireNonNull(featureFlags);
         this.addressChecks = Objects.requireNonNull(addressChecks);
@@ -59,32 +56,12 @@ public class CustomCallOperation extends CallOperation {
 
     @Override
     public OperationResult execute(@NonNull final MessageFrame frame, @NonNull final EVM evm) {
-        try {
-            final long cost = cost(frame, false);
-            if (frame.getRemainingGas() < cost) {
-                return new OperationResult(cost, ExceptionalHaltReason.INSUFFICIENT_GAS);
-            }
-
-            final var toAddress = to(frame);
-            final var isMissing = mustBePresent(frame, toAddress) && !addressChecks.isPresent(toAddress, frame);
-            if (isMissing) {
-                FrameUtils.invalidAddressContext(frame)
-                        .set(toAddress, InvalidAddressContext.InvalidAddressType.InvalidCallTarget);
-                return new OperationResult(cost, INVALID_SOLIDITY_ADDRESS);
-            }
-            return super.execute(frame, evm);
-        } catch (final UnderflowException ignore) {
-            return UNDERFLOW_RESPONSE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Address sender(final MessageFrame frame) {
-        if (frame.getRecipientAddress().equals(HTS_HOOKS_CONTRACT_ADDRESS)) {
-            // If the sender is the HTS hooks contract, we want to use the owner of the hook as the sender
-            return FrameUtils.hookOwnerAddress(frame);
-        }
-        return super.sender(frame);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean mustBePresent(@NonNull final MessageFrame frame, @NonNull final Address toAddress) {
@@ -98,8 +75,6 @@ public class CustomCallOperation extends CallOperation {
     }
 
     private boolean impliesLazyCreation(@NonNull final MessageFrame frame, @NonNull final Address toAddress) {
-        return !isLongZero(toAddress)
-                && value(frame).greaterThan(Wei.ZERO)
-                && !addressChecks.isPresent(toAddress, frame);
+        return !isLongZero(toAddress) && value(frame).greaterThan(Wei.ZERO) && !addressChecks.isPresent(toAddress, frame);
     }
 }

@@ -24,33 +24,28 @@ import org.hiero.consensus.model.transaction.TransactionWrapper;
  */
 public class PbjStreamHasher implements EventHasher {
 
-    /** The hashing stream for the event. */
+    /**
+     * The hashing stream for the event.
+     */
     private final MessageDigest eventDigest = DigestType.SHA_384.buildDigest();
 
     final WritableSequentialData eventStream = new WritableStreamingData(new HashingOutputStream(eventDigest));
-    /** The hashing stream for the transactions. */
+
+    /**
+     * The hashing stream for the transactions.
+     */
     private final MessageDigest transactionDigest = DigestType.SHA_384.buildDigest();
 
-    final WritableSequentialData transactionStream =
-            new WritableStreamingData(new HashingOutputStream(transactionDigest));
+    final WritableSequentialData transactionStream = new WritableStreamingData(new HashingOutputStream(transactionDigest));
 
     @Override
     @NonNull
     public PlatformEvent hashEvent(@NonNull final PlatformEvent event) {
-        Objects.requireNonNull(event);
-        final Hash hash = hashEvent(event.getEventCore(), event.getGossipEvent().parents(), event.getTransactions());
-        event.setHash(hash);
-        return event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Hashes the given {@link UnsignedEvent} and sets the hash on the event.
-     *
-     * @param event the event to hash
-     */
     public void hashUnsignedEvent(@NonNull final UnsignedEvent event) {
-        final Hash hash = hashEvent(event.getEventCore(), event.getParents(), event.getTransactions());
-        event.setHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,10 +57,7 @@ public class PbjStreamHasher implements EventHasher {
      * @return the hash of the event
      */
     @NonNull
-    private Hash hashEvent(
-            @NonNull final EventCore eventCore,
-            @NonNull final List<EventDescriptor> parents,
-            @NonNull final List<TransactionWrapper> transactions) {
+    private Hash hashEvent(@NonNull final EventCore eventCore, @NonNull final List<EventDescriptor> parents, @NonNull final List<TransactionWrapper> transactions) {
         boolean success = false;
         try {
             EventCore.PROTOBUF.write(eventCore, eventStream);
@@ -85,7 +77,6 @@ public class PbjStreamHasher implements EventHasher {
                 eventDigest.reset();
             }
         }
-
         return new Hash(eventDigest.digest(), DigestType.SHA_384);
     }
 

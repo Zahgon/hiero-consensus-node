@@ -2,7 +2,6 @@
 package com.swirlds.logging.legacy.json;
 
 import static com.swirlds.logging.legacy.payload.AbstractLogPayload.extractPayloadType;
-
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -17,17 +16,15 @@ public class PayloadTypeFilter implements Predicate<JsonLogEntry> {
     private final Set<String> types;
 
     public static PayloadTypeFilter payloadType(String... types) {
-        Set<String> set = new HashSet<>();
-        Collections.addAll(set, types);
-        return new PayloadTypeFilter(set);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PayloadTypeFilter payloadType(List<String> types) {
-        return new PayloadTypeFilter(new HashSet<>(types));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static PayloadTypeFilter payloadType(Set<String> types) {
-        return new PayloadTypeFilter(types);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -40,15 +37,8 @@ public class PayloadTypeFilter implements Predicate<JsonLogEntry> {
         this.types = types;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean test(final JsonLogEntry entry) {
-        if (types == null) {
-            return false;
-        }
-        final String type = extractPayloadType(entry.getRawPayload());
-        return types.stream().anyMatch(type::contains);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

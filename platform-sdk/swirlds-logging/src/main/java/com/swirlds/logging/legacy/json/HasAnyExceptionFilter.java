@@ -9,14 +9,11 @@ import java.util.function.Predicate;
 public class HasAnyExceptionFilter implements Predicate<JsonLogEntry> {
 
     public static HasAnyExceptionFilter hasAnyException() {
-        return new HasAnyExceptionFilter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean test(JsonLogEntry jsonLogEntry) {
-        return jsonLogEntry.hasException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

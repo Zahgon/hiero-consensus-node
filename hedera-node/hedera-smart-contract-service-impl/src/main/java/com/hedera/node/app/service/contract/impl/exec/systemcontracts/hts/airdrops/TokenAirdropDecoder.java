@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.airdr
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_RECEIVING_NODE_ACCOUNT;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_REFERENCE_LIST_SIZE_LIMIT_EXCEEDED;
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
@@ -26,14 +25,23 @@ public class TokenAirdropDecoder {
 
     // Tuple indexes
     private static final int TOKEN = 0;
+
     private static final int TOKEN_TRANSFERS = 1;
+
     private static final int NFT_AMOUNT = 2;
+
     private static final int TOKEN_ACCOUNT_ID = 0;
+
     private static final int TOKEN_AMOUNT = 1;
+
     private static final int TOKEN_IS_APPROVAL = 2;
+
     private static final int NFT_SENDER = 0;
+
     private static final int NFT_RECEIVER = 1;
+
     private static final int NFT_SERIAL = 2;
+
     private static final int NFT_IS_APPROVAL = 3;
 
     // Validation constant
@@ -45,23 +53,15 @@ public class TokenAirdropDecoder {
     }
 
     public TransactionBody decodeAirdrop(@NonNull final HtsCallAttempt attempt) {
-        final var call = TokenAirdropTranslator.TOKEN_AIRDROP.decodeCall(attempt.inputBytes());
-        final var transferList = (Tuple[]) call.get(0);
-        final var ledgerConfig = attempt.configuration().getConfigData(LedgerConfig.class);
-        final var tokenAirdrop = bodyForAirdrop(transferList, attempt, ledgerConfig);
-        return TransactionBody.newBuilder().tokenAirdrop(tokenAirdrop).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TokenAirdropTransactionBody bodyForAirdrop(
-            @NonNull final Tuple[] transferList,
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final LedgerConfig ledgerConfig) {
+    private TokenAirdropTransactionBody bodyForAirdrop(@NonNull final Tuple[] transferList, @NonNull final HtsCallAttempt attempt, @NonNull final LedgerConfig ledgerConfig) {
         final var transferBuilderList = new ArrayList<TokenTransferList>();
         validateSemantics(transferList, ledgerConfig);
         Arrays.stream(transferList).forEach(transfer -> {
             final var tokenTransferList = TokenTransferList.newBuilder();
-            final var token =
-                    ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), transfer.get(TOKEN));
+            final var token = ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), transfer.get(TOKEN));
             tokenTransferList.token(token);
             final var tokenAmountsTuple = (Tuple[]) transfer.get(TOKEN_TRANSFERS);
             final var nftAmountsTuple = (Tuple[]) transfer.get(NFT_AMOUNT);
@@ -75,11 +75,7 @@ public class TokenAirdropDecoder {
                         checkForSystemAccount(account);
                     }
                     final var isApproval = (boolean) tokenAmount.get(TOKEN_IS_APPROVAL);
-                    aaList.add(AccountAmount.newBuilder()
-                            .amount(amount)
-                            .accountID(account)
-                            .isApproval(isApproval)
-                            .build());
+                    aaList.add(AccountAmount.newBuilder().amount(amount).accountID(account).isApproval(isApproval).build());
                 });
                 tokenTransferList.transfers(aaList);
             }
@@ -91,21 +87,14 @@ public class TokenAirdropDecoder {
                     final var receiver = attempt.addressIdConverter().convert(nftAmount.get(NFT_RECEIVER));
                     checkForSystemAccount(receiver);
                     final var isApproval = (boolean) nftAmount.get(NFT_IS_APPROVAL);
-                    final var nftTransfer = NftTransfer.newBuilder()
-                            .senderAccountID(sender)
-                            .receiverAccountID(receiver)
-                            .serialNumber(serial)
-                            .isApproval(isApproval)
-                            .build();
+                    final var nftTransfer = NftTransfer.newBuilder().senderAccountID(sender).receiverAccountID(receiver).serialNumber(serial).isApproval(isApproval).build();
                     nftTransfersList.add(nftTransfer);
                 });
                 tokenTransferList.nftTransfers(nftTransfersList);
             }
             transferBuilderList.add(tokenTransferList.build());
         });
-        return TokenAirdropTransactionBody.newBuilder()
-                .tokenTransfers(transferBuilderList)
-                .build();
+        return TokenAirdropTransactionBody.newBuilder().tokenTransfers(transferBuilderList).build();
     }
 
     private void validateSemantics(@NonNull final Tuple[] transferList, @NonNull final LedgerConfig ledgerConfig) {
@@ -114,16 +103,14 @@ public class TokenAirdropDecoder {
         for (final var airdrop : transferList) {
             fungibleBalanceChanges += ((Tuple[]) airdrop.get(1)).length;
             nftBalanceChanges += ((Tuple[]) airdrop.get(2)).length;
-            validateFalse(
-                    fungibleBalanceChanges > ledgerConfig.tokenTransfersMaxLen(),
-                    TOKEN_REFERENCE_LIST_SIZE_LIMIT_EXCEEDED);
-            validateFalse(
-                    nftBalanceChanges > ledgerConfig.nftTransfersMaxLen(), TOKEN_REFERENCE_LIST_SIZE_LIMIT_EXCEEDED);
+            validateFalse(fungibleBalanceChanges > ledgerConfig.tokenTransfersMaxLen(), TOKEN_REFERENCE_LIST_SIZE_LIMIT_EXCEEDED);
+            validateFalse(nftBalanceChanges > ledgerConfig.nftTransfersMaxLen(), TOKEN_REFERENCE_LIST_SIZE_LIMIT_EXCEEDED);
         }
     }
 
     private void checkForSystemAccount(@NonNull final AccountID account) {
-        if (account.hasAccountNum()) { // account can hold an alias instead of accountNum
+        if (account.hasAccountNum()) {
+            // account can hold an alias instead of accountNum
             validateFalse(account.accountNumOrThrow() <= LAST_RESERVED_SYSTEM_ACCOUNT, INVALID_RECEIVING_NODE_ACCOUNT);
         }
     }

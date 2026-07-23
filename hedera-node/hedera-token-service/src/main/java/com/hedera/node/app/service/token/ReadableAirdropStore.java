@@ -10,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * pending Airdrop states.
  */
 public interface ReadableAirdropStore {
+
     /**
      * Fetches an {@link AccountPendingAirdrop} object from state for given {@link PendingAirdropId}.
      * If the airdrop  could not be fetched because the given airdrop doesn't exist, returns {@code null}.
@@ -33,12 +34,7 @@ public interface ReadableAirdropStore {
      */
     long sizeOfState();
 
-    /**
-     * Warms the system by preloading a token into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param airdropId the token id
-     */
-    default void warm(@NonNull final PendingAirdropId airdropId) {}
+    default void warm(@NonNull final PendingAirdropId airdropId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

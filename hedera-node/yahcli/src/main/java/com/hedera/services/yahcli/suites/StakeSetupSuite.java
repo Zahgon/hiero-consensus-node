@@ -3,7 +3,6 @@ package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.overriding;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.SpecOperation;
@@ -24,25 +23,26 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class StakeSetupSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(StakeSetupSuite.class);
 
     private final long stakePerNode;
+
     private final long stakingRewardRate;
+
     private final long rewardAccountBalance;
+
     private final ConfigManager configManager;
+
     private final Map<String, String> specConfig;
 
     private final Map<String, Long> accountsToStakedNodes = new HashMap<>();
 
     public Map<String, Long> getAccountsToStakedNodes() {
-        return accountsToStakedNodes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public StakeSetupSuite(
-            final long stakePerNode,
-            final long stakingRewardRate,
-            final long rewardAccountBalance,
-            @NonNull final ConfigManager configManager) {
+    public StakeSetupSuite(final long stakePerNode, final long stakingRewardRate, final long rewardAccountBalance, @NonNull final ConfigManager configManager) {
         this.stakePerNode = stakePerNode;
         this.stakingRewardRate = stakingRewardRate;
         this.rewardAccountBalance = rewardAccountBalance;
@@ -52,28 +52,15 @@ public class StakeSetupSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(startStakingAndExportCreatedStakers());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> startStakingAndExportCreatedStakers() {
-        final var spec = new HapiSpec(
-                "StartStakingAndExportCreatedStakers", new MapPropertySource(specConfig), new SpecOperation[] {
-                    overriding("staking.perHbarRewardRate", String.valueOf(stakingRewardRate)),
-                    TxnVerbs.cryptoTransfer(HapiCryptoTransfer.tinyBarsFromTo(
-                            HapiSuite.DEFAULT_PAYER, HapiSuite.STAKING_REWARD, rewardAccountBalance)),
-                    UtilVerbs.inParallel(configManager.nodeIdsInTargetNet().stream()
-                            .map(nodeId -> TxnVerbs.cryptoCreate("stakerFor" + nodeId)
-                                    .stakedNodeId(nodeId)
-                                    .balance(stakePerNode)
-                                    .key(HapiSuite.DEFAULT_PAYER)
-                                    .exposingCreatedIdTo(id -> accountsToStakedNodes.put(asEntityString(id), nodeId)))
-                            .toArray(HapiSpecOperation[]::new))
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

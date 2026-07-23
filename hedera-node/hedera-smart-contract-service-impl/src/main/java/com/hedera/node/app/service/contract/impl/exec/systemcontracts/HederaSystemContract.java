@@ -18,16 +18,7 @@ import org.hyperledger.besu.evm.precompile.PrecompiledContract;
  */
 public interface HederaSystemContract extends PrecompiledContract {
 
-    /**
-     * Computes the result of this contract, and also returns the gas requirement.
-     *
-     * @param contractID the contractID of the called system contract
-     * @param input the input to the contract
-     * @param messageFrame the message frame
-     * @return the result of the computation, and its gas requirement
-     */
-    default FullResult computeFully(
-            @NonNull ContractID contractID, @NonNull Bytes input, @NonNull MessageFrame messageFrame) {
-        return new FullResult(computePrecompile(input, messageFrame), gasRequirement(input), null);
+    default FullResult computeFully(@NonNull ContractID contractID, @NonNull Bytes input, @NonNull MessageFrame messageFrame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

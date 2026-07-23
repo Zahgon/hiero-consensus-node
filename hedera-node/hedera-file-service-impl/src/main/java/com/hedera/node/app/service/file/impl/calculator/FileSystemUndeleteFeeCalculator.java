@@ -13,19 +13,14 @@ import org.hiero.hapi.support.fees.FeeSchedule;
  * Fee calculator for {@link HederaFunctionality#SYSTEM_UNDELETE} transactions.
  */
 public class FileSystemUndeleteFeeCalculator implements ServiceFeeCalculator {
+
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        // SystemUndelete is a privileged operation; we clear the node and network fee
-        // previously set by SimpleFeeCalculatorImpl, and baseFee is 0 with no extras.
-        feeResult.clearFees();
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.SYSTEM_UNDELETE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

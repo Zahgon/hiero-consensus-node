@@ -8,7 +8,6 @@ import static com.hedera.pbj.runtime.ProtoWriterTools.sizeOfDelimited;
 import static com.hedera.pbj.runtime.ProtoWriterTools.sizeOfTag;
 import static com.hedera.pbj.runtime.ProtoWriterTools.writeBytes;
 import static com.hedera.pbj.runtime.ProtoWriterTools.writeLong;
-
 import com.hedera.pbj.runtime.FieldDefinition;
 import com.hedera.pbj.runtime.FieldType;
 import com.hedera.pbj.runtime.ProtoConstants;
@@ -40,15 +39,14 @@ import org.hiero.base.crypto.Hash;
  * }
  * </pre>
  */
-public record PullVirtualTreeRequest(
-        // Virtual node path. If the path is Path.INVALID_PATH, it indicates that the learner will
-        // not send any more node requests to the teacher
-        long path,
-        // Virtual node hash. If a node with the given path does not exist on the learner (path is
-        // outside of range), NULL_HASH is used. If the path is Path.INVALID_PATH, the hash is null
-        Hash hash) {
+public record PullVirtualTreeRequest(// Virtual node path. If the path is Path.INVALID_PATH, it indicates that the learner will
+// not send any more node requests to the teacher
+long path, // Virtual node hash. If a node with the given path does not exist on the learner (path is
+// outside of range), NULL_HASH is used. If the path is Path.INVALID_PATH, the hash is null
+Hash hash) {
 
     static final FieldDefinition FIELD_PULLREQUEST_PATH = new FieldDefinition("path", FieldType.FIXED64, false, 1);
+
     static final FieldDefinition FIELD_PULLREQUEST_HASH = new FieldDefinition("hash", FieldType.BYTES, false, 2);
 
     /**
@@ -65,71 +63,16 @@ public record PullVirtualTreeRequest(
         this.hash = hash;
     }
 
-    /**
-     * Computes the serialized size in bytes.
-     *
-     * @return the number of bytes this message will occupy when serialized
-     */
     public int getSizeInBytes() {
-        int size = 0;
-        if (path != 0) {
-            size += sizeOfTag(FIELD_PULLREQUEST_PATH) + Long.BYTES;
-        }
-        if (hash != null) {
-            final int hashLen = DigestType.SHA_384.digestLength();
-            size += sizeOfDelimited(FIELD_PULLREQUEST_HASH, hashLen);
-        }
-        return size;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes this request to the given sequential data.
-     *
-     * @param out the sequential data to write to
-     */
     public void writeTo(@NonNull final WritableSequentialData out) {
-        if (path != 0) {
-            writeLong(out, FIELD_PULLREQUEST_PATH, path);
-        }
-        if (hash != null) {
-            try {
-                writeBytes(out, FIELD_PULLREQUEST_HASH, hash.getBytes(), false);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reads a request from the given sequential data.
-     *
-     * @param in sequential data to read from
-     * @return the parsed request
-     */
     @NonNull
     public static PullVirtualTreeRequest parseFrom(@NonNull final ReadableSequentialData in) {
-        long path = 0;
-        Bytes hashBytes = null;
-
-        while (in.hasRemaining()) {
-            final int field = readInt32(in);
-            final int tag = field >> ProtoParserTools.TAG_FIELD_OFFSET;
-            if (tag == FIELD_PULLREQUEST_PATH.number()) {
-                if ((field & ProtoConstants.TAG_WIRE_TYPE_MASK) != ProtoConstants.WIRE_TYPE_FIXED_64_BIT.ordinal()) {
-                    throw new IllegalArgumentException("Wrong wire type for path field: " + field);
-                }
-                path = readFixed64(in);
-            } else if (tag == FIELD_PULLREQUEST_HASH.number()) {
-                if ((field & ProtoConstants.TAG_WIRE_TYPE_MASK) != ProtoConstants.WIRE_TYPE_DELIMITED.ordinal()) {
-                    throw new IllegalArgumentException("Wrong wire type for hash field: " + field);
-                }
-                hashBytes = readBytes(in);
-            } else {
-                throw new IllegalArgumentException("Unknown field: " + field);
-            }
-        }
-
-        final Hash hash = (hashBytes != null) ? new Hash(hashBytes, DigestType.SHA_384) : null;
-        return new PullVirtualTreeRequest(path, hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

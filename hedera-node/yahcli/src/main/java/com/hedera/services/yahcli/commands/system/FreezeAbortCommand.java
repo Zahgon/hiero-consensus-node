@@ -8,29 +8,14 @@ import com.hedera.services.yahcli.suites.FreezeHelperSuite;
 import java.util.concurrent.Callable;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-        name = "freeze-abort",
-        subcommands = {picocli.CommandLine.HelpCommand.class},
-        description = "Aborts any scheduled freeze and discards any staged NMT upgrade")
+@CommandLine.Command(name = "freeze-abort", subcommands = { picocli.CommandLine.HelpCommand.class }, description = "Aborts any scheduled freeze and discards any staged NMT upgrade")
 public class FreezeAbortCommand implements Callable<Integer> {
+
     @CommandLine.ParentCommand
     private Yahcli yahcli;
 
     @Override
     public Integer call() throws Exception {
-        final var config = ConfigUtils.configFrom(yahcli);
-
-        final var delegate = new FreezeHelperSuite(config, null, true);
-
-        delegate.runSuiteSync();
-
-        if (delegate.getFinalSpecs().getFirst().getStatus() == HapiSpec.SpecStatus.PASSED) {
-            config.output().info("SUCCESS - freeze aborted and/or staged upgrade discarded");
-        } else {
-            config.output().warn("FAILED - Scheduled freeze is not aborted and/or staged upgrade is not discarded");
-            return 1;
-        }
-
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

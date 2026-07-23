@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.VIRTUAL_MERKLE_STATS;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
-
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.base.function.CheckedFunction;
 import com.swirlds.base.state.MutabilityException;
@@ -124,7 +123,6 @@ public final class VirtualNodeCache implements FastCopyable {
     // the pointers are fixed so that next and prev point to each other instead of this
     // instance. The only time that these can be changed is during merge or release.
     // We only use these references during merging, otherwise we wouldn't even need them...
-
     /**
      * A reference to the next (older) version in the chain of copies. The reference is null
      * if this is the last copy in the chain.
@@ -268,7 +266,9 @@ public final class VirtualNodeCache implements FastCopyable {
      */
     private final AtomicLong lastReleased;
 
-    /** Platform configuration for VirtualMap */
+    /**
+     * Platform configuration for VirtualMap
+     */
     @NonNull
     private final VirtualMapConfig virtualMapConfig;
 
@@ -280,10 +280,7 @@ public final class VirtualNodeCache implements FastCopyable {
      * @param hashChunkHeight virtual hash chunk height
      * @param hashChunkLoader virtual hash chunk loader, must not be null
      */
-    public VirtualNodeCache(
-            final @NonNull VirtualMapConfig virtualMapConfig,
-            final int hashChunkHeight,
-            final @NonNull CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader) {
+    public VirtualNodeCache(@NonNull final VirtualMapConfig virtualMapConfig, final int hashChunkHeight, @NonNull final CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader) {
         this(virtualMapConfig, hashChunkHeight, hashChunkLoader, 0);
     }
 
@@ -296,11 +293,7 @@ public final class VirtualNodeCache implements FastCopyable {
      * @param hashChunkLoader virtual hash chunk loader, must not be null
      * @param fastCopyVersion  the version of this cache
      */
-    public VirtualNodeCache(
-            final @NonNull VirtualMapConfig virtualMapConfig,
-            final int hashChunkHeight,
-            final @NonNull CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader,
-            final long fastCopyVersion) {
+    public VirtualNodeCache(@NonNull final VirtualMapConfig virtualMapConfig, final int hashChunkHeight, @NonNull final CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader, final long fastCopyVersion) {
         this.hashChunkHeight = hashChunkHeight;
         this.hashChunkLoader = requireNonNull(hashChunkLoader);
         this.keyToDirtyLeafIndex = new ConcurrentHashMap<>();
@@ -310,23 +303,10 @@ public final class VirtualNodeCache implements FastCopyable {
         this.lastReleased = new AtomicLong(-1L);
         this.fastCopyVersion.set(fastCopyVersion);
         this.virtualMapConfig = requireNonNull(virtualMapConfig);
-
         if (Boolean.getBoolean("syncCleaningPool")) {
             cleaningPool = Runnable::run;
         } else {
-            final ThreadPoolExecutor pool = new ThreadPoolExecutor(
-                    virtualMapConfig.getNumCleanerThreads(),
-                    virtualMapConfig.getNumCleanerThreads(),
-                    60L,
-                    TimeUnit.SECONDS,
-                    new LinkedBlockingQueue<>(),
-                    new ThreadConfiguration(getStaticThreadManager())
-                            .setThreadGroup(new ThreadGroup("virtual-cache-cleaners"))
-                            .setComponent("virtual-map")
-                            .setThreadName("cache-cleaner")
-                            .setExceptionHandler((t, ex) -> logger.error(
-                                    EXCEPTION.getMarker(), "Failed to purge unneeded key/mutationList pairs", ex))
-                            .buildFactory());
+            final ThreadPoolExecutor pool = new ThreadPoolExecutor(virtualMapConfig.getNumCleanerThreads(), virtualMapConfig.getNumCleanerThreads(), 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), new ThreadConfiguration(getStaticThreadManager()).setThreadGroup(new ThreadGroup("virtual-cache-cleaners")).setComponent("virtual-map").setThreadName("cache-cleaner").setExceptionHandler((t, ex) -> logger.error(EXCEPTION.getMarker(), "Failed to purge unneeded key/mutationList pairs", ex)).buildFactory());
             pool.allowCoreThreadTimeOut(true);
             cleaningPool = pool;
         }
@@ -346,7 +326,6 @@ public final class VirtualNodeCache implements FastCopyable {
     private VirtualNodeCache(final VirtualNodeCache source) {
         // Make sure this version is exactly 1 greater than source
         this.fastCopyVersion.set(source.fastCopyVersion.get() + 1);
-
         this.hashChunkHeight = source.hashChunkHeight;
         this.hashChunkLoader = source.hashChunkLoader;
         // Get a reference to the shared data structures
@@ -357,10 +336,8 @@ public final class VirtualNodeCache implements FastCopyable {
         this.lastReleased = source.lastReleased;
         this.virtualMapConfig = source.virtualMapConfig;
         this.cleaningPool = source.cleaningPool;
-
         // The source now has immutable leaves and mutable internals
         source.prepareForHashing();
-
         // Wire up the next & prev references
         this.next.set(source);
         source.prev.set(this);
@@ -371,12 +348,7 @@ public final class VirtualNodeCache implements FastCopyable {
      * Used by {@link #snapshot()} to create snapshot caches that inherit
      * the parent's pool instead of creating a new one.
      */
-    private VirtualNodeCache(
-            final @NonNull VirtualMapConfig virtualMapConfig,
-            final int hashChunkHeight,
-            final @NonNull CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader,
-            final long fastCopyVersion,
-            final @NonNull Executor cleaningPool) {
+    private VirtualNodeCache(@NonNull final VirtualMapConfig virtualMapConfig, final int hashChunkHeight, @NonNull final CheckedFunction<Long, VirtualHashChunk, IOException> hashChunkLoader, final long fastCopyVersion, @NonNull final Executor cleaningPool) {
         this.hashChunkHeight = hashChunkHeight;
         this.hashChunkLoader = requireNonNull(hashChunkLoader);
         this.keyToDirtyLeafIndex = new ConcurrentHashMap<>();
@@ -389,179 +361,41 @@ public final class VirtualNodeCache implements FastCopyable {
         this.cleaningPool = requireNonNull(cleaningPool);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * Only a single thread should call copy at a time, but other threads may {@link #release()} and {@link#merge()}
-     * concurrent to this call on other nodes in the chain.
-     */
     @SuppressWarnings("unchecked")
     @Override
     public VirtualNodeCache copy() {
-        return new VirtualNodeCache(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Makes the cache immutable for leaf changes, but mutable for internal node changes.
-     * This method call is idempotent.
-     */
     public void prepareForHashing() {
-        this.leafIndexesAreImmutable.set(true);
-        this.hashesAreImmutable.set(false);
-        this.dirtyLeaves.seal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isImmutable() {
-        // We use this as the stand-in as it obeys the normal semantics. Technically there is no advantage to
-        // having this class implement FastCopyable, other than declaration of intent.
-        return this.leafIndexesAreImmutable.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * May be called on one cache in the chain while another copy is being made. Do not call
-     * release on two caches in the chain concurrently. Must only release the very oldest cache in the chain. See
-     * {@link #merge()}.
-     *
-     * @throws IllegalStateException
-     * 		if this is not the oldest cache in the chain
-     */
     @Override
     public boolean release() {
-        throwIfDestroyed();
-
-        // Under normal conditions "seal()" would have been called already, but it is at least possible to
-        // release something that hasn't been sealed. So we call "seal()", just to tidy things up.
-        seal();
-
-        synchronized (lastReleased) {
-            lastReleased.set(fastCopyVersion.get());
-        }
-
-        // We lock across all merges and releases across all copies (releaseLock is shared with all copies)
-        // to prevent issues with one thread releasing while another thread is merging (as might happen if
-        // the archive thread wants to release and another thread wants to merge).
-        releaseLock.lock();
-        try {
-            // We are very strict about this, or the semantics around the cache will break.
-            if (next.get() != null) {
-                throw new IllegalStateException("Cannot release an intermediate version, must release the oldest");
-            }
-
-            this.released.set(true);
-
-            // Fix the next/prev pointer so this entire cache will get dropped. We don't have to clear
-            // any of our per-instance stuff, because nobody will be holding a strong reference to the
-            // cache anymore. Still, in the off chance that somebody does hold a reference, we might
-            // as well be proactive about it.
-            wirePrevAndNext();
-        } finally {
-            releaseLock.unlock();
-        }
-
-        // Fire off the cleaning threads to go and clear out data in the indexes that doesn't need
-        // to be there anymore.
-        purge(dirtyLeaves, keyToDirtyLeafIndex);
-        purge(dirtyLeafPaths, pathToDirtyKeyIndex);
-        purge(dirtyHashChunks, idToDirtyHashChunkIndex);
-
-        estimatedLeavesSizeInBytes.set(0);
-        estimatedHashesSizeInBytes.set(0);
-
-        dirtyLeaves = null;
-        dirtyLeafPaths = null;
-        dirtyHashChunks = null;
-
-        if (logger.isTraceEnabled()) {
-            logger.trace(VIRTUAL_MERKLE_STATS.getMarker(), "Released {}", fastCopyVersion);
-        }
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isDestroyed() {
-        return this.released.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Shutdown the cleaning pool.
-     */
     public void shutdown() {
-        if (cleaningPool instanceof ExecutorService service) {
-            service.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Merges this cache with the one that is just-newer.
-     * This cache will be removed from the chain and become available for garbage collection. Both this
-     * cache and the one it is being merged into <strong>must</strong> be sealed (full immutable).
-     *
-     * @throws IllegalStateException
-     * 		if there is nothing to merge into, or if both this cache and the one
-     * 		it is merging into are not sealed.
-     */
     public void merge() {
-        releaseLock.lock();
-        try {
-            // We only permit you to merge a cache if it is no longer being used for hashing.
-            final VirtualNodeCache p = prev.get();
-            if (p == null) {
-                throw new IllegalStateException("Cannot merge with a null cache");
-            } else if (!p.hashesAreImmutable.get() || !hashesAreImmutable.get()) {
-                throw new IllegalStateException("You can only merge caches that are sealed");
-            }
-
-            // Merge my mutations into the previous (newer) cache's arrays.
-            // This operation has a high probability of producing override mutations. That is, two mutations
-            // for the same key/path but with different versions. Before returning to a caller a stream of
-            // dirty leaves or dirty hashes, the stream must be sorted (which we had to do anyway) and
-            // deduplicated. But it makes for a _VERY FAST_ merge operation.
-            p.dirtyLeaves.merge(dirtyLeaves);
-            p.dirtyLeafPaths.merge(dirtyLeafPaths);
-            p.dirtyHashChunks.merge(dirtyHashChunks);
-            // Estimated sizes include both mutations and concurrent array overheads
-            p.estimatedLeavesSizeInBytes.addAndGet(estimatedLeavesSizeInBytes.get());
-            p.estimatedHashesSizeInBytes.addAndGet(estimatedHashesSizeInBytes.get());
-            p.mergedCopy.set(true);
-
-            // Remove this cache from the chain and wire the prev and next caches together.
-            // This will allow this cache to be garbage collected.
-            wirePrevAndNext();
-        } finally {
-            releaseLock.unlock();
-
-            if (logger.isTraceEnabled()) {
-                logger.trace(
-                        VIRTUAL_MERKLE_STATS.getMarker(),
-                        "Merged version {}, {} dirty leaves, {} dirty hash chunks",
-                        fastCopyVersion,
-                        dirtyLeaves.size(),
-                        dirtyHashChunks.size());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Seals this cache, making it immutable. A sealed cache can still be merged with another sealed
-     * cache.
-     */
     public void seal() {
-        leafIndexesAreImmutable.set(true);
-        hashesAreImmutable.set(true);
-        dirtyLeaves.seal();
-        dirtyHashChunks.seal();
-        dirtyLeafPaths.seal();
-        // Update estimated size to include concurrent arrays storage overhead
-        estimatedHashesSizeInBytes.addAndGet(dirtyHashChunks.estimatedStorageMemoryOverhead());
-        estimatedLeavesSizeInBytes.addAndGet(
-                dirtyLeaves.estimatedStorageMemoryOverhead() + dirtyLeafPaths.estimatedStorageMemoryOverhead());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // --------------------------------------------------------------------------------------------
@@ -570,220 +404,32 @@ public final class VirtualNodeCache implements FastCopyable {
     // The mutation APIs can **ONLY** be called on the handleTransaction thread and only on the
     // most recent copy. The query APIs can be called from any thread.
     // --------------------------------------------------------------------------------------------
-
-    /**
-     * Puts a leaf into the cache. Called whenever there is a <strong>new</strong> leaf or
-     * whenever the <strong>value</strong> of the leaf has changed. Note that the caller is
-     * responsible for ensuring that this leaf instance does not exist in any older copies
-     * of caches. This is done by making fast-copies of the leaf as needed. This is the caller's
-     * responsibility!
-     *
-     * <p>The caller must <strong>also</strong> call this each time the path of the node changes,
-     * since we maintain a path-to-leaf mapping and need to be aware of the new path, even though
-     * the value has not necessarily changed. This is necessary so that we record the leaf record
-     * as dirty, since we need to include this leaf is the set that are involved in hashing, and
-     * since we need to include this leaf in the set that are written to disk (since paths are
-     * also written to disk).
-     *
-     * <p>This method should only be called from the <strong>HANDLE TRANSACTION THREAD</strong>.
-     * It is NOT threadsafe!
-     *
-     * @param leaf
-     * 		The leaf to put. Must not be null. Must have the correct key and path.
-     * @throws NullPointerException
-     * 		if the leaf is null
-     * @throws MutabilityException
-     * 		if the cache is immutable for leaf changes
-     */
     public void putLeaf(@NonNull final VirtualLeafBytes leaf) {
-        throwIfLeafImmutable();
-        requireNonNull(leaf);
-
-        // The key must never be empty. Only DELETED_LEAF_RECORD should have an empty key.
-        // The VirtualMap forbids null keys, so we should never see an empty key here.
-        final Bytes key = leaf.keyBytes();
-        assert key != Bytes.EMPTY : "Keys cannot be empty";
-        assert key.length() > 0 : "Keys cannot be empty";
-
-        // Update the path index to point to this node at this path
-        updateKeyAtPath(key, leaf.path());
-
-        // Get the first data element (mutation) in the list based on the key,
-        // and then create or update the associated mutation.
-        keyToDirtyLeafIndex.compute(key, (k, mutations) -> mutate(leaf, mutations));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records that the given leaf was deleted in the cache. This creates a "delete" {@link Mutation} in the
-     * linked list for this leaf. The leaf must have a correct leaf path and key. This call will
-     * clear the leaf path for you.
-     *
-     * <p>This method should only be called from the <strong>HANDLE TRANSACTION THREAD</strong>.
-     * It is NOT threadsafe!
-     *
-     * @param leaf
-     * 		the leaf to delete. Must not be null.
-     * @throws NullPointerException
-     * 		if the leaf argument is null
-     * @throws MutabilityException
-     * 		if the cache is immutable for leaf changes
-     */
     public void deleteLeaf(@NonNull final VirtualLeafBytes leaf) {
-        throwIfLeafImmutable();
-        requireNonNull(leaf);
-
-        // This leaf is no longer at this leaf path. So clear it.
-        clearLeafPath(leaf.path());
-
-        // Find or create the mutation and mark it as deleted
-        final Bytes key = leaf.keyBytes();
-        assert key != Bytes.EMPTY : "Keys cannot be empty";
-        assert key.length() > 0 : "Keys cannot be empty";
-        keyToDirtyLeafIndex.compute(key, (k, mutations) -> {
-            mutations = mutate(leaf, mutations);
-            mutations.setDeleted(true);
-            assert pathToDirtyKeyIndex.get(leaf.path()).isDeleted() : "It should be deleted too";
-            return mutations;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A leaf that used to be at this {@code path} is no longer there. This should really only
-     * be called if there is no longer any leaf at this path. This happens when we add leaves
-     * and the leaf at firstLeafPath is moved and replaced by an internal node, or when a leaf
-     * is deleted and the lastLeafPath is moved or removed.
-     *
-     * <p>This method should only be called from the <strong>HANDLE TRANSACTION THREAD</strong>.
-     * It is NOT threadsafe!
-     *
-     * @param path
-     * 		The path to clear. After this call, there is no longer a leaf at this path.
-     * @throws MutabilityException
-     * 		if the cache is immutable for leaf changes
-     */
     public void clearLeafPath(final long path) {
-        throwIfLeafImmutable();
-        // Note: this marks the mutations as deleted, in addition to clearing the value of the mutation
-        updateKeyAtPath(null, path);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Looks for a leaf record in this cache instance, and all older ones, based on the given {@code key}.
-     * For example, suppose {@code cache2} has a leaf record for the key "A", but we have {@code cache4}.
-     * By calling this method on {@code cache4}, it will find the record in {@code cache2}.
-     * If the leaf record exists, it is returned. If the leaf was deleted, {@link #DELETED_LEAF_RECORD}
-     * is returned. If there is no mutation record at all, null is returned, indicating a cache miss,
-     * and that the caller should consult on-disk storage.
-     * <p>
-     * This method may be called concurrently from multiple threads.
-     *
-     * @param key
-     * 		The key to use to lookup. Cannot be null.
-     * @return A {@link VirtualLeafBytes} if there is one in the cache (this instance or a previous
-     * 		copy in the chain), or null if there is not one.
-     * @throws NullPointerException
-     * 		if the key is null
-     * @throws ReferenceCountException
-     * 		if the cache has already been released
-     */
     public VirtualLeafBytes lookupLeafByKey(final Bytes key) {
-        requireNonNull(key);
-
-        // The only way to be released is to be in a condition where the data source has
-        // the data that was once in this cache but was merged and is therefore now released.
-        // So we can return null and know the caller can find the data in the data source.
-        if (released.get()) {
-            return null;
-        }
-
-        // Get the newest mutation that is less or equal to this fastCopyVersion. If forModify and
-        // the mutation does not exactly equal this fastCopyVersion, then create a mutation.
-        final Mutation<Bytes, VirtualLeafBytes> mutation = lookup(keyToDirtyLeafIndex.get(key));
-
-        // Always return null if there is no mutation regardless of forModify
-        if (mutation == null) {
-            return null;
-        }
-
-        // If the mutation was deleted, return our marker instance, regardless of forModify
-        if (mutation.isDeleted()) {
-            return DELETED_LEAF_RECORD;
-        }
-
-        return mutation.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Looks for a leaf record in this cache instance, and all older ones, based on the given {@code path}.
-     * If the leaf record exists, it is returned. If the leaf was deleted, {@link #DELETED_LEAF_RECORD}
-     * is returned. If there is no mutation record at all, null is returned, indicating a cache miss,
-     * and that the caller should consult on-disk storage.
-     * <p>
-     * This method may be called concurrently from multiple threads, but <strong>MUST NOT</strong>
-     * be called concurrently for the same path! It is NOT fully threadsafe!
-     *
-     * @param path
-     * 		The path to use to lookup.
-     * @return A {@link VirtualLeafBytes} if there is one in the cache (this instance or a previous
-     * 		copy in the chain), or null if there is not one.
-     * @throws ReferenceCountException
-     * 		if the cache has already been released
-     */
     public VirtualLeafBytes lookupLeafByPath(final long path) {
-        // The only way to be released is to be in a condition where the data source has
-        // the data that was once in this cache but was merged and is therefore now released.
-        // So we can return null and know the caller can find the data in the data source.
-        if (released.get()) {
-            return null;
-        }
-
-        // Get the newest mutation that equals this fastCopyVersion. Note that the mutations
-        // in pathToDirtyKeyIndex contain the *path* as the key, and a leaf record *key* as
-        // the value. Thus, we look up a mutation first in the pathToDirtyKeyIndex, get the
-        // leaf key, and then lookup based on that key
-        final Mutation<Long, Bytes> mutation = lookup(pathToDirtyKeyIndex.get(path));
-        // If the mutation is null, the path is unknown, so return null
-        if (mutation == null) {
-            return null;
-        }
-
-        return mutation.isDeleted() ? DELETED_LEAF_RECORD : lookupLeafByKey(mutation.value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a stream of dirty leaves from this cache instance to hash this virtual map copy. The stream
-     * is sorted by paths.
-     *
-     * @param firstLeafPath
-     * 		The first leaf path to include to the stream
-     * @param lastLeafPath
-     *      The last leaf path to include to the stream
-     * @return
-     *      A stream of dirty leaves for hashing
-     */
     public Stream<VirtualLeafBytes> dirtyLeavesForHash(final long firstLeafPath, final long lastLeafPath) {
-        if (mergedCopy.get()) {
-            throw new IllegalStateException("Cannot get dirty leaves for hashing on a merged cache copy");
-        }
-        // This method is called on a cache copy, which is not a result of merging older
-        // copies. There is no need to filter mutations here
-        final Stream<VirtualLeafBytes> result = dirtyLeaves(firstLeafPath, lastLeafPath, false);
-        return result.sorted(Comparator.comparingLong(VirtualLeafBytes::path));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a stream of dirty leaves from this cache instance to flush this virtual map copy and all
-     * previous copies merged into this one to disk.
-     *
-     * @param firstLeafPath
-     * 		The first leaf path to include to the stream
-     * @param lastLeafPath
-     *      The last leaf path to include to the stream
-     * @return
-     *      A stream of dirty leaves for flushes
-     */
     public Stream<VirtualLeafBytes> dirtyLeavesForFlush(final long firstLeafPath, final long lastLeafPath) {
-        return dirtyLeaves(firstLeafPath, lastLeafPath, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -812,8 +458,7 @@ public final class VirtualNodeCache implements FastCopyable {
      * @return A non-null stream of dirty leaves. May be empty. Will not contain duplicate records
      * @throws MutabilityException if called on a cache that still allows dirty leaves to be added
      */
-    private Stream<VirtualLeafBytes> dirtyLeaves(
-            final long firstLeafPath, final long lastLeafPath, final boolean dedupe) {
+    private Stream<VirtualLeafBytes> dirtyLeaves(final long firstLeafPath, final long lastLeafPath, final boolean dedupe) {
         if (!dirtyLeaves.isImmutable()) {
             throw new MutabilityException("Cannot call on a cache that is still mutable for dirty leaves");
         }
@@ -821,50 +466,17 @@ public final class VirtualNodeCache implements FastCopyable {
             // Mark obsolete mutations to filter later
             filterMutations(dirtyLeaves);
         }
-        return dirtyLeaves.stream()
-                .filter(mutation -> {
-                    final long path = mutation.value.path();
-                    return path >= firstLeafPath && path <= lastLeafPath;
-                })
-                .filter(mutation -> {
-                    assert dedupe || mutation.notFiltered();
-                    return mutation.notFiltered();
-                })
-                .filter(mutation -> !mutation.isDeleted())
-                .map(mutation -> mutation.value);
+        return dirtyLeaves.stream().filter(mutation -> {
+            final long path = mutation.value.path();
+            return path >= firstLeafPath && path <= lastLeafPath;
+        }).filter(mutation -> {
+            assert dedupe || mutation.notFiltered();
+            return mutation.notFiltered();
+        }).filter(mutation -> !mutation.isDeleted()).map(mutation -> mutation.value);
     }
 
-    /**
-     * Gets a stream of deleted leaves <strong>from this cache instance</strong>.
-     * <p>
-     * This method may be called concurrently from multiple threads (although in practice, this should never happen).
-     *
-     * @return A non-null stream of deleted leaves. May be empty. Will not contain duplicate records.
-     * @throws MutabilityException
-     * 		if called on a cache that still allows dirty leaves to be added
-     */
     public Stream<VirtualLeafBytes> deletedLeaves() {
-        if (!dirtyLeaves.isImmutable()) {
-            throw new MutabilityException("Cannot call on a cache that is still mutable for dirty leaves");
-        }
-
-        final Map<Bytes, VirtualLeafBytes> leaves = new ConcurrentHashMap<>();
-        final StandardFuture<Void> result = dirtyLeaves.parallelTraverse(cleaningPool, (i, element) -> {
-            if (element.isDeleted()) {
-                final Bytes key = element.key;
-                final Mutation<Bytes, VirtualLeafBytes> mutation = lookup(keyToDirtyLeafIndex.get(key));
-                if (mutation != null && mutation.isDeleted()) {
-                    leaves.putIfAbsent(key, element.value);
-                }
-            }
-        });
-        try {
-            result.getAndRethrow();
-        } catch (final InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new PlatformException("VirtualNodeCache.deletedLeaves() interrupted", ex, EXCEPTION);
-        }
-        return leaves.values().stream();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // --------------------------------------------------------------------------------------------
@@ -873,106 +485,24 @@ public final class VirtualNodeCache implements FastCopyable {
     // The mutation APIs should **ONLY** be called on the hashing threads, and can only be called
     // until the cache is sealed. The query APIs can be called from any thread.
     // --------------------------------------------------------------------------------------------
-
-    /**
-     * Put a hash chunk to the cache. This method is usually called by virtual hasher, when
-     * a chunk is completely hashed. This method may be called from multiple threads even for
-     * a single chunk.
-     *
-     * @param chunk the virtual hash chunk
-     */
     public void putHashChunk(@NonNull final VirtualHashChunk chunk) {
-        requireNonNull(chunk);
-        throwIfInternalsImmutable();
-
-        final long hashChunkId = chunk.getChunkId();
-        idToDirtyHashChunkIndex.compute(hashChunkId, (id, mutation) -> {
-            if ((mutation == null) || (mutation.version != fastCopyVersion.get())) {
-                mutation = new Mutation<>(mutation, hashChunkId, chunk, fastCopyVersion.get());
-                dirtyHashChunks.add(mutation);
-                estimatedHashesSizeInBytes.addAndGet(
-                        (long) chunk.getChunkSize() * Cryptography.DEFAULT_DIGEST_TYPE.digestLength());
-            } else {
-                assert mutation.notFiltered();
-                // All hash chunks are of the same size, no need to update estimatedHashesSizeInBytes
-                mutation.value = chunk;
-            }
-            return mutation;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public VirtualHashChunk lookupHashChunkById(final long chunkId) {
-        // The only way to be released is to be in a condition where the data source has
-        // the data that was once in this cache but was merged and is therefore now released.
-        // So we can return null and know the caller can find the data in the data source.
-        if (released.get()) {
-            return null;
-        }
-
-        final Mutation<Long, VirtualHashChunk> mutation = lookup(idToDirtyHashChunkIndex.get(chunkId));
-        if (mutation == null) {
-            return null;
-        }
-
-        return mutation.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets a stream of dirty hashes <strong>from this cache instance</strong>. Deleted hashes are
-     * not included in this stream. Must be called <strong>after</strong> the cache has been sealed.
-     *
-     * <p>This method may be called concurrently from multiple threads (although in practice, this should
-     * never happen).
-     *
-     * @param lastLeafPath
-     * 		The last leaf path at and above which no node results should be returned. It is possible,
-     * 		through merging of multiple rounds, for the data to have data that is outside the expected range
-     * 		for the {@link VirtualMap} of this cache. We need to provide the leaf boundaries to compensate for this.
-     * @return A non-null stream of dirty hashes. May be empty. Will not contain duplicate records.
-     * @throws MutabilityException if called on a non-sealed cache instance.
-     */
     public Stream<VirtualHashChunk> dirtyHashesForFlush(final long lastLeafPath) {
-        if (!dirtyHashChunks.isImmutable()) {
-            throw new MutabilityException("Cannot get the dirty internal records for a non-sealed cache.");
-        }
-        // Mark obsolete mutations to filter later
-        filterMutations(dirtyHashChunks);
-        return dirtyHashChunks.stream()
-                .filter(mutation -> {
-                    final long hashChunkPath = mutation.value.path();
-                    return Path.getLeftChildPath(hashChunkPath) <= lastLeafPath;
-                })
-                .filter(Mutation::notFiltered)
-                .map(mutation -> mutation.value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get fast copy version of the cache.
-     *
-     * @return Fast copy version
-     */
     public long getFastCopyVersion() {
-        return fastCopyVersion.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new immutable snapshot of this cache.
-     *
-     * @return snapshot of the current {@link VirtualNodeCache}
-     */
     public VirtualNodeCache snapshot() {
-        synchronized (lastReleased) {
-            final VirtualNodeCache newSnapshot = new VirtualNodeCache(
-                    virtualMapConfig, hashChunkHeight, hashChunkLoader, fastCopyVersion.get(), cleaningPool);
-            setMapSnapshotAndArray(
-                    this.idToDirtyHashChunkIndex, newSnapshot.idToDirtyHashChunkIndex, newSnapshot.dirtyHashChunks);
-            setMapSnapshotAndArray(
-                    this.pathToDirtyKeyIndex, newSnapshot.pathToDirtyKeyIndex, newSnapshot.dirtyLeafPaths);
-            setMapSnapshotAndArray(this.keyToDirtyLeafIndex, newSnapshot.keyToDirtyLeafIndex, newSnapshot.dirtyLeaves);
-            newSnapshot.fastCopyVersion.set(this.fastCopyVersion.get());
-            newSnapshot.seal();
-            return newSnapshot;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // --------------------------------------------------------------------------------------------
@@ -981,7 +511,6 @@ public final class VirtualNodeCache implements FastCopyable {
     // There is a lot of commonality between leaf and internal node caching logic. We try to
     // capture that (and more) here, to keep the rest of the code simple and sane.
     // --------------------------------------------------------------------------------------------
-
     /**
      * Wires together the {@code prev} and {@code next} caches.
      * <p>
@@ -1018,17 +547,14 @@ public final class VirtualNodeCache implements FastCopyable {
     private void wirePrevAndNext() {
         final VirtualNodeCache n = this.next.get();
         final VirtualNodeCache p = this.prev.get();
-
         // If "p" is null, this is OK, we just set the "p" of next to null too.
         if (n != null) {
             n.prev.set(p);
         }
-
         // If "n" is null, that is OK, we just set the "n" of prev to null too.
         if (p != null) {
             p.next.set(n);
         }
-
         // Clear both of my references. I'm no longer part of the chain.
         this.next.set(null);
         this.prev.set(null);
@@ -1077,51 +603,8 @@ public final class VirtualNodeCache implements FastCopyable {
         });
     }
 
-    /**
-     * Preload a hash chunk for the given path. This method is used by virtual hasher to
-     * load partially clean/dirty chunks before updating any hashes in them. Completely
-     * dirty chunks are not preloaded.
-     *
-     * <p>Important: this method must be thread-safe as it can be called for the same
-     * chunk from multiple hashing tasks. Also, it must return the same VirtualHashChunk
-     * object for all paths in the same chunk.
-     *
-     * <p>Implementation is pretty straightforward. If there is a recent mutation of the
-     * given chunk in the cache, a copy of this mutation is returned, otherwise the chunk
-     * preloader (which is usually the current data source) is used. In some cases the
-     * preloader can't find the chunk either, this may happen when new leaves are added
-     * to the virtual map. In this case, a new empty hash chunk is created and returned.
-     */
     public VirtualHashChunk preloadHashChunk(final long path) {
-        final long hashChunkId = VirtualHashChunk.chunkPathToChunkId(path, hashChunkHeight);
-        return idToDirtyHashChunkIndex.compute(hashChunkId, (id, mutation) -> {
-                    Mutation<Long, VirtualHashChunk> nextMutation = mutation;
-                    while (nextMutation != null && nextMutation.version > fastCopyVersion.get()) {
-                        nextMutation = nextMutation.next;
-                    }
-                    long sizeDelta = 0;
-                    if (nextMutation == null) {
-                        VirtualHashChunk hashChunk = loadHashChunk(hashChunkId);
-                        if (hashChunk == null) {
-                            final long hashChunkPath =
-                                    VirtualHashChunk.chunkIdToChunkPath(hashChunkId, hashChunkHeight);
-                            hashChunk = new VirtualHashChunk(hashChunkPath, hashChunkHeight);
-                        }
-                        nextMutation = new Mutation<>(null, hashChunkId, hashChunk, fastCopyVersion.get());
-                        dirtyHashChunks.add(nextMutation);
-                        sizeDelta += (long) hashChunk.getChunkSize() * Cryptography.DEFAULT_DIGEST_TYPE.digestLength();
-                    } else if (nextMutation.version != fastCopyVersion.get()) {
-                        final VirtualHashChunk hashChunk = nextMutation.value.copy();
-                        nextMutation = new Mutation<>(nextMutation, hashChunkId, hashChunk, fastCopyVersion.get());
-                        dirtyHashChunks.add(nextMutation);
-                        sizeDelta += (long) hashChunk.getChunkSize() * Cryptography.DEFAULT_DIGEST_TYPE.digestLength();
-                    } else {
-                        assert nextMutation.notFiltered();
-                    }
-                    estimatedHashesSizeInBytes.addAndGet(sizeDelta);
-                    return nextMutation;
-                })
-                .value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1162,8 +645,7 @@ public final class VirtualNodeCache implements FastCopyable {
      * 		The list of mutations for this leaf. This can be null.
      * @return The mutation for this leaf.
      */
-    private Mutation<Bytes, VirtualLeafBytes> mutate(
-            @NonNull final VirtualLeafBytes leaf, @Nullable Mutation<Bytes, VirtualLeafBytes> mutation) {
+    private Mutation<Bytes, VirtualLeafBytes> mutate(@NonNull final VirtualLeafBytes leaf, @Nullable Mutation<Bytes, VirtualLeafBytes> mutation) {
         long sizeDelta = 0;
         // We only create a new mutation if one of the following is true:
         //  - There is no mutation in the cache (mutation == null)
@@ -1171,10 +653,8 @@ public final class VirtualNodeCache implements FastCopyable {
         if (mutation == null || mutation.version != fastCopyVersion.get()) {
             // Only the latest copy can change leaf data, and it cannot ever be merged into while changing,
             // So it should be true that this cache does not have this leaf in dirtyLeaves.
-
             // Create a new mutation
-            final Mutation<Bytes, VirtualLeafBytes> newerMutation =
-                    new Mutation<>(mutation, leaf.keyBytes(), leaf, fastCopyVersion.get());
+            final Mutation<Bytes, VirtualLeafBytes> newerMutation = new Mutation<>(mutation, leaf.keyBytes(), leaf, fastCopyVersion.get());
             dirtyLeaves.add(newerMutation);
             mutation = newerMutation;
             sizeDelta += leaf.getSizeInBytes();
@@ -1281,35 +761,25 @@ public final class VirtualNodeCache implements FastCopyable {
      * @param <K> Key type
      * @param <L> Value type
      */
-    private <K, L> void setMapSnapshotAndArray(
-            final Map<K, Mutation<K, L>> src,
-            final Map<K, Mutation<K, L>> dst,
-            final ConcurrentArray<Mutation<K, L>> array) {
+    private <K, L> void setMapSnapshotAndArray(final Map<K, Mutation<K, L>> src, final Map<K, Mutation<K, L>> dst, final ConcurrentArray<Mutation<K, L>> array) {
         final long accepted = fastCopyVersion.get();
         final long rejected = lastReleased.get();
         for (final Map.Entry<K, Mutation<K, L>> entry : src.entrySet()) {
             Mutation<K, L> mutation = entry.getValue();
-
             while (mutation != null && mutation.version > accepted) {
                 mutation = mutation.next;
             }
-
             if (mutation == null || mutation.version <= rejected) {
                 continue;
             }
-
             dst.put(entry.getKey(), mutation);
             array.add(mutation);
             // Estimated size is not updated, which is hopefully fine
         }
     }
 
-    /**
-     * Get estimated size of this cache copy. The size includes all leaf records in dirtyLeaves,
-     * all keys in dirtyLeafPaths, and all hashes in dirtyHashes.
-     */
     public long getEstimatedSize() {
-        return estimatedLeavesSizeInBytes.get() + estimatedHashesSizeInBytes.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1337,14 +807,21 @@ public final class VirtualNodeCache implements FastCopyable {
      * @param <V> The type of data held by the mutation.
      */
     private static final class Mutation<K, V> {
+
         private volatile Mutation<K, V> next;
-        private final long version; // The version of the cache that owns this mutation
+
+        // The version of the cache that owns this mutation
+        private final long version;
+
         private final K key;
+
         private volatile V value;
+
         private volatile byte flags = 0;
 
         // A bit in the flags field, which indicates whether this mutation is for a deleted op
         private static final int FLAG_BIT_DELETED = 0;
+
         // A bit in the flags field, which indicates whether this mutation should not be included
         // into resulting stream of dirty hashes / leaves
         private static final int FLAG_BIT_FILTERED = 1;
@@ -1357,144 +834,78 @@ public final class VirtualNodeCache implements FastCopyable {
         }
 
         static boolean getFlag(final byte flags, final int bit) {
-            return ((0xFF & flags) & (1 << bit)) != 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("NonAtomicOperationOnVolatileField")
         void setFlag(int bit, boolean value) {
-            if (value) {
-                flags |= (1 << bit);
-            } else {
-                flags &= ~(1 << bit);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean isDeleted() {
-            return getFlag(flags, FLAG_BIT_DELETED);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setDeleted(final boolean deleted) {
-            setFlag(FLAG_BIT_DELETED, deleted);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean notFiltered() {
-            return !getFlag(flags, FLAG_BIT_FILTERED);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setFiltered() {
-            setFlag(FLAG_BIT_FILTERED, true);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Given some cache, print out the contents of all the data structures and mark specially the set of mutations
-     * that apply to this cache.
-     *
-     * @return A string representation of all the data structures of this cache.
-     */
     @SuppressWarnings("rawtypes")
     public String toDebugString() {
-        //noinspection StringBufferReplaceableByString
-        final StringBuilder builder = new StringBuilder();
-        builder.append("VirtualNodeCache ").append(this).append("\n");
-        builder.append("===================================\n");
-        builder.append(toDebugStringChain()).append("\n");
-        //noinspection unchecked
-        builder.append(toDebugStringIndex("keyToDirtyLeafIndex", (Map<Object, Mutation>) (Object) keyToDirtyLeafIndex))
-                .append("\n");
-        //noinspection unchecked
-        builder.append(toDebugStringIndex("pathToDirtyLeafIndex", (Map<Object, Mutation>) (Object) pathToDirtyKeyIndex))
-                .append("\n");
-        //noinspection unchecked
-        builder.append(toDebugStringIndex(
-                        "idToDirtyHashChunkIndex", (Map<Object, Mutation>) (Object) idToDirtyHashChunkIndex))
-                .append("\n");
-        //noinspection unchecked
-        builder.append(toDebugStringArray("dirtyLeaves", (ConcurrentArray<Mutation>) (Object) dirtyLeaves));
-        //noinspection unchecked
-        builder.append(toDebugStringArray("dirtyLeafPaths", (ConcurrentArray<Mutation>) (Object) dirtyLeafPaths));
-        //noinspection unchecked
-        builder.append(toDebugStringArray("dirtyHashChunks", (ConcurrentArray<Mutation>) (Object) dirtyHashChunks));
-        return builder.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String toDebugStringChain() {
         final StringBuilder builder = new StringBuilder();
         builder.append("Copies:\n");
         builder.append("\t");
-
         VirtualNodeCache firstCache = this;
         VirtualNodeCache prevCache;
         while ((prevCache = firstCache.prev.get()) != null) {
             firstCache = prevCache;
         }
-
         while (firstCache != null) {
-            builder.append("[")
-                    .append(firstCache.fastCopyVersion.get())
-                    .append(firstCache == this ? "*" : "")
-                    .append("]->");
+            builder.append("[").append(firstCache.fastCopyVersion.get()).append(firstCache == this ? "*" : "").append("]->");
             firstCache = firstCache.next.get();
         }
-
         return builder.toString();
     }
 
-    private String toDebugStringIndex(
-            final String indexName, @SuppressWarnings("rawtypes") final Map<Object, Mutation> index) {
+    private String toDebugStringIndex(final String indexName, @SuppressWarnings("rawtypes") final Map<Object, Mutation> index) {
         final StringBuilder builder = new StringBuilder();
         builder.append(indexName).append(":\n");
-
         index.forEach((key, mutation) -> {
             builder.append("\t").append(key).append(":==> ");
             while (mutation != null) {
-                builder.append("[")
-                        .append(mutation.key)
-                        .append(",")
-                        .append(mutation.value)
-                        .append(",")
-                        .append(mutation.isDeleted() ? "D," : "")
-                        .append("V")
-                        .append(mutation.version)
-                        .append(mutation.version == this.fastCopyVersion.get() ? "*" : "")
-                        .append("]->");
+                builder.append("[").append(mutation.key).append(",").append(mutation.value).append(",").append(mutation.isDeleted() ? "D," : "").append("V").append(mutation.version).append(mutation.version == this.fastCopyVersion.get() ? "*" : "").append("]->");
                 mutation = mutation.next;
             }
             builder.append("\n");
         });
-
         return builder.toString();
     }
 
-    private String toDebugStringArray(
-            final String name, @SuppressWarnings("rawtypes") final ConcurrentArray<Mutation> arr) {
+    private String toDebugStringArray(final String name, @SuppressWarnings("rawtypes") final ConcurrentArray<Mutation> arr) {
         final StringBuilder builder = new StringBuilder();
         builder.append(name).append(":\n");
-
         final int size = arr.size();
         for (int i = 0; i < size; i++) {
             final var mutation = arr.get(i);
-            builder.append("\t")
-                    .append(mutation.key)
-                    .append(",")
-                    .append(mutation.value)
-                    .append(",")
-                    .append(mutation.isDeleted() ? "D," : "")
-                    .append("V")
-                    .append(mutation.version)
-                    .append(mutation.version == this.fastCopyVersion.get() ? "*" : "")
-                    .append("]\n");
+            builder.append("\t").append(mutation.key).append(",").append(mutation.value).append(",").append(mutation.isDeleted() ? "D," : "").append("V").append(mutation.version).append(mutation.version == this.fastCopyVersion.get() ? "*" : "").append("]\n");
         }
-
         return builder.toString();
     }
 
-    /**
-     * Returns the cleaning pool executor. Package-private, intended for testing only.
-     *
-     * @return the cleaning pool executor
-     */
     Executor getCleaningPool() {
-        return cleaningPool;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

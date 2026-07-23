@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,6 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * implement rate limiting and health monitoring.
  */
 public class BlockNodeStats {
+
     /**
      * Queue for tracking EndOfStream response timestamps for rate limiting.
      */
@@ -45,193 +45,32 @@ public class BlockNodeStats {
      */
     private final AtomicInteger consecutiveHighLatencyEvents = new AtomicInteger(0);
 
-    /**
-     * Returns the current count of EndOfStream events tracked.
-     *
-     * @return the number of EndOfStream events currently tracked
-     */
     public int getEndOfStreamCount() {
-        return endOfStreamTimestamps.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the current count of BehindPublisher events tracked.
-     *
-     * @return the number of BehindPublisher events currently tracked
-     */
     public int getBehindPublisherCount() {
-        return behindPublisherTimestamps.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a new EndOfStream event timestamp, prunes any old timestamps that are outside the time window,
-     * and then checks if the number of EndOfStream events exceeds the configured maximum.
-     *
-     * @param timestamp the timestamp of the last EndOfStream response received
-     * @param maxAllowed the maximum number of EndOfStream responses allowed in the time window
-     * @param timeFrame the time window for counting EndOfStream responses
-     * @return true if the number of EndOfStream responses exceeds the maximum, otherwise false
-     */
-    public boolean addEndOfStreamAndCheckLimit(
-            @NonNull final Instant timestamp, final int maxAllowed, @NonNull final Duration timeFrame) {
-        requireNonNull(timestamp, "timestamp must not be null");
-        requireNonNull(timeFrame, "timeFrame must not be null");
-
-        // Add the current timestamp to the queue
-        endOfStreamTimestamps.add(timestamp);
-
-        final Instant now = Instant.now();
-        final Instant cutoff = now.minus(timeFrame);
-
-        // Remove expired timestamps
-        final Iterator<Instant> it = endOfStreamTimestamps.iterator();
-        while (it.hasNext()) {
-            final Instant endOfStreamTimestamp = it.next();
-            if (endOfStreamTimestamp.isBefore(cutoff)) {
-                it.remove();
-            } else {
-                break;
-            }
-        }
-        return endOfStreamTimestamps.size() > maxAllowed;
+    public boolean addEndOfStreamAndCheckLimit(@NonNull final Instant timestamp, final int maxAllowed, @NonNull final Duration timeFrame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a new BehindPublisher event timestamp, prunes any old timestamps that are outside the time window,
-     * and then checks if the number of BehindPublisher events exceeds the configured maximum.
-     *
-     * @param timestamp the timestamp of the last BehindPublisher response received
-     * @param maxAllowed the maximum number of BehindPublisher responses allowed in the time window
-     * @param timeFrame the time window for counting BehindPublisher responses
-     * @return true if the number of BehindPublisher responses exceeds the maximum, otherwise false
-     */
-    public boolean addBehindPublisherAndCheckLimit(
-            @NonNull final Instant timestamp, final int maxAllowed, @NonNull final Duration timeFrame) {
-        requireNonNull(timestamp, "timestamp must not be null");
-        requireNonNull(timeFrame, "timeFrame must not be null");
-
-        // Add the current timestamp to the queue
-        behindPublisherTimestamps.add(timestamp);
-
-        final Instant now = Instant.now();
-        final Instant cutoff = now.minus(timeFrame);
-
-        // Remove expired timestamps
-        final Iterator<Instant> it = behindPublisherTimestamps.iterator();
-        while (it.hasNext()) {
-            final Instant behindPublisherTimestamp = it.next();
-            if (behindPublisherTimestamp.isBefore(cutoff)) {
-                it.remove();
-            } else {
-                break;
-            }
-        }
-        return behindPublisherTimestamps.size() > maxAllowed;
+    public boolean addBehindPublisherAndCheckLimit(@NonNull final Instant timestamp, final int maxAllowed, @NonNull final Duration timeFrame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if the current BehindPublisher message should be ignored based on the ignore period.
-     * If the BehindPublisher queue is empty (new window), resets the ignore period.
-     * If not currently ignoring, starts a new ignore period.
-     *
-     * @param now the current timestamp
-     * @param ignorePeriod the duration of the ignore period
-     * @param timeFrame the time window for counting BehindPublisher responses
-     * @return true if the BehindPublisher message should be ignored, false if it should be processed
-     */
-    public boolean shouldIgnoreBehindPublisher(
-            @NonNull final Instant now, @NonNull final Duration ignorePeriod, @NonNull final Duration timeFrame) {
-        requireNonNull(now, "now must not be null");
-        requireNonNull(ignorePeriod, "ignorePeriod must not be null");
-        requireNonNull(timeFrame, "timeFrame must not be null");
-
-        final Instant cutoff = now.minus(timeFrame);
-
-        // Remove expired timestamps from the queue
-        final Iterator<Instant> it = behindPublisherTimestamps.iterator();
-        while (it.hasNext()) {
-            final Instant timestamp = it.next();
-            if (timestamp.isBefore(cutoff)) {
-                it.remove();
-            } else {
-                break;
-            }
-        }
-
-        // If the queue is empty, we're in a new window - reset the ignore period
-        if (behindPublisherTimestamps.isEmpty()) {
-            behindPublisherIgnoreUntil = null;
-        }
-
-        // Check if we're within the ignore period
-        if (behindPublisherIgnoreUntil != null && now.isBefore(behindPublisherIgnoreUntil)) {
-            return true;
-        }
-
-        // Start a new ignore period
-        behindPublisherIgnoreUntil = now.plus(ignorePeriod);
-        return false;
+    public boolean shouldIgnoreBehindPublisher(@NonNull final Instant now, @NonNull final Duration ignorePeriod, @NonNull final Duration timeFrame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records the time when a block proof was sent to a block node.
-     *
-     * @param blockNumber the block number of the sent proof
-     * @param timestamp the time the block was sent
-     */
     public void recordBlockProofSent(final long blockNumber, @NonNull final Instant timestamp) {
-        requireNonNull(timestamp, "timestamp must not be null");
-        blockProofSendTimestamps.put(blockNumber, timestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Records an acknowledgement for a block and evaluates whether the latency is considered high.
-     * If the latency exceeds the specified threshold, increments the consecutive high-latency counter.
-     * If the latency is below or equal to the threshold, resets the counter.
-     *
-     * @param blockNumber the acknowledged block number
-     * @param acknowledgedTime the time the acknowledgement was received
-     * @param highLatencyThreshold threshold above which latency is considered high
-     * @param eventsBeforeSwitching the number of consecutive high-latency events that triggers a switch
-     * @return a result describing the evaluation: latency (ms), consecutive count, and whether the threshold was exceeded enough to switch
-     */
-    public HighLatencyResult recordAcknowledgementAndEvaluate(
-            final long blockNumber,
-            @NonNull final Instant acknowledgedTime,
-            final Duration highLatencyThreshold,
-            final int eventsBeforeSwitching) {
-        requireNonNull(acknowledgedTime, "acknowledgedTime must not be null");
-
-        final Instant sendTime = blockProofSendTimestamps.get(blockNumber);
-
-        // Prune the map of all entries with block numbers less than or equal to the acknowledged block number.
-        blockProofSendTimestamps.keySet().removeIf(key -> key <= blockNumber);
-
-        if (sendTime == null) {
-            // No sent timestamp found; treat as no-op for high-latency accounting
-            return new HighLatencyResult(0L, consecutiveHighLatencyEvents.get(), false, false);
-        }
-
-        final long latencyMs = Duration.between(sendTime, acknowledgedTime).toMillis();
-        final boolean isHighLatency = latencyMs > highLatencyThreshold.toMillis();
-        final int consecutiveCount;
-        boolean shouldSwitch = false;
-
-        synchronized (consecutiveHighLatencyEvents) {
-            if (isHighLatency) {
-                consecutiveCount = consecutiveHighLatencyEvents.incrementAndGet();
-                if (consecutiveCount >= eventsBeforeSwitching) {
-                    shouldSwitch = true;
-                    // Reset after indicating switch to prevent repeated triggers without new evidence
-                    consecutiveHighLatencyEvents.set(0);
-                }
-            } else {
-                consecutiveHighLatencyEvents.set(0);
-                consecutiveCount = 0;
-            }
-        }
-
-        return new HighLatencyResult(latencyMs, consecutiveCount, isHighLatency, shouldSwitch);
+    public HighLatencyResult recordAcknowledgementAndEvaluate(final long blockNumber, @NonNull final Instant acknowledgedTime, final Duration highLatencyThreshold, final int eventsBeforeSwitching) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -241,6 +80,6 @@ public class BlockNodeStats {
      * @param isHighLatency whether the latency is considered high enough to trigger a switch
      * @param shouldSwitch whether the latency should trigger a switch
      */
-    public record HighLatencyResult(
-            long latencyMs, int consecutiveHighLatencyEvents, boolean isHighLatency, boolean shouldSwitch) {}
+    public record HighLatencyResult(long latencyMs, int consecutiveHighLatencyEvents, boolean isHighLatency, boolean shouldSwitch) {
+    }
 }

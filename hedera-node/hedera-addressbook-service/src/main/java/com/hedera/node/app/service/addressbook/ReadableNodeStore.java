@@ -50,14 +50,9 @@ public interface ReadableNodeStore {
      */
     long sizeOfState();
 
-    /**
-     * Warms the system by preloading a node into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param nodeId the node id
-     */
-    default void warm(final long nodeId) {}
+    default void warm(final long nodeId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Returns a list of all the keys in the state.

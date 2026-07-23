@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.token.HookDispatchUtils.HTS_HOOKS_CONT
 import static com.hedera.node.app.spi.workflows.HandleContext.DispatchMetadata.Type.EXPLICIT_WRITE_TRACING;
 import static com.hedera.node.app.spi.workflows.ResourceExhaustedException.validateResource;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.contract.ContractNonceInfo;
 import com.hedera.node.app.service.contract.impl.annotations.TransactionScope;
@@ -33,10 +32,15 @@ import javax.inject.Inject;
  */
 @TransactionScope
 public class RootProxyWorldUpdater extends ProxyWorldUpdater {
+
     private final RentCalculator rentCalculator;
+
     private final ContractsConfig contractsConfig;
+
     private final IterableStorageManager storageManager;
+
     private final StorageSizeValidator storageSizeValidator;
+
     private final HandleContext context;
 
     private boolean committed = false;
@@ -45,17 +49,11 @@ public class RootProxyWorldUpdater extends ProxyWorldUpdater {
     private TxStorageUsage txStorageUsage;
 
     private List<ContractID> createdContractIds;
+
     private List<ContractNonceInfo> updatedContractNonces = Collections.emptyList();
 
     @Inject
-    public RootProxyWorldUpdater(
-            @NonNull final Enhancement enhancement,
-            @NonNull final ContractsConfig contractsConfig,
-            @NonNull final EvmFrameStateFactory evmFrameStateFactory,
-            @NonNull final RentCalculator rentCalculator,
-            @NonNull final IterableStorageManager storageManager,
-            @NonNull final StorageSizeValidator storageSizeValidator,
-            @NonNull final HandleContext context) {
+    public RootProxyWorldUpdater(@NonNull final Enhancement enhancement, @NonNull final ContractsConfig contractsConfig, @NonNull final EvmFrameStateFactory evmFrameStateFactory, @NonNull final RentCalculator rentCalculator, @NonNull final IterableStorageManager storageManager, @NonNull final StorageSizeValidator storageSizeValidator, @NonNull final HandleContext context) {
         super(enhancement, evmFrameStateFactory, null);
         this.contractsConfig = requireNonNull(contractsConfig);
         this.storageManager = requireNonNull(storageManager);
@@ -64,105 +62,33 @@ public class RootProxyWorldUpdater extends ProxyWorldUpdater {
         this.context = context;
     }
 
-    /**
-     * Before committing the changes to the base scope via {@code super.commit()}, does the following steps:
-     * <ol>
-     *     <li>Gets the list of pending storage changes and summarizes their effects on size.</li>
-     *     <li>Validates the effects on size are legal.</li>
-     *     <li>For each increase in storage size, calculates rent and tries to charge the allocating contract.</li>
-     *     <li>"Rewrites" the pending storage changes to preserve per-contract linked lists.</li>
-     * </ol>
-     *
-     * @throws ResourceExhaustedException if the storage size limit is exceeded or rent cannot be paid
-     */
     @Override
     public void commit() {
-        // If not tracing explicit writes, request a set of changed storage keys to use to
-        // mark MapUpdateChanges as logically identical in the block stream
-        final boolean explicitWriteTracing = Boolean.TRUE.equals(
-                context.dispatchMetadata().getMetadataIfPresent(EXPLICIT_WRITE_TRACING, Boolean.class));
-        txStorageUsage = evmFrameState.getTxStorageUsage(!explicitWriteTracing);
-        final var writes = txStorageUsage.accesses();
-        // Validate the effects on size are legal
-        final var sizeEffects = summarizeSizeEffects(writes);
-        storageSizeValidator.assertValid(
-                sizeEffects.finalSlotsUsed(), enhancement.operations(), sizeEffects.sizeChanges());
-        // Charge rent for each increase in storage size
-        chargeRentFor(sizeEffects);
-        // "Rewrite" the pending storage changes to preserve per-contract linked lists
-        storageManager.persistChanges(
-                enhancement,
-                writes,
-                sizeEffects.sizeChanges(),
-                enhancement.operations().getStore(),
-                enhancement.nativeOperations().writableEvmHookStore());
-
-        // We now have an apparently valid change set, and want to capture some summary
-        // information for the Hedera record
-        final var contractChangeSummary = enhancement.operations().summarizeContractChanges();
-        createdContractIds = contractChangeSummary.newContractIds();
-
-        if (contractsConfig.enforceCreationThrottle()) {
-            final var creationCapacityIsAvailable =
-                    !context.throttleAdviser().shouldThrottleNOfUnscaled(createdContractIds.size(), CRYPTO_CREATE);
-            validateResource(creationCapacityIsAvailable, CONSENSUS_GAS_EXHAUSTED);
-        }
-
-        // If nonces externalization is enabled, we need to capture the updated nonces
-        if (contractsConfig.noncesExternalizationEnabled()) {
-            updatedContractNonces = contractChangeSummary.updatedContractNonces();
-        }
-
-        super.commit();
-        // Be sure not to externalize contract ids or nonces without a successful commit
-        committed = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull TxStorageUsage getTxStorageUsage() {
-        return requireNonNull(txStorageUsage);
+    @NonNull
+    public TxStorageUsage getTxStorageUsage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link EvmFrameState} that manages this updater's EVM state.
-     *
-     * <p>This provides real-time access to storage changes during EVM execution,
-     * which is needed for opcode tracing functionality (similar to Ethereum's
-     * {@code debug_traceTransaction}).
-     *
-     * @return the EVM frame state for this updater
-     */
-    public @NonNull EvmFrameState getEvmFrameState() {
-        return evmFrameState;
+    @NonNull
+    public EvmFrameState getEvmFrameState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If a successful commit has been made, returns the list of contract ids created during the transaction.
-     *
-     * @return the list of contract ids created during the transaction
-     * @throws IllegalStateException if a commit has not been made successfully
-     */
-    public @NonNull List<ContractID> getCreatedContractIds() {
-        if (!committed) {
-            throw new IllegalStateException("No successful commit has been made");
-        }
-        return createdContractIds;
+    @NonNull
+    public List<ContractID> getCreatedContractIds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If a successful commit has been made, returns the map of contract ids to nonces updated during the transaction.
-     *
-     * @return the list of nonces updated during the transaction
-     * @throws IllegalStateException if a commit has not been made successfully
-     */
     public List<ContractNonceInfo> getUpdatedContractNonces() {
-        if (!committed) {
-            throw new IllegalStateException("No successful commit has been made");
-        }
-        return updatedContractNonces;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record SizeEffects(long finalSlotsUsed, List<StorageSizeChange> sizeChanges) {}
+    private record SizeEffects(long finalSlotsUsed, List<StorageSizeChange> sizeChanges) {
+    }
 
     private SizeEffects summarizeSizeEffects(@NonNull final List<StorageAccesses> allChanges) {
         // The initial K/V state will still include the slots being "zeroed out"; i.e., removed
@@ -180,15 +106,9 @@ public class RootProxyWorldUpdater extends ProxyWorldUpdater {
         for (final var sizeChange : sizeEffects.sizeChanges()) {
             if (sizeChange.numAdded() > 0) {
                 final var contractId = sizeChange.contractID();
-                final var rentFactors = contractId.contractNumOrThrow() == HTS_HOOKS_CONTRACT_NUM
-                        ? evmFrameState.getRentFactorsFor(evmFrameStateFactory.hookRentPayerId())
-                        : evmFrameState.getRentFactorsFor(sizeChange.contractID());
+                final var rentFactors = contractId.contractNumOrThrow() == HTS_HOOKS_CONTRACT_NUM ? evmFrameState.getRentFactorsFor(evmFrameStateFactory.hookRentPayerId()) : evmFrameState.getRentFactorsFor(sizeChange.contractID());
                 // Calculate rent and try to charge the allocating contract
-                final var rentInTinycents = rentCalculator.computeFor(
-                        sizeEffects.finalSlotsUsed(),
-                        sizeChange.numAdded(),
-                        rentFactors.numSlotsUsed(),
-                        rentFactors.expiry());
+                final var rentInTinycents = rentCalculator.computeFor(sizeEffects.finalSlotsUsed(), sizeChange.numAdded(), rentFactors.numSlotsUsed(), rentFactors.expiry());
                 final var rentInTinybars = enhancement.operations().valueInTinybars(rentInTinycents);
                 enhancement.operations().chargeStorageRent(sizeChange.contractID(), rentInTinybars, true);
             }

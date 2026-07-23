@@ -35,7 +35,6 @@ public abstract class AbstractLogProvider implements LogProvider {
 
     @Override
     public boolean isActive() {
-        return Boolean.TRUE.equals(
-                configuration.getValue(PROPERTY_PROVIDER_ENABLED.formatted(configKey), Boolean.class, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

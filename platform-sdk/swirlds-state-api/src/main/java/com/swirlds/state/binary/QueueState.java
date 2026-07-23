@@ -33,12 +33,10 @@ import java.io.IOException;
 public record QueueState(long head, long tail) {
 
     // Corresponds to QueueState.head field in virtual_map_state.proto
-    private static final FieldDefinition FIELD_QUEUESTATE_HEAD =
-            new FieldDefinition("head", FieldType.UINT64, false, true, false, 1);
+    private static final FieldDefinition FIELD_QUEUESTATE_HEAD = new FieldDefinition("head", FieldType.UINT64, false, true, false, 1);
 
     // Corresponds to QueueState.tail field in virtual_map_state.proto
-    private static final FieldDefinition FIELD_QUEUESTATE_TAIL =
-            new FieldDefinition("tail", FieldType.UINT64, false, true, false, 2);
+    private static final FieldDefinition FIELD_QUEUESTATE_TAIL = new FieldDefinition("tail", FieldType.UINT64, false, true, false, 2);
 
     public QueueState {
         if (head < 0) {
@@ -52,18 +50,12 @@ public record QueueState(long head, long tail) {
         }
     }
 
-    /**
-     * Creates a new {@link QueueState} object to use when an element is added to a queue state.
-     */
     public QueueState elementAdded() {
-        return new QueueState(head, tail + 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates a new {@link QueueState} object to use when an element is removed from a queue state.
-     */
     public QueueState elementRemoved() {
-        return new QueueState(head + 1, tail);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -78,85 +70,33 @@ public record QueueState(long head, long tail) {
 
         @Override
         public QueueState getDefaultInstance() {
-            throw new UnsupportedOperationException("getDefaultInstance() should not be used");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int measureRecord(final QueueState value) {
-            int size = 0;
-            if (value.head() != 0) {
-                size += ProtoWriterTools.sizeOfTag(FIELD_QUEUESTATE_HEAD);
-                size += ProtoWriterTools.sizeOfVarInt64(value.head());
-            }
-            if (value.tail() != 0) {
-                size += ProtoWriterTools.sizeOfTag(FIELD_QUEUESTATE_TAIL);
-                size += ProtoWriterTools.sizeOfVarInt64(value.tail());
-            }
-            return size;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void write(@NonNull final QueueState value, @NonNull final WritableSequentialData out)
-                throws IOException {
-            final long pos = out.position();
-            if (value.head() != 0) {
-                ProtoWriterTools.writeTag(out, FIELD_QUEUESTATE_HEAD);
-                out.writeVarLong(value.head(), false);
-            }
-            if (value.tail() != 0) {
-                ProtoWriterTools.writeTag(out, FIELD_QUEUESTATE_TAIL);
-                out.writeVarLong(value.tail(), false);
-            }
-            assert out.position() == pos + measureRecord(value);
+        public void write(@NonNull final QueueState value, @NonNull final WritableSequentialData out) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
-        public QueueState parse(
-                @NonNull final ReadableSequentialData in,
-                final boolean strictMode,
-                final boolean parseUnknownFields,
-                final int maxDepth,
-                final int maxSize)
-                throws ParseException {
-            long head = 0;
-            long tail = 0;
-
-            while (in.hasRemaining()) {
-                final int tag = in.readVarInt(false);
-                final int fieldNum = tag >> ProtoParserTools.TAG_FIELD_OFFSET;
-                final int wireType = tag & ProtoConstants.TAG_WIRE_TYPE_MASK;
-                if (fieldNum == FIELD_QUEUESTATE_HEAD.number()) {
-                    if (wireType != ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal()) {
-                        throw new ParseException("Head wire type mismatch: expected "
-                                + ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal() + ", actual=" + wireType);
-                    }
-                    head = in.readVarLong(false);
-                } else if (fieldNum == FIELD_QUEUESTATE_TAIL.number()) {
-                    if (wireType != ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal()) {
-                        throw new ParseException("Tail wire type mismatch: expected "
-                                + ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal() + ", actual=" + wireType);
-                    }
-                    tail = in.readVarLong(false);
-                } else {
-                    throw new ParseException("Unknown field: " + tag);
-                }
-            }
-
-            return new QueueState(head, tail);
+        public QueueState parse(@NonNull final ReadableSequentialData in, final boolean strictMode, final boolean parseUnknownFields, final int maxDepth, final int maxSize) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public boolean fastEquals(@NonNull final QueueState value, @NonNull final ReadableSequentialData in)
-                throws ParseException {
-            return value.equals(parse(in));
+        public boolean fastEquals(@NonNull final QueueState value, @NonNull final ReadableSequentialData in) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int measure(@NonNull final ReadableSequentialData in) throws ParseException {
-            final long pos = in.position();
-            parse(in);
-            return (int) (in.position() - pos);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

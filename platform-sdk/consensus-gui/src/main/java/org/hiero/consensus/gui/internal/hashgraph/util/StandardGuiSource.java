@@ -15,6 +15,7 @@ import org.hiero.consensus.hashgraph.impl.EventImpl;
 public class StandardGuiSource implements HashgraphGuiSource {
 
     private final Roster roster;
+
     private final GuiEventStorage eventStorage;
 
     /**
@@ -28,47 +29,30 @@ public class StandardGuiSource implements HashgraphGuiSource {
         this.eventStorage = Objects.requireNonNull(eventStorage);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getMaxGeneration() {
-        return eventStorage.getMaxGeneration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public List<EventImpl> getEvents(final long startGeneration, final int numGenerations) {
-        return eventStorage.getNonAncientEvents().stream()
-                .filter(e -> e.getNGen() >= startGeneration && e.getNGen() < startGeneration + numGenerations)
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Roster getRoster() {
-        return roster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isReady() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public GuiEventStorage getEventStorage() {
-        return eventStorage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -18,6 +18,6 @@ public class FollowingSavepoint extends AbstractSavepoint {
 
     @Override
     void commitBuilders() {
-        flushFollowing(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

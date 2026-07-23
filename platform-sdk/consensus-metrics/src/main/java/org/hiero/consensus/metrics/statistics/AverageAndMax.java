@@ -8,8 +8,11 @@ import com.swirlds.metrics.api.Metrics;
  * thread safe and performant.
  */
 public class AverageAndMax {
+
     private static final String FORMAT_MAX = "%10d";
+
     private final AverageStat averageStat;
+
     private final MaxStat maxStat;
 
     /**
@@ -24,12 +27,7 @@ public class AverageAndMax {
      * @param averageFormat
      * 		a string that can be passed to String.format() to format the statistic for the average number
      */
-    public AverageAndMax(
-            final Metrics metrics,
-            final String category,
-            final String name,
-            final String desc,
-            final String averageFormat) {
+    public AverageAndMax(final Metrics metrics, final String category, final String name, final String desc, final String averageFormat) {
         this(metrics, category, name, desc, averageFormat, AverageStat.WEIGHT_SMOOTH);
     }
 
@@ -47,19 +45,12 @@ public class AverageAndMax {
      * @param weight
      * 		the weight used to calculate the average
      */
-    public AverageAndMax(
-            final Metrics metrics,
-            final String category,
-            final String name,
-            final String desc,
-            final String averageFormat,
-            final double weight) {
+    public AverageAndMax(final Metrics metrics, final String category, final String name, final String desc, final String averageFormat, final double weight) {
         averageStat = new AverageStat(metrics, category, name, desc, averageFormat, weight);
         maxStat = new MaxStat(metrics, category, name + "MAX", "max value of " + name, FORMAT_MAX);
     }
 
     public void update(final long value) {
-        averageStat.update(value);
-        maxStat.update(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

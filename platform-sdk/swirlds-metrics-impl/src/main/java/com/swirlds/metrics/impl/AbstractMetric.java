@@ -14,9 +14,13 @@ import java.util.Objects;
 public abstract class AbstractMetric implements SnapshotableMetric {
 
     private final String category;
+
     private final String name;
+
     private final String description;
+
     private final String unit;
+
     private final String format;
 
     protected AbstractMetric(@NonNull final MetricConfig<?, ?> config) {
@@ -28,91 +32,53 @@ public abstract class AbstractMetric implements SnapshotableMetric {
         this.format = config.getFormat();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getCategory() {
-        return category;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public String getUnit() {
-        return unit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getFormat() {
-        return format;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        // default implementation is empty
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (other == null || getClass() != other.getClass()) {
-            return false;
-        }
-        final AbstractMetric metric = (AbstractMetric) other;
-        return category.equals(metric.category) && name.equals(metric.name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(category, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .append("category", category)
-                .append("name", name)
-                .append("description", description)
-                .append("unit", unit)
-                .append("format", format)
-                .append("dataType", getDataType())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

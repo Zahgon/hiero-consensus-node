@@ -12,10 +12,7 @@ import java.util.function.Consumer;
  */
 record SequentialThreadTask(@NonNull Consumer<Object> handler, @NonNull Object data) {
 
-    /**
-     * Handle the task.
-     */
     public void handle() {
-        handler.accept(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -9,7 +9,9 @@ import java.util.Objects;
 public class SingletonIntrospector {
 
     private final State state;
+
     private final String serviceName;
+
     private final int stateId;
 
     public SingletonIntrospector(@NonNull final State state, @NonNull final String serviceName, int stateId) {
@@ -19,10 +21,6 @@ public class SingletonIntrospector {
     }
 
     public void introspect() {
-        final Object singleton =
-                state.getReadableStates(serviceName).getSingleton(stateId).get();
-        Objects.requireNonNull(singleton);
-        //noinspection unchecked
-        System.out.println(StateUtils.getCodecFor(singleton).toJSON(singleton));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -15,68 +15,42 @@ import java.util.concurrent.locks.ReentrantLock;
 public class InventoryDao {
 
     private static class InstanceHolder {
+
         private static final InventoryDao INSTANCE = new InventoryDao();
     }
 
-    public static @NonNull InventoryDao getInstance() {
-        return InstanceHolder.INSTANCE;
+    @NonNull
+    public static InventoryDao getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Map<String, InnerItemExistence> INVENTORY = new ConcurrentHashMap<>();
 
-    /**
-     * Saves or updates the object
-     */
-    public @NonNull Inventory saveOrUpdate(final @NonNull Inventory existence) {
-        Objects.requireNonNull(existence.itemId(), "itemId must not be null");
-        final InnerItemExistence ie = this.internalFindWithBlockForUpdate(existence.itemId());
-        if (ie == null) {
-            INVENTORY.put(existence.itemId(), new InnerItemExistence(existence.amount()));
-        } else {
-            INVENTORY.put(existence.itemId(), new InnerItemExistence(existence.amount(), ie.lock));
-            ie.lock.unlock();
-        }
-        return existence;
+    @NonNull
+    public Inventory saveOrUpdate(@NonNull final Inventory existence) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @Nullable Inventory findByItemId(final @NonNull String itemId) {
-        final InnerItemExistence internalBalance = INVENTORY.get(itemId);
-        if (internalBalance == null) {
-            return null;
-        }
-        return new Inventory(itemId, internalBalance.amount);
+    @Nullable
+    public Inventory findByItemId(@NonNull final String itemId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Retrieves the object with a lock for update. No other write operations can be performed against the object until
-     * released.
-     */
-    public @Nullable Inventory findWithBlockForUpdate(final @NonNull String itemId) {
-        final InnerItemExistence itemExistence = internalFindWithBlockForUpdate(itemId);
-        if (itemExistence == null) {
-            return null;
-        }
-        return new Inventory(itemId, itemExistence.amount);
+    @Nullable
+    public Inventory findWithBlockForUpdate(@NonNull final String itemId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Release the write lock. Must be hold by the thread.
-     */
-    public void release(final @NonNull String itemId) {
-        final InnerItemExistence itemExistence = INVENTORY.get(itemId);
-        if (itemExistence != null) {
-            itemExistence.lock.unlock();
-        }
+    public void release(@NonNull final String itemId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteByItemId(final String itemId) {
-        if (INVENTORY.get(itemId).lock.isHeldByCurrentThread()) {
-            INVENTORY.get(itemId).lock.unlock();
-        }
-        INVENTORY.remove(itemId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @Nullable InnerItemExistence internalFindWithBlockForUpdate(final @NonNull String itemId) {
+    @Nullable
+    private InnerItemExistence internalFindWithBlockForUpdate(@NonNull final String itemId) {
         final InnerItemExistence itemExistence = INVENTORY.get(itemId);
         if (itemExistence == null) {
             return null;
@@ -86,6 +60,7 @@ public class InventoryDao {
     }
 
     private record InnerItemExistence(Integer amount, ReentrantLock lock) {
+
         public InnerItemExistence(final Integer amount) {
             this(amount, new ReentrantLock());
         }

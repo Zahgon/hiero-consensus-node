@@ -11,11 +11,17 @@ import java.nio.file.Path;
 public class NoOpRecycleBin implements RecycleBin {
 
     @Override
-    public void recycle(@NonNull Path path) throws IOException {}
+    public void recycle(@NonNull Path path) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void start() {}
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     @Override
-    public void stop() {}
+    public void stop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

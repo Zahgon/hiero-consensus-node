@@ -12,21 +12,12 @@ import java.net.InetAddress;
 import java.util.Objects;
 
 public class NetworkEndpointConverter implements ConfigConverter<NetworkEndpoint> {
-    private static final ObjectMapper OBJECT_MAPPER =
-            new ObjectMapper(new YAMLFactory()).enable(Feature.INCLUDE_SOURCE_IN_LOCATION);
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper(new YAMLFactory()).enable(Feature.INCLUDE_SOURCE_IN_LOCATION);
 
     @Nullable
     @Override
     public NetworkEndpoint convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
-        Objects.requireNonNull(value, "value must not be null");
-        try {
-            final JsonNode jsonNode = OBJECT_MAPPER.readTree(value);
-            return new NetworkEndpoint(
-                    jsonNode.get("nodeId").asLong(),
-                    InetAddress.getByName(jsonNode.get("hostname").asText()),
-                    jsonNode.get("port").asInt());
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Parsing InterfaceBinding failed", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

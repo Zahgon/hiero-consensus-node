@@ -11,6 +11,7 @@ import java.util.Objects;
  * pipeline pre-checks.
  */
 public class PreCheckException extends Exception {
+
     private final ResponseCodeEnum responseCode;
 
     /**
@@ -36,46 +37,31 @@ public class PreCheckException extends Exception {
      * @throws UnsupportedOperationException always.  This constructor must not be called.
      */
     // Suppressing the warning that the constructor and arguments are not used
-    @SuppressWarnings({"java:S1144", "java:S1172"})
+    @SuppressWarnings({ "java:S1144", "java:S1172" })
     private PreCheckException(@NonNull final ResponseCodeEnum responseCode, @Nullable final Throwable cause) {
         throw new UnsupportedOperationException("PreCheckException must not chain a cause");
     }
 
-    /**
-     * {@inheritDoc}
-     * This implementation prevents initializing a cause.  PreCheckException is a result code carrier and
-     * must not have a cause.  If another {@link Throwable} caused this exception to be thrown, then that other
-     * throwable <strong>must</strong> be logged to appropriate diagnostics before the {@code PreCheckException}
-     * is thrown.
-     * @throws UnsupportedOperationException always.  This method must not be called.
-     */
     @Override
     public Throwable initCause(Throwable cause) {
-        throw new UnsupportedOperationException("PreCheckException must not chain a cause");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@code responseCode} of this {@code PreCheckException}
-     *
-     * @return the {@link ResponseCodeEnum responseCode}
-     */
     @NonNull
     public ResponseCodeEnum responseCode() {
-        return responseCode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "PreCheckException{" + "responseCode=" + responseCode + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void validateTruePreCheck(boolean condition, ResponseCodeEnum errorStatus) throws PreCheckException {
-        if (!condition) {
-            throw new PreCheckException(errorStatus);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void validateFalsePreCheck(boolean condition, ResponseCodeEnum errorStatus) throws PreCheckException {
-        validateTruePreCheck(!condition, errorStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

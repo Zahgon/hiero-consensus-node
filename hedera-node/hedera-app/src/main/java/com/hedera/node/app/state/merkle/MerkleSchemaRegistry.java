@@ -9,7 +9,6 @@ import static com.hedera.node.app.state.merkle.VersionUtils.isSoOrdered;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.platformstate.PlatformStateAccessor.GENESIS_ROUND;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.util.HapiUtils;
 import com.hedera.node.app.services.MigrationContextImpl;
@@ -52,16 +51,19 @@ import org.apache.logging.log4j.Logger;
  * to transition the merkle tree from its current version to the final version.
  */
 public class MerkleSchemaRegistry implements SchemaRegistry<SemanticVersion> {
+
     private static final Logger logger = LogManager.getLogger(MerkleSchemaRegistry.class);
 
     /**
      * The name of the service using this registry.
      */
     private final String serviceName;
+
     /**
      * The ordered set of all schemas registered by the service
      */
     private final SortedSet<Schema<SemanticVersion>> schemas = new TreeSet<>();
+
     /**
      * The analysis to use when determining how to apply a schema.
      */
@@ -73,27 +75,14 @@ public class MerkleSchemaRegistry implements SchemaRegistry<SemanticVersion> {
      * @param serviceName The name of the service using this registry.
      * @param schemaApplications the analysis to use when determining how to apply a schema
      */
-    public MerkleSchemaRegistry(
-            @NonNull final String serviceName, @NonNull final SchemaApplications schemaApplications) {
+    public MerkleSchemaRegistry(@NonNull final String serviceName, @NonNull final SchemaApplications schemaApplications) {
         this.serviceName = StateMetadata.validateServiceName(requireNonNull(serviceName));
         this.schemaApplications = requireNonNull(schemaApplications);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @return
-     */
     @Override
     public SchemaRegistry register(@NonNull Schema<SemanticVersion> schema) {
-        schemas.remove(schema);
-        schemas.add(requireNonNull(schema));
-        logger.debug(
-                "Registering schema {} for service {} ",
-                () -> HapiUtils.toString(schema.getVersion()),
-                () -> serviceName);
-
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -102,7 +91,8 @@ public class MerkleSchemaRegistry implements SchemaRegistry<SemanticVersion> {
      * @param beforeStates the writable states before applying the schema's state definitions
      * @param afterStates the writable states after applying the schema's state definitions
      */
-    private record RedefinedWritableStates(WritableStates beforeStates, WritableStates afterStates) {}
+    private record RedefinedWritableStates(WritableStates beforeStates, WritableStates afterStates) {
+    }
 
     /**
      * Called by the application after saved states have been loaded to perform the migration. Given
@@ -128,123 +118,25 @@ public class MerkleSchemaRegistry implements SchemaRegistry<SemanticVersion> {
      * {@code previousVersion} or if the {@code state} is not an instance of {@link State}
      */
     // too many parameters, commented out code
-    @SuppressWarnings({"java:S107", "java:S125"})
-    public void migrate(
-            @NonNull final State state,
-            @Nullable final SemanticVersion previousVersion,
-            @NonNull final SemanticVersion currentVersion,
-            @NonNull final Configuration appConfig,
-            @NonNull final Configuration platformConfig,
-            @NonNull final Map<String, Object> sharedValues,
-            @NonNull final MigrationStateChanges migrationStateChanges,
-            @NonNull final StartupNetworks startupNetworks,
-            @NonNull final InitTrigger trigger) {
-        requireNonNull(state);
-        requireNonNull(currentVersion);
-        requireNonNull(appConfig);
-        requireNonNull(platformConfig);
-        requireNonNull(sharedValues);
-        requireNonNull(migrationStateChanges);
-        requireNonNull(startupNetworks);
-        requireNonNull(trigger);
-        if (isSoOrdered(currentVersion, previousVersion)) {
-            throw new IllegalArgumentException("The currentVersion must be at least the previousVersion");
-        }
-        final long roundNumber = trigger == InitTrigger.GENESIS ? GENESIS_ROUND : roundOf(state);
-        if (schemas.isEmpty()) {
-            logger.info("Service {} does not use state", serviceName);
-            return;
-        }
-        final var latestVersion = schemas.getLast().getVersion();
-        logger.info(
-                "Applying {} schemas for service {} with state version {}, "
-                        + "software version {}, and latest service schema version {}",
-                schemas::size,
-                () -> serviceName,
-                () -> HapiUtils.toString(previousVersion),
-                () -> HapiUtils.toString(currentVersion),
-                () -> HapiUtils.toString(latestVersion));
-        for (final var schema : schemas) {
-            final var applications =
-                    schemaApplications.computeApplications(previousVersion, latestVersion, schema, appConfig);
-            logger.info("Applying {} schema {} ({})", serviceName, schema.getVersion(), applications);
-            // Now we can migrate the schema and then commit all the changes
-            // We just have one merkle tree -- the just-loaded working tree -- to work from.
-            // We get a ReadableStates for everything in the current tree, but then wrap
-            // it with a FilteredReadableStates that is locked into exactly the set of states
-            // available at this moment in time. This is done to make sure that even after we
-            // add new states into the tree, it doesn't increase the number of states that can
-            // be seen by the schema migration code
-            final var readableStates = state.getReadableStates(serviceName);
-            final var previousStates = new FilteredReadableStates(readableStates, readableStates.stateIds());
-            // Similarly, we distinguish between the writable states before and after
-            // applying the schema's state definitions. This is done to ensure that we
-            // commit all state changes made by applying this schema's state definitions;
-            // but also prevent its migrate() and restart() hooks from accidentally using
-            // states that were actually removed by this schema
-            final WritableStates writableStates;
-            final WritableStates newStates;
-            if (applications.contains(STATE_DEFINITIONS)) {
-                final var schemasAlreadyInState = schemas.tailSet(schema).stream()
-                        .filter(s -> s != schema
-                                && previousVersion != null
-                                && alreadyIncludesStateDefs(previousVersion, s.getVersion()))
-                        .toList();
-                final var redefinedWritableStates =
-                        applyStateDefinitions(schema, schemasAlreadyInState, appConfig, state);
-                writableStates = redefinedWritableStates.beforeStates();
-                newStates = redefinedWritableStates.afterStates();
-            } else {
-                newStates = writableStates = state.getWritableStates(serviceName);
-            }
-
-            final var migrationContext = new MigrationContextImpl(
-                    previousStates,
-                    newStates,
-                    appConfig,
-                    platformConfig,
-                    previousVersion,
-                    roundNumber,
-                    sharedValues,
-                    startupNetworks);
-            if (applications.contains(MIGRATION)) {
-                schema.migrate(migrationContext);
-            }
-            if (applications.contains(RESTART)) {
-                schema.restart(migrationContext);
-            }
-            // Now commit all the service-specific changes made during this service's update or migration
-            if (writableStates instanceof MerkleWritableStates mws) {
-                mws.commit();
-                migrationStateChanges.trackCommit();
-            }
-            // And finally we can remove any states we need to remove
-            schema.statesToRemove().forEach(stateId -> state.removeServiceState(serviceName, stateId));
-        }
+    @SuppressWarnings({ "java:S107", "java:S125" })
+    public void migrate(@NonNull final State state, @Nullable final SemanticVersion previousVersion, @NonNull final SemanticVersion currentVersion, @NonNull final Configuration appConfig, @NonNull final Configuration platformConfig, @NonNull final Map<String, Object> sharedValues, @NonNull final MigrationStateChanges migrationStateChanges, @NonNull final StartupNetworks startupNetworks, @NonNull final InitTrigger trigger) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private RedefinedWritableStates applyStateDefinitions(
-            @NonNull final Schema<SemanticVersion> schema,
-            @NonNull final List<Schema<SemanticVersion>> schemasAlreadyInState,
-            @NonNull final Configuration nodeConfiguration,
-            @NonNull final State state) {
+    private RedefinedWritableStates applyStateDefinitions(@NonNull final Schema<SemanticVersion> schema, @NonNull final List<Schema<SemanticVersion>> schemasAlreadyInState, @NonNull final Configuration nodeConfiguration, @NonNull final State state) {
         // Create the new states (based on the schema) which, thanks to the above, does not
         // expand the set of states that the migration code will see
-        schema.statesToCreate(nodeConfiguration).stream()
-                .sorted(Comparator.comparing(StateDefinition::stateKey))
-                .forEach(def -> {
-                    final var stateKey = def.stateKey();
-                    final var stateId = def.stateId();
-                    if (schemasAlreadyInState.stream()
-                            .anyMatch(s -> s.statesToRemove().contains(stateId))) {
-                        logger.info("  Skipping {} as it is removed by a later schema", stateKey);
-                        return;
-                    }
-                    logger.info("  Ensuring {} has state {}", serviceName, stateKey);
-                    final var md = new StateMetadata<>(serviceName, def);
-                    state.initializeState(md);
-                });
-
+        schema.statesToCreate(nodeConfiguration).stream().sorted(Comparator.comparing(StateDefinition::stateKey)).forEach(def -> {
+            final var stateKey = def.stateKey();
+            final var stateId = def.stateId();
+            if (schemasAlreadyInState.stream().anyMatch(s -> s.statesToRemove().contains(stateId))) {
+                logger.info("  Skipping {} as it is removed by a later schema", stateKey);
+                return;
+            }
+            logger.info("  Ensuring {} has state {}", serviceName, stateKey);
+            final var md = new StateMetadata<>(serviceName, def);
+            state.initializeState(md);
+        });
         // Create the "before" and "after" writable states (we won't commit anything
         // from these states until we have completed migration for this schema)
         final var statesToRemove = schema.statesToRemove();

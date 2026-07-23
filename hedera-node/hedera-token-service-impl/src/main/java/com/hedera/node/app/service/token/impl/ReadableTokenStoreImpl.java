@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.hapi.node.transaction.CustomFee.FeeOneOfType.ROYALTY_FEE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.TokenID;
 import com.hedera.hapi.node.state.token.Token;
 import com.hedera.hapi.node.transaction.CustomFee;
@@ -22,7 +21,9 @@ import java.util.Optional;
  */
 public class ReadableTokenStoreImpl implements ReadableTokenStore {
 
-    /** The underlying data storage class that holds the token data. */
+    /**
+     * The underlying data storage class that holds the token data.
+     */
     private final ReadableKVState<TokenID, Token> tokenState;
 
     private final ReadableEntityCounters entityCounters;
@@ -32,8 +33,7 @@ public class ReadableTokenStoreImpl implements ReadableTokenStore {
      *
      * @param states The state to use.
      */
-    public ReadableTokenStoreImpl(
-            @NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
+    public ReadableTokenStoreImpl(@NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
         requireNonNull(states);
         this.entityCounters = requireNonNull(entityCounters);
         this.tokenState = states.get(V0490TokenSchema.TOKENS_STATE_ID);
@@ -43,19 +43,13 @@ public class ReadableTokenStoreImpl implements ReadableTokenStore {
     @Override
     @Nullable
     public TokenMetadata getTokenMeta(@NonNull final TokenID id) {
-        requireNonNull(id);
-        final var token = getTokenLeaf(id);
-        if (token.isEmpty()) {
-            return null;
-        }
-        return tokenMetaFrom(token.get());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Token get(@NonNull final TokenID id) {
-        requireNonNull(id);
-        return getTokenLeaf(id).orElse(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Suppressing the warning that we are passing null values when building TokenMetadata(*OrElse methods)
@@ -71,18 +65,7 @@ public class ReadableTokenStoreImpl implements ReadableTokenStore {
                 }
             }
         }
-        return new TokenMetadata(
-                token.adminKeyOrElse(null),
-                token.kycKeyOrElse(null),
-                token.wipeKeyOrElse(null),
-                token.freezeKeyOrElse(null),
-                token.supplyKeyOrElse(null),
-                token.feeScheduleKeyOrElse(null),
-                token.pauseKeyOrElse(null),
-                token.symbol(),
-                hasRoyaltyWithFallback,
-                token.treasuryAccountId(),
-                token.decimals());
+        return new TokenMetadata(token.adminKeyOrElse(null), token.kycKeyOrElse(null), token.wipeKeyOrElse(null), token.freezeKeyOrElse(null), token.supplyKeyOrElse(null), token.feeScheduleKeyOrElse(null), token.pauseKeyOrElse(null), token.symbol(), hasRoyaltyWithFallback, token.treasuryAccountId(), token.decimals());
     }
 
     private boolean isRoyaltyWithFallback(final CustomFee fee) {
@@ -101,17 +84,13 @@ public class ReadableTokenStoreImpl implements ReadableTokenStore {
         return Optional.ofNullable(token);
     }
 
-    /**
-     * Returns the number of tokens in the state.
-     * @return the number of tokens in the state
-     */
     @Override
     public long sizeOfState() {
-        return entityCounters.getCounterFor(EntityType.TOKEN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void warm(@NonNull final TokenID tokenId) {
-        tokenState.warm(tokenId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

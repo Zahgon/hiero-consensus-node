@@ -42,69 +42,32 @@ class ConfigDataService implements ConfigLifecycle {
         registeredTypes = new ConcurrentLinkedQueue<>();
     }
 
-    /**
-     * Adds the given type as a config data object type. This is only possible if the service is not initialized.
-     *
-     * @param type the type that should be added as a supported config data object
-     * @param <T>  generic type of the config data object
-     */
     <T extends Record> void addConfigDataType(@NonNull final Class<T> type) {
-        Objects.requireNonNull(type, "type must not be null");
-        throwIfInitialized();
-        registeredTypes.add(type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void init() {
-        throwIfInitialized();
-        registeredTypes.stream().forEach(type -> {
-            try {
-                final Record dataInstance = configDataFactory.createConfigInstance(type);
-                configDataCache.put(type, dataInstance);
-            } catch (final Exception e) {
-                throw new IllegalStateException("Can not create config data for record type '" + type + "'", e);
-            }
-        });
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        registeredTypes.clear();
-        configDataCache.clear();
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the instance of the given config data type. If the given type is not registered (see {@link
-     * #addConfigDataType(Class)}) the method throws an {@link IllegalArgumentException}.
-     *
-     * @param type the config data type
-     * @param <T>  the config data type
-     * @return the instance of the given config data type
-     */
     @NonNull
     <T extends Record> T getConfigData(@NonNull final Class<T> type) {
-        Objects.requireNonNull(type, "type must not be null");
-        throwIfNotInitialized();
-        if (!configDataCache.containsKey(type)) {
-            throw new IllegalArgumentException("No config data record available of type '" + type + "'");
-        }
-        return (T) configDataCache.get(type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns all config data types that are registered.
-     *
-     * @return all config data types that are registered
-     */
     @NonNull
     public Collection<Class<? extends Record>> getConfigDataTypes() {
-        return registeredTypes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

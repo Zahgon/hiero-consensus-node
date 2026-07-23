@@ -16,46 +16,31 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * @see LogHandlerFactory
  */
 public interface LogHandler {
+
     String PROPERTY_HANDLER = "logging.handler.%s";
+
     String PROPERTY_HANDLER_ENABLED = PROPERTY_HANDLER + ".enabled";
 
-    /**
-     * Returns the name of the log handler.
-     *
-     * @return the name of the log handler
-     */
     @NonNull
     default String getName() {
-        return getClass().getSimpleName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the log handler is active, false otherwise. If the log handler is not active, it will not be
-     * used. This can be used to disable a log handler without removing it from the configuration. The current logging
-     * implementation checks that state at startup and not for every log event.
-     *
-     * @return true if the log handler is active, false otherwise
-     */
     default boolean isActive() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calling that method will stop the log handler and finalize it. This can be used to close files or flush streams.
-     */
-    default void stopAndFinalize() {}
+    default void stopAndFinalize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * All content for this handler that has been buffered will be written to destination.
-     */
-    default void flush() {}
+    default void flush() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Updates the log handler with the new configuration.
-     *
-     * @param configuration the new configuration
-     */
-    default void update(@NonNull final Configuration configuration) {}
+    default void update(@NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Checks if the consumer is enabled for the given name and level.

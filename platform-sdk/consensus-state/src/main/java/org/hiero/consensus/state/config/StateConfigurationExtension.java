@@ -10,12 +10,9 @@ import java.util.Set;
  */
 public class StateConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(StateConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -18,7 +18,9 @@ import java.util.Objects;
 public class FormattedLinePrinter {
 
     private static final String THREAD_SUFFIX = "UNDEFINED-THREAD";
+
     private static final String LOGGER_SUFFIX = "UNDEFINED-LOGGER";
+
     private static final String UNDEFINED_MESSAGE = "UNDEFINED-MESSAGE";
 
     /**
@@ -43,72 +45,12 @@ public class FormattedLinePrinter {
         this.formatTimestamp = formatTimestamp;
     }
 
-    /**
-     * Formats a {@link LogEvent} as a {@link String} and prints it to a given {@link Appendable}
-     *
-     * @param appendable Non-null appendable. Destination to write into.
-     * @param event      Non-null event to write.
-     */
     public void print(@NonNull final StringBuilder appendable, @NonNull final LogEvent event) {
-        try {
-            if (formatTimestamp) {
-                TimestampPrinter.print(appendable, event.timestamp());
-            } else {
-                appendable.append(event.timestamp());
-            }
-            appendable.append(' ');
-            appendable.append(event.level().nameWithFixedSize());
-            appendable.append(" [");
-            final String threadName = event.threadName();
-            final String loggerName = event.loggerName();
-            appendable.append(threadName != null ? threadName : THREAD_SUFFIX);
-            appendable.append("] ");
-            appendable.append(loggerName != null ? loggerName : LOGGER_SUFFIX);
-            appendable.append(" - ");
-            final LogMessage message = event.message();
-            if (message != null) {
-                appendable.append(message.getMessage());
-            } else {
-                appendable.append(UNDEFINED_MESSAGE);
-                EMERGENCY_LOGGER.logNPE("message");
-            }
-
-            Marker marker = event.marker();
-            if (marker != null) {
-                appendable.append(" - [");
-                appendable.append(String.join(", ", marker.getAllMarkerNames()));
-                appendable.append("]");
-            }
-
-            final Map<String, String> context = event.context();
-            if (context != null && !context.isEmpty()) {
-                appendable.append(" - ");
-                appendable.append(context);
-            }
-
-            appendable.append(LINE_SEPARATOR);
-
-            Throwable throwable = event.throwable();
-            if (throwable != null) {
-                StackTracePrinter.print(appendable, throwable);
-            }
-
-        } catch (final Throwable e) {
-            EMERGENCY_LOGGER.log(Level.ERROR, "Failed to format and print event", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Creates in instance of {@link FormattedLinePrinter}
-     *
-     * @throws NullPointerException if any of the arguments is {@code null}
-     */
-    public static @NonNull FormattedLinePrinter createForHandler(
-            @NonNull final String handlerName, @NonNull final Configuration configuration) {
-        Objects.requireNonNull(handlerName, "handlerName must not be null");
-        Objects.requireNonNull(configuration, "configuration must not be null");
-        final String formatTimestampKey = "logging.handler." + handlerName + ".formatTimestamp";
-        final Boolean formatTimestamp = configuration.getValue(formatTimestampKey, Boolean.class, true);
-        return new FormattedLinePrinter(formatTimestamp != null && formatTimestamp);
+    @NonNull
+    public static FormattedLinePrinter createForHandler(@NonNull final String handlerName, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

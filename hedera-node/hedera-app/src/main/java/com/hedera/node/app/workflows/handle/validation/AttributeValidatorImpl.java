@@ -11,7 +11,6 @@ import static com.hedera.node.app.hapi.utils.keys.KeyUtils.isValid;
 import static com.hedera.node.app.spi.validation.ExpiryMeta.NA;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.spi.validation.AttributeValidator;
@@ -38,70 +37,29 @@ public class AttributeValidatorImpl implements AttributeValidator {
         this.context = requireNonNull(context, "context must not be null");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateKey(@NonNull final Key key) {
-        validateKeyAtLevel(key, 1);
-
-        // If key is mappable in all levels, validate the key is valid
-        if (!isValid(key)) {
-            throw new HandleException(BAD_ENCODING);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validateKey(@NonNull final Key key, @NonNull final ResponseCodeEnum responseCodeEnum) {
-        try {
-            validateKey(key);
-        } catch (HandleException e) {
-            throw new HandleException(responseCodeEnum);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateMemo(@Nullable final String memo) {
-        if (memo == null) {
-            return;
-        }
-        final var raw = memo.getBytes(StandardCharsets.UTF_8);
-        final var maxMemoUtf8Bytes =
-                context.configuration().getConfigData(HederaConfig.class).transactionMaxMemoUtf8Bytes();
-        if (raw.length > maxMemoUtf8Bytes) {
-            throw new HandleException(MEMO_TOO_LONG);
-        } else if (containsZeroByte(raw)) {
-            throw new HandleException(INVALID_ZERO_BYTE_IN_STRING);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateExpiry(long expiry) {
-        final var maxEntityLifetime =
-                context.configuration().getConfigData(EntitiesConfig.class).maxLifetime();
-        final var now = context.consensusNow().getEpochSecond();
-        final var expiryGivenMaxLifetime = now + maxEntityLifetime;
-        final var impliedExpiry = expiry == NA ? expiryGivenMaxLifetime : expiry;
-        validateTrue(impliedExpiry > now && impliedExpiry <= expiryGivenMaxLifetime, INVALID_EXPIRATION_TIME);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validateAutoRenewPeriod(long autoRenewPeriod) {
-        final var ledgerConfig = context.configuration().getConfigData(LedgerConfig.class);
-        validateTrue(autoRenewPeriod > 0, INVALID_RENEWAL_PERIOD);
-        validateTrue(
-                autoRenewPeriod >= ledgerConfig.autoRenewPeriodMinDuration()
-                        && autoRenewPeriod <= ledgerConfig.autoRenewPeriodMaxDuration(),
-                AUTORENEW_DURATION_NOT_IN_RANGE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void validateKeyAtLevel(@NonNull final Key key, final int level) {

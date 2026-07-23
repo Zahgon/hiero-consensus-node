@@ -24,12 +24,7 @@ public class InsufficientBalanceException extends PreCheckException {
         this.estimatedFee = estimatedFee;
     }
 
-    /**
-     * Returns the estimated fee
-     *
-     * @return the estimated fee
-     */
     public long getEstimatedFee() {
-        return estimatedFee;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

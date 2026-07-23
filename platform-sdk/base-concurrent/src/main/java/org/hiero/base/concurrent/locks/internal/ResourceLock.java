@@ -31,56 +31,33 @@ public final class ResourceLock<T> implements AutoClosableResourceLock<T> {
         notAcquired = new NotAcquiredResource<>();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public LockedResource<T> lock() {
-        lock.lock();
-        return acquired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public LockedResource<T> lockInterruptibly() throws InterruptedException {
-        lock.lockInterruptibly();
-        return acquired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLockedResource<T> tryLock() {
-        if (lock.tryLock()) {
-            return acquired;
-        }
-        return notAcquired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLockedResource<T> tryLock(final long time, @NonNull final TimeUnit unit) throws InterruptedException {
-        if (lock.tryLock(time, unit)) {
-            return acquired;
-        }
-        return notAcquired;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Condition newCondition() {
-        return lock.newCondition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

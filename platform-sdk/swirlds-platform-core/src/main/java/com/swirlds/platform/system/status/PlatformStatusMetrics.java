@@ -21,18 +21,10 @@ public class PlatformStatusMetrics {
      * @param platformContext the platform context
      */
     public PlatformStatusMetrics(@NonNull final PlatformContext platformContext) {
-        platformContext
-                .getMetrics()
-                .getOrCreate(StatConstructor.createEnumStat(
-                        "PlatformStatus", Metrics.PLATFORM_CATEGORY, PlatformStatus.values(), currentStatus::get));
+        platformContext.getMetrics().getOrCreate(StatConstructor.createEnumStat("PlatformStatus", Metrics.PLATFORM_CATEGORY, PlatformStatus.values(), currentStatus::get));
     }
 
-    /**
-     * Set the current status.
-     *
-     * @param status the new status
-     */
     public void setCurrentStatus(@NonNull final PlatformStatus status) {
-        currentStatus.set(status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

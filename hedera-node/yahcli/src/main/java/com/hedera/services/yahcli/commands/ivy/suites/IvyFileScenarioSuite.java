@@ -15,7 +15,6 @@ import static com.hedera.services.yahcli.commands.ivy.scenarios.FileScenario.NOV
 import static com.hedera.services.yahcli.commands.ivy.scenarios.FileScenario.PERSISTENT_FILE_NAME;
 import static com.hedera.services.yahcli.commands.ivy.scenarios.ScenariosConfig.SCENARIO_PAYER_NAME;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.keys.ControlForKey;
@@ -37,19 +36,14 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class IvyFileScenarioSuite extends AbstractIvySuite {
+
     private static final Logger log = LogManager.getLogger(IvyFileScenarioSuite.class);
 
     private final boolean novel;
+
     private final String scenariosLoc;
 
-    public IvyFileScenarioSuite(
-            @NonNull final Map<String, String> specConfig,
-            @NonNull final ScenariosConfig scenariosConfig,
-            @NonNull final Supplier<Supplier<String>> nodeAccounts,
-            @NonNull final Runnable persistUpdatedScenarios,
-            @NonNull final YahcliKeys yahcliKeys,
-            final boolean novel,
-            @NonNull final String scenariosLoc) {
+    public IvyFileScenarioSuite(@NonNull final Map<String, String> specConfig, @NonNull final ScenariosConfig scenariosConfig, @NonNull final Supplier<Supplier<String>> nodeAccounts, @NonNull final Runnable persistUpdatedScenarios, @NonNull final YahcliKeys yahcliKeys, final boolean novel, @NonNull final String scenariosLoc) {
         super(specConfig, scenariosConfig, nodeAccounts, persistUpdatedScenarios, yahcliKeys);
         this.novel = novel;
         this.scenariosLoc = requireNonNull(scenariosLoc);
@@ -57,43 +51,16 @@ public class IvyFileScenarioSuite extends AbstractIvySuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(fileScenario());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> fileScenario() {
-        final var scenarios = getOrCreateScenarios();
-        if (scenarios.getFile() == null) {
-            scenarios.setFile(new FileScenario());
-        }
-        final var file = requireNonNull(scenariosConfig.getScenarios().getFile());
-        if (file.getPersistent() == null) {
-            final var persistentFile = new PersistentFile();
-            persistentFile.setContents(scenariosLoc + File.separator + DEFAULT_CONTENTS);
-            file.setPersistent(persistentFile);
-        }
-        final var contentsLoc = file.getPersistent().getContents();
-        final var path = Paths.get(contentsLoc);
-        if (!path.toFile().exists()) {
-            try (final var in = Thread.currentThread().getContextClassLoader().getResourceAsStream(DEFAULT_CONTENTS)) {
-                requireNonNull(in);
-                Files.copy(in, path);
-            } catch (Exception e) {
-                throw new IllegalStateException(
-                        "Cannot copy classpath resource '" + DEFAULT_CONTENTS + "' to '" + contentsLoc + "'", e);
-            }
-        }
-        final var contents = readBytesUnchecked(path);
-        return HapiSpec.customHapiSpec("FileScenario")
-                .withProperties(specConfig)
-                .given(ensureScenarioPayer())
-                .when(ensureEd25519File(
-                        PERSISTENT_FILE_NAME, file.getPersistent().getNum(), contents, file.getPersistent()::setNum))
-                .then(novelFileIfDesired());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private HapiSpecOperation[] novelFileIfDesired() {
@@ -103,30 +70,6 @@ public class IvyFileScenarioSuite extends AbstractIvySuite {
         final var firstComplex = KeyShape.listOf(KeyShape.threshOf(2, 3), KeyShape.threshOf(1, 3));
         final var secondComplex = KeyShape.listOf(3);
         final var revocation = secondComplex.signedWith(KeyShape.sigs(ON, OFF, OFF));
-        return new HapiSpecOperation[] {
-            newKeyNamed("novelFileFirstKey").shape(firstComplex),
-            newKeyNamed("novelFileSecondKey").shape(secondComplex),
-            fileCreate(NOVEL_FILE_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .key("novelFileFirstKey")
-                    .contents("abcdefghijklm"),
-            fileAppend(NOVEL_FILE_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .content("nopqrstuvwxyz"),
-            getFileContents(NOVEL_FILE_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .hasContents(ignore -> "abcdefghijklmnopqrstuvwxyz".getBytes()),
-            fileUpdate(NOVEL_FILE_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .wacl("novelFileSecondKey"),
-            fileDelete(NOVEL_FILE_NAME)
-                    .payingWith(SCENARIO_PAYER_NAME)
-                    .setNodeFrom(nodeAccounts.get())
-                    .sigControl(ControlForKey.forKey(NOVEL_FILE_NAME, revocation))
-        };
+        return new HapiSpecOperation[] { newKeyNamed("novelFileFirstKey").shape(firstComplex), newKeyNamed("novelFileSecondKey").shape(secondComplex), fileCreate(NOVEL_FILE_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).key("novelFileFirstKey").contents("abcdefghijklm"), fileAppend(NOVEL_FILE_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).content("nopqrstuvwxyz"), getFileContents(NOVEL_FILE_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).hasContents(ignore -> "abcdefghijklmnopqrstuvwxyz".getBytes()), fileUpdate(NOVEL_FILE_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).wacl("novelFileSecondKey"), fileDelete(NOVEL_FILE_NAME).payingWith(SCENARIO_PAYER_NAME).setNodeFrom(nodeAccounts.get()).sigControl(ControlForKey.forKey(NOVEL_FILE_NAME, revocation)) };
     }
 }

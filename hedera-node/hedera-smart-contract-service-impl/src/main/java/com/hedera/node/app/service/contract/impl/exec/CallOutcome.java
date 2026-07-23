@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.SUCCESS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.trace.EvmTransactionLog;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -37,148 +36,58 @@ import java.util.List;
  * @param createdEvmAddress if not null, the EVM address of the contract that was created
  * @param txStorageUsage if not null, the storage usage for the transaction
  */
-public record CallOutcome(
-        @NonNull @Deprecated ContractFunctionResult result,
-        @NonNull ResponseCodeEnum status,
-        @Nullable ContractID recipientId,
-        @Nullable List<ContractAction> actions,
-        @Nullable List<EvmTransactionLog> logs,
-        @Nullable List<ContractNonceInfo> changedNonceInfos,
-        @Nullable List<ContractID> createdContractIds,
-        @NonNull EvmTransactionResult txResult,
-        @Nullable Long newSenderNonce,
-        @Nullable Bytes createdEvmAddress,
-        @Nullable TxStorageUsage txStorageUsage) {
+public record CallOutcome(@NonNull @Deprecated ContractFunctionResult result, @NonNull ResponseCodeEnum status, @Nullable ContractID recipientId, @Nullable List<ContractAction> actions, @Nullable List<EvmTransactionLog> logs, @Nullable List<ContractNonceInfo> changedNonceInfos, @Nullable List<ContractID> createdContractIds, @NonNull EvmTransactionResult txResult, @Nullable Long newSenderNonce, @Nullable Bytes createdEvmAddress, @Nullable TxStorageUsage txStorageUsage) {
 
-    /**
-     * Returns whether there is a new sender nonce after the call.
-     */
     public boolean hasNewSenderNonce() {
-        return newSenderNonce != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the new sender nonce after the call.
-     */
     public long newSenderNonceOrThrow() {
-        return requireNonNull(newSenderNonce);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether there is storage usage information for the EVM transaction.
-     */
     public boolean hasTxStorageUsage() {
-        return txStorageUsage != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the storage usage information for the EVM transaction.
-     * @throws NullPointerException if there is no storage usage information
-     */
-    public @NonNull TxStorageUsage txStorageUsageOrThrow() {
-        return requireNonNull(txStorageUsage);
+    @NonNull
+    public TxStorageUsage txStorageUsageOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return whether some logs appeared from the execution of the contract.
-     */
     public boolean hasLogs() {
-        return logs != null && !logs.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return whether some nonces were changed during the execution of the contract.
-     */
     public boolean hasChangedNonces() {
-        return changedNonceInfos != null && !changedNonceInfos.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return whether some contract IDs were created during the execution of the contract.
-     */
     public boolean hasCreatedContractIds() {
-        return createdContractIds != null && !createdContractIds.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the logs from the EVM transaction.
-     */
-    public @NonNull List<EvmTransactionLog> logsOrThrow() {
-        return requireNonNull(logs);
+    @NonNull
+    public List<EvmTransactionLog> logsOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the contract IDs that had their nonce changed during the call.
-     */
-    public @NonNull List<ContractNonceInfo> changedNonceInfosOrThrow() {
-        return requireNonNull(changedNonceInfos);
+    @NonNull
+    public List<ContractNonceInfo> changedNonceInfosOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the contract IDs that were created during the call.
-     */
-    public @NonNull List<ContractID> createdContractIdsOrThrow() {
-        return requireNonNull(createdContractIds);
+    @NonNull
+    public List<ContractID> createdContractIdsOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param result the contract function result
-     * @param txResult the concise EVM transaction result
-     * @param changedNonceInfos if not null, the contract IDs that had their nonce changed during the call
-     * @param createdContractIds if not null, the contract IDs that were created during the call
-     * @param evmAddress if not null, the EVM address of the contract that created
-     * @param hevmResult the result after EVM transaction execution
-     * @return the EVM transaction outcome
-     */
-    public static CallOutcome fromResultsWithMaybeSidecars(
-            @Deprecated @NonNull final ContractFunctionResult result,
-            @NonNull final EvmTransactionResult txResult,
-            @Nullable final List<ContractNonceInfo> changedNonceInfos,
-            @Nullable final List<ContractID> createdContractIds,
-            @Nullable final Bytes evmAddress,
-            @NonNull final HederaEvmTransactionResult hevmResult) {
-        return new CallOutcome(
-                result,
-                hevmResult.finalStatus(),
-                hevmResult.recipientId(),
-                hevmResult.actions(),
-                hevmResult.evmLogs(),
-                changedNonceInfos,
-                createdContractIds,
-                txResult,
-                hevmResult.signerNonce(),
-                evmAddress,
-                hevmResult.txStorageUsage());
+    public static CallOutcome fromResultsWithMaybeSidecars(@Deprecated @NonNull final ContractFunctionResult result, @NonNull final EvmTransactionResult txResult, @Nullable final List<ContractNonceInfo> changedNonceInfos, @Nullable final List<ContractID> createdContractIds, @Nullable final Bytes evmAddress, @NonNull final HederaEvmTransactionResult hevmResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param result the contract function result
-     * @param txResult the concise EVM transaction result
-     * @param updatedNonceInfos if not null, the contract IDs that had their nonce changed during the call
-     * @param createdContractIds if not null, the contract IDs that were created during the call
-     * @param evmAddress if not null, the EVM address of the contract that created
-     * @param hevmResult the result after EVM transaction execution
-     * @return the EVM transaction outcome
-     */
-    public static CallOutcome fromResultsWithoutSidecars(
-            @NonNull final ContractFunctionResult result,
-            @NonNull final EvmTransactionResult txResult,
-            @Nullable final List<ContractNonceInfo> updatedNonceInfos,
-            @Nullable final List<ContractID> createdContractIds,
-            @Nullable Bytes evmAddress,
-            @NonNull final HederaEvmTransactionResult hevmResult) {
-        return new CallOutcome(
-                result,
-                hevmResult.finalStatus(),
-                hevmResult.recipientId(),
-                null,
-                hevmResult.evmLogs(),
-                updatedNonceInfos,
-                createdContractIds,
-                txResult,
-                hevmResult.signerNonce(),
-                evmAddress,
-                null);
+    public static CallOutcome fromResultsWithoutSidecars(@NonNull final ContractFunctionResult result, @NonNull final EvmTransactionResult txResult, @Nullable final List<ContractNonceInfo> updatedNonceInfos, @Nullable final List<ContractID> createdContractIds, @Nullable Bytes evmAddress, @NonNull final HederaEvmTransactionResult hevmResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -200,77 +109,25 @@ public record CallOutcome(
         requireNonNull(status);
     }
 
-    /**
-     * Returns true if the call was successful.
-     *
-     * @return true if the call was successful
-     */
     public boolean isSuccess() {
-        return status == SUCCESS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the call details to the given stream builder.
-     *
-     * @param streamBuilder the stream builder
-     * @param context the HandleContext
-     * @param idFactory the entity id factory
-     */
-    public void addCallDetailsTo(
-            @NonNull final ContractCallStreamBuilder streamBuilder,
-            @NonNull final HandleContext context,
-            @NonNull final EntityIdFactory idFactory) {
-        requireNonNull(streamBuilder);
-        requireNonNull(context);
-        requireNonNull(idFactory);
-        addCalledContractIfNotAborted(streamBuilder);
-        // (FUTURE) Remove after switching to block stream
-        streamBuilder.contractCallResult(result);
-        // No-op for the RecordStreamBuilder
-        streamBuilder.evmCallTransactionResult(txResult);
-        streamBuilder.withCommonFieldsSetFrom(this, context, idFactory);
+    public void addCallDetailsTo(@NonNull final ContractCallStreamBuilder streamBuilder, @NonNull final HandleContext context, @NonNull final EntityIdFactory idFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the called contract ID to the given stream builder if the call was not aborted.
-     * @param streamBuilder the stream builder
-     */
     public void addCalledContractIfNotAborted(@NonNull final ContractCallStreamBuilder streamBuilder) {
-        requireNonNull(streamBuilder);
-        if (!callWasAborted()) {
-            streamBuilder.contractID(recipientId);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the creation details to the given stream builder.
-     *
-     * @param streamBuilder the stream builder
-     * @param context the handle context
-     * @param idFactory the entity id factory
-     */
-    public void addCreateDetailsTo(
-            @NonNull final ContractCreateStreamBuilder streamBuilder,
-            @NonNull final HandleContext context,
-            @NonNull final EntityIdFactory idFactory) {
-        requireNonNull(streamBuilder);
-        requireNonNull(context);
-        // (FUTURE) Remove after switching to block stream
-        streamBuilder.contractCreateResult(result);
-        streamBuilder
-                .createdContractID(recipientIdIfCreated())
-                .createdEvmAddress(createdEvmAddress)
-                .evmCreateTransactionResult(txResult)
-                .withCommonFieldsSetFrom(this, context, idFactory);
+    public void addCreateDetailsTo(@NonNull final ContractCreateStreamBuilder streamBuilder, @NonNull final HandleContext context, @NonNull final EntityIdFactory idFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the ID of the contract that was created, or null if no contract was created.
-     *
-     * @return the ID of the contract that was created, or null if no contract was created
-     */
-    public @Nullable ContractID recipientIdIfCreated() {
-        return representsTopLevelCreation() ? txResult.contractIdOrThrow() : null;
+    @Nullable
+    public ContractID recipientIdIfCreated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean representsTopLevelCreation() {

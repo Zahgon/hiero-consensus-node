@@ -3,7 +3,6 @@ package org.hiero.consensus.orphan;
 
 import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
 import static org.hiero.consensus.model.event.NonDeterministicGeneration.assignNGen;
-
 import com.swirlds.metrics.api.Metrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.ArrayList;
@@ -26,6 +25,7 @@ import org.hiero.consensus.model.sequence.map.StandardSequenceMap;
  * topological order.
  */
 public class DefaultOrphanBuffer implements OrphanBuffer {
+
     /**
      * Initial capacity of {@link #eventsWithParents} and {@link #missingParentMap}.
      */
@@ -34,8 +34,7 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
     /**
      * Avoid the creation of lambdas for Map.computeIfAbsent() by reusing this lambda.
      */
-    private static final Function<EventDescriptorWrapper, List<OrphanedEvent>> EMPTY_LIST =
-            ignored -> new ArrayList<>();
+    private static final Function<EventDescriptorWrapper, List<OrphanedEvent>> EMPTY_LIST = ignored -> new ArrayList<>();
 
     /**
      * The current event window.
@@ -84,69 +83,24 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
      * @param intakeEventCounter keeps track of the number of events in the intake pipeline from each peer
      */
     public DefaultOrphanBuffer(@NonNull final Metrics metrics, @NonNull final IntakeEventCounter intakeEventCounter) {
-
         this.intakeEventCounter = Objects.requireNonNull(intakeEventCounter);
         this.currentOrphanCount = 0;
-
-        metrics.getOrCreate(new FunctionGauge.Config<>(
-                        PLATFORM_CATEGORY, "orphanBufferSize", Integer.class, this::getCurrentOrphanCount)
-                .withDescription("number of orphaned events currently in the orphan buffer")
-                .withUnit("events"));
+        metrics.getOrCreate(new FunctionGauge.Config<>(PLATFORM_CATEGORY, "orphanBufferSize", Integer.class, this::getCurrentOrphanCount).withDescription("number of orphaned events currently in the orphan buffer").withUnit("events"));
         this.eventWindow = EventWindow.getGenesisEventWindow();
         missingParentMap = new StandardSequenceMap<>(0, INITIAL_CAPACITY, true, EventDescriptorWrapper::birthRound);
         eventsWithParents = new StandardSequenceMap<>(0, INITIAL_CAPACITY, true, EventDescriptorWrapper::birthRound);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public List<PlatformEvent> handleEvent(@NonNull final PlatformEvent event) {
-        if (eventWindow.isAncient(event)) {
-            // Ancient events can be safely ignored.
-            intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-            return List.of();
-        }
-
-        currentOrphanCount++;
-
-        final List<EventDescriptorWrapper> missingParents = getMissingParents(event);
-        if (missingParents.isEmpty()) {
-            return eventIsNotAnOrphan(event);
-        } else {
-            final OrphanedEvent orphanedEvent = new OrphanedEvent(event, missingParents);
-            for (final EventDescriptorWrapper missingParent : missingParents) {
-                this.missingParentMap.computeIfAbsent(missingParent, EMPTY_LIST).add(orphanedEvent);
-            }
-
-            return List.of();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public List<PlatformEvent> setEventWindow(@NonNull final EventWindow eventWindow) {
-        this.eventWindow = Objects.requireNonNull(eventWindow);
-
-        eventsWithParents.shiftWindow(eventWindow.ancientThreshold());
-
-        // As the map is cleared out, we need to gather the ancient parents and their orphans. We can't
-        // modify the data structure as the window is being shifted, so we collect that data and act on
-        // it once the window has finished shifting.
-        final List<ParentAndOrphans> ancientParents = new ArrayList<>();
-        missingParentMap.shiftWindow(
-                eventWindow.ancientThreshold(),
-                (parent, orphans) -> ancientParents.add(new ParentAndOrphans(parent, orphans)));
-
-        final List<PlatformEvent> unorphanedEvents = new ArrayList<>();
-        ancientParents.forEach(
-                parentAndOrphans -> unorphanedEvents.addAll(missingParentBecameAncient(parentAndOrphans)));
-
-        return unorphanedEvents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,17 +114,13 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
     @NonNull
     private List<PlatformEvent> missingParentBecameAncient(@NonNull final ParentAndOrphans parentAndOrphans) {
         final List<PlatformEvent> unorphanedEvents = new ArrayList<>();
-
         final EventDescriptorWrapper parentDescriptor = parentAndOrphans.parent();
-
         for (final OrphanedEvent orphan : parentAndOrphans.orphans()) {
             orphan.missingParents().remove(parentDescriptor);
-
             if (orphan.missingParents().isEmpty()) {
                 unorphanedEvents.addAll(eventIsNotAnOrphan(orphan.orphan()));
             }
         }
-
         return unorphanedEvents;
     }
 
@@ -183,13 +133,11 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
     @NonNull
     private List<EventDescriptorWrapper> getMissingParents(@NonNull final PlatformEvent event) {
         final List<EventDescriptorWrapper> missingParents = new ArrayList<>();
-
         for (final EventDescriptorWrapper parent : event.getAllParents()) {
             if (!eventsWithParents.containsKey(parent) && !eventWindow.isAncient(parent)) {
                 missingParents.add(parent);
             }
         }
-
         return missingParents;
     }
 
@@ -204,37 +152,30 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
     @NonNull
     private List<PlatformEvent> eventIsNotAnOrphan(@NonNull final PlatformEvent event) {
         final List<PlatformEvent> unorphanedEvents = new ArrayList<>();
-
         final Deque<PlatformEvent> nonOrphanStack = new LinkedList<>();
         nonOrphanStack.push(event);
-
         // When a missing parent is found, there may be many descendants of that parent who end up
         // being un-orphaned. This loop frees all such orphans non-recursively (recursion yields pretty
         // code but can thrash the stack).
         while (!nonOrphanStack.isEmpty()) {
             currentOrphanCount--;
-
             final PlatformEvent nonOrphan = nonOrphanStack.pop();
             final EventDescriptorWrapper nonOrphanDescriptor = nonOrphan.getDescriptor();
-
             if (eventWindow.isAncient(nonOrphan)) {
                 // Although it doesn't cause harm to pass along ancient events, it is unnecessary to do so.
                 intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
                 continue;
             }
-
             unorphanedEvents.add(nonOrphan);
             eventsWithParents.put(nonOrphanDescriptor, nonOrphan);
             assignNGen(nonOrphan, eventsWithParents);
             nonOrphan.setSequenceNumber(eventSequenceNumber.getAndIncrement());
-
             // since this event is no longer an orphan, we need to recheck all of its children to see if any might
             // not be orphans anymore
             final List<OrphanedEvent> children = missingParentMap.remove(nonOrphanDescriptor);
             if (children == null) {
                 continue;
             }
-
             for (final OrphanedEvent child : children) {
                 child.missingParents().remove(nonOrphanDescriptor);
                 if (child.missingParents().isEmpty()) {
@@ -242,29 +183,15 @@ public class DefaultOrphanBuffer implements OrphanBuffer {
                 }
             }
         }
-
         return unorphanedEvents;
     }
 
-    /**
-     * Gets the number of orphans currently in the buffer. Exposed for testing.
-     *
-     * @return the number of orphans currently in the buffer
-     */
     @NonNull
     Integer getCurrentOrphanCount() {
-        return currentOrphanCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the orphan buffer.
-     */
     public void clear() {
-        eventsWithParents.clear();
-
-        // clearing this map here is safe, under the assumption that the intake event counter will be reset
-        // before gossip starts back up
-        missingParentMap.clear();
-        currentOrphanCount = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

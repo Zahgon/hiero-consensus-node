@@ -23,22 +23,17 @@ public interface FileService extends RpcService {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(FileServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static FileService getInstance() {
-        return ServiceFactory.loadService(FileService.class, ServiceLoader.load(FileService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

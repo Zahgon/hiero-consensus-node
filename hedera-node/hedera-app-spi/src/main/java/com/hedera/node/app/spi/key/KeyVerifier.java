@@ -2,7 +2,6 @@
 package com.hedera.node.app.spi.key;
 
 import static java.util.Collections.unmodifiableSortedSet;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.node.app.hapi.utils.keys.KeyComparator;
 import com.hedera.node.app.spi.signatures.SignatureVerification;
@@ -15,6 +14,7 @@ import java.util.TreeSet;
  * Helper class that contains all functionality for verifying signatures during handle.
  */
 public interface KeyVerifier {
+
     SortedSet<Key> NO_AUTHORIZING_KEYS = unmodifiableSortedSet(new TreeSet<>(new KeyComparator()));
 
     /**
@@ -52,15 +52,7 @@ public interface KeyVerifier {
     @NonNull
     SignatureVerification verificationFor(@NonNull Key key, @NonNull VerificationAssistant callback);
 
-    /**
-     * If this verifier was authorized by one or more simple keys---for example, via cryptographic signature on a
-     * transaction submitted via HAPI; or via the action of a contract inside the EVM---returns the set of these
-     * authorizing keys, ordered by the {@link KeyComparator}.
-     * <p>
-     * Default is an empty set, for verifiers whose authorization is not derived from a legible set of simple keys.
-     * @return any simple keys that authorized this verifier
-     */
     default SortedSet<Key> authorizingSimpleKeys() {
-        return NO_AUTHORIZING_KEYS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

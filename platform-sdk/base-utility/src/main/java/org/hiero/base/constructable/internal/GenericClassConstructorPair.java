@@ -15,14 +15,7 @@ import org.hiero.base.constructable.RuntimeConstructable;
  */
 public record GenericClassConstructorPair<T>(Class<? extends RuntimeConstructable> constructable, T constructor) {
 
-    /**
-     * Is this constructable class equal to the one from the supplied pair
-     *
-     * @param pair
-     * 		the pair to compare to
-     * @return true if the classes are the same
-     */
     public boolean classEquals(final GenericClassConstructorPair<?> pair) {
-        return this.constructable.equals(pair.constructable());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

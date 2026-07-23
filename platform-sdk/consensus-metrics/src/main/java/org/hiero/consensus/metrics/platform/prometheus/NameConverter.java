@@ -9,24 +9,10 @@ import java.util.Objects;
  */
 public final class NameConverter {
 
-    private NameConverter() {}
+    private NameConverter() {
+    }
 
-    /**
-     * Returns a {@link String} where all illegal characters are replaced (according to a simple heuristics).
-     *
-     * @param label
-     * 		The input-{@link String}
-     * @return The resulting {@link String}
-     * @throws NullPointerException in case {@code label} parameter is {@code null}
-     */
     public static String fix(final String label) {
-        Objects.requireNonNull(label, "label must not be null");
-        return label.strip()
-                .replace('.', ':')
-                .replace('-', '_')
-                .replace(' ', '_')
-                .replace("/", "_per_")
-                .replace("%", "Percent")
-                .replaceAll("[^\\w:]", "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

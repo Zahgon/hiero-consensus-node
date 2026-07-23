@@ -15,46 +15,23 @@ public interface Mutable {
      */
     boolean isImmutable();
 
-    /**
-     * Determines if an object is mutable or not.
-     *
-     * @return Whether the object is immutable or not
-     */
     default boolean isMutable() {
-        return !isImmutable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @throws MutabilityException if {@link #isImmutable()}} returns {@code true}
-     */
     default void throwIfImmutable() {
-        throwIfImmutable("This operation is not permitted on an immutable object.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param errorMessage an error message for the exception
-     * @throws MutabilityException if {@link #isImmutable()}} returns {@code true}
-     */
     default void throwIfImmutable(@NonNull final String errorMessage) {
-        if (isImmutable()) {
-            throw new MutabilityException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @throws MutabilityException if {@link #isMutable()} returns {@code true}
-     */
     default void throwIfMutable() {
-        throwIfMutable("This operation is not permitted on a mutable object.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param errorMessage an error message for the exception
-     * @throws MutabilityException if {@link #isMutable()}} returns {@code true}
-     */
     default void throwIfMutable(@NonNull final String errorMessage) {
-        if (isMutable()) {
-            throw new MutabilityException(errorMessage);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

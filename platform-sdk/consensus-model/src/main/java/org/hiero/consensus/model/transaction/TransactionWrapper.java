@@ -17,11 +17,20 @@ public non-sealed class TransactionWrapper implements ConsensusTransaction {
      * NOT serialized and not part of object equality or hash code
      */
     private Instant consensusTimestamp;
-    /** An optional metadata object set by the application */
+
+    /**
+     * An optional metadata object set by the application
+     */
     private Object metadata;
-    /** The hash of the transaction */
+
+    /**
+     * The hash of the transaction
+     */
     private Bytes hash;
-    /** The bytes of the transaction */
+
+    /**
+     * The bytes of the transaction
+     */
     private final Bytes transaction;
 
     /**
@@ -35,96 +44,55 @@ public non-sealed class TransactionWrapper implements ConsensusTransaction {
         this.transaction = payloadBytes;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        TransactionWrapper that = (TransactionWrapper) o;
-        return Objects.equals(getApplicationTransaction(), that.getApplicationTransaction());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(getApplicationTransaction());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @Nullable Instant getConsensusTimestamp() {
-        return consensusTimestamp;
+    @Nullable
+    public Instant getConsensusTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the consensus timestamp of this transaction
-     *
-     * @param consensusTimestamp
-     * 		the consensus timestamp
-     */
     public void setConsensusTimestamp(@NonNull final Instant consensusTimestamp) {
-        this.consensusTimestamp = consensusTimestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Bytes getApplicationTransaction() {
-        return transaction;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the serialized size of the transaction. This method returns the same value as
-     * {@code SwirldsTransaction.getSerializedLength()} and {@code StateSignatureTransaction.getSerializedLength()}.
-     *
-     * @return the size of the transaction in the unit of byte
-     */
     @Override
     public long getSize() {
-        return transaction.length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @SuppressWarnings("unchecked")
-    public <T> @Nullable T getMetadata() {
-        return (T) metadata;
+    @Nullable
+    public <T> T getMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T> void setMetadata(@Nullable final T metadata) {
-        this.metadata = metadata;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the hash of the transaction
-     * @param hash the hash of the transaction
-     */
     public void setHash(@NonNull final Bytes hash) {
-        this.hash = Objects.requireNonNull(hash, "hash should not be null");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the hash of the transaction
-     * @return the hash of the transaction
-     * @throws NullPointerException may be thrown if the transaction is not yet hashed
-     */
     @NonNull
     public Bytes getHash() {
-        return Objects.requireNonNull(hash, "hash should not be null");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

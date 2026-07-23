@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.stream.internal;
 
 import static com.swirlds.logging.legacy.LogMarker.OBJECT_STREAM;
-
 import java.util.Objects;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,38 +19,32 @@ import org.hiero.consensus.event.stream.LinkedObjectStream;
  * @param <T>
  * 		type of the objects
  */
-public class HashCalculatorForStream<T extends RunningHashable & SerializableHashable>
-        extends AbstractLinkedObjectStream<T> {
+public class HashCalculatorForStream<T extends RunningHashable & SerializableHashable> extends AbstractLinkedObjectStream<T> {
 
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(HashCalculatorForStream.class);
-    /** Used for hashing */
+
+    /**
+     * Used for hashing
+     */
     private static final Cryptography CRYPTOGRAPHY = CryptographyProvider.getInstance();
 
-    public HashCalculatorForStream() {}
+    public HashCalculatorForStream() {
+    }
 
     public HashCalculatorForStream(LinkedObjectStream<T> nextStream) {
         super(nextStream);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void addObject(T t) {
-        // calculate and set Hash for this object
-        if (Objects.requireNonNull(t).getHash() == null) {
-            CRYPTOGRAPHY.digestSync(t);
-        }
-        super.addObject(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        super.close();
-        logger.info(OBJECT_STREAM.getMarker(), "HashCalculatorForStream is closed");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

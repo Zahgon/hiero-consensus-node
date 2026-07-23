@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hss.getsc
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.addressToScheduleID;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
@@ -23,61 +22,40 @@ import javax.inject.Singleton;
 @Singleton
 public class GetScheduledInfoTranslator extends AbstractCallTranslator<HssCallAttempt> {
 
-    public static final SystemContractMethod GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO = SystemContractMethod.declare(
-                    "getScheduledCreateFungibleTokenInfo(address)", ReturnTypes.RESPONSE_CODE_FUNGIBLE_TOKEN_INFO)
-            .withCategories(Category.SCHEDULE)
-            .withVariant(Variant.FT);
-    public static final SystemContractMethod GET_SCHEDULED_CREATE_NON_FUNGIBLE_TOKEN_INFO =
-            SystemContractMethod.declare(
-                            "getScheduledCreateNonFungibleTokenInfo(address)",
-                            ReturnTypes.RESPONSE_CODE_NON_FUNGIBLE_TOKEN_INFO)
-                    .withCategories(Category.SCHEDULE)
-                    .withVariant(Variant.NFT);
+    public static final SystemContractMethod GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO = SystemContractMethod.declare("getScheduledCreateFungibleTokenInfo(address)", ReturnTypes.RESPONSE_CODE_FUNGIBLE_TOKEN_INFO).withCategories(Category.SCHEDULE).withVariant(Variant.FT);
+
+    public static final SystemContractMethod GET_SCHEDULED_CREATE_NON_FUNGIBLE_TOKEN_INFO = SystemContractMethod.declare("getScheduledCreateNonFungibleTokenInfo(address)", ReturnTypes.RESPONSE_CODE_NON_FUNGIBLE_TOKEN_INFO).withCategories(Category.SCHEDULE).withVariant(Variant.NFT);
 
     // Tuple index for the schedule address
     private static final int SCHEDULE_ADDRESS = 0;
 
     @Inject
-    public GetScheduledInfoTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public GetScheduledInfoTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger
         super(SystemContract.HSS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO, GET_SCHEDULED_CREATE_NON_FUNGIBLE_TOKEN_INFO);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HssCallAttempt attempt) {
-        requireNonNull(attempt);
-
-        return attempt.isMethod(GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO, GET_SCHEDULED_CREATE_NON_FUNGIBLE_TOKEN_INFO);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HssCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Call callFrom(@NonNull final HssCallAttempt attempt) {
-        return attempt.isSelector(GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO)
-                ? getFungibleTokenCreateCall(attempt)
-                : getNonFungibleTokenCreateCall(attempt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Call getFungibleTokenCreateCall(@NonNull final HssCallAttempt attempt) {
         final var call = GET_SCHEDULED_CREATE_FUNGIBLE_TOKEN_INFO.decodeCall(attempt.inputBytes());
         final Address scheduleAddress = call.get(SCHEDULE_ADDRESS);
-        return new GetScheduledFungibleTokenCreateCall(
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.configuration(),
-                addressToScheduleID(attempt.nativeOperations().entityIdFactory(), scheduleAddress));
+        return new GetScheduledFungibleTokenCreateCall(attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.configuration(), addressToScheduleID(attempt.nativeOperations().entityIdFactory(), scheduleAddress));
     }
 
     private Call getNonFungibleTokenCreateCall(@NonNull final HssCallAttempt attempt) {
         final var call = GET_SCHEDULED_CREATE_NON_FUNGIBLE_TOKEN_INFO.decodeCall(attempt.inputBytes());
         final Address scheduleAddress = call.get(SCHEDULE_ADDRESS);
-        return new GetScheduledNonFungibleTokenCreateCall(
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.configuration(),
-                addressToScheduleID(attempt.nativeOperations().entityIdFactory(), scheduleAddress));
+        return new GetScheduledNonFungibleTokenCreateCall(attempt.systemContractGasCalculator(), attempt.enhancement(), attempt.configuration(), addressToScheduleID(attempt.nativeOperations().entityIdFactory(), scheduleAddress));
     }
 }

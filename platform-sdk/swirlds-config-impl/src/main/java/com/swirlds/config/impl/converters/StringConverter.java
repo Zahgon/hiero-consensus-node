@@ -10,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class StringConverter implements ConfigConverter<String> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("value must not be null");
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

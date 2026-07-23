@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.config;
 
 import static com.swirlds.virtualmap.config.VirtualMapReconnectMode.PULL_TOP_TO_BOTTOM;
-
 import com.swirlds.config.api.ConfigData;
 import com.swirlds.config.api.ConfigProperty;
 import com.swirlds.config.api.validation.annotation.Max;
@@ -52,55 +51,20 @@ import com.swirlds.config.api.validation.annotation.Min;
  */
 // spotless:off
 @ConfigData("virtualMap")
-public record VirtualMapConfig(
-        @Min(0) @Max(100) @ConfigProperty(defaultValue = "50.0") double percentHashThreads,
-        @Min(-1) @ConfigProperty(defaultValue = "-1") int numHashThreads,
-        @Min(1) @Max(64) @ConfigProperty(defaultValue = "6") int hashChunkHeight,
-        @ConfigProperty(defaultValue = PULL_TOP_TO_BOTTOM) String reconnectMode,
-        @Min(0) @ConfigProperty(defaultValue = "500000") int reconnectFlushInterval,
-        @Min(0) @Max(100) @ConfigProperty(defaultValue = "25.0") double percentCleanerThreads,
-        @Min(-1) @ConfigProperty(defaultValue = "-1") int numCleanerThreads,
-        @Min(1) @ConfigProperty(defaultValue = "1200000000") long copyFlushCandidateThreshold,
-        @Min(-1) @Max(100) @ConfigProperty(defaultValue = "10.0") double familyThrottlePercent,
-        @Min(-1) @ConfigProperty(defaultValue = "-1") long familyThrottleThreshold,
-        @Min(1) @ConfigProperty(defaultValue = "37748736") int valueParseMaxSizeBytes,
-        @Min(0) @ConfigProperty(defaultValue = "600000") int fullRehashTimeoutMs) {
+public record VirtualMapConfig(@Min(0) @Max(100) @ConfigProperty(defaultValue = "50.0") double percentHashThreads, @Min(-1) @ConfigProperty(defaultValue = "-1") int numHashThreads, @Min(1) @Max(64) @ConfigProperty(defaultValue = "6") int hashChunkHeight, @ConfigProperty(defaultValue = PULL_TOP_TO_BOTTOM) String reconnectMode, @Min(0) @ConfigProperty(defaultValue = "500000") int reconnectFlushInterval, @Min(0) @Max(100) @ConfigProperty(defaultValue = "25.0") double percentCleanerThreads, @Min(-1) @ConfigProperty(defaultValue = "-1") int numCleanerThreads, @Min(1) @ConfigProperty(defaultValue = "1200000000") long copyFlushCandidateThreshold, @Min(-1) @Max(100) @ConfigProperty(defaultValue = "10.0") double familyThrottlePercent, @Min(-1) @ConfigProperty(defaultValue = "-1") long familyThrottleThreshold, @Min(1) @ConfigProperty(defaultValue = "37748736") int valueParseMaxSizeBytes, @Min(0) @ConfigProperty(defaultValue = "600000") int fullRehashTimeoutMs) {
 
     // spotless:on
-
     private static final double UNIT_FRACTION_PERCENT = 100.0;
 
     public int getNumHashThreads() {
-        final int threads = (numHashThreads() == -1)
-                ? (int) (Runtime.getRuntime().availableProcessors() * (percentHashThreads() / UNIT_FRACTION_PERCENT))
-                : numHashThreads();
-
-        return Math.max(1, threads);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumCleanerThreads() {
-        final int numProcessors = Runtime.getRuntime().availableProcessors();
-        final int threads = (numCleanerThreads() == -1)
-                ? (int) (numProcessors * (percentCleanerThreads() / UNIT_FRACTION_PERCENT))
-                : numCleanerThreads();
-
-        return Math.max(1, threads);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getFamilyThrottleThreshold() {
-        final long threshold = familyThrottleThreshold();
-        if (threshold >= 0) {
-            return threshold;
-        }
-        final double percent = familyThrottlePercent();
-        if (percent > 0) {
-            final long maxHeapSize = Runtime.getRuntime().maxMemory();
-            final long copyFlushThreshold = copyFlushCandidateThreshold();
-            return Math.max(copyFlushThreshold, (long) (maxHeapSize * percent / UNIT_FRACTION_PERCENT));
-        } else if (Math.abs(percent) < 1e-6) {
-            // No threshold
-            return 0;
-        }
-        throw new IllegalArgumentException("Wrong family throttle threshold/percent config");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

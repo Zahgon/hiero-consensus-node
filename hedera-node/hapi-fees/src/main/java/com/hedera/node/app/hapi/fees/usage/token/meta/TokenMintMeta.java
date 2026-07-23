@@ -7,6 +7,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class TokenMintMeta extends TokenOpMetaBase {
+
     private final long rbs;
 
     public TokenMintMeta(final int bpt, final SubType subType, final long transferRecordRb, final long rbs) {
@@ -15,21 +16,21 @@ public class TokenMintMeta extends TokenOpMetaBase {
     }
 
     public long getRbs() {
-        return rbs;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MoreObjects.ToStringHelper toStringHelper() {
-        return super.toStringHelper().add("rbs", rbs);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

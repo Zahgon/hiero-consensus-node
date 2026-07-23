@@ -9,122 +9,111 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class DataStats {
 
     private final StatGroup p2kv = new StatGroup();
+
     private final StatGroup id2c = new StatGroup();
+
     private final StatGroup k2p = new StatGroup();
 
     public StatGroup getP2kv() {
-        return p2kv;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatGroup getId2c() {
-        return id2c;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public StatGroup getK2p() {
-        return k2p;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // --- Aggregations ---
-
     public long getTotalSpaceSize() {
-        return id2c.getSpaceSize() + p2kv.getSpaceSize() + k2p.getSpaceSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTotalItemCount() {
-        return id2c.getItemCount() + p2kv.getItemCount() + k2p.getItemCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getObsoleteSpaceSize() {
-        return id2c.getObsoleteSpaceSize() + p2kv.getObsoleteSpaceSize() + k2p.getObsoleteSpaceSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getObsoleteItemCount() {
-        return id2c.getObsoleteItemCount() + p2kv.getObsoleteItemCount() + k2p.getObsoleteItemCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasErrorReads() {
-        return p2kv.hasErrors() || id2c.hasErrors() || k2p.hasErrors();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return String.format(
-                """
-                Total Data Stats:
-                  Total items: %,d
-                  Total space: %,d bytes
-                  Obsolete items: %,d
-                  Obsolete space: %,d bytes""", getTotalItemCount(), getTotalSpaceSize(), getObsoleteItemCount(), getObsoleteSpaceSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Grouping of statistics for a single data type.
      */
     public static final class StatGroup {
+
         private final AtomicLong spaceSize = new AtomicLong();
+
         private final AtomicLong itemCount = new AtomicLong();
+
         private final AtomicLong obsoleteSpaceSize = new AtomicLong();
+
         private final AtomicLong obsoleteItemCount = new AtomicLong();
+
         private final AtomicLong parseErrorCount = new AtomicLong();
 
         public void addSpaceSize(long bytes) {
-            spaceSize.addAndGet(bytes);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void incrementItemCount() {
-            itemCount.incrementAndGet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void addObsoleteSpaceSize(long bytes) {
-            obsoleteSpaceSize.addAndGet(bytes);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void incrementObsoleteItemCount() {
-            obsoleteItemCount.incrementAndGet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void incrementParseErrorCount() {
-            parseErrorCount.incrementAndGet();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getSpaceSize() {
-            return spaceSize.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getItemCount() {
-            return itemCount.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getObsoleteSpaceSize() {
-            return obsoleteSpaceSize.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getObsoleteItemCount() {
-            return obsoleteItemCount.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public long getParseErrorCount() {
-            return parseErrorCount.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean hasErrors() {
-            return parseErrorCount.get() > 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         // Helper for the parent toString
         public String toStringContent() {
-            return String.format(
-                    """
-                    Total items: %,d
-                      Total space: %,d bytes
-                      Obsolete items: %,d
-                      Obsolete space: %,d bytes
-                      Parse errors: %,d""",
-                    getItemCount(),
-                    getSpaceSize(),
-                    getObsoleteItemCount(),
-                    getObsoleteSpaceSize(),
-                    getParseErrorCount());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

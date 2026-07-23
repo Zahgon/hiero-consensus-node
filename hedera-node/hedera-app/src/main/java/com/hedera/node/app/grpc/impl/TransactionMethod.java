@@ -18,7 +18,10 @@ import java.util.Objects;
  */
 /*@ThreadSafe*/
 public final class TransactionMethod extends MethodBase {
-    /** The pipeline contains all the steps needed for handling the ingestion of a transaction. */
+
+    /**
+     * The pipeline contains all the steps needed for handling the ingestion of a transaction.
+     */
     private final IngestWorkflow workflow;
 
     /**
@@ -27,19 +30,13 @@ public final class TransactionMethod extends MethodBase {
      * @param workflow a non-null {@link IngestWorkflow}
      * @param maxMessageSize the maximum message size
      */
-    public TransactionMethod(
-            @NonNull final String serviceName,
-            @NonNull final String methodName,
-            @NonNull final IngestWorkflow workflow,
-            @NonNull final Metrics metrics,
-            final int maxMessageSize) {
+    public TransactionMethod(@NonNull final String serviceName, @NonNull final String methodName, @NonNull final IngestWorkflow workflow, @NonNull final Metrics metrics, final int maxMessageSize) {
         super(serviceName, methodName, metrics, maxMessageSize);
         this.workflow = Objects.requireNonNull(workflow);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void handle(@NonNull final Bytes requestBuffer, @NonNull final BufferedData responseBuffer) {
-        workflow.submitTransaction(requestBuffer, responseBuffer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

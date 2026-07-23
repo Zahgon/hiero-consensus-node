@@ -2,7 +2,6 @@
 package com.hedera.node.app.spi.workflows;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.spi.fees.FeeCharging;
 import com.hedera.node.app.spi.workflows.record.StreamBuilder;
@@ -19,6 +18,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * {@link IllegalArgumentException} as appropriate.
  */
 public class HandleException extends RuntimeException {
+
     private final ResponseCodeEnum status;
 
     @Nullable
@@ -29,6 +29,7 @@ public class HandleException extends RuntimeException {
      */
     @FunctionalInterface
     public interface ChildDispatch {
+
         <T extends StreamBuilder> T dispatch(@NonNull DispatchOptions<T> options);
     }
 
@@ -37,6 +38,7 @@ public class HandleException extends RuntimeException {
      */
     @FunctionalInterface
     public interface OnRollback {
+
         void replay(@NonNull FeeCharging.Context feeChargingContext, @NonNull HandleContext context);
     }
 
@@ -50,50 +52,32 @@ public class HandleException extends RuntimeException {
         this.onRollback = onRollback;
     }
 
-    /**
-     * If the exception was constructed with a rollback callback, replays side effects in the given context.
-     * @param feeChargingContext the context in which to replay rollback side effects
-     * @param handleContext the handle context in which to replay rollback side effects
-     */
-    public void maybeReplay(
-            @NonNull final FeeCharging.Context feeChargingContext, @NonNull HandleContext handleContext) {
-        if (onRollback != null) {
-            onRollback.replay(feeChargingContext, handleContext);
-        }
+    public void maybeReplay(@NonNull final FeeCharging.Context feeChargingContext, @NonNull HandleContext handleContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * This implementation prevents initializing a cause.  HandleException is a result code carrier and
-     * must not have a cause.  If another {@link Throwable} caused this exception to be thrown, then that other
-     * throwable <strong>must</strong> be logged to appropriate diagnostics before the {@code HandleException}
-     * is thrown.
-     * @throws UnsupportedOperationException always.  This method must not be called.
-     */
     @Override
     // Suppressing the warning that this method is not synchronized as its parent.
     // Since the method will only throw an error there is no need for synchronization
     @SuppressWarnings("java:S3551")
     public Throwable initCause(Throwable cause) {
-        throw new UnsupportedOperationException("HandleException must not chain a cause");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ResponseCodeEnum getStatus() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void validateTrue(final boolean flag, final ResponseCodeEnum errorStatus) {
-        if (!flag) {
-            throw new HandleException(errorStatus);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void validateFalse(final boolean flag, final ResponseCodeEnum errorStatus) {
-        validateTrue(!flag, errorStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "HandleException{" + "status=" + status + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

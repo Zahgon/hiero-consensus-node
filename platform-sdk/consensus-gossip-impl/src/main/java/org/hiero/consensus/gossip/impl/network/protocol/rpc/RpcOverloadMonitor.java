@@ -20,73 +20,30 @@ public class RpcOverloadMonitor {
     private static final long ENABLED = -1L;
 
     private final BroadcastConfig broadcastConfig;
+
     private final SyncMetrics syncMetrics;
+
     private final Time time;
+
     private final Consumer<Boolean> communicationOverloadHandler;
 
     private volatile long disabledBroadcastDueToQueueSizeTime = ENABLED;
+
     private volatile long disabledBroadcastDueToLagTime = ENABLED;
 
-    public RpcOverloadMonitor(
-            @NonNull final BroadcastConfig syncConfig,
-            @NonNull final SyncMetrics syncMetrics,
-            @NonNull final Time time,
-            @NonNull final Consumer<Boolean> communicationOverloadHandler) {
-
+    public RpcOverloadMonitor(@NonNull final BroadcastConfig syncConfig, @NonNull final SyncMetrics syncMetrics, @NonNull final Time time, @NonNull final Consumer<Boolean> communicationOverloadHandler) {
         this.broadcastConfig = Objects.requireNonNull(syncConfig);
         this.syncMetrics = Objects.requireNonNull(syncMetrics);
         this.time = Objects.requireNonNull(time);
         this.communicationOverloadHandler = Objects.requireNonNull(communicationOverloadHandler);
     }
 
-    /**
-     * Check if given output queue size for RPC is an indication of overloaded communication
-     *
-     * @param size number of items in the queue
-     */
     public void reportOutputQueueSize(final int size) {
-        if (size > broadcastConfig.throttleOutputQueueThreshold()) {
-            if (disabledBroadcastDueToQueueSizeTime == ENABLED) {
-                syncMetrics.disabledBroadcastDueToOverload(true);
-                // it is ok to call it multiple times
-                communicationOverloadHandler.accept(true);
-            }
-            // we always need to update last time when queue size was breached
-            disabledBroadcastDueToQueueSizeTime = time.currentTimeMillis();
-        } else if (disabledBroadcastDueToQueueSizeTime != ENABLED
-                && enoughTimePassedAfterDisable(disabledBroadcastDueToQueueSizeTime)) {
-            disabledBroadcastDueToQueueSizeTime = ENABLED;
-            syncMetrics.disabledBroadcastDueToOverload(false);
-            if (disabledBroadcastDueToLagTime == ENABLED) {
-                // if both are not disabled, notify the client
-                communicationOverloadHandler.accept(false);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the RPC ping value indicates overloaded communication
-     *
-     * @param pingMillis roundtrip of message being interpreted in milliseconds
-     */
     public void reportPing(final long pingMillis) {
-        if (pingMillis > broadcastConfig.disablePingThreshold().toMillis()) {
-            if (disabledBroadcastDueToLagTime == ENABLED) {
-                syncMetrics.disabledBroadcastDueToLag(true);
-                // it is ok to call it multiple times
-                communicationOverloadHandler.accept(true);
-            }
-            // we always need to update last time when ping was reported as broken
-            disabledBroadcastDueToLagTime = time.currentTimeMillis();
-        } else if (disabledBroadcastDueToLagTime != ENABLED
-                && enoughTimePassedAfterDisable(disabledBroadcastDueToLagTime)) {
-            disabledBroadcastDueToLagTime = ENABLED;
-            syncMetrics.disabledBroadcastDueToLag(false);
-            if (disabledBroadcastDueToQueueSizeTime == ENABLED) {
-                // if both are enabled, notify the client
-                communicationOverloadHandler.accept(false);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -97,7 +54,6 @@ public class RpcOverloadMonitor {
      * @return has enough time passed since last breach to be able to enable broadcast back
      */
     private boolean enoughTimePassedAfterDisable(final long disableTime) {
-        return time.currentTimeMillis() - disableTime
-                > broadcastConfig.pauseOnLag().toMillis();
+        return time.currentTimeMillis() - disableTime > broadcastConfig.pauseOnLag().toMillis();
     }
 }

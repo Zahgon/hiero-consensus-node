@@ -39,7 +39,9 @@ import java.nio.file.Path;
 public class FileHandler extends AbstractLogHandler {
 
     private static final int EVENT_LOG_PRINTER_SIZE = 4 * 1024;
+
     private final OutputStream outputStream;
+
     private final FormattedLinePrinter format;
 
     /**
@@ -49,61 +51,28 @@ public class FileHandler extends AbstractLogHandler {
      * @param configuration the configuration
      * @param buffered      if true a buffer is used in between the file writing
      */
-    public FileHandler(
-            @NonNull final String handlerName, @NonNull final Configuration configuration, final boolean buffered)
-            throws IOException {
+    public FileHandler(@NonNull final String handlerName, @NonNull final Configuration configuration, final boolean buffered) throws IOException {
         super(handlerName, configuration);
-
         this.format = FormattedLinePrinter.createForHandler(handlerName, configuration);
         try {
-            this.outputStream = buffered
-                    ? OutputStreamFactory.getInstance().bufferedOutputStream(configuration, handlerName)
-                    : OutputStreamFactory.getInstance().outputStream(configuration, handlerName);
+            this.outputStream = buffered ? OutputStreamFactory.getInstance().bufferedOutputStream(configuration, handlerName) : OutputStreamFactory.getInstance().outputStream(configuration, handlerName);
         } catch (IOException e) {
             throw new IOException("Could not create FileHandler", e);
         }
     }
 
-    /**
-     * Handles a log event by appending it to the file using the {@link FormattedLinePrinter}.
-     *
-     * @param event The log event to be printed.
-     */
     @Override
     public void handle(@NonNull final LogEvent event) {
-        final StringBuilder writer = new StringBuilder(EVENT_LOG_PRINTER_SIZE);
-        format.print(writer, event);
-        try {
-            this.outputStream.write(writer.toString().getBytes(StandardCharsets.UTF_8));
-        } catch (final Exception exception) {
-            EMERGENCY_LOGGER.log(Level.ERROR, "Failed to write to file output stream", exception);
-            // FORWARDING the event to the emergency logger
-            EMERGENCY_LOGGER.log(event);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * All content for this handler that has been buffered will be written to destination.
-     */
     @Override
     public void flush() {
-        try {
-            this.outputStream.flush();
-        } catch (IOException e) {
-            EMERGENCY_LOGGER.log(Level.WARN, "Failed to flush to file output stream " + this.getName(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stops the handler and no further events are processed
-     */
     @Override
     public void stopAndFinalize() {
-        super.stopAndFinalize();
-        try {
-            outputStream.close();
-        } catch (final Exception exception) {
-            EMERGENCY_LOGGER.log(Level.ERROR, "Failed to close file output stream", exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

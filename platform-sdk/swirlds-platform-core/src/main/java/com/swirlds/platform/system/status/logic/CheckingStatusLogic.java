@@ -20,6 +20,7 @@ import org.hiero.consensus.pces.actions.StartedReplayingEventsAction;
  * Class containing the state machine logic for the {@link PlatformStatus#CHECKING} status.
  */
 public class CheckingStatusLogic implements PlatformStatusLogic {
+
     /**
      * The platform status config
      */
@@ -34,138 +35,63 @@ public class CheckingStatusLogic implements PlatformStatusLogic {
         this.config = Objects.requireNonNull(config);
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#CHECKING} status unconditionally transitions to {@link PlatformStatus#CATASTROPHIC_FAILURE}
-     * when a {@link CatastrophicFailureAction} is processed.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processCatastrophicFailureAction(@NonNull final CatastrophicFailureAction action) {
-        return new CatastrophicFailureStatusLogic();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link DoneReplayingEventsAction} while in {@link PlatformStatus#CHECKING} throws an exception, since
-     * this is not conceivable in standard operation.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processDoneReplayingEventsAction(@NonNull final DoneReplayingEventsAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#CHECKING} status unconditionally transitions to {@link PlatformStatus#BEHIND} when a
-     * {@link FallenBehindAction} is processed.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processFallenBehindAction(@NonNull final FallenBehindAction action) {
-        return new BehindStatusLogic(config);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#CHECKING} status unconditionally transitions to {@link PlatformStatus#FREEZING} when a
-     * {@link FreezePeriodEnteredAction} is processed.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processFreezePeriodEnteredAction(@NonNull final FreezePeriodEnteredAction action) {
-        return new FreezingStatusLogic(action.freezeRound());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link ReconnectCompleteAction} while in {@link PlatformStatus#CHECKING} throws an exception, since
-     * this is not conceivable in standard operation.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processReconnectCompleteAction(@NonNull final ReconnectCompleteAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * {@link PlatformStatus#CHECKING} status unconditionally transitions to {@link PlatformStatus#ACTIVE} when a
-     * {@link SelfEventReachedConsensusAction} is processed.
-     */
     @NonNull
     @Override
-    public PlatformStatusLogic processSelfEventReachedConsensusAction(
-            @NonNull final SelfEventReachedConsensusAction action) {
-
-        return new ActiveStatusLogic(action.wallClockTime(), config);
+    public PlatformStatusLogic processSelfEventReachedConsensusAction(@NonNull final SelfEventReachedConsensusAction action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link StartedReplayingEventsAction} while in {@link PlatformStatus#CHECKING} throws an exception,
-     * since this is not conceivable in standard operation.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processStartedReplayingEventsAction(@NonNull final StartedReplayingEventsAction action) {
-        Objects.requireNonNull(action);
-
-        throw new IllegalPlatformStatusException(action, getStatus());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Receiving a {@link StateWrittenToDiskAction} while in {@link PlatformStatus#CHECKING} causes a transition to
-     * {@link PlatformStatus#FREEZE_COMPLETE} if it's a freeze state.
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processStateWrittenToDiskAction(@NonNull final StateWrittenToDiskAction action) {
-        Objects.requireNonNull(action);
-
-        return action.isFreezeState() ? new FreezeCompleteStatusLogic() : this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * When a {@link TimeElapsedAction} is received while in {@link PlatformStatus#CHECKING}, this method evaluates
-     * whether to transition based on quiescing state:
-     * <ul>
-     *   <li><b>Quiescing state check:</b> If the platform is currently quiescing (as indicated by, it transitions to
-     *       {@link PlatformStatus#ACTIVE}.</li>
-     *   <li><b>Normal operation:</b> If not quiescing, the status remains {@link PlatformStatus#CHECKING}.</li>
-     * </ul>
-     */
     @NonNull
     @Override
     public PlatformStatusLogic processTimeElapsedAction(@NonNull final TimeElapsedAction action) {
-        if (action.quiescingStatus().isQuiescing()) {
-            return new ActiveStatusLogic(action.instant(), config);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public PlatformStatus getStatus() {
-        return PlatformStatus.CHECKING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

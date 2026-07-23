@@ -2,7 +2,6 @@
 package com.swirlds.logging.io;
 
 import static com.swirlds.logging.utils.StringUtils.toPaddedDigitsString;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -19,15 +18,25 @@ import java.nio.file.StandardCopyOption;
  * {@link #flush()} and {@link #close()} methods when finished using it to ensure proper resource cleanup.
  */
 public class RolloverFileOutputStream extends OutputStream {
+
     protected final Path logPath;
+
     private final int maxFiles;
+
     private final long maxFileSize;
+
     private final boolean append;
+
     private long remainingSize;
+
     private FileOutputStream outputStream;
+
     private final String baseName;
+
     private final String extension;
+
     private final int indexLength;
+
     private int index;
 
     /**
@@ -47,15 +56,13 @@ public class RolloverFileOutputStream extends OutputStream {
      * @param append      if true and the file exists, appends the content to the file. if not, the file is rolled.
      * @param maxFiles Within a rolling period, how many rolling files are allowed.
      */
-    protected RolloverFileOutputStream(
-            final @NonNull Path logPath, final long maxFileSize, final boolean append, final int maxFiles) {
+    protected RolloverFileOutputStream(@NonNull final Path logPath, final long maxFileSize, final boolean append, final int maxFiles) {
         this.logPath = logPath.toAbsolutePath().getParent();
         this.append = append;
         this.maxFiles = maxFiles;
         this.maxFileSize = maxFileSize;
         final String baseFile = logPath.getFileName().toString();
         final int lastDotIndex = baseFile.lastIndexOf(".");
-
         if (lastDotIndex > 0) {
             this.baseName = baseFile.substring(0, lastDotIndex);
             this.extension = baseFile.substring(lastDotIndex + 1);
@@ -63,7 +70,6 @@ public class RolloverFileOutputStream extends OutputStream {
             this.baseName = baseFile;
             this.extension = "";
         }
-
         this.index = 0;
         this.indexLength = String.valueOf(maxFiles).length();
         try {
@@ -71,7 +77,6 @@ public class RolloverFileOutputStream extends OutputStream {
         } catch (FileNotFoundException e) {
             throw new IllegalStateException("Log file cannot be created", e);
         }
-
         if (Files.exists(logPath) && append) {
             this.remainingSize = maxFileSize - logPath.toFile().length();
         } else {
@@ -80,46 +85,29 @@ public class RolloverFileOutputStream extends OutputStream {
         }
     }
 
-    /**
-     * Writes {@code length} bytes from the specified {@code bytes} array starting at {@code offset} off to this file
-     * output stream. Rolls over the file if necessary.
-     */
     @Override
     public synchronized void write(@NonNull final byte[] bytes, final int offset, final int length) throws IOException {
-        ((OutputStream) outputStream).write(bytes, offset, length);
-        this.remainingSize -= length;
-        this.rollIfNeeded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes a byte array into the stream. Rolls over the file if necessary
-     */
     @Override
     public synchronized void write(@NonNull final byte[] bytes) throws IOException {
-        ((OutputStream) outputStream).write(bytes);
-        this.remainingSize -= (bytes.length);
-        this.rollIfNeeded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes a single byte to the stream. Rolls over the file if necessary
-     */
     @Override
     public synchronized void write(final int b) throws IOException {
-        ((OutputStream) outputStream).write(b);
-        this.remainingSize--;
-        this.rollIfNeeded();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flush() throws IOException {
-        outputStream.flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        outputStream.flush();
-        ((OutputStream) outputStream).close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String dotExtension() {
@@ -140,7 +128,7 @@ public class RolloverFileOutputStream extends OutputStream {
     }
 
     protected Path logFilePath() {
-        return logPath.resolve(logFileName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -150,18 +138,15 @@ public class RolloverFileOutputStream extends OutputStream {
         final long maxIndex = maxFiles - 1;
         int currentIndex = index;
         Path newPath = getPathFor(currentIndex);
-
         // Start by searching a new index if current index is in use
         while (Files.exists(newPath) && currentIndex <= maxIndex) {
             currentIndex++;
             newPath = getPathFor(currentIndex % maxFiles);
         }
-
         if (currentIndex > maxIndex) {
             currentIndex = index;
             newPath = getPathFor(currentIndex % maxFiles);
         }
-
         final File file = logFilePath().toFile();
         try {
             outputStream.close();

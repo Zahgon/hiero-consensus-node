@@ -13,15 +13,20 @@ import java.util.Optional;
  * Proxy configuration for Helidon gRPC client.
  */
 public class BlockNodeHelidonGrpcConfiguration {
+
     /**
      * Default "empty" configuration.
      */
     public static final BlockNodeHelidonGrpcConfiguration DEFAULT = newBuilder().build();
 
     private final Boolean abortPollTimeExpired;
+
     private final Duration heartbeatPeriod;
+
     private final Integer initialBufferSize;
+
     private final String name;
+
     private final Duration pollWaitTime;
 
     private BlockNodeHelidonGrpcConfiguration(final Builder builder) {
@@ -32,144 +37,104 @@ public class BlockNodeHelidonGrpcConfiguration {
         pollWaitTime = builder.pollWaitTime;
     }
 
-    public @NonNull Optional<Boolean> abortPollTimeExpired() {
-        return Optional.ofNullable(abortPollTimeExpired);
+    @NonNull
+    public Optional<Boolean> abortPollTimeExpired() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Duration> heartbeatPeriod() {
-        return Optional.ofNullable(heartbeatPeriod);
+    @NonNull
+    public Optional<Duration> heartbeatPeriod() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Integer> initialBufferSize() {
-        return Optional.ofNullable(initialBufferSize);
+    @NonNull
+    public Optional<Integer> initialBufferSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<String> name() {
-        return Optional.ofNullable(name);
+    @NonNull
+    public Optional<String> name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Duration> pollWaitTime() {
-        return Optional.ofNullable(pollWaitTime);
+    @NonNull
+    public Optional<Duration> pollWaitTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts this gRPC configuration to a Helidon-specific protocol configuration.
-     *
-     * @return the converted Helidon gRPC protocol configuration
-     */
-    public @NonNull GrpcClientProtocolConfig toGrpcClientProtocolConfig() {
-        final GrpcClientProtocolConfig.Builder b = GrpcClientProtocolConfig.builder();
-
-        abortPollTimeExpired().ifPresent(b::abortPollTimeExpired);
-        heartbeatPeriod().ifPresent(b::heartbeatPeriod);
-        initialBufferSize().ifPresent(b::initBufferSize);
-        name().ifPresent(b::name);
-        pollWaitTime().ifPresent(b::pollWaitTime);
-
-        return b.build();
+    @NonNull
+    public GrpcClientProtocolConfig toGrpcClientProtocolConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final BlockNodeHelidonGrpcConfiguration that = (BlockNodeHelidonGrpcConfiguration) o;
-        return Objects.equals(abortPollTimeExpired, that.abortPollTimeExpired)
-                && Objects.equals(heartbeatPeriod, that.heartbeatPeriod)
-                && Objects.equals(initialBufferSize, that.initialBufferSize)
-                && Objects.equals(name, that.name)
-                && Objects.equals(pollWaitTime, that.pollWaitTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(abortPollTimeExpired, heartbeatPeriod, initialBufferSize, name, pollWaitTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "BlockNodeHelidonGrpcConfiguration{" + "abortPollTimeExpired="
-                + abortPollTimeExpired + ", heartbeatPeriod="
-                + heartbeatPeriod + ", initialBufferSize="
-                + initialBufferSize + ", name="
-                + (name == null ? null : "'" + name + "'") + ", pollWaitTime="
-                + pollWaitTime + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static @NonNull Builder newBuilder() {
-        return new Builder();
+    @NonNull
+    public static Builder newBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts a HelidonGrpcConfig proto to a BlockNodeHelidonGrpcConfiguration object.
-     *
-     * @param grpcConfig the original configuration to extract
-     * @return the extracted configuration
-     */
-    public static @NonNull BlockNodeHelidonGrpcConfiguration from(@Nullable final HelidonGrpcConfig grpcConfig) {
-        if (grpcConfig == null) {
-            return DEFAULT;
-        }
-
-        final Builder b = newBuilder();
-
-        b.abortPollTimeExpired(grpcConfig.abortPollTimeExpired());
-
-        final String _heartbeatPeriod = grpcConfig.heartbeatPeriod();
-        if (_heartbeatPeriod != null && !_heartbeatPeriod.isBlank()) {
-            b.heartbeatPeriod(Duration.parse(_heartbeatPeriod));
-        }
-
-        b.initialBufferSize(grpcConfig.initBufferSize());
-        b.name(grpcConfig.name());
-
-        final String _pollWaitTime = grpcConfig.pollWaitTime();
-        if (_pollWaitTime != null && !_pollWaitTime.isBlank()) {
-            b.pollWaitTime(Duration.parse(_pollWaitTime));
-        }
-
-        return b.build();
+    @NonNull
+    public static BlockNodeHelidonGrpcConfiguration from(@Nullable final HelidonGrpcConfig grpcConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private Boolean abortPollTimeExpired;
+
         private Duration heartbeatPeriod;
+
         private Integer initialBufferSize;
+
         private String name;
+
         private Duration pollWaitTime;
 
         private Builder() {
             // no-op
         }
 
-        public @NonNull Builder abortPollTimeExpired(@Nullable final Boolean abortPollTimeExpired) {
-            this.abortPollTimeExpired = abortPollTimeExpired;
-            return this;
+        @NonNull
+        public Builder abortPollTimeExpired(@Nullable final Boolean abortPollTimeExpired) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder heartbeatPeriod(@Nullable final Duration heartbeatPeriod) {
-            this.heartbeatPeriod = heartbeatPeriod;
-            return this;
+        @NonNull
+        public Builder heartbeatPeriod(@Nullable final Duration heartbeatPeriod) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder initialBufferSize(@Nullable final Integer initialBufferSize) {
-            this.initialBufferSize = initialBufferSize;
-            return this;
+        @NonNull
+        public Builder initialBufferSize(@Nullable final Integer initialBufferSize) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder name(@Nullable final String name) {
-            this.name = name;
-            return this;
+        @NonNull
+        public Builder name(@Nullable final String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder pollWaitTime(@Nullable final Duration pollWaitTime) {
-            this.pollWaitTime = pollWaitTime;
-            return this;
+        @NonNull
+        public Builder pollWaitTime(@Nullable final Duration pollWaitTime) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BlockNodeHelidonGrpcConfiguration build() {
-            return new BlockNodeHelidonGrpcConfiguration(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -22,14 +22,6 @@ public class StoreExampleHandlerRegistry implements HttpHandlerRegistry {
     @NonNull
     @Override
     public Set<HttpHandlerDefinition> handlers(@NonNull final BaseContext context) {
-
-        StoreExampleMetrics.registerMetrics(context.metrics());
-        InitialData.populate();
-        return Set.of(
-                new CrudHandler<>("store/inventories", context, new InventoryService()),
-                new CrudHandler<>("store/operations", context, new OperationService(context)),
-                new CrudHandler<>("store/items", context, new ItemService()),
-                new CrudHandler<>("store/sales", context, new SaleService(context)),
-                new CrudHandler<>("store/purchases", context, new PurchaseService(context)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

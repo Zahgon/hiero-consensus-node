@@ -3,16 +3,19 @@ package com.hedera.node.app.hapi.fees.usage.crypto;
 
 import static com.hedera.node.app.hapi.fees.usage.TxnUsage.keySizeIfPresent;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_ENTITY_ID_SIZE;
-
 import com.google.common.base.MoreObjects;
 import com.hederahashgraph.api.proto.java.CryptoCreateTransactionBody;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class CryptoCreateMeta {
+
     private final long baseSize;
+
     private final long lifeTime;
+
     private final int maxAutomaticAssociations;
+
     private final long numHooks;
 
     public CryptoCreateMeta(final CryptoCreateTransactionBody cryptoCreateTxnBody) {
@@ -39,25 +42,29 @@ public class CryptoCreateMeta {
     }
 
     public long getBaseSize() {
-        return baseSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getLifeTime() {
-        return lifeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxAutomaticAssociations() {
-        return maxAutomaticAssociations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNumHooks() {
-        return numHooks;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private long baseSize;
+
         private long lifeTime;
+
         private int maxAutomaticAssociations;
+
         private long numHooks;
 
         public Builder() {
@@ -65,47 +72,38 @@ public class CryptoCreateMeta {
         }
 
         public CryptoCreateMeta.Builder baseSize(final int baseSize) {
-            this.baseSize = baseSize;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoCreateMeta.Builder lifeTime(final long lifeTime) {
-            this.lifeTime = lifeTime;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoCreateMeta.Builder maxAutomaticAssociations(final int maxAutomaticAssociations) {
-            this.maxAutomaticAssociations = maxAutomaticAssociations;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoCreateMeta.Builder numHooks(final long numHooks) {
-            this.numHooks = numHooks;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoCreateMeta build() {
-            return new CryptoCreateMeta(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(final Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("baseSize", baseSize)
-                .add("lifeTime", lifeTime)
-                .add("maxAutomaticAssociations", maxAutomaticAssociations)
-                .add("numHooks", numHooks)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

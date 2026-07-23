@@ -24,49 +24,33 @@ import org.hiero.consensus.state.signed.ReservedSignedState;
  *
  * @param name the name of the reserver
  */
-public record StateWithHashComplexityToStateReserver(
-        @NonNull String name) implements AdvancedTransformation<StateWithHashComplexity, ReservedSignedState> {
+public record StateWithHashComplexityToStateReserver(@NonNull String name) implements AdvancedTransformation<StateWithHashComplexity, ReservedSignedState> {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public ReservedSignedState transform(@NonNull final StateWithHashComplexity stateWithHashComplexity) {
-        return stateWithHashComplexity.reservedSignedState().getAndReserve(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void inputCleanup(@NonNull final StateWithHashComplexity stateWithHashComplexity) {
-        stateWithHashComplexity.reservedSignedState().close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void outputCleanup(@NonNull final ReservedSignedState reservedSignedState) {
-        reservedSignedState.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getTransformerName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public String getTransformerInputName() {
-        return "state with hash complexity to reserve";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

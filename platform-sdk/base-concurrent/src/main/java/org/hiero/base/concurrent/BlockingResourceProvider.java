@@ -41,113 +41,54 @@ import org.hiero.base.concurrent.locks.locked.LockedResource;
  * @param <T> the type of resource provided
  */
 public class BlockingResourceProvider<T> {
-    /** ensures only one provider acquires the permit per cycle */
+
+    /**
+     * ensures only one provider acquires the permit per cycle
+     */
     private final Semaphore providePermit = new Semaphore(1);
-    /** guards the resource handoff between provider and consumer */
+
+    /**
+     * guards the resource handoff between provider and consumer
+     */
     private final ReentrantLock lock = new ReentrantLock();
-    /** signaled by the provider when a resource has been delivered */
+
+    /**
+     * signaled by the provider when a resource has been delivered
+     */
     private final Condition resourceProvided = lock.newCondition();
-    /** signaled by the consumer when it is done with the resource */
+
+    /**
+     * signaled by the consumer when it is done with the resource
+     */
     private final Condition resourceReleased = lock.newCondition();
-    /** {@code true} while the consumer is blocked in {@link #waitForResource()} */
+
+    /**
+     * {@code true} while the consumer is blocked in {@link #waitForResource()}
+     */
     private final AtomicBoolean waitingForResource = new AtomicBoolean(false);
 
-    /**
-     * Attempts to acquire the permit for this cycle. Only succeeds when the consumer is waiting for a resource.
-     *
-     * @return {@code true} if this provider acquired the permit
-     */
     public boolean acquireProvidePermit() {
-        if (!waitingForResource.get()) {
-            return false;
-        }
-        return providePermit.tryAcquire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attempts to acquire the permit regardless of whether the consumer is waiting. This effectively blocks all
-     * other providers until {@link #releaseProvidePermit()} is called.
-     *
-     * @return {@code true} if this provider acquired the permit
-     */
     public boolean tryBlockProvidePermit() {
-        return providePermit.tryAcquire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Releases a previously acquired permit, allowing other providers to attempt to acquire it.
-     */
     public void releaseProvidePermit() {
-        providePermit.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If the consumer {@link #isWaitingForResource()}, delivers a resource to the consumer.
-     * Must only be called after acquiring the permit via
-     * {@link #acquireProvidePermit()}. Blocks until the consumer closes the {@link LockedResource},
-     * completing the cycle.
-     *
-     * @apiNote If a consumer waiting for this resource gets
-     *   interrupted before signaling resourceReleased to the thread calling this method, it will get blocked indefinitely.
-     * @param resource the resource to deliver
-     * @throws InterruptedException if the provider thread is interrupted while waiting
-     */
     public void provide(final T resource) throws InterruptedException {
-        lock.lock();
-        try {
-            if (!isWaitingForResource()) {
-                // In this case, the consumer for some reason (error or otherwise)
-                // is not waiting anymore (it was when we got the permit), if we send the resource eitherway
-                // the provider will become blocked as it will never get the notification back
-                return;
-            }
-            this.resource.setResource(resource);
-            // Signal the consumer that there is a resource available
-            resourceProvided.signalAll();
-            while (this.resource.getResource() != null) {
-                // waiting for the resource to be used and closed by the consumer
-                // It is responsibility of the consumer to signal even if it was interrupted
-                // otherwise this provider will block indefinitely
-                resourceReleased.await();
-            }
-        } finally {
-            lock.unlock();
-            // releases the permit to allow other providers
-            providePermit.release();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Blocks the consumer until a provider delivers a resource. The returned {@link LockedResource} must be
-     * closed when the consumer is done — this unblocks the provider and ends the cycle.
-     *
-     * @return a {@link LockedResource} holding the delivered resource; must be closed to complete the cycle
-     * @throws InterruptedException if the consumer thread is interrupted while waiting.
-     *   If a provider was able to deliver a resource just before getting interrupted, that resource will be lost.
-     */
     public LockedResource<T> waitForResource() throws InterruptedException {
-        lock.lock();
-        waitingForResource.set(true);
-        try {
-            while (resource.getResource() == null) {
-                resourceProvided.await();
-            }
-            return resource;
-        } catch (final InterruptedException e) {
-            // Makes sure that, in case the consumer was interrupted we close the resource to allow
-            // the provider to gracefully continue its operations
-            // The provided resource will no longer be available
-            resource.close();
-            throw e;
-        } finally {
-            waitingForResource.set(false);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Returns {@code true} if the consumer is currently blocked in {@link #waitForResource()}.
-     */
+
     public boolean isWaitingForResource() {
-        return waitingForResource.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void consumerDone() {
@@ -155,6 +96,9 @@ public class BlockingResourceProvider<T> {
         resourceReleased.signalAll();
         lock.unlock();
     }
-    /** the shared resource slot; closing it triggers {@link #consumerDone()} to end the cycle */
+
+    /**
+     * the shared resource slot; closing it triggers {@link #consumerDone()} to end the cycle
+     */
     private final LockedResource<T> resource = new AcquiredResource<>(this::consumerDone, null);
 }

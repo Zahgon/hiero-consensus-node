@@ -21,46 +21,29 @@ import org.hiero.consensus.model.status.PlatformStatus;
  * The default implementation of the AppNotifier interface.
  */
 public record DefaultAppNotifier(@NonNull NotificationEngine notificationEngine) implements AppNotifier {
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public void sendStateWrittenToDiskNotification(@NonNull final StateWriteToDiskCompleteNotification notification) {
-        notificationEngine.dispatch(StateWriteToDiskCompleteListener.class, notification);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void sendStateHashedNotification(@NonNull final StateHashedNotification notification) {
-        notificationEngine.dispatch(StateHashedListener.class, notification);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendReconnectCompleteNotification(@NonNull final ReconnectCompleteNotification notification) {
-        notificationEngine.dispatch(ReconnectCompleteListener.class, notification);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendPlatformStatusChangeNotification(@NonNull final PlatformStatus newStatus) {
-        notificationEngine.dispatch(
-                PlatformStatusChangeListener.class, new PlatformStatusChangeNotification(newStatus));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void sendIssNotification(@NonNull final IssNotification notification) {
-        notificationEngine.dispatch(IssListener.class, notification);
-
-        if (IssType.CATASTROPHIC_ISS == notification.getIssType() || IssType.SELF_ISS == notification.getIssType()) {
-            // Forward notification to application
-            notificationEngine.dispatch(AsyncFatalIssListener.class, notification);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

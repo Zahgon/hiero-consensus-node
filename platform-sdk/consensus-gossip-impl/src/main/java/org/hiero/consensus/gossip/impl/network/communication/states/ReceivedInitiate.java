@@ -13,10 +13,13 @@ import org.hiero.consensus.gossip.impl.network.protocol.PeerProtocol;
  * Responds to a protocol initiation by the peer
  */
 public class ReceivedInitiate extends NegotiationStateWithDescription {
+
     private final NegotiationProtocols protocols;
+
     private final OutputStream byteOutput;
 
     private final ProtocolNegotiated stateNegotiated;
+
     private final NegotiationState sleep;
 
     private int protocolInitiated = NegotiatorBytes.UNINITIALIZED;
@@ -31,54 +34,19 @@ public class ReceivedInitiate extends NegotiationStateWithDescription {
      * @param sleep
      * 		the sleep state to transition to if the negotiation fails
      */
-    public ReceivedInitiate(
-            final NegotiationProtocols protocols,
-            final OutputStream byteOutput,
-            final ProtocolNegotiated stateNegotiated,
-            final NegotiationState sleep) {
+    public ReceivedInitiate(final NegotiationProtocols protocols, final OutputStream byteOutput, final ProtocolNegotiated stateNegotiated, final NegotiationState sleep) {
         this.protocols = protocols;
         this.byteOutput = byteOutput;
         this.stateNegotiated = stateNegotiated;
         this.sleep = sleep;
     }
 
-    /**
-     * Set the protocol ID that was initiated by the peer
-     *
-     * @param protocolId
-     * 		the ID of the protocol initiated
-     * @return this state
-     */
     public NegotiationState receivedInitiate(final int protocolId) {
-        protocolInitiated = protocolId;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public NegotiationState transition()
-            throws NegotiationException, NetworkProtocolException, InterruptedException, IOException {
-        final PeerProtocol peerProtocol = protocols.getProtocol(protocolInitiated);
-        if (peerProtocol.shouldAccept()) {
-            try {
-                byteOutput.write(NegotiatorBytes.ACCEPT);
-                byteOutput.flush();
-            } catch (final IOException ex) {
-                peerProtocol.acceptFailed();
-                throw ex;
-            }
-            stateNegotiated.runProtocol(peerProtocol);
-            protocolInitiated = NegotiatorBytes.UNINITIALIZED;
-            setDescription("accepted protocol initiated by peer - " + peerProtocol.getProtocolName());
-            return stateNegotiated;
-        } else {
-            byteOutput.write(NegotiatorBytes.REJECT);
-            byteOutput.flush();
-            protocolInitiated = NegotiatorBytes.UNINITIALIZED;
-            setDescription("rejected protocol initiated by peer - " + peerProtocol.getProtocolName());
-            return sleep;
-        }
+    public NegotiationState transition() throws NegotiationException, NetworkProtocolException, InterruptedException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

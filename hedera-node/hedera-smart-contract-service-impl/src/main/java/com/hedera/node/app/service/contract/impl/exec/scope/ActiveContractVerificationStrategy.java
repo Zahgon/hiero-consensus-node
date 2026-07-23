@@ -12,15 +12,20 @@ import java.util.Objects;
  * verification strategy used within the EVM to check receiver signature requirements.
  */
 public class ActiveContractVerificationStrategy implements VerificationStrategy {
+
     private final ContractID activeContractID;
+
     private final Bytes activeAddress;
+
     private final boolean requiresDelegatePermission;
+
     private final UseTopLevelSigs useTopLevelSigs;
 
     /**
      * Enum whether to use the top level signature
      */
     public enum UseTopLevelSigs {
+
         /**
          * Use top level signature
          */
@@ -37,63 +42,32 @@ public class ActiveContractVerificationStrategy implements VerificationStrategy 
      * @param requiresDelegatePermission if delegate permission is required
      * @param useTopLevelSigs whether to use the top level signature
      */
-    public ActiveContractVerificationStrategy(
-            final ContractID activeContractID,
-            @NonNull final Bytes activeAddress,
-            final boolean requiresDelegatePermission,
-            @NonNull final UseTopLevelSigs useTopLevelSigs) {
+    public ActiveContractVerificationStrategy(final ContractID activeContractID, @NonNull final Bytes activeAddress, final boolean requiresDelegatePermission, @NonNull final UseTopLevelSigs useTopLevelSigs) {
         this.activeContractID = activeContractID;
         this.useTopLevelSigs = Objects.requireNonNull(useTopLevelSigs);
         this.activeAddress = Objects.requireNonNull(activeAddress);
         this.requiresDelegatePermission = requiresDelegatePermission;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Decision decideForPrimitive(@NonNull final Key key) {
-        final var keyKind = key.key().kind();
-        if (keyKind == Key.KeyOneOfType.CONTRACT_ID) {
-            if (requiresDelegatePermission) {
-                return Decision.INVALID;
-            } else {
-                return decisionFor(key.contractIDOrThrow());
-            }
-        } else if (keyKind == Key.KeyOneOfType.DELEGATABLE_CONTRACT_ID) {
-            return decisionFor(key.delegatableContractIdOrThrow());
-        } else {
-            return useTopLevelSigs == UseTopLevelSigs.YES
-                    ? Decision.DELEGATE_TO_CRYPTOGRAPHIC_VERIFICATION
-                    : Decision.INVALID;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the active contract id
-     */
     public ContractID getActiveContractID() {
-        return activeContractID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the active address
-     */
     public Bytes getActiveAddress() {
-        return activeAddress;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return if delegate permission is required
-     */
     public boolean requiresDelegatePermission() {
-        return requiresDelegatePermission;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Decision decisionFor(@NonNull final ContractID authorizedId) {
-        if (authorizedId.hasContractNum()
-                && activeContractID.hasContractNum()
-                && authorizedId.contractNumOrThrow().equals(activeContractID.contractNumOrThrow())) {
+        if (authorizedId.hasContractNum() && activeContractID.hasContractNum() && authorizedId.contractNumOrThrow().equals(activeContractID.contractNumOrThrow())) {
             return Decision.VALID;
         } else if (authorizedId.hasEvmAddress() && activeAddress.equals(authorizedId.evmAddress())) {
             return Decision.VALID;

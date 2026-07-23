@@ -12,7 +12,6 @@ import static com.hedera.node.app.hints.schemas.V060HintsSchema.CRS_STATE_STATE_
 import static com.hedera.node.app.service.roster.impl.ActiveRosters.Phase.BOOTSTRAP;
 import static com.hedera.node.app.service.roster.impl.ActiveRosters.Phase.HANDOFF;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.hints.CRSState;
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.hints.HintsKeySet;
@@ -53,14 +52,18 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
     private static final Logger log = LogManager.getLogger(WritableHintsStoreImpl.class);
 
     private final WritableKVState<HintsPartyId, HintsKeySet> hintsKeys;
+
     private final WritableSingletonState<HintsConstruction> nextConstruction;
+
     private final WritableSingletonState<HintsConstruction> activeConstruction;
+
     private final WritableKVState<PreprocessingVoteId, PreprocessingVote> votes;
+
     private final WritableKVState<NodeId, CrsPublicationTransactionBody> crsPublications;
+
     private final WritableSingletonState<CRSState> crsState;
 
-    public WritableHintsStoreImpl(
-            @NonNull final WritableStates states, final WritableEntityIdStore writableEntityIdStore) {
+    public WritableHintsStoreImpl(@NonNull final WritableStates states, final WritableEntityIdStore writableEntityIdStore) {
         super(states, writableEntityIdStore);
         this.hintsKeys = states.get(HINTS_KEY_SETS_STATE_ID);
         this.nextConstruction = states.getSingleton(NEXT_HINTS_CONSTRUCTION_STATE_ID);
@@ -72,141 +75,48 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
 
     @NonNull
     @Override
-    public HintsConstruction getOrCreateConstruction(
-            @NonNull final ActiveRosters activeRosters,
-            @NonNull final Instant now,
-            @NonNull final TssConfig tssConfig) {
-        requireNonNull(activeRosters);
-        requireNonNull(now);
-        requireNonNull(tssConfig);
-        final var phase = activeRosters.phase();
-        if (phase == HANDOFF) {
-            throw new IllegalArgumentException("Handoff phase has no construction");
-        }
-        var construction = getConstructionFor(activeRosters);
-        if (construction == null) {
-            final var gracePeriod = phase == BOOTSTRAP
-                    ? tssConfig.bootstrapHintsKeyGracePeriod()
-                    : tssConfig.transitionHintsKeyGracePeriod();
-            construction = updateForNewConstruction(
-                    activeRosters.sourceRosterHash(),
-                    activeRosters.targetRosterHash(),
-                    activeRosters::findRelatedRoster,
-                    now,
-                    gracePeriod);
-        }
-        return construction;
+    public HintsConstruction getOrCreateConstruction(@NonNull final ActiveRosters activeRosters, @NonNull final Instant now, @NonNull final TssConfig tssConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean setHintsKey(
-            final long nodeId,
-            final int partyId,
-            final int numParties,
-            @NonNull final Bytes hintsKey,
-            @NonNull final Instant now) {
-        final var id = new HintsPartyId(partyId, numParties);
-        var keySet = hintsKeys.get(id);
-        boolean inUse = false;
-        if (keySet == null) {
-            inUse = true;
-            keySet = HintsKeySet.newBuilder()
-                    .key(hintsKey)
-                    .nodeId(nodeId)
-                    .adoptionTime(asTimestamp(now))
-                    .build();
-        } else {
-            keySet = keySet.copyBuilder().nodeId(nodeId).nextKey(hintsKey).build();
-        }
-        hintsKeys.put(id, keySet);
-        return inUse;
+    public boolean setHintsKey(final long nodeId, final int partyId, final int numParties, @NonNull final Bytes hintsKey, @NonNull final Instant now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void addPreprocessingVote(
-            final long nodeId, final long constructionId, @NonNull final PreprocessingVote vote) {
-        votes.put(new PreprocessingVoteId(constructionId, nodeId), vote);
+    public void addPreprocessingVote(final long nodeId, final long constructionId, @NonNull final PreprocessingVote vote) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public HintsConstruction setHintsScheme(
-            final long constructionId,
-            @NonNull final PreprocessedKeys keys,
-            @NonNull final Map<Long, Integer> nodePartyIds,
-            @NonNull final Map<Long, Long> nodeWeights) {
-        requireNonNull(keys);
-        requireNonNull(nodePartyIds);
-        return updateOrThrow(
-                constructionId, b -> b.hintsScheme(new HintsScheme(keys, asList(nodePartyIds, nodeWeights))));
+    public HintsConstruction setHintsScheme(final long constructionId, @NonNull final PreprocessedKeys keys, @NonNull final Map<Long, Integer> nodePartyIds, @NonNull final Map<Long, Long> nodeWeights) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HintsConstruction setPreprocessingStartTime(final long constructionId, @NonNull final Instant now) {
-        requireNonNull(now);
-        return updateOrThrow(constructionId, b -> b.preprocessingStartTime(asTimestamp(now)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean handoff(
-            @NonNull final Roster fromRoster,
-            @NonNull final Roster toRoster,
-            @NonNull final Bytes toRosterHash,
-            final boolean forceHandoff) {
-        requireNonNull(fromRoster);
-        requireNonNull(toRoster);
-        requireNonNull(toRosterHash);
-        final var upcomingConstruction = requireNonNull(nextConstruction.get());
-        // It is pointless to adopt any incomplete construction
-        if (!upcomingConstruction.hasHintsScheme()) {
-            if (forceHandoff) {
-                log.warn(
-                        "Ignoring forced handoff to incomplete construction #{}",
-                        upcomingConstruction.constructionId());
-            }
-            return false;
-        }
-        final boolean handoffMatches = upcomingConstruction.targetRosterHash().equals(toRosterHash);
-        if (!handoffMatches) {
-            if (forceHandoff) {
-                log.warn(
-                        "Forcing handoff to construction #{} with different target roster",
-                        upcomingConstruction.constructionId());
-            } else {
-                throw new IllegalStateException("Cannot handoff to construction #"
-                        + upcomingConstruction.constructionId() + " with different target roster (constructed for '"
-                        + upcomingConstruction.targetRosterHash() + " but incoming is '" + toRosterHash + "')");
-            }
-        }
-        log.info("Handing off to upcoming construction #{}", upcomingConstruction.constructionId());
-        // The next construction is becoming the active one; so purge obsolete votes now
-        purgeVotes(requireNonNull(activeConstruction.get()), ignore -> fromRoster);
-        // If the previous scheme's party size was different than the new one, purge the hinTS keys;
-        // this is likely optional, but seems like a better default behavior than leaving them in state
-        maybePurgeHintsKeys(partySizeForRoster(toRoster), fromRoster);
-        activeConstruction.put(upcomingConstruction);
-        nextConstruction.put(HintsConstruction.DEFAULT);
-        return true;
+    public boolean handoff(@NonNull final Roster fromRoster, @NonNull final Roster toRoster, @NonNull final Bytes toRosterHash, final boolean forceHandoff) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCrsState(@NonNull final CRSState crsState) {
-        this.crsState.put(crsState);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void moveToNextNode(
-            @Nullable final Long nextNodeIdFromRoster, @NonNull final Instant nextContributionTimeEnd) {
-        final var crsState = requireNonNull(this.crsState.get());
-        final var newCrsState = crsState.copyBuilder()
-                .nextContributingNodeId(nextNodeIdFromRoster)
-                .contributionEndTime(asTimestamp(nextContributionTimeEnd))
-                .build();
-        setCrsState(newCrsState);
+    public void moveToNextNode(@Nullable final Long nextNodeIdFromRoster, @NonNull final Instant nextContributionTimeEnd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void addCrsPublication(final long nodeId, @NonNull final CrsPublicationTransactionBody crsPublication) {
-        crsPublications.put(new NodeId(nodeId), crsPublication);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -216,15 +126,12 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
      * @param spec           the spec
      * @return the updated construction
      */
-    private HintsConstruction updateOrThrow(
-            final long constructionId, @NonNull final UnaryOperator<HintsConstruction.Builder> spec) {
+    private HintsConstruction updateOrThrow(final long constructionId, @NonNull final UnaryOperator<HintsConstruction.Builder> spec) {
         HintsConstruction construction;
         if (requireNonNull(construction = activeConstruction.get()).constructionId() == constructionId) {
-            activeConstruction.put(
-                    construction = spec.apply(construction.copyBuilder()).build());
+            activeConstruction.put(construction = spec.apply(construction.copyBuilder()).build());
         } else if (requireNonNull(construction = nextConstruction.get()).constructionId() == constructionId) {
-            nextConstruction.put(
-                    construction = spec.apply(construction.copyBuilder()).build());
+            nextConstruction.put(construction = spec.apply(construction.copyBuilder()).build());
         } else {
             throw new IllegalArgumentException("No construction with id " + constructionId);
         }
@@ -241,18 +148,8 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
      * @param gracePeriod      the grace period
      * @return the new construction
      */
-    private HintsConstruction updateForNewConstruction(
-            @NonNull final Bytes sourceRosterHash,
-            @NonNull final Bytes targetRosterHash,
-            @NonNull final Function<Bytes, Roster> lookup,
-            @NonNull final Instant now,
-            @NonNull final Duration gracePeriod) {
-        final var construction = HintsConstruction.newBuilder()
-                .constructionId(newConstructionId())
-                .sourceRosterHash(sourceRosterHash)
-                .targetRosterHash(targetRosterHash)
-                .gracePeriodEndTime(asTimestamp(now.plus(gracePeriod)))
-                .build();
+    private HintsConstruction updateForNewConstruction(@NonNull final Bytes sourceRosterHash, @NonNull final Bytes targetRosterHash, @NonNull final Function<Bytes, Roster> lookup, @NonNull final Instant now, @NonNull final Duration gracePeriod) {
+        final var construction = HintsConstruction.newBuilder().constructionId(newConstructionId()).sourceRosterHash(sourceRosterHash).targetRosterHash(targetRosterHash).gracePeriodEndTime(asTimestamp(now.plus(gracePeriod))).build();
         if (requireNonNull(activeConstruction.get()).equals(HintsConstruction.DEFAULT)) {
             activeConstruction.put(construction);
         } else {
@@ -270,11 +167,7 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
             final var hintsId = new HintsPartyId(partyId, numParties);
             final var keySet = hintsKeys.get(hintsId);
             if (keySet != null && keySet.nextKey().length() > 0) {
-                final var rotatedKeySet = keySet.copyBuilder()
-                        .key(keySet.nextKey())
-                        .adoptionTime(adoptionTime)
-                        .nextKey(Bytes.EMPTY)
-                        .build();
+                final var rotatedKeySet = keySet.copyBuilder().key(keySet.nextKey()).adoptionTime(adoptionTime).nextKey(Bytes.EMPTY).build();
                 hintsKeys.put(hintsId, rotatedKeySet);
             }
         }
@@ -287,12 +180,9 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
      * @param construction the construction
      * @param lookup       the roster lookup
      */
-    private void purgeVotes(
-            @NonNull final HintsConstruction construction, @NonNull final Function<Bytes, Roster> lookup) {
+    private void purgeVotes(@NonNull final HintsConstruction construction, @NonNull final Function<Bytes, Roster> lookup) {
         final var sourceRoster = requireNonNull(lookup.apply(construction.sourceRosterHash()));
-        sourceRoster
-                .rosterEntries()
-                .forEach(entry -> votes.remove(new PreprocessingVoteId(construction.constructionId(), entry.nodeId())));
+        sourceRoster.rosterEntries().forEach(entry -> votes.remove(new PreprocessingVoteId(construction.constructionId(), entry.nodeId())));
     }
 
     /**
@@ -314,10 +204,7 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
      * Returns a new construction ID.
      */
     private long newConstructionId() {
-        return Math.max(
-                        requireNonNull(activeConstruction.get()).constructionId(),
-                        requireNonNull(nextConstruction.get()).constructionId())
-                + 1;
+        return Math.max(requireNonNull(activeConstruction.get()).constructionId(), requireNonNull(nextConstruction.get()).constructionId()) + 1;
     }
 
     /**
@@ -327,14 +214,10 @@ public class WritableHintsStoreImpl extends ReadableHintsStoreImpl implements Wr
      * @param nodeWeights the map from node ID to weight
      * @return the list of weighted node party IDs, sorted by node ID
      */
-    private List<NodePartyId> asList(
-            @NonNull final Map<Long, Integer> nodePartyIds, @NonNull final Map<Long, Long> nodeWeights) {
-        return nodePartyIds.entrySet().stream()
-                .map(entry -> {
-                    final long nodeId = entry.getKey();
-                    return new NodePartyId(nodeId, entry.getValue(), nodeWeights.get(nodeId));
-                })
-                .sorted(Comparator.comparingLong(NodePartyId::nodeId))
-                .toList();
+    private List<NodePartyId> asList(@NonNull final Map<Long, Integer> nodePartyIds, @NonNull final Map<Long, Long> nodeWeights) {
+        return nodePartyIds.entrySet().stream().map(entry -> {
+            final long nodeId = entry.getKey();
+            return new NodePartyId(nodeId, entry.getValue(), nodeWeights.get(nodeId));
+        }).sorted(Comparator.comparingLong(NodePartyId::nodeId)).toList();
     }
 }

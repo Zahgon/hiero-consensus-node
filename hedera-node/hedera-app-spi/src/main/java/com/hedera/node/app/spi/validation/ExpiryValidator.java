@@ -14,6 +14,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * governing the validity of such metadata are universally applicable.)
  */
 public interface ExpiryValidator {
+
     /**
      * Validates the expiry metadata for an attempt to create an entity.
      * @param entityCanSelfFundRenewal whether the entity can self-fund its own auto-renewal
@@ -26,10 +27,7 @@ public interface ExpiryValidator {
      * @throws HandleException if the metadata is invalid
      */
     @NonNull
-    ExpiryMeta resolveCreationAttempt(
-            boolean entityCanSelfFundRenewal,
-            @NonNull final ExpiryMeta creationMetadata,
-            @NonNull final HederaFunctionality functionality);
+    ExpiryMeta resolveCreationAttempt(boolean entityCanSelfFundRenewal, @NonNull final ExpiryMeta creationMetadata, @NonNull final HederaFunctionality functionality);
 
     /**
      * Validates the expiry metadata for an attempt to update an entity, and returns the
@@ -52,18 +50,9 @@ public interface ExpiryValidator {
      * @return OK if the entity is not expired, otherwise the appropriate error code
      */
     @NonNull
-    ResponseCodeEnum expirationStatus(
-            @NonNull EntityType entityType, boolean isMarkedExpired, long balanceAvailableForSelfRenewal);
+    ResponseCodeEnum expirationStatus(@NonNull EntityType entityType, boolean isMarkedExpired, long balanceAvailableForSelfRenewal);
 
-    /**
-     * Gets the expiration status of an account and returns if the account is detached
-     * @param entityType entity type
-     * @param isMarkedExpired if the entity is marked as expired and pending removal
-     * @param balanceAvailableForSelfRenewal if balance is available for self renewal
-     * @return true if the account is detached, otherwise false
-     */
-    default boolean isDetached(
-            @NonNull EntityType entityType, boolean isMarkedExpired, long balanceAvailableForSelfRenewal) {
-        return expirationStatus(entityType, isMarkedExpired, balanceAvailableForSelfRenewal) != ResponseCodeEnum.OK;
+    default boolean isDetached(@NonNull EntityType entityType, boolean isMarkedExpired, long balanceAvailableForSelfRenewal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

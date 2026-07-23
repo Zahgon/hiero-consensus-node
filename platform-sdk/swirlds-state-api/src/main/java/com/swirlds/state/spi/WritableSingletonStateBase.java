@@ -2,7 +2,6 @@
 package com.swirlds.state.spi;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,18 +11,21 @@ import java.util.List;
  *
  * @param <T> The type
  */
-public abstract class WritableSingletonStateBase<T> extends ReadableSingletonStateBase<T>
-        implements WritableSingletonState<T> {
+public abstract class WritableSingletonStateBase<T> extends ReadableSingletonStateBase<T> implements WritableSingletonState<T> {
 
     /**
      * A sentinel value to represent null in the backing store.
      */
     private static final Object NULL_VALUE = new Object();
 
-    /** Modified value buffered in this mutable state */
+    /**
+     * Modified value buffered in this mutable state
+     */
     private Object value;
 
-    /** A list of listeners to be notified of changes to the state */
+    /**
+     * A list of listeners to be notified of changes to the state
+     */
     private final List<SingletonChangeListener<T>> listeners = new ArrayList<>();
 
     /**
@@ -36,56 +38,27 @@ public abstract class WritableSingletonStateBase<T> extends ReadableSingletonSta
         super(stateId, label);
     }
 
-    /**
-     * Register a listener to be notified of changes to the state on {@link #commit()}. We do not support unregistering
-     * a listener, as the lifecycle of a {@link WritableSingletonState} is scoped to the set of mutations made to a
-     * state in a round; and there is no case where an application would only want to be notified of a subset of those
-     * changes.
-     *
-     * @param listener the listener to register
-     */
     public void registerListener(@NonNull final SingletonChangeListener<T> listener) {
-        requireNonNull(listener);
-        listeners.add(listener);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T get() {
-        // If there is a modification, then we've already done a "put" or "remove"
-        // and should return based on the modification
-        if (isModified()) {
-            return currentValue();
-        } else {
-            return super.get();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void put(T value) {
-        this.value = value == null ? NULL_VALUE : value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isModified() {
-        return value != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Flushes all changes into the underlying data store. This method should <strong>ONLY</strong>
-     * be called by the code that created the {@link WritableSingletonStateBase} instance or owns
-     * it. Don't cast and commit unless you own the instance!
-     */
     public void commit() {
-        if (isModified()) {
-            if (currentValue() != null) {
-                putIntoDataSource(currentValue());
-                //noinspection DataFlowIssue
-                listeners.forEach(l -> l.singletonUpdateChange(currentValue()));
-            } else {
-                removeFromDataSource();
-            }
-        }
-        reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
@@ -93,15 +66,9 @@ public abstract class WritableSingletonStateBase<T> extends ReadableSingletonSta
         return value == NULL_VALUE ? null : (T) value;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Clears the "modified" and cached value, in addition to the super implementation
-     */
     @Override
     public void reset() {
-        this.value = null;
-        super.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

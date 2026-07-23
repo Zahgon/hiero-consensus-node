@@ -58,26 +58,13 @@ public interface StateSnapshotManager {
      */
     void dumpStateTask(@NonNull StateDumpRequest request);
 
-    /**
-     * Convert a {@link StateSavingResult} to a {@link StateWriteToDiskCompleteNotification}.
-     *
-     * @param result the result of the state saving operation
-     * @return the notification
-     */
     @NonNull
     default StateWriteToDiskCompleteNotification toNotification(@NonNull final StateSavingResult result) {
-        return new StateWriteToDiskCompleteNotification(
-                result.round(), result.consensusTimestamp(), result.freezeState());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extract the oldest minimum birth round on disk from a {@link StateSavingResult}.
-     *
-     * @param result the result of the state saving operation
-     * @return the oldest minimum birth round on disk
-     */
     @NonNull
     default Long extractOldestMinimumBirthRoundOnDisk(@NonNull final StateSavingResult result) {
-        return result.oldestMinimumBirthRoundOnDisk();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

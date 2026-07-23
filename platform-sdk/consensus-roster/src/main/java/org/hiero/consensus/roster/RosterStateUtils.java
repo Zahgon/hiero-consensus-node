@@ -18,37 +18,16 @@ import java.util.Objects;
  * This class is separate from RosterUtils to isolate dependencies on swirlds-state-api.
  */
 public final class RosterStateUtils {
-    private RosterStateUtils() {}
 
-    /**
-     * Creates the Roster History to be used by Platform.
-     *
-     * @param state the state containing the active roster history.
-     * @return the roster history if roster store contains active rosters, otherwise NullPointerException is thrown.
-     */
-    @NonNull
-    public static RosterHistory createRosterHistory(@NonNull final State state) {
-        final ReadableRosterStore rosterStore =
-                new ReadableRosterStoreImpl(state.getReadableStates(RosterStateId.SERVICE_NAME));
-        final List<RoundRosterPair> roundRosterPairs = rosterStore.getRosterHistory();
-        final Map<Bytes, Roster> rosterMap = new HashMap<>();
-        for (final RoundRosterPair pair : roundRosterPairs) {
-            rosterMap.put(pair.activeRosterHash(), Objects.requireNonNull(rosterStore.get(pair.activeRosterHash())));
-        }
-        return new RosterHistory(roundRosterPairs, rosterMap);
+    private RosterStateUtils() {
     }
 
-    /**
-     * Sets the active Roster in a given State.
-     *
-     * @param state a state to set a Roster in
-     * @param roster a Roster to set as active
-     * @param round a round number since which the roster is considered active
-     */
+    @NonNull
+    public static RosterHistory createRosterHistory(@NonNull final State state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     public static void setActiveRoster(@NonNull final State state, @NonNull final Roster roster, final long round) {
-        final WritableStates writableStates = state.getWritableStates(RosterStateId.SERVICE_NAME);
-        final WritableRosterStore writableRosterStore = new WritableRosterStore(writableStates);
-        writableRosterStore.putActiveRoster(roster, round);
-        ((CommittableWritableStates) writableStates).commit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

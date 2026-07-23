@@ -17,7 +17,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.TokenID;
@@ -58,6 +57,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenAssociateToAccountHandler extends BaseTokenHandler implements TransactionHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -68,103 +68,48 @@ public class TokenAssociateToAccountHandler extends BaseTokenHandler implements 
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var op = context.body().tokenAssociateOrThrow();
-
-        final var target = op.accountOrElse(AccountID.DEFAULT);
-        context.requireKeyOrThrow(target, INVALID_ACCOUNT_ID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext context) throws HandleException {
-        requireNonNull(context);
-        final var storeFactory = context.storeFactory();
-        final var tokenStore = requireNonNull(storeFactory.readableStore(ReadableTokenStore.class));
-        final var op = context.body().tokenAssociateOrThrow();
-        final var tokenIds = op.tokens().stream().sorted(TOKEN_ID_COMPARATOR).toList();
-        final var tokensConfig = context.configuration().getConfigData(TokensConfig.class);
-        final var entitiesConfig = context.configuration().getConfigData(EntitiesConfig.class);
-        final var accountStore = storeFactory.writableStore(WritableAccountStore.class);
-        final var tokenRelStore = storeFactory.writableStore(WritableTokenRelationStore.class);
-        final var validated = validateSemantics(
-                tokenIds,
-                op.accountOrThrow(),
-                tokensConfig,
-                entitiesConfig,
-                accountStore,
-                tokenStore,
-                tokenRelStore,
-                context.expiryValidator());
-
-        // Now that we've validated we can link all the new token IDs to the account,
-        // create the corresponding token relations and update the account
-        createAndLinkTokenRels(validated.account(), validated.tokens(), accountStore, tokenRelStore);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Performs checks independent of state or context.
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.tokenAssociateOrThrow();
-
-        validateTruePreCheck(hasAccountNumOrAlias(op.account()), INVALID_ACCOUNT_ID);
-        validateFalsePreCheck(op.tokens().contains(TokenID.DEFAULT), INVALID_TOKEN_ID);
-
-        validateFalsePreCheck(TokenListChecks.repeatsItself(op.tokens()), TOKEN_ID_REPEATED_IN_TOKEN_LIST);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Performs checks that require state and context.
      */
     @NonNull
-    private Validated validateSemantics(
-            @NonNull final List<TokenID> tokenIds,
-            @NonNull final AccountID accountId,
-            @NonNull final TokensConfig tokenConfig,
-            @NonNull final EntitiesConfig entitiesConfig,
-            @NonNull final WritableAccountStore accountStore,
-            @NonNull final ReadableTokenStore tokenStore,
-            @NonNull final WritableTokenRelationStore tokenRelStore,
-            @NonNull final ExpiryValidator expiryValidator) {
+    private Validated validateSemantics(@NonNull final List<TokenID> tokenIds, @NonNull final AccountID accountId, @NonNull final TokensConfig tokenConfig, @NonNull final EntitiesConfig entitiesConfig, @NonNull final WritableAccountStore accountStore, @NonNull final ReadableTokenStore tokenStore, @NonNull final WritableTokenRelationStore tokenRelStore, @NonNull final ExpiryValidator expiryValidator) {
         requireNonNull(tokenConfig);
         requireNonNull(entitiesConfig);
-
         // Check that the system hasn't reached its limit of token associations
-        validateTrue(
-                isTotalNumTokenRelsWithinMax(tokenIds.size(), tokenRelStore, tokenConfig.maxAggregateRels()),
-                MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED);
-
+        validateTrue(isTotalNumTokenRelsWithinMax(tokenIds.size(), tokenRelStore, tokenConfig.maxAggregateRels()), MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED);
         // Check that the account is usable
-        final var account =
-                TokenHandlerHelper.getIfUsable(accountId, accountStore, expiryValidator, INVALID_ACCOUNT_ID);
-
+        final var account = TokenHandlerHelper.getIfUsable(accountId, accountStore, expiryValidator, INVALID_ACCOUNT_ID);
         // Check that the given tokens exist and are usable
         final var tokens = new ArrayList<Token>();
         for (final TokenID tokenId : tokenIds) {
             final var token = getIfUsable(tokenId, tokenStore);
             tokens.add(token);
         }
-
         // Check that the total number of old and new token IDs wouldn't be bigger than
         // the max number of token associations allowed per account (if the rel limit is enabled)
-        validateTrue(
-                maxAccountAssociationsAllowTokenRels(tokenConfig, entitiesConfig, account, tokenIds),
-                TOKENS_PER_ACCOUNT_LIMIT_EXCEEDED);
-
+        validateTrue(maxAccountAssociationsAllowTokenRels(tokenConfig, entitiesConfig, account, tokenIds), TOKENS_PER_ACCOUNT_LIMIT_EXCEEDED);
         // Check that a token rel doesn't already exist for each new token ID
         for (final TokenID tokenId : tokenIds) {
             final var existingTokenRel = tokenRelStore.get(accountId, tokenId);
             validateTrue(existingTokenRel == null, TOKEN_ALREADY_ASSOCIATED_TO_ACCOUNT);
         }
-
         return new Validated(account, tokens);
     }
 
-    private boolean isTotalNumTokenRelsWithinMax(
-            final int numNewTokenRels, WritableTokenRelationStore tokenRelStore, long maxNumTokenRels) {
+    private boolean isTotalNumTokenRelsWithinMax(final int numNewTokenRels, WritableTokenRelationStore tokenRelStore, long maxNumTokenRels) {
         return tokenRelStore.sizeOfState() + numNewTokenRels <= maxNumTokenRels;
     }
 
@@ -175,61 +120,27 @@ public class TokenAssociateToAccountHandler extends BaseTokenHandler implements 
      * @return true if tokenAssociationsLimited is false or if the number of token associations is
      * within the allowed maxTokensPerAccount
      */
-    private boolean maxAccountAssociationsAllowTokenRels(
-            @NonNull final TokensConfig config,
-            @NonNull final EntitiesConfig entitiesConfig,
-            @NonNull final Account account,
-            @NonNull final List<TokenID> tokenIds) {
+    private boolean maxAccountAssociationsAllowTokenRels(@NonNull final TokensConfig config, @NonNull final EntitiesConfig entitiesConfig, @NonNull final Account account, @NonNull final List<TokenID> tokenIds) {
         final var numAssociations = requireNonNull(account).numberAssociations();
         final var tokenAssociationsLimited = entitiesConfig.limitTokenAssociations();
         final var maxTokensPerAccount = config.maxPerAccount();
         return !tokenAssociationsLimited || (numAssociations + tokenIds.size() <= maxTokensPerAccount);
     }
 
-    private record Validated(@NonNull Account account, @NonNull List<Token> tokens) {}
+    private record Validated(@NonNull Account account, @NonNull List<Token> tokens) {
+    }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        requireNonNull(feeContext);
-        final var body = feeContext.body();
-        final var op = body.tokenAssociateOrThrow();
-
-        final var calculator = feeContext.feeCalculatorFactory().feeCalculator(DEFAULT);
-        final var unlimitedAssociationsEnabled =
-                feeContext.configuration().getConfigData(EntitiesConfig.class).unlimitedAutoAssociationsEnabled();
-
-        // If the unlimited auto-associations feature is enabled, we calculate the fees in a new way, because the
-        // association price is changed to $0.05. When the feature is enabled the feeSchedules.json will be updated
-        // to reflect the price change and the else case will be removed.
-        // Until then, we calculate the fees using the legacy method.
-        // NOTE: If this flag is disabled, the feeSchedules.json should be modified as well
-        if (unlimitedAssociationsEnabled) {
-            calculator.resetUsage();
-            calculator.addVerificationsPerTransaction(Math.max(0, feeContext.numTxnSignatures() - 1));
-            calculator.addBytesPerTransaction(op.tokens().size());
-            return calculator.calculate();
-        } else {
-            final var accountId = op.accountOrThrow();
-            final var readableAccountStore = feeContext.readableStore(ReadableAccountStore.class);
-            final var account = readableAccountStore.getAccountById(accountId);
-            return feeContext
-                    .feeCalculatorFactory()
-                    .feeCalculator(DEFAULT)
-                    .legacyCalculate(
-                            sigValueObj -> usageGiven(CommonPbjConverters.fromPbj(body), sigValueObj, account));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private FeeData usageGiven(
-            final com.hederahashgraph.api.proto.java.TransactionBody txn,
-            final SigValueObj svo,
-            final Account account) {
+    private FeeData usageGiven(final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj svo, final Account account) {
         if (account == null) {
             return CONSTANT_FEE_DATA;
         } else {
-            final var sigUsage =
-                    new SigUsage(svo.getTotalSigCount(), svo.getSignatureSize(), svo.getPayerAcctSigCount());
+            final var sigUsage = new SigUsage(svo.getTotalSigCount(), svo.getSignatureSize(), svo.getPayerAcctSigCount());
             final var estimate = new TokenAssociateUsage(txn, new TxnUsageEstimator(sigUsage, txn, ESTIMATOR_UTILS));
             return estimate.givenCurrentExpiry(account.expirationSecond()).get();
         }

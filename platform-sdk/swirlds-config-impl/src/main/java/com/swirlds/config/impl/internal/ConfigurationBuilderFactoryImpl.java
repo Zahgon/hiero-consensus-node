@@ -14,6 +14,6 @@ public final class ConfigurationBuilderFactoryImpl implements ConfigurationBuild
     @NonNull
     @Override
     public ConfigurationBuilder create() {
-        return new ConfigurationBuilderImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,13 +10,13 @@ import static com.swirlds.base.units.UnitConstants.MINUTES_TO_SECONDS;
 import static com.swirlds.base.units.UnitConstants.NANOSECOND_UNIT;
 import static com.swirlds.base.units.UnitConstants.SECONDS_TO_MILLISECONDS;
 import static com.swirlds.base.units.UnitConstants.SECOND_UNIT;
-
 import com.swirlds.base.units.internal.UnitConverter;
 
 /**
  * Units for measurements of time.
  */
 public enum TimeUnit implements Unit<TimeUnit> {
+
     UNIT_NANOSECONDS(1, "nanosecond", NANOSECOND_UNIT),
     UNIT_MICROSECONDS(MICROSECONDS_TO_NANOSECONDS, "microsecond", "us"),
     UNIT_MILLISECONDS(MILLISECONDS_TO_MICROSECONDS, "millisecond", MILLISECOND_UNIT),
@@ -28,7 +28,9 @@ public enum TimeUnit implements Unit<TimeUnit> {
     private static final UnitConverter<TimeUnit> converter = new UnitConverter<>(TimeUnit.values());
 
     private final int conversionFactor;
+
     private final String name;
+
     private final String abbreviation;
 
     TimeUnit(final int conversionFactor, final String name, final String abbreviation) {
@@ -37,59 +39,38 @@ public enum TimeUnit implements Unit<TimeUnit> {
         this.abbreviation = abbreviation;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SimplifiedQuantity<TimeUnit> simplify(final double quantity) {
-        return converter.simplify(quantity, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final double quantity, final TimeUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double convertTo(final long quantity, final TimeUnit to) {
-        return converter.convertTo(quantity, this, to);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getConversionFactor() {
-        return conversionFactor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPluralName() {
-        return name + "s";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getAbbreviation() {
-        return abbreviation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

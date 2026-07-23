@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.scope;
 
 import static com.hedera.node.app.spi.key.KeyVerifier.NO_AUTHORIZING_KEYS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.Key;
@@ -38,7 +37,9 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  * the state of the world (including all changes up to and including the current frame).
  */
 public interface HederaNativeOperations {
+
     long MISSING_ENTITY_NUMBER = -1L;
+
     long NON_CANONICAL_REFERENCE_NUMBER = -2L;
 
     /**
@@ -80,6 +81,7 @@ public interface HederaNativeOperations {
      */
     @NonNull
     ReadableScheduleStore readableScheduleStore();
+
     /**
      * Returns the {@link WritableEvmHookStore} for this {@link HederaNativeOperations}.
      *
@@ -88,96 +90,43 @@ public interface HederaNativeOperations {
     @NonNull
     WritableEvmHookStore writableEvmHookStore();
 
-    /**
-     * Returns the {@link Account} with the given contract id.
-     * @param contractID the id of the contract
-     * @return the account, or {@code null} if no such account exists
-     */
     @Nullable
     default Account getAccount(final ContractID contractID) {
-        return readableAccountStore().getContractById(contractID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Account} with the given account id.
-     * @param accountID the id of the account
-     * @return the account, or {@code null} if no such account exists
-     */
     @Nullable
     default Account getAccount(final AccountID accountID) {
-        return readableAccountStore().getAccountById(accountID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Key} of the account with the given number.
-     *
-     * @param accountId the account number
-     * @return the account, or {@code null} if no such account exists
-     */
     @Nullable
     default Key getAccountKey(@NonNull final AccountID accountId) {
-        requireNonNull(accountId);
-        final var maybeAccount = getAccount(accountId);
-        return maybeAccount == null ? null : maybeAccount.keyOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Token} with the given token id.
-     *
-     * @param tokenID the token ID
-     * @return the token, or {@code null} if no such token exists
-     */
     @Nullable
     default Token getToken(@NonNull final TokenID tokenID) {
-        return readableTokenStore().get(tokenID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link TokenRelation} between the account and token with the given numbers.
-     *
-     * @param accountID the account ID
-     * @param tokenID  the token ID
-     * @return the relationship, or {@code null} if no such relationship exists
-     */
     @Nullable
     default TokenRelation getTokenRelation(@NonNull final AccountID accountID, @NonNull final TokenID tokenID) {
-        return readableTokenRelationStore().get(accountID, tokenID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Nft} with the given token ID and serial number.
-     *
-     * @param tokenID  the token ID
-     * @param serialNo  the serial number
-     * @return the NFT, or {@code null} if no such NFT exists
-     */
     @Nullable
     default Nft getNft(@NonNull final TokenID tokenID, final long serialNo) {
-        return readableNftStore()
-                .get(NftID.newBuilder().tokenId(tokenID).serialNumber(serialNo).build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Schedule} with the given ID.
-     *
-     * @param scheduleID the schedule ID
-     * @return the schedule transaction, or {@code null} if no such schedule transactionexists
-     */
     @Nullable
     default Schedule getSchedule(@NonNull final ScheduleID scheduleID) {
-        return readableScheduleStore().get(scheduleID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given an EVM address, resolves to the account or contract number (if any) that this address
-     * is an alias for.
-     *
-     * @param evmAddress the EVM address
-     * @return the account or contract number if it exists, otherwise {@link HederaNativeOperations#MISSING_ENTITY_NUMBER}
-     */
     default long resolveAlias(long shard, long realm, @NonNull final Bytes evmAddress) {
-        final var account = readableAccountStore().getAccountIDByAlias(shard, realm, evmAddress);
-        return account == null ? MISSING_ENTITY_NUMBER : account.accountNumOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -227,8 +176,7 @@ public interface HederaNativeOperations {
      * @param strategy         the {@link VerificationStrategy} to use
      * @return the result of the transfer attempt
      */
-    ResponseCodeEnum transferWithReceiverSigCheck(
-            long amount, AccountID fromEntityId, AccountID toEntityId, @NonNull VerificationStrategy strategy);
+    ResponseCodeEnum transferWithReceiverSigCheck(long amount, AccountID fromEntityId, AccountID toEntityId, @NonNull VerificationStrategy strategy);
 
     /**
      * Tracks the self-destruction of a contract and the beneficiary that should receive any staking awards otherwise
@@ -248,12 +196,8 @@ public interface HederaNativeOperations {
      */
     boolean checkForCustomFees(@NonNull CryptoTransferTransactionBody op);
 
-    /**
-     * Returns the {@link SortedSet} of authorizing simple keys for this transaction.
-     * @return the authorizing simple keys
-     */
     default SortedSet<Key> authorizingSimpleKeys() {
-        return NO_AUTHORIZING_KEYS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

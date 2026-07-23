@@ -6,7 +6,6 @@ import static com.hedera.node.app.hapi.utils.ethereum.EthTxData.SECP256K1_EC_COM
 import static org.hyperledger.besu.nativelib.secp256k1.LibSecp256k1.CONTEXT;
 import static org.hyperledger.besu.nativelib.secp256k1.LibSecp256k1.secp256k1_ecdsa_recover;
 import static org.hyperledger.besu.nativelib.secp256k1.LibSecp256k1.secp256k1_ecdsa_recoverable_signature_parse_compact;
-
 import com.esaulpaugh.headlong.rlp.RLPEncoder;
 import com.esaulpaugh.headlong.util.Integers;
 import com.google.common.annotations.VisibleForTesting;
@@ -22,104 +21,52 @@ import org.bouncycastle.jcajce.provider.digest.Keccak;
 import org.hyperledger.besu.nativelib.secp256k1.LibSecp256k1;
 
 public record EthTxSigs(byte[] publicKey, byte[] address) {
+
     private static final BigInteger N = SECNamedCurves.getByName("secp256k1").getN();
 
     public static EthTxSigs extractSignatures(EthTxData ethTx) {
-        final var message = calculateSignableMessage(ethTx);
-        final var pubKey = extractSig(ethTx.recId(), ethTx.r(), ethTx.s(), message);
-        final var address = recoverAddressFromPubKey(pubKey);
-        final var compressedKey = recoverCompressedPubKey(pubKey);
-        return new EthTxSigs(compressedKey, address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static byte[] calculateSignableMessage(EthTxData ethTx) {
-        return switch (ethTx.type()) {
-            case LEGACY_ETHEREUM -> resolveLegacy(ethTx);
-            case EIP1559 -> resolveEIP1559(ethTx);
-            case EIP2930 -> resolveEIP2930(ethTx);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Legacy transactions do not support EIP1559, so only a single gasPrice field is present.
     // Additionally, they do not include access list information.
     static byte[] resolveLegacy(final EthTxData ethTx) {
-        return ethTx.chainId() != null && ethTx.chainId().length > 0
-                ? RLPEncoder.list(
-                        Integers.toBytes(ethTx.nonce()),
-                        ethTx.gasPrice(),
-                        Integers.toBytes(ethTx.gasLimit()),
-                        ethTx.to(),
-                        Integers.toBytesUnsigned(ethTx.value()),
-                        ethTx.callData(),
-                        ethTx.chainId(),
-                        Integers.toBytes(0),
-                        Integers.toBytes(0))
-                : RLPEncoder.list(
-                        Integers.toBytes(ethTx.nonce()),
-                        ethTx.gasPrice(),
-                        Integers.toBytes(ethTx.gasLimit()),
-                        ethTx.to(),
-                        Integers.toBytesUnsigned(ethTx.value()),
-                        ethTx.callData());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // A notable difference introduced in EIP1559 is the replacement of the gasPrice field
     // with maxPriorityGas and maxGas fields, enabling more granular control over transaction fees.
     // More details: https://eips.ethereum.org/EIPS/eip-1559
     static byte[] resolveEIP1559(final EthTxData ethTx) {
-        return RLPEncoder.sequence(Integers.toBytes(2), new Object[] {
-            ethTx.chainId(),
-            Integers.toBytes(ethTx.nonce()),
-            ethTx.maxPriorityGas(),
-            ethTx.maxGas(),
-            Integers.toBytes(ethTx.gasLimit()),
-            ethTx.to(),
-            Integers.toBytesUnsigned(ethTx.value()),
-            ethTx.callData(),
-            ethTx.accessListAsRlp() != null ? ethTx.accessListAsRlp() : new Object[0]
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // EIP2930 introduces the accessList field, which allows specifying a list of
     // addresses and storage keys the transaction will access.
     // More details: https://eips.ethereum.org/EIPS/eip-2930
     static byte[] resolveEIP2930(final EthTxData ethTx) {
-        return RLPEncoder.sequence(Integers.toBytes(1), new Object[] {
-            ethTx.chainId(),
-            Integers.toBytes(ethTx.nonce()),
-            ethTx.gasPrice(),
-            Integers.toBytes(ethTx.gasLimit()),
-            ethTx.to(),
-            Integers.toBytesUnsigned(ethTx.value()),
-            ethTx.callData(),
-            ethTx.accessListAsRlp() != null ? ethTx.accessListAsRlp() : new Object[0]
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static byte[] recoverCompressedPubKey(LibSecp256k1.secp256k1_pubkey pubKey) {
-        final ByteBuffer recoveredFullKey = ByteBuffer.allocate(33);
-        final LongByReference fullKeySize = new LongByReference(recoveredFullKey.limit());
-        LibSecp256k1.secp256k1_ec_pubkey_serialize(
-                CONTEXT, recoveredFullKey, fullKeySize, pubKey, SECP256K1_EC_COMPRESSED);
-        return recoveredFullKey.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static LibSecp256k1.secp256k1_pubkey extractSig(int recId, byte[] r, byte[] s, byte[] message) {
         // The only meaningful recovery ids are 0 and 1 (even if the high order bytes
         // were used to encode the chain id, the parity is all that matters here)
         recId = Math.floorMod(recId, 2);
-
         byte[] dataHash = new Keccak.Digest256().digest(message);
-
         checkInBounds(r);
         checkInBounds(s);
         // The RLP library output won't include leading zeros, which means
         // a simple (r, s) concatenation breaks signature verification below
         byte[] signature = concatLeftPadded(r, s);
-
-        final LibSecp256k1.secp256k1_ecdsa_recoverable_signature parsedSignature =
-                new LibSecp256k1.secp256k1_ecdsa_recoverable_signature();
-
+        final LibSecp256k1.secp256k1_ecdsa_recoverable_signature parsedSignature = new LibSecp256k1.secp256k1_ecdsa_recoverable_signature();
         if (secp256k1_ecdsa_recoverable_signature_parse_compact(CONTEXT, parsedSignature, signature, recId) == 0) {
             throw new IllegalArgumentException("Could not parse signature");
         }
@@ -133,38 +80,22 @@ public record EthTxSigs(byte[] publicKey, byte[] address) {
 
     @VisibleForTesting
     static byte[] concatLeftPadded(final byte[] r, final byte[] s) {
-        byte[] signature = new byte[64];
-        final var rLeadingZeros = 32 - r.length;
-        System.arraycopy(r, 0, signature, rLeadingZeros, r.length);
-        final var sLeadingZeros = 32 - s.length;
-        System.arraycopy(s, 0, signature, 32 + sLeadingZeros, s.length);
-        return signature;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object other) {
-        if (this == other) return true;
-        if (other == null || getClass() != other.getClass()) return false;
-
-        final EthTxSigs ethTxSigs = (EthTxSigs) other;
-
-        if (!Arrays.equals(publicKey, ethTxSigs.publicKey)) return false;
-        return Arrays.equals(address, ethTxSigs.address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        int result = Arrays.hashCode(publicKey);
-        result = 31 * result + Arrays.hashCode(address);
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("publicKey", Hex.encodeHexString(publicKey))
-                .add("address", Hex.encodeHexString(address))
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

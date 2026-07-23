@@ -2,7 +2,6 @@
 package com.swirlds.virtualmap.internal.reconnect;
 
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.swirlds.common.merkle.synchronization.streams.AsyncInputStream;
 import com.swirlds.common.merkle.synchronization.utility.MerkleSynchronizationException;
@@ -30,7 +29,9 @@ public class LearnerPullVirtualTreeReceiveTask {
     private static final String NAME = "reconnect-learner-receiver";
 
     private final StandardWorkGroup workGroup;
+
     private final AsyncInputStream in;
+
     private final LearnerPullVirtualTreeView view;
 
     // Number of requests sent to teacher / responses expected from the teacher. Increased in
@@ -49,25 +50,16 @@ public class LearnerPullVirtualTreeReceiveTask {
      * @param view
      * 		the view to be used when touching the merkle tree
      */
-    public LearnerPullVirtualTreeReceiveTask(
-            final ReconnectConfig reconnectConfig,
-            final StandardWorkGroup workGroup,
-            final AsyncInputStream in,
-            final LearnerPullVirtualTreeView view,
-            final AtomicLong expectedResponses) {
+    public LearnerPullVirtualTreeReceiveTask(final ReconnectConfig reconnectConfig, final StandardWorkGroup workGroup, final AsyncInputStream in, final LearnerPullVirtualTreeView view, final AtomicLong expectedResponses) {
         this.workGroup = workGroup;
         this.in = in;
         this.view = view;
         this.expectedResponses = expectedResponses;
-
         this.allMessagesReceivedTimeout = reconnectConfig.allMessagesReceivedTimeout();
     }
 
-    /**
-     * Start the background thread that receives responses from the teacher.
-     */
     public void exec() {
-        workGroup.execute(NAME, this::run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -86,25 +78,20 @@ public class LearnerPullVirtualTreeReceiveTask {
                     Thread.sleep(0, 1);
                     continue;
                 }
-                final PullVirtualTreeResponse response =
-                        PullVirtualTreeResponse.parseFrom(BufferedData.wrap(responseBytes));
+                final PullVirtualTreeResponse response = PullVirtualTreeResponse.parseFrom(BufferedData.wrap(responseBytes));
                 final long path = response.path();
                 if (path != Path.INVALID_PATH) {
                     view.responseReceived(response);
                 }
                 expectedResponses.decrementAndGet();
                 if (path == Path.INVALID_PATH) {
-                    logger.info(
-                            RECONNECT.getMarker(),
-                            "The last response is received, {} responses are in progress",
-                            expectedResponses.get());
+                    logger.info(RECONNECT.getMarker(), "The last response is received, {} responses are in progress", expectedResponses.get());
                     // There may be other messages for this view being handled by other threads
                     final long waitStart = System.currentTimeMillis();
                     while (expectedResponses.get() != 0) {
                         Thread.sleep(0, 1);
                         if (System.currentTimeMillis() - waitStart > allMessagesReceivedTimeout.toMillis()) {
-                            throw new MerkleSynchronizationException(
-                                    "Timed out waiting for view all remaining view messages to be processed");
+                            throw new MerkleSynchronizationException("Timed out waiting for view all remaining view messages to be processed");
                         }
                     }
                     logger.info(RECONNECT.getMarker(), "Learning is complete");

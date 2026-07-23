@@ -4,8 +4,8 @@ package com.swirlds.platform.base.example.store.domain;
 import java.util.function.BiFunction;
 
 public enum OperationType {
-    ADDITION(Math::addExact),
-    DEDUCTION(Math::subtractExact);
+
+    ADDITION(Math::addExact), DEDUCTION(Math::subtractExact);
 
     private final BiFunction<Integer, Integer, Integer> operation;
 
@@ -14,6 +14,6 @@ public enum OperationType {
     }
 
     public int apply(int arg1, int arg2) {
-        return this.operation.apply(arg1, arg2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

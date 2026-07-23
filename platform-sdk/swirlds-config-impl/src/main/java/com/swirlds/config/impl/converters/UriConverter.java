@@ -12,15 +12,8 @@ import java.net.URISyntaxException;
  */
 public final class UriConverter implements ConfigConverter<URI> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public URI convert(@NonNull final String value) throws IllegalArgumentException {
-        try {
-            return new URI(value);
-        } catch (URISyntaxException e) {
-            throw new IllegalArgumentException("Value '" + value + "' is not a valid URI", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

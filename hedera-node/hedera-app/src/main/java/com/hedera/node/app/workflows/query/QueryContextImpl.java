@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.query;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.node.app.fees.ExchangeRateManager;
@@ -26,15 +25,26 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public class QueryContextImpl implements QueryContext {
 
     private final ReadableStoreFactory storeFactory;
+
     private final Query query;
+
     private final Configuration configuration;
+
     private final RecordCache recordCache;
+
     private final State state;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final AccountID payer;
+
     private final FeeCalculator feeCalculator;
-    private BlockRecordInfo blockRecordInfo; // lazily created
-    private ExchangeRateInfo exchangeRateInfo; // lazily created
+
+    // lazily created
+    private BlockRecordInfo blockRecordInfo;
+
+    // lazily created
+    private ExchangeRateInfo exchangeRateInfo;
 
     /**
      * Constructor of {@code QueryContextImpl}.
@@ -49,15 +59,7 @@ public class QueryContextImpl implements QueryContext {
      * @param payer         the {@link AccountID} of the payer, if present
      * @throws NullPointerException if {@code query} is {@code null}
      */
-    public QueryContextImpl(
-            @NonNull final State state,
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final Query query,
-            @NonNull final Configuration configuration,
-            @NonNull final RecordCache recordCache,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final FeeCalculator feeCalculator,
-            @Nullable final AccountID payer) {
+    public QueryContextImpl(@NonNull final State state, @NonNull final ReadableStoreFactory storeFactory, @NonNull final Query query, @NonNull final Configuration configuration, @NonNull final RecordCache recordCache, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final FeeCalculator feeCalculator, @Nullable final AccountID payer) {
         this.state = requireNonNull(state, "state must not be null");
         this.storeFactory = requireNonNull(storeFactory, "storeFactory must not be null");
         this.query = requireNonNull(query, "query must not be null");
@@ -71,66 +73,54 @@ public class QueryContextImpl implements QueryContext {
     @Override
     @NonNull
     public Query query() {
-        return query;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable AccountID payer() {
-        return payer;
+    @Nullable
+    public AccountID payer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public <C> C createStore(@NonNull Class<C> storeInterface) {
-        return storeFactory.readableStore(storeInterface);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Configuration configuration() {
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Bytes ledgerId() {
-        final var historyStore = storeFactory.readableStore(ReadableHistoryStore.class);
-        if (historyStore != null) {
-            final var externalizedLedgerId = historyStore.getLedgerId();
-            if (externalizedLedgerId != null) {
-                return externalizedLedgerId;
-            }
-        }
-        return QueryContext.super.ledgerId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public RecordCache recordCache() {
-        return recordCache;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public BlockRecordInfo blockRecordInfo() {
-        if (blockRecordInfo == null) {
-            blockRecordInfo = BlockRecordInfoImpl.from(state);
-        }
-        return blockRecordInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ExchangeRateInfo exchangeRateInfo() {
-        if (exchangeRateInfo == null) {
-            exchangeRateInfo = exchangeRateManager.exchangeRateInfo(state);
-        }
-        return exchangeRateInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator feeCalculator() {
-        return feeCalculator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

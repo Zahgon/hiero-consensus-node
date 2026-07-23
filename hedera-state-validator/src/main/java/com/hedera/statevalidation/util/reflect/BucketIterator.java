@@ -19,14 +19,10 @@ public final class BucketIterator {
     }
 
     public boolean hasNext() {
-        return iterator.hasNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ParsedBucket.BucketEntry next() {
-        try {
-            return iterator.next();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

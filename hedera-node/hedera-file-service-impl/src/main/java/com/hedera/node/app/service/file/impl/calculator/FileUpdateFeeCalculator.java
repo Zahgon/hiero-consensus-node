@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNull;
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
 import static org.hiero.hapi.support.fees.Extra.KEYS;
 import static org.hiero.hapi.support.fees.Extra.STATE_BYTES;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.authorization.SystemPrivilege;
@@ -18,44 +17,14 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 
 public class FileUpdateFeeCalculator implements ServiceFeeCalculator {
+
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        final var op = txnBody.fileUpdateOrThrow();
-        final var feeContext = simpleFeeContext.feeContext();
-        if (feeContext != null) {
-            final SystemPrivilege privilege = requireNonNull(feeContext.authorizer())
-                    .hasPrivilegedAuthorization(
-                            txnBody.transactionIDOrThrow().accountIDOrThrow(),
-                            HederaFunctionality.FILE_UPDATE,
-                            feeContext.body());
-
-            // Even if the privilege is UNAUTHORIZED or IMPERMISSIBLE continue with a free fee
-            // The appropriate error is thrown at a later stage of the workflow
-            if (privilege != SystemPrivilege.UNNECESSARY) {
-                feeResult.clearFees();
-                return;
-            }
-        }
-
-        long keyCount = 0L;
-        if (op.hasKeys()) {
-            keyCount = txnBody.fileUpdateOrThrow().keysOrThrow().keys().stream()
-                    .mapToLong(FeeKeyUtils::countKeys)
-                    .sum();
-        }
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.FILE_UPDATE);
-        feeResult.setServiceBaseFeeTinycents(requireNonNull(serviceDef).baseFee());
-        addExtraFee(feeResult, serviceDef, KEYS, feeSchedule, keyCount);
-        addExtraFee(
-                feeResult, serviceDef, STATE_BYTES, feeSchedule, op.contents().length());
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.FILE_UPDATE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

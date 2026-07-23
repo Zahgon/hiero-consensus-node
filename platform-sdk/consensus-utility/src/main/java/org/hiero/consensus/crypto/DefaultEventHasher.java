@@ -18,8 +18,6 @@ public class DefaultEventHasher implements EventHasher {
     @Override
     @NonNull
     public PlatformEvent hashEvent(@NonNull final PlatformEvent event) {
-        Objects.requireNonNull(event);
-        HASHER.get().hashEvent(event);
-        return event;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

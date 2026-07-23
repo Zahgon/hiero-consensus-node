@@ -70,15 +70,8 @@ public interface SequenceSet<T> extends Clearable, Shiftable {
      */
     boolean contains(T element);
 
-    /**
-     * Remove all elements with a given sequence number. Does not adjust the window of allowable sequence numbers,
-     * and so elements with this sequence number will not be rejected in the future.
-     *
-     * @param sequenceNumber
-     * 		all elements with this sequence number will be removed
-     */
     default void removeSequenceNumber(final long sequenceNumber) {
-        removeSequenceNumber(sequenceNumber, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,12 +96,9 @@ public interface SequenceSet<T> extends Clearable, Shiftable {
      */
     List<T> getEntriesWithSequenceNumber(final long sequenceNumber);
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     default void shiftWindow(final long lowestAllowedSequenceNumber) {
-        shiftWindow(lowestAllowedSequenceNumber, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

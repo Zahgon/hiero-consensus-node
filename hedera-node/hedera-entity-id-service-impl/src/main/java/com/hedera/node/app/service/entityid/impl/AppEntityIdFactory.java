@@ -4,7 +4,6 @@ package com.hedera.node.app.service.entityid.impl;
 import static java.lang.System.arraycopy;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.base.utility.CommonUtils.hex;
-
 import com.google.common.primitives.Ints;
 import com.google.common.primitives.Longs;
 import com.hedera.hapi.node.base.AccountID;
@@ -20,7 +19,9 @@ import com.swirlds.config.api.Configuration;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 public class AppEntityIdFactory implements EntityIdFactory {
+
     private final long shard;
+
     private final long realm;
 
     public AppEntityIdFactory(@NonNull final Configuration bootstrapConfig) {
@@ -32,77 +33,51 @@ public class AppEntityIdFactory implements EntityIdFactory {
 
     @Override
     public TokenID newTokenId(final long number) {
-        return new TokenID(shard, realm, number);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TopicID newTopicId(final long number) {
-        return new TopicID(shard, realm, number);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ScheduleID newScheduleId(final long number) {
-        return new ScheduleID(shard, realm, number);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID newAccountId(long number) {
-        return AccountID.newBuilder()
-                .shardNum(shard)
-                .realmNum(realm)
-                .accountNum(number)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID newAccountIdWithAlias(@NonNull Bytes alias) {
-        return AccountID.newBuilder()
-                .shardNum(shard)
-                .realmNum(realm)
-                .alias(alias)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID newDefaultAccountId() {
-        return AccountID.newBuilder().shardNum(shard).realmNum(realm).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FileID newFileId(long number) {
-        return new FileID(shard, realm, number);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ContractID newContractId(final long number) {
-        return ContractID.newBuilder()
-                .shardNum(shard)
-                .realmNum(realm)
-                .contractNum(number)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ContractID newContractIdWithEvmAddress(@NonNull final Bytes evmAddress) {
-        requireNonNull(evmAddress);
-        return ContractID.newBuilder()
-                .shardNum(shard)
-                .realmNum(realm)
-                .evmAddress(evmAddress)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String hexLongZero(final long number) {
-        final byte[] evmAddress = new byte[20];
-        final var shardBytes = Ints.toByteArray((int) shard);
-        final var realmBytes = Longs.toByteArray(realm);
-        final var numBytes = Longs.toByteArray(number);
-
-        arraycopy(shardBytes, 0, evmAddress, 0, 4);
-        arraycopy(realmBytes, 0, evmAddress, 4, 8);
-        arraycopy(numBytes, 0, evmAddress, 12, 8);
-
-        return hex(evmAddress);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

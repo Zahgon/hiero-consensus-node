@@ -3,7 +3,6 @@ package com.hedera.node.app.service.file.impl.calculator;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
 import static org.hiero.hapi.support.fees.Extra.STATE_BYTES;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.fees.ServiceFeeCalculator;
@@ -14,24 +13,14 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 
 public class FileAppendFeeCalculator implements ServiceFeeCalculator {
+
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.FILE_APPEND);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        addExtraFee(
-                feeResult,
-                serviceDef,
-                STATE_BYTES,
-                feeSchedule,
-                txnBody.fileAppendOrThrow().contents().length());
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.FILE_APPEND;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

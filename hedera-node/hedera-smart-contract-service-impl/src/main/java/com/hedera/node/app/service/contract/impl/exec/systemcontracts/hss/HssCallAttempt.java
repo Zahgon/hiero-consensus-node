@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.is
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.maybeMissingNumberOf;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Function;
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.ScheduleID;
@@ -30,7 +29,10 @@ import org.hyperledger.besu.datatypes.Address;
  * everything it will need to execute.
  */
 public class HssCallAttempt extends AbstractCallAttempt<HssCallAttempt> {
-    /** Selector for redirectForScheduleTxn(address,bytes) method. */
+
+    /**
+     * Selector for redirectForScheduleTxn(address,bytes) method.
+     */
     public static final Function REDIRECT_FOR_SCHEDULE_TXN = new Function("redirectForScheduleTxn(address,bytes)");
 
     @Nullable
@@ -39,10 +41,7 @@ public class HssCallAttempt extends AbstractCallAttempt<HssCallAttempt> {
     @NonNull
     private final SignatureVerifier signatureVerifier;
 
-    public HssCallAttempt(
-            @NonNull final Bytes input,
-            @NonNull final CallAttemptOptions<HssCallAttempt> options,
-            @NonNull final SignatureVerifier signatureVerifier) {
+    public HssCallAttempt(@NonNull final Bytes input, @NonNull final CallAttemptOptions<HssCallAttempt> options, @NonNull final SignatureVerifier signatureVerifier) {
         super(input, options, REDIRECT_FOR_SCHEDULE_TXN);
         if (isRedirect()) {
             this.redirectScheduleTxn = linkedSchedule(requireNonNull(redirectAddress));
@@ -54,70 +53,31 @@ public class HssCallAttempt extends AbstractCallAttempt<HssCallAttempt> {
 
     @Override
     protected SystemContract systemContractKind() {
-        return SystemContractMethod.SystemContract.HSS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected HssCallAttempt self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the schedule transaction that is the target of this redirect, if it existed.
-     *
-     * @return the schedule transaction that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not an schedule transaction redirect
-     */
-    public @Nullable Schedule redirectScheduleTxn() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not an schedule transaction redirect");
-        }
-        return redirectScheduleTxn;
+    @Nullable
+    public Schedule redirectScheduleTxn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the id of the {@link Schedule} that is the target of this redirect, if it existed.
-     *
-     * @return the id of the schedule that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not a schedule redirect
-     */
-    public @Nullable ScheduleID redirectScheduleId() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not a schedule redirect");
-        }
-        return redirectScheduleTxn == null ? null : redirectScheduleTxn.scheduleId();
+    @Nullable
+    public ScheduleID redirectScheduleId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the {@link Schedule} at the given Besu address, if it exists.
-     *
-     * @param scheduleAddress the Besu address of the schedule to look up
-     * @return the schedule that is the target of this redirect, or null if it didn't exist
-     */
-    public @Nullable Schedule linkedSchedule(@NonNull final Address scheduleAddress) {
-        requireNonNull(scheduleAddress);
-        if (isLongZero(scheduleAddress)) {
-            return nativeOperations()
-                    .getSchedule(nativeOperations()
-                            .entityIdFactory()
-                            .newScheduleId(numberOfLongZero(scheduleAddress.toArray())));
-        }
-        return null;
+    @Nullable
+    public Schedule linkedSchedule(@NonNull final Address scheduleAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Extracts the key set for scheduled calls.
-     *
-     * @return the key set
-     */
     public Set<Key> keySetFor() {
-        final var sender = nativeOperations().getAccount(senderId());
-        requireNonNull(sender);
-        if (sender.smartContract()) {
-            return getKeysForContractSender();
-        } else {
-            return getKeysForEOASender();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -134,18 +94,7 @@ public class HssCallAttempt extends AbstractCallAttempt<HssCallAttempt> {
 
     @NonNull
     public Set<Key> getKeysForContractSender() {
-        final var contractNum = maybeMissingNumberOf(senderAddress(), nativeOperations());
-        if (isOnlyDelegatableContractKeysActive()) {
-            return Set.of(Key.newBuilder()
-                    .delegatableContractId(
-                            enhancement().nativeOperations().entityIdFactory().newContractId(contractNum))
-                    .build());
-        } else {
-            return Set.of(Key.newBuilder()
-                    .contractID(
-                            enhancement().nativeOperations().entityIdFactory().newContractId(contractNum))
-                    .build());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -153,7 +102,8 @@ public class HssCallAttempt extends AbstractCallAttempt<HssCallAttempt> {
      *
      * @return the {@link SignatureVerifier} used for this call
      */
-    public @NonNull SignatureVerifier signatureVerifier() {
-        return signatureVerifier;
+    @NonNull
+    public SignatureVerifier signatureVerifier() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

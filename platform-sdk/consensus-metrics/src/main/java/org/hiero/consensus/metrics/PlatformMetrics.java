@@ -24,21 +24,11 @@ public interface PlatformMetrics extends Metrics {
     @Nullable
     NodeId getNodeId();
 
-    /**
-     * Checks if this {@code Metrics} manages global metrics.
-     *
-     * @return {@code true} if this {@code Metrics} manages global metrics, {@code false} otherwise
-     */
     default boolean isGlobalMetrics() {
-        return getNodeId() == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks if this {@code Metrics} manages platform metrics.
-     *
-     * @return {@code true} if this {@code Metrics} manages platform metrics, {@code false} otherwise
-     */
     default boolean isPlatformMetrics() {
-        return getNodeId() != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

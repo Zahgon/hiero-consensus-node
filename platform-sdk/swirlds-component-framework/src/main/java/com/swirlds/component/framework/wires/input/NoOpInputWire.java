@@ -15,6 +15,7 @@ import java.util.function.Function;
  * @param <OUT> the type of the primary output wire for the scheduler that is associated with this object
  */
 public class NoOpInputWire<IN, OUT> extends BindableInputWire<IN, OUT> {
+
     /**
      * Constructor.
      *
@@ -22,50 +23,32 @@ public class NoOpInputWire<IN, OUT> extends BindableInputWire<IN, OUT> {
      * @param taskScheduler the scheduler to insert data into
      * @param name          the name of the input wire
      */
-    public NoOpInputWire(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final TaskScheduler<OUT> taskScheduler,
-            @NonNull final String name) {
+    public NoOpInputWire(@NonNull final TraceableWiringModel model, @NonNull final TaskScheduler<OUT> taskScheduler, @NonNull final String name) {
         super(model, taskScheduler, name);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void bindConsumer(@NonNull final Consumer<IN> handler) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void bind(@NonNull final Function<IN, OUT> handler) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void put(@NonNull final IN data) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean offer(@NonNull final IN data) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void inject(@NonNull final IN data) {
-        // intentional no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

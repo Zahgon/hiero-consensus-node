@@ -6,7 +6,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.INSUFFICIENT_PAYER_BALA
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INSUFFICIENT_TX_FEE;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.node.app.service.contract.impl.hevm.HederaEvmContext;
 import com.hedera.node.app.service.contract.impl.hevm.HederaEvmTransaction;
@@ -33,7 +32,10 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
  */
 @Singleton
 public class CustomGasCharging {
-    /** One HBAR denominated in tinybars */
+
+    /**
+     * One HBAR denominated in tinybars
+     */
     public static final long ONE_HBAR_IN_TINYBARS = 100_000_000L;
 
     private final GasCalculator gasCalculator;
@@ -46,163 +48,37 @@ public class CustomGasCharging {
         this.gasCalculator = gasCalculator;
     }
 
-    /**
-     * If the actual gas used by a transaction merits a refund, then do the refund using
-     * relayer-aware logic. The relayer gets refund priority, so any charged allowance
-     * is first refunded, with the sender only getting a refund if there is any left over.
-     *
-     * @param unusedGas the actual gas used by the transaction
-     * @param allowanceUsed the amount of the relayer's gas allowance used
-     * @param sender the sender account
-     * @param relayer the relayer account, if present
-     * @param context the context of the transaction, including the network gas price
-     * @param worldUpdater the world updater for the transaction
-     */
-    public void maybeRefundGiven(
-            final long unusedGas,
-            final long allowanceUsed,
-            @NonNull final HederaEvmAccount sender,
-            @Nullable final HederaEvmAccount relayer,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater) {
-        requireNonNull(sender);
-        requireNonNull(context);
-        requireNonNull(worldUpdater);
-        if (context.isNoopGasContext() || unusedGas == 0) {
-            return;
-        }
-        final var refund = unusedGas * context.gasPrice();
-        if (allowanceUsed > 0) {
-            requireNonNull(relayer);
-            worldUpdater.refundGasFee(relayer.hederaId(), Math.min(allowanceUsed, refund));
-            if (refund > allowanceUsed) {
-                worldUpdater.refundGasFee(sender.hederaId(), refund - allowanceUsed);
-            }
-        } else {
-            worldUpdater.refundGasFee(sender.hederaId(), refund);
-        }
+    public void maybeRefundGiven(final long unusedGas, final long allowanceUsed, @NonNull final HederaEvmAccount sender, @Nullable final HederaEvmAccount relayer, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to charge gas for the given transaction based on the pre-fetched sender and relayer accounts,
-     * within the given context and world updater.
-     *
-     * <p><b>IMPORTANT:</b> Applies <i>any</i> charges only if <i>all</i> charges will succeed. This lets us
-     * avoid reverting the root updater in the case of insufficient balances; which is nice since this
-     * updater will contain non-gas fees we want to keep intact (for operations other than {@code ContractCall}).
-     *
-     * <p>Even if there are no gas charges, still returns the intrinsic gas cost of the transaction.
-     *
-     * @param sender  the sender account
-     * @param relayer the relayer account
-     * @param context the context of the transaction, including the network gas price
-     * @param worldUpdater the world updater for the transaction
-     * @param transaction the transaction to charge gas for
-     * @return the result of the gas charging
-     * @throws HandleException if the gas charging fails for any reason
-     */
-    public GasCharges chargeForGas(
-            @NonNull final HederaEvmAccount sender,
-            @Nullable final HederaEvmAccount relayer,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final HederaEvmTransaction transaction) {
-        requireNonNull(sender);
-        requireNonNull(context);
-        requireNonNull(worldUpdater);
-        requireNonNull(transaction);
-
-        // TODO: Revisit baselineGas with Pectra support epic
-        final var intrinsicGas =
-                gasCalculator.transactionIntrinsicGasCost(transaction.evmPayload(), transaction.isCreate(), 0L);
-        if (context.isNoopGasContext()) {
-            return new GasCharges(intrinsicGas, 0L);
-        }
-        validateTrue(transaction.gasLimit() >= intrinsicGas, INSUFFICIENT_GAS);
-        if (transaction.isEthereumTransaction()) {
-            requireNonNull(relayer);
-            final var allowanceUsed = chargeWithRelayer(sender, relayer, context, worldUpdater, transaction);
-
-            // Increment nonce right after the gas is charged
-            sender.incrementNonce();
-
-            return new GasCharges(intrinsicGas, allowanceUsed);
-        } else {
-            chargeWithOnlySender(sender, context, worldUpdater, transaction);
-            return new GasCharges(intrinsicGas, 0L);
-        }
+    public GasCharges chargeForGas(@NonNull final HederaEvmAccount sender, @Nullable final HederaEvmAccount relayer, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final HederaEvmTransaction transaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to charge intrinsic gas for the given transaction based on the pre-fetched sender accountID,
-     * within the given context and world updater.  This is used when transaction are aborted due to an exception check
-     * failure before the transaction has started execution in the EVM.
-     *
-     * @param sender  the sender accountID
-     * @param context the context of the transaction, including the network gas price
-     * @param worldUpdater the world updater for the transaction
-     * @param transaction the transaction to charge gas for
-     * @throws HandleException if the gas charging fails for any reason
-     */
-    public void chargeGasForAbortedTransaction(
-            @NonNull final AccountID sender,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final HederaEvmTransaction transaction) {
-        requireNonNull(sender);
-        requireNonNull(context);
-        requireNonNull(worldUpdater);
-        requireNonNull(transaction);
-
-        // TODO: Revisit baselineGas with Pectra support epic
-        final var intrinsicGas = gasCalculator.transactionIntrinsicGasCost(transaction.evmPayload(), false, 0L);
-
-        if (transaction.isEthereumTransaction()) {
-            final var fee = feeForAborted(transaction.relayerId(), context, worldUpdater, intrinsicGas);
-            worldUpdater.collectGasFee(transaction.relayerId(), fee, false);
-        } else {
-            final var fee = feeForAborted(sender, context, worldUpdater, intrinsicGas);
-            worldUpdater.collectGasFee(sender, fee, false);
-        }
+    public void chargeGasForAbortedTransaction(@NonNull final AccountID sender, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final HederaEvmTransaction transaction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private long feeForAborted(
-            @NonNull final AccountID accountID,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            final long intrinsicGas) {
+    private long feeForAborted(@NonNull final AccountID accountID, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater, final long intrinsicGas) {
         requireNonNull(accountID);
         requireNonNull(context);
         requireNonNull(worldUpdater);
-
         final var hederaAccount = worldUpdater.getHederaAccount(accountID);
         requireNonNull(hederaAccount);
-        final var fee = Math.min(
-                gasCostGiven(intrinsicGas, context.gasPrice()),
-                hederaAccount.getBalance().toLong());
+        final var fee = Math.min(gasCostGiven(intrinsicGas, context.gasPrice()), hederaAccount.getBalance().toLong());
         // protective check to ensure that the fee is not excessive
         final var protectedFee = Math.min(fee, ONE_HBAR_IN_TINYBARS);
         validateTrue(hederaAccount.getBalance().toLong() >= protectedFee, INSUFFICIENT_PAYER_BALANCE);
         return protectedFee;
     }
 
-    private void chargeWithOnlySender(
-            @NonNull final HederaEvmAccount sender,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final HederaEvmTransaction transaction) {
-        validateTrue(
-                sender.getBalance().toLong() >= transaction.upfrontCostGiven(context.gasPrice()),
-                INSUFFICIENT_PAYER_BALANCE);
+    private void chargeWithOnlySender(@NonNull final HederaEvmAccount sender, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final HederaEvmTransaction transaction) {
+        validateTrue(sender.getBalance().toLong() >= transaction.upfrontCostGiven(context.gasPrice()), INSUFFICIENT_PAYER_BALANCE);
         worldUpdater.collectGasFee(sender.hederaId(), transaction.gasCostGiven(context.gasPrice()), false);
     }
 
-    private long chargeWithRelayer(
-            @NonNull final HederaEvmAccount sender,
-            @NonNull final HederaEvmAccount relayer,
-            @NonNull final HederaEvmContext context,
-            @NonNull final HederaWorldUpdater worldUpdater,
-            @NonNull final HederaEvmTransaction transaction) {
+    private long chargeWithRelayer(@NonNull final HederaEvmAccount sender, @NonNull final HederaEvmAccount relayer, @NonNull final HederaEvmContext context, @NonNull final HederaWorldUpdater worldUpdater, @NonNull final HederaEvmTransaction transaction) {
         final var gasCost = transaction.gasCostGiven(context.gasPrice());
         final long senderGasCost;
         final long relayerGasCost;
@@ -225,16 +101,7 @@ public class CustomGasCharging {
         return relayerGasCost;
     }
 
-    /**
-     * @param gasCharge gas to be charged
-     * @param gasPrice the gas price
-     * @return return th cost of the gas
-     */
     public long gasCostGiven(final long gasCharge, final long gasPrice) {
-        try {
-            return Math.multiplyExact(gasCharge, gasPrice);
-        } catch (ArithmeticException ignore) {
-            return Long.MAX_VALUE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

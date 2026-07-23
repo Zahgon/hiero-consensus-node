@@ -20,15 +20,11 @@ class BaseExecutorThreadFactory implements ThreadFactory {
     /**
      * Constructs a new factory.
      */
-    protected BaseExecutorThreadFactory() {}
+    protected BaseExecutorThreadFactory() {
+    }
 
     @Override
     public Thread newThread(@NonNull final Runnable runnable) {
-        Objects.requireNonNull(runnable, "runnable must not be null");
-        final String name = "BaseExecutor-" + threadNumber.getAndIncrement();
-        final Thread thread = new Thread(runnable, name);
-        thread.setPriority(Thread.MIN_PRIORITY);
-        thread.setDaemon(true);
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

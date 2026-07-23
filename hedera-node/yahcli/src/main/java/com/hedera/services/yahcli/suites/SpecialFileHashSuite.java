@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.suites;
 
 import static com.hedera.services.bdd.spec.HapiPropertySource.asEntityString;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.HapiSpecOperation;
 import com.hedera.services.bdd.spec.props.MapPropertySource;
@@ -19,9 +18,11 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class SpecialFileHashSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(SpecialFileHashSuite.class);
 
     private final String specialFile;
+
     private final ConfigManager configManager;
 
     public SpecialFileHashSuite(ConfigManager configManager, String specialFile) {
@@ -31,28 +32,15 @@ public class SpecialFileHashSuite extends HapiSuite {
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(getSpecialFileHash());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> getSpecialFileHash() {
-        long target = Utils.rationalized(specialFile);
-        final var fileSpec = new HapiSpec(
-                "GetSpecialFileHash", new MapPropertySource(configManager.asSpecConfig()), new HapiSpecOperation[] {
-                    UtilVerbs.withOpContext((spec, opLog) -> {
-                        final var lookup = QueryVerbs.getFileInfo(asEntityString(spec.shard(), spec.realm(), target));
-                        CustomSpecAssert.allRunFor(spec, lookup);
-                        final var synthMemo = lookup.getResponse()
-                                .getFileGetInfo()
-                                .getFileInfo()
-                                .getMemo();
-                        configManager.output().info("The SHA-384 hash of the " + specialFile + " is:\n" + synthMemo);
-                    })
-                });
-        return HapiSpecUtils.targeted(fileSpec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

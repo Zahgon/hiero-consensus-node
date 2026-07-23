@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
 import static com.swirlds.logging.legacy.LogMarker.SYNC_INFO;
 import static org.hiero.consensus.model.hashgraph.ConsensusConstants.ROUND_FIRST;
-
 import com.swirlds.metrics.api.Metrics;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -54,7 +53,8 @@ public class Shadowgraph implements Clearable {
     /**
      * Map from ancient indicator to all shadow events with that ancient indicator.
      */
-    private final Map<Long /* ancient indicator */, Set<ShadowEvent>> indicatorToShadowEvent;
+    private final Map<Long, Set<ShadowEvent>> /* ancient indicator */
+    indicatorToShadowEvent;
 
     /**
      * The set of all tips for the shadowgraph. A tip is an event with no self child (could have other children)
@@ -98,10 +98,7 @@ public class Shadowgraph implements Clearable {
      * @param numberOfNodes the number of nodes in the network
      * @param intakeEventCounter tracks events in the intake pipeline
      */
-    public Shadowgraph(
-            @NonNull final Metrics metrics,
-            final int numberOfNodes,
-            @NonNull final IntakeEventCounter intakeEventCounter) {
+    public Shadowgraph(@NonNull final Metrics metrics, final int numberOfNodes, @NonNull final IntakeEventCounter intakeEventCounter) {
         this.metrics = new ShadowgraphMetrics(metrics);
         this.numberOfNodes = numberOfNodes;
         this.intakeEventCounter = Objects.requireNonNull(intakeEventCounter);
@@ -119,23 +116,11 @@ public class Shadowgraph implements Clearable {
     private void startWithEventWindow(@NonNull final EventWindow eventWindow) {
         this.eventWindow = eventWindow;
         oldestUnexpiredIndicator = eventWindow.expiredThreshold();
-        logger.info(
-                STARTUP.getMarker(),
-                "Shadowgraph starting from expiration threshold {}",
-                eventWindow.expiredThreshold());
+        logger.info(STARTUP.getMarker(), "Shadowgraph starting from expiration threshold {}", eventWindow.expiredThreshold());
     }
 
-    /**
-     * Reset the shadowgraph manager to its constructed state.
-     */
     public synchronized void clear() {
-        eventWindow = null;
-        oldestUnexpiredIndicator = ROUND_FIRST;
-        disconnectShadowEvents();
-        tips.clear();
-        hashToShadowEvent.clear();
-        indicatorToShadowEvent.clear();
-        reservationList.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -147,49 +132,14 @@ public class Shadowgraph implements Clearable {
         }
     }
 
-    /**
-     * Increase the reservation count for the ancient indicator currently held by {@code expireBelow}. A reservation
-     * prevents events that have an ancient indicator not less than the threshold from being unlinked.
-     *
-     * @return the reservation instance, must be closed when the reservation is no longer needed
-     */
     @NonNull
     public synchronized ReservedEventWindow reserve() {
-        if (reservationList.isEmpty()) {
-            // If we are not currently holding any reservations, we need to create a new one.
-            return new ReservedEventWindow(eventWindow, newReservation());
-        }
-
-        // Check to see if an existing reservation is good enough.
-
-        final ShadowgraphReservation lastReservation = reservationList.getLast();
-
-        final long previouslyReservedThreshold = lastReservation.getReservedThreshold();
-        final long thresholdWeWantToReserve = eventWindow.expiredThreshold();
-
-        if (previouslyReservedThreshold == thresholdWeWantToReserve) {
-
-            // The latest reservation is against the same expired threshold that we currently want to reserve.
-            // We can reuse that reservation instead of creating a new one. We still need to package that
-            // reservation with the most recent eventWindow we know about.
-
-            lastReservation.incrementReservations();
-            return new ReservedEventWindow(eventWindow, lastReservation);
-        } else {
-
-            // We want a reservation on an expired threshold that isn't currently reserved.
-            // Create a new reservation.
-
-            return new ReservedEventWindow(eventWindow, newReservation());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the latest event window known to the shadowgraph.
-     */
     @NonNull
     public synchronized EventWindow getEventWindow() {
-        return eventWindow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -204,34 +154,8 @@ public class Shadowgraph implements Clearable {
         return hashToShadowEvent.containsKey(hash);
     }
 
-    /**
-     * <p>Returns the ancestors of the provided {@code events} that pass the provided {@code predicate} using a
-     * depth-first search. The provided {@code events} are not included in the return set. Searching stops at nodes that
-     * have no parents, or nodes that do not pass the {@code predicate}.</p>
-     *
-     * <p>It is safe for this method not to be synchronized because:</p>
-     * <ol>
-     *     <li>this method does not modify any data</li>
-     *     <li>adding events to the the graph does not affect ancestors</li>
-     *     <li>checks for expired parent events are atomic</li>
-     * </ol>
-     * <p>Note: This method is always accessed after a call to a synchronized {@link Shadowgraph} method, like
-     * {@link #getTips()}, which acts as a memory gate and causes the calling thread to read the latest values for all
-     * variables from memory, including {@link ShadowEvent} links.</p>
-     *
-     * @param events    the event to find ancestors of
-     * @param predicate determines whether or not to add the ancestor to the return list
-     * @return the set of matching ancestors
-     */
     public Set<ShadowEvent> findAncestors(final Iterable<ShadowEvent> events, final Predicate<ShadowEvent> predicate) {
-        final HashSet<ShadowEvent> ancestors = new HashSet<>();
-        for (ShadowEvent event : events) {
-            // add ancestors that have not already been found and that pass the predicate
-            final Predicate<ShadowEvent> isValidShadowEvent =
-                    e -> !ancestors.contains(e) && !expired(e.getPlatformEvent().getDescriptor()) && predicate.test(e);
-            findAncestors(ancestors, event, isValidShadowEvent);
-        }
-        return ancestors;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -242,14 +166,11 @@ public class Shadowgraph implements Clearable {
      * @param event     the event to find ancestors of
      * @param predicate determines whether or not to add the ancestor to the return list
      */
-    private void findAncestors(
-            final HashSet<ShadowEvent> ancestors, final ShadowEvent event, final Predicate<ShadowEvent> predicate) {
+    private void findAncestors(final HashSet<ShadowEvent> ancestors, final ShadowEvent event, final Predicate<ShadowEvent> predicate) {
         final Deque<ShadowEvent> todoStack = new ArrayDeque<>();
-
         for (final ShadowEvent parent : event.getAllParents()) {
             todoStack.push(parent);
         }
-
         // perform a depth first search of self and other parents
         while (!todoStack.isEmpty()) {
             final ShadowEvent testEvent = todoStack.pop();
@@ -266,9 +187,7 @@ public class Shadowgraph implements Clearable {
 
             add it to ancestors and push any non-null parents to the stack
              */
-            if (!expired(testEvent.getPlatformEvent().getDescriptor())
-                    && predicate.test(testEvent)
-                    && ancestors.add(testEvent)) {
+            if (!expired(testEvent.getPlatformEvent().getDescriptor()) && predicate.test(testEvent) && ancestors.add(testEvent)) {
                 for (final ShadowEvent parent : testEvent.getAllParents()) {
                     todoStack.push(parent);
                 }
@@ -287,78 +206,19 @@ public class Shadowgraph implements Clearable {
      */
     @Deprecated(forRemoval = true)
     @NonNull
-    public synchronized Collection<PlatformEvent> findByAncientIndicator(
-            final long lowerBound, final long upperBound, @NonNull final Predicate<PlatformEvent> predicate) {
+    public synchronized Collection<PlatformEvent> findByAncientIndicator(final long lowerBound, final long upperBound, @NonNull final Predicate<PlatformEvent> predicate) {
         final List<PlatformEvent> result = new ArrayList<>();
         if (lowerBound >= upperBound) {
             return result;
         }
         for (long indicator = lowerBound; indicator < upperBound; indicator++) {
-            indicatorToShadowEvent.getOrDefault(indicator, Collections.emptySet()).stream()
-                    .map(shadowEvent -> shadowEvent.getPlatformEvent())
-                    .filter(predicate)
-                    .forEach(result::add);
+            indicatorToShadowEvent.getOrDefault(indicator, Collections.emptySet()).stream().map(shadowEvent -> shadowEvent.getPlatformEvent()).filter(predicate).forEach(result::add);
         }
         return result;
     }
 
-    /**
-     * <p>Update the reservable ancient indicator and remove any events from the shadowgraph that can and should be
-     * expired.</p>
-     *
-     * <p>Events that should be expired have an ancient indicator that is less than {@code expireBelow}.</p>
-     * <p>Events that are allowed to be expired are events:</p>
-     * <ol>
-     *     <li>whose ancient indicator has zero reservations</li>
-     *     <li>whose ancient indicator is less than the smallest indicator with a non-zero number of reservations</li>
-     * </ol>
-     *
-     * @param eventWindow describes the current window of non-expired events
-     */
     public synchronized void updateEventWindow(@NonNull final EventWindow eventWindow) {
-        if (this.eventWindow == null) {
-            startWithEventWindow(eventWindow);
-            return;
-        }
-
-        final long expiredThreshold = eventWindow.expiredThreshold();
-
-        if (expiredThreshold < eventWindow.expiredThreshold()) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "A request to expire below {} is less than request of {}. Ignoring expiration request",
-                    expiredThreshold,
-                    eventWindow.expiredThreshold());
-            // The value of expireBelow must never decrease, so if we receive an invalid request like this, ignore it
-            return;
-        }
-        this.eventWindow = eventWindow;
-
-        // Remove reservations for events that can and should be expired, and
-        // keep track of the oldest threshold that can be expired
-        long oldestReservedIndicator = pruneReservationList();
-
-        if (oldestReservedIndicator == NO_RESERVATION) {
-            oldestReservedIndicator = eventWindow.expiredThreshold();
-        }
-
-        metrics.updateIndicatorsWaitingForExpiry(eventWindow.expiredThreshold() - oldestReservedIndicator);
-
-        // Expire events that can and should be expired, starting with the oldest non-expired ancient indicator
-        // and working up until we reach an indicator that should not or cannot be expired.
-        //
-        // This process must be separate from iterating through the reservations because even if there are no
-        // reservations, expiry should still function correctly.
-
-        final long minimumIndicatorToKeep = Math.min(eventWindow.expiredThreshold(), oldestReservedIndicator);
-
-        while (oldestUnexpiredIndicator < minimumIndicatorToKeep) {
-            final Set<ShadowEvent> shadowsToExpire = indicatorToShadowEvent.remove(oldestUnexpiredIndicator);
-            if (shadowsToExpire != null) {
-                shadowsToExpire.forEach(this::expire);
-            }
-            oldestUnexpiredIndicator++;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -368,14 +228,12 @@ public class Shadowgraph implements Clearable {
      */
     private long pruneReservationList() {
         long oldestReservedIndicator = NO_RESERVATION;
-
         // Iterate through the reservation list in ascending ancient indicator order, removing reservations
         // for indicators that can and should be expired.
         final Iterator<ShadowgraphReservation> iterator = reservationList.iterator();
         while (iterator.hasNext()) {
             final ShadowgraphReservation reservation = iterator.next();
             final long reservedIndicator = reservation.getReservedThreshold();
-
             if (reservation.getReservationCount() > 0) {
                 // As soon as we find a reserved indicator, stop iterating
                 oldestReservedIndicator = reservation.getReservedThreshold();
@@ -406,129 +264,27 @@ public class Shadowgraph implements Clearable {
         tips.remove(shadow);
     }
 
-    /**
-     * Get the shadow event that references a hashgraph event instance.
-     *
-     * @param e The event.
-     * @return the shadow event that references an event, or null is {@code e} is null
-     */
     @Nullable
     public synchronized ShadowEvent shadow(@Nullable final EventDescriptorWrapper e) {
-        if (e == null) {
-            return null;
-        }
-
-        return hashToShadowEvent.get(e.hash());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the shadow events that reference the hashgraph event instances with the given hashes.
-     *
-     * @param hashes The event hashes to get shadow events for
-     * @return the shadow events that reference the events with the given hashes
-     */
     public synchronized List<ShadowEvent> shadows(final List<Hash> hashes) {
-        Objects.requireNonNull(hashes);
-        final List<ShadowEvent> shadows = new ArrayList<>(hashes.size());
-        for (final Hash hash : hashes) {
-            shadows.add(shadow(hash));
-        }
-        return shadows;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a hashgraph event from a hash
-     *
-     * @param h the hash
-     * @return the hashgraph event, if there is one in {@code this} shadowgraph, else `null`
-     */
     @Nullable
     public synchronized PlatformEvent hashgraphEvent(@Nullable final Hash h) {
-        final ShadowEvent shadow = shadow(h);
-        if (shadow == null) {
-            return null;
-        } else {
-            return shadow.getPlatformEvent();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a copy of the tips at the time of invocation. The returned list is not affected by changes made to the
-     * tip set.
-     *
-     * @return an unmodifiable copy of the tips
-     */
     @NonNull
     public synchronized List<ShadowEvent> getTips() {
-        return new ArrayList<>(tips);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * If Event `event` is insertable, then insert it and update the tip set, else do nothing.
-     *
-     * @param event The event reference to insert.
-     * @return {@code true} if the event was added, {@code false} otherwise
-     * @throws ShadowgraphInsertionException if the event was unable to be added to the shadowgraph
-     */
     public synchronized boolean addEvent(@NonNull final PlatformEvent event) throws ShadowgraphInsertionException {
-        if (eventWindow == null) {
-            throw new IllegalStateException("Initial event window not set");
-        }
-        Objects.requireNonNull(event);
-        try {
-            final InsertableStatus status = insertable(event);
-
-            if (status == InsertableStatus.INSERTABLE) {
-                final int tipsBefore = tips.size();
-                final ShadowEvent s = insert(event);
-                tips.add(s);
-                tips.remove(s.getSelfParent());
-
-                if (numberOfNodes > 0 && tips.size() > numberOfNodes && tips.size() > tipsBefore) {
-                    // It is possible that we have more tips than nodes even if there is no branch.
-                    // Explained in: sync-protocol.md
-                    logger.info(
-                            SYNC_INFO.getMarker(),
-                            "tips size is {} after adding {}. Esp null:{} Ssp null:{}\n"
-                                    + "eventWindow.getExpiredThreshold: {} oldestUnexpiredIndicator: {}\n"
-                                    + "current tips:{}",
-                            tips::size,
-                            () -> event,
-                            () -> event.getSelfParent() == null,
-                            () -> s.getSelfParent() == null,
-                            () -> eventWindow.expiredThreshold(),
-                            () -> oldestUnexpiredIndicator,
-                            () -> tips.stream()
-                                    .map(sh -> sh.getPlatformEvent()
-                                            .getDescriptor()
-                                            .toString())
-                                    .collect(Collectors.joining(",")));
-                }
-
-                return true;
-            } else {
-                if (status == InsertableStatus.EXPIRED_EVENT) {
-                    logger.error(
-                            EXCEPTION.getMarker(),
-                            "`addEvent`: did not insert, status is {} for event {}, oldestUnexpiredIndicator = {}",
-                            status,
-                            event,
-                            oldestUnexpiredIndicator);
-                    return false;
-                } else if (status == InsertableStatus.NULL_EVENT) {
-                    throw new ShadowgraphInsertionException(
-                            String.format("`addEvent`: did not insert, status is %s", status), status);
-                } else {
-                    throw new ShadowgraphInsertionException(
-                            String.format(
-                                    "`addEvent`: did not insert, status is %s for event %s, oldestUnexpiredIndicator = %s",
-                                    status, event, oldestUnexpiredIndicator),
-                            status);
-                }
-            }
-        } finally {
-            intakeEventCounter.eventExitedIntakePipeline(event.getSenderId());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ShadowgraphReservation newReservation() {
@@ -541,14 +297,9 @@ public class Shadowgraph implements Clearable {
         return hashToShadowEvent.get(h);
     }
 
-    /**
-     * @param hash the hash of the event
-     * @return the event that has the hash provided, or null if none exists
-     */
     @Nullable
     public synchronized PlatformEvent getEvent(@Nullable final Hash hash) {
-        final ShadowEvent shadowEvent = hashToShadowEvent.get(hash);
-        return shadowEvent == null ? null : shadowEvent.getPlatformEvent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -560,8 +311,7 @@ public class Shadowgraph implements Clearable {
      */
     @NonNull
     private ShadowEvent insert(@NonNull final PlatformEvent event) {
-        final List<ShadowEvent> allParents =
-                new ArrayList<>(event.getAllParents().size());
+        final List<ShadowEvent> allParents = new ArrayList<>(event.getAllParents().size());
         // If e has an unexpired parent that is not already referenced by the shadowgraph, then we log an error. This
         // is only a sanity check, so there is no need to prevent insertion
         for (final EventDescriptorWrapper parent : event.getAllParents()) {
@@ -576,15 +326,12 @@ public class Shadowgraph implements Clearable {
             }
         }
         final ShadowEvent se = new ShadowEvent(event, allParents);
-
         hashToShadowEvent.put(se.getBaseHash(), se);
-
         final long ancientIndicator = event.getBirthRound();
         if (!indicatorToShadowEvent.containsKey(ancientIndicator)) {
             indicatorToShadowEvent.put(ancientIndicator, new HashSet<>());
         }
         indicatorToShadowEvent.get(ancientIndicator).add(se);
-
         return se;
     }
 
@@ -632,7 +379,6 @@ public class Shadowgraph implements Clearable {
      * return: true iff e is to be inserted
      *
      */
-
     /**
      * Determine whether an event is insertable at time of call.
      *
@@ -646,12 +392,10 @@ public class Shadowgraph implements Clearable {
         if (shadow(e.getDescriptor()) != null) {
             return InsertableStatus.DUPLICATE_SHADOW_EVENT;
         }
-
         // An expired event will not be referenced in the graph.
         if (expired(e.getDescriptor())) {
             return InsertableStatus.EXPIRED_EVENT;
         }
-
         // If all parents are null, then insertion is allowed. This will create
         // a new tree in the forest view of the graph.
         return InsertableStatus.INSERTABLE;

@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 public class WireFilter<T> {
 
     private final BindableInputWire<T, T> inputWire;
+
     private final OutputWire<T> outputWire;
 
     /**
@@ -31,18 +32,9 @@ public class WireFilter<T> {
      *                        fast. Putting large amounts of work into this transformer violates the intended usage
      *                        pattern of the wiring framework and may result in very poor system performance.
      */
-    public WireFilter(
-            @NonNull final WiringModel model,
-            @NonNull final String filterName,
-            @NonNull final String filterInputName,
-            @NonNull final Predicate<T> predicate) {
-
+    public WireFilter(@NonNull final WiringModel model, @NonNull final String filterName, @NonNull final String filterInputName, @NonNull final Predicate<T> predicate) {
         Objects.requireNonNull(predicate);
-
-        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(filterName)
-                .withType(TaskSchedulerType.DIRECT_THREADSAFE)
-                .build();
-
+        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(filterName).withType(TaskSchedulerType.DIRECT_THREADSAFE).build();
         inputWire = taskScheduler.buildInputWire(filterInputName);
         inputWire.bind(t -> {
             if (predicate.test(t)) {
@@ -60,50 +52,23 @@ public class WireFilter<T> {
      * @param filterName      the name of the filter
      * @param filterInputName the label for the input wire going into the filter
      */
-    public WireFilter(
-            @NonNull final WiringModel model, @NonNull final String filterName, @NonNull final String filterInputName) {
-
-        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(filterName)
-                .withType(TaskSchedulerType.DIRECT_THREADSAFE)
-                .build();
-
+    public WireFilter(@NonNull final WiringModel model, @NonNull final String filterName, @NonNull final String filterInputName) {
+        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(filterName).withType(TaskSchedulerType.DIRECT_THREADSAFE).build();
         inputWire = taskScheduler.buildInputWire(filterInputName);
         outputWire = taskScheduler.getOutputWire();
     }
 
-    /**
-     * Get the input wire for this filter.
-     *
-     * @return the input wire
-     */
     @NonNull
     public InputWire<T> getInputWire() {
-        return inputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for this filter.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<T> getOutputWire() {
-        return outputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Bind a predicate to this filter. Should not be called if this object was constructed using
-     * {@link #WireFilter(WiringModel, String, String, Predicate)}. Must be called prior to use if this object was
-     * constructed using {@link #WireFilter(WiringModel, String, String)}.
-     *
-     * @param predicate the predicate to bind
-     */
     public void bind(@NonNull final Predicate<T> predicate) {
-        inputWire.bind(t -> {
-            if (predicate.test(t)) {
-                return t;
-            }
-            return null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

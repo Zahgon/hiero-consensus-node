@@ -19,6 +19,7 @@ import org.hiero.base.crypto.Hashable;
  * detail, and are happy with just the API provided by this interface.
  */
 public interface State extends Mutable, Releasable, Hashable {
+
     /**
      * Returns a {@link ReadableStates} for the given named service. If such a service doesn't
      * exist, an empty {@link ReadableStates} is returned.
@@ -39,87 +40,45 @@ public interface State extends Mutable, Releasable, Hashable {
     @NonNull
     WritableStates getWritableStates(@NonNull String serviceName);
 
-    /**
-     * Registers a listener to be notified on each commit if the {@link WritableStates} created by this {@link State}
-     * are marked as {@link CommittableWritableStates}.
-     *
-     * @param listener The listener to be notified.
-     * @throws UnsupportedOperationException if the state does not support listeners.
-     */
     default void registerCommitListener(@NonNull final StateChangeListener listener) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Unregisters a listener from being notified on each commit if the {@link WritableStates} created by this {@link State}
-     * are marked as {@link CommittableWritableStates}.
-     * @param listener The listener to be unregistered.
-     * @throws UnsupportedOperationException if the state does not support listeners.
-     */
     default void unregisterCommitListener(@NonNull final StateChangeListener listener) {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a calculated hash of the state.
-     */
     @NonNull
     default Hash getHash() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Answers the question if the state is already hashed.
-     *
-     * @return true if the state is already hashed, false otherwise.
-     */
     default boolean isHashed() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Hashes the state on demand if it is not already hashed. If the state is already hashed, this method is a no-op.
-     */
     default void computeHash() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a JSON string containing information about the current state.
-     * @return A JSON representation of the state information, or an empty string if no information is available.
-     */
     default String getInfoJson() {
-        return "";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Commit all singleton states for every registered service.
-     */
-    default void commitSingletons() {}
+    default void commitSingletons() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Initializes the defined service state.
-     *
-     * @param md The metadata associated with the state.
-     */
-    default void initializeState(@NonNull StateMetadata<?, ?> md) {}
+    default void initializeState(@NonNull StateMetadata<?, ?> md) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Removes the node and metadata from the state merkle tree.
-     *
-     * @param serviceName The service name. Cannot be null.
-     * @param stateId The state ID
-     */
-    default void removeServiceState(@NonNull String serviceName, int stateId) {}
+    default void removeServiceState(@NonNull String serviceName, int stateId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Determines if an object/copy is immutable or not.
-     * Only the most recent copy must be mutable.
-     *
-     * @return Whether the object is immutable or not
-     */
     @Override
     default boolean isImmutable() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

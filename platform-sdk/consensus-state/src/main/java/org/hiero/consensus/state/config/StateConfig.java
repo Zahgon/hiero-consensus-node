@@ -69,39 +69,11 @@ import java.time.Duration;
  *                                      This should always be enabled in production environments. Disabling initial
  *                                      state validation is intended to be a test-only feature.
  * @param periodicSnapshotsEnabled       If true, then create periodic snapshots of the signed state.
- *
  */
 @ConfigData("state")
-public record StateConfig(
-        @ConfigProperty(defaultValue = "") String mainClassNameOverride,
-        @ConfigProperty(defaultValue = "900") int saveStatePeriod,
-        @ConfigProperty(defaultValue = "true") boolean saveStateAsync,
-        @ConfigProperty(defaultValue = "750") long asyncSnapshotTimeout,
-        @ConfigProperty(defaultValue = "5") int signedStateDisk,
-        @ConfigProperty(defaultValue = "false") boolean haltOnAnyIss,
-        @ConfigProperty(defaultValue = "false") boolean automatedSelfIssRecovery,
-        @ConfigProperty(defaultValue = "false") boolean haltOnCatastrophicIss,
-        @ConfigProperty(defaultValue = "300") long secondsBetweenIssLogs,
-        @ConfigProperty(defaultValue = "true") boolean enableHashStreamLogging,
-        @ConfigProperty(defaultValue = "5") int debugHashDepth,
-        @ConfigProperty(defaultValue = "1000") int maxAgeOfFutureStateSignatures,
-        @ConfigProperty(defaultValue = "26") int roundsToKeepForSigning,
-        @ConfigProperty(defaultValue = "0") int roundsToKeepAfterSigning,
-        @ConfigProperty(defaultValue = "5m") Duration suspiciousSignedStateAgeGap,
-        @ConfigProperty(defaultValue = "10m") Duration signedStateAgeNotifyRateLimit,
-        @ConfigProperty(defaultValue = "false") boolean stateHistoryEnabled,
-        @ConfigProperty(defaultValue = "false") boolean debugStackTracesEnabled,
-        @ConfigProperty(defaultValue = "false") boolean deleteInvalidStateFiles,
-        @ConfigProperty(defaultValue = "true") boolean validateInitialState,
-        @ConfigProperty(defaultValue = "true") boolean periodicSnapshotsEnabled) {
+public record StateConfig(@ConfigProperty(defaultValue = "") String mainClassNameOverride, @ConfigProperty(defaultValue = "900") int saveStatePeriod, @ConfigProperty(defaultValue = "true") boolean saveStateAsync, @ConfigProperty(defaultValue = "750") long asyncSnapshotTimeout, @ConfigProperty(defaultValue = "5") int signedStateDisk, @ConfigProperty(defaultValue = "false") boolean haltOnAnyIss, @ConfigProperty(defaultValue = "false") boolean automatedSelfIssRecovery, @ConfigProperty(defaultValue = "false") boolean haltOnCatastrophicIss, @ConfigProperty(defaultValue = "300") long secondsBetweenIssLogs, @ConfigProperty(defaultValue = "true") boolean enableHashStreamLogging, @ConfigProperty(defaultValue = "5") int debugHashDepth, @ConfigProperty(defaultValue = "1000") int maxAgeOfFutureStateSignatures, @ConfigProperty(defaultValue = "26") int roundsToKeepForSigning, @ConfigProperty(defaultValue = "0") int roundsToKeepAfterSigning, @ConfigProperty(defaultValue = "5m") Duration suspiciousSignedStateAgeGap, @ConfigProperty(defaultValue = "10m") Duration signedStateAgeNotifyRateLimit, @ConfigProperty(defaultValue = "false") boolean stateHistoryEnabled, @ConfigProperty(defaultValue = "false") boolean debugStackTracesEnabled, @ConfigProperty(defaultValue = "false") boolean deleteInvalidStateFiles, @ConfigProperty(defaultValue = "true") boolean validateInitialState, @ConfigProperty(defaultValue = "true") boolean periodicSnapshotsEnabled) {
 
-    /**
-     * Get the main class name that should be used for signed states.
-     *
-     * @param defaultMainClassName the default main class name derived from the SwirldMain name.
-     * @return the main class name that should be used for signed states
-     */
     public String getMainClassName(final String defaultMainClassName) {
-        return mainClassNameOverride.isEmpty() ? defaultMainClassName : mainClassNameOverride;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

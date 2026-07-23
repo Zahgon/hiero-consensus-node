@@ -3,7 +3,6 @@ package com.hedera.node.app.state.recordcache;
 
 import static com.hedera.node.app.spi.records.RecordCache.isChild;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.TransactionID;
 import com.hedera.hapi.node.transaction.TransactionReceipt;
 import com.hedera.hapi.node.transaction.TransactionRecord;
@@ -20,38 +19,26 @@ import java.util.function.Consumer;
  * {@link BlockStreamConfig#streamMode()} is {@link StreamMode#RECORDS} since in this case the
  * {@link SingleTransactionRecord} objects are already constructed for streaming.
  */
-public record LegacyListRecordSource(
-        @NonNull List<SingleTransactionRecord> precomputedRecords, @NonNull List<IdentifiedReceipt> identifiedReceipts)
-        implements RecordSource {
+public record LegacyListRecordSource(@NonNull List<SingleTransactionRecord> precomputedRecords, @NonNull List<IdentifiedReceipt> identifiedReceipts) implements RecordSource {
 
     @Override
-    public @NonNull List<SingleTransactionRecord> precomputedRecords() {
-        return precomputedRecords;
+    @NonNull
+    public List<SingleTransactionRecord> precomputedRecords() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void forEachTxnRecord(@NonNull final Consumer<TransactionRecord> action) {
-        requireNonNull(action);
-        precomputedRecords.forEach(r -> action.accept(r.transactionRecord()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionReceipt receiptOf(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        for (final var precomputed : precomputedRecords) {
-            if (txnId.equals(precomputed.transactionRecord().transactionIDOrThrow())) {
-                return precomputed.transactionRecord().receiptOrThrow();
-            }
-        }
-        throw new IllegalArgumentException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<TransactionReceipt> childReceiptsOf(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        return precomputedRecords.stream()
-                .filter(r -> isChild(txnId, r.transactionRecord().transactionIDOrThrow()))
-                .map(r -> r.transactionRecord().receiptOrThrow())
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

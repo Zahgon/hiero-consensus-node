@@ -3,7 +3,6 @@ package com.hedera.node.app.fees;
 
 import static com.hedera.hapi.util.HapiUtils.functionOf;
 import static com.hedera.node.app.workflows.standalone.TransactionExecutors.TRANSACTION_EXECUTORS;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SignatureMap;
 import com.hedera.hapi.node.base.Transaction;
@@ -25,54 +24,45 @@ public class StandaloneFeeCalculatorImpl implements StandaloneFeeCalculator {
 
     private final SimpleFeeCalculator calc;
 
-    public StandaloneFeeCalculatorImpl(
-            State state, TransactionExecutors.Properties properties, EntityIdFactory entityIdFactory) {
+    public StandaloneFeeCalculatorImpl(State state, TransactionExecutors.Properties properties, EntityIdFactory entityIdFactory) {
         // load a new executor component
-        final var executor = TRANSACTION_EXECUTORS.newExecutorComponent(
-                properties.state(),
-                properties.appProperties(),
-                properties.customTracerBinding(),
-                properties.customOps(),
-                entityIdFactory);
+        final var executor = TRANSACTION_EXECUTORS.newExecutorComponent(properties.state(), properties.appProperties(), properties.customTracerBinding(), properties.customOps(), entityIdFactory);
         // init
         executor.stateNetworkInfo().initFrom(state);
         executor.initializer().initialize(state, StreamMode.BOTH);
-
         // return the calculator
         this.calc = executor.feeManager().getSimpleFeeCalculator();
     }
 
     @Override
     public FeeResult calculateIntrinsic(Transaction transaction) throws ParseException {
-        final var context = new StandaloneFeeContextImpl(transaction, null, null);
-        return calc.calculateTxFee(context.body(), context);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public FeeResult calculateStateful(Transaction transaction, FeeContext feeContext, QueryContext queryContext)
-            throws ParseException {
-        final var context = new StandaloneFeeContextImpl(transaction, feeContext, queryContext);
-        return calc.calculateTxFee(context.body(), context);
+    public FeeResult calculateStateful(Transaction transaction, FeeContext feeContext, QueryContext queryContext) throws ParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private class StandaloneFeeContextImpl implements SimpleFeeContext {
 
         private final int numTxnSignatures;
+
         private final TransactionBody body;
+
         private final Transaction transaction;
+
         private final FeeContext feeContext;
+
         private final QueryContext queryContext;
 
-        public StandaloneFeeContextImpl(
-                final Transaction transaction, final FeeContext feeContext, final QueryContext queryContext)
-                throws ParseException {
+        public StandaloneFeeContextImpl(final Transaction transaction, final FeeContext feeContext, final QueryContext queryContext) throws ParseException {
             this.feeContext = feeContext;
             this.queryContext = queryContext;
             this.transaction = transaction;
             if (transaction.hasBody()) {
                 this.body = transaction.bodyOrThrow();
-                numTxnSignatures =
-                        transaction.sigMapOrElse(SignatureMap.DEFAULT).sigPair().size();
+                numTxnSignatures = transaction.sigMapOrElse(SignatureMap.DEFAULT).sigPair().size();
             } else {
                 final var signedBytes = transaction.signedTransactionBytes();
                 // If there are not signed bytes and no regular transaction body,
@@ -87,54 +77,46 @@ public class StandaloneFeeCalculatorImpl implements StandaloneFeeCalculator {
                         numTxnSignatures = 0;
                     }
                 } else {
-                    final var signedTransaction =
-                            SignedTransaction.PROTOBUF.parseStrict(transaction.signedTransactionBytes());
+                    final var signedTransaction = SignedTransaction.PROTOBUF.parseStrict(transaction.signedTransactionBytes());
                     this.body = TransactionBody.PROTOBUF.parseStrict(signedTransaction.bodyBytes());
-                    numTxnSignatures = signedTransaction
-                            .sigMapOrElse(SignatureMap.DEFAULT)
-                            .sigPair()
-                            .size();
+                    numTxnSignatures = signedTransaction.sigMapOrElse(SignatureMap.DEFAULT).sigPair().size();
                 }
             }
         }
 
         @Override
         public int numTxnSignatures() {
-            return this.numTxnSignatures;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int numTxnBytes() {
-            return Transaction.PROTOBUF.measureRecord(transaction);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public HederaFunctionality functionality() {
-            try {
-                return functionOf(body);
-            } catch (com.hedera.hapi.util.UnknownHederaFunctionality e) {
-                throw new IllegalArgumentException(e);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int getHighVolumeThrottleUtilization(final HederaFunctionality functionality) {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public FeeContext feeContext() {
-            return this.feeContext;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public QueryContext queryContext() {
-            return this.queryContext;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         public TransactionBody body() {
-            return this.body;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -9,7 +9,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_HOOK_CREATION_S
 import static com.hedera.node.app.hapi.utils.contracts.HookUtils.minimalRepresentationOf;
 import static com.hedera.node.app.service.contract.impl.handlers.HookStoreHandler.MAX_UPDATE_BYTES_LEN;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
-
 import com.hedera.hapi.node.hooks.HookCreationDetails;
 import com.hedera.node.app.spi.workflows.PreCheckException;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
@@ -18,33 +17,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 public class HookValidationUtils {
 
     public static void validateHook(final HookCreationDetails hook) throws PreCheckException {
-        validateTruePreCheck(hook.extensionPoint() != null, HOOK_EXTENSION_EMPTY);
-        validateTruePreCheck(hook.hasEvmHook(), INVALID_HOOK_CREATION_SPEC);
-
-        final var evmHook = hook.evmHookOrThrow();
-        validateTruePreCheck(evmHook.hasSpec() && evmHook.specOrThrow().hasContractId(), INVALID_HOOK_CREATION_SPEC);
-
-        for (final var storage : evmHook.storageUpdates()) {
-            validateTruePreCheck(
-                    storage.hasStorageSlot() || storage.hasMappingEntries(), EMPTY_EVM_HOOK_STORAGE_UPDATE);
-
-            if (storage.hasStorageSlot()) {
-                final var s = storage.storageSlotOrThrow();
-                // The key for a storage slot can be empty. If present, it should have minimal encoding and maximum
-                // 32 bytes
-                validateWord(s.key());
-                validateWord(s.value());
-            } else if (storage.hasMappingEntries()) {
-                final var mapping = storage.mappingEntriesOrThrow();
-                for (final var e : mapping.entries()) {
-                    validateTruePreCheck(e.hasKey() || e.hasPreimage(), EMPTY_EVM_HOOK_STORAGE_UPDATE);
-                    if (e.hasKey()) {
-                        validateWord(e.keyOrThrow());
-                    }
-                    validateWord(e.value());
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.common;
 
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Function;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountID;
@@ -31,30 +30,31 @@ import org.hyperledger.besu.datatypes.Address;
 public abstract class AbstractCallAttempt<T extends AbstractCallAttempt<T>> {
 
     protected final CallAttemptOptions<T> options;
+
     // The id of the sender in the EVM frame
     protected final AccountID senderId;
+
     protected final Bytes input;
+
     protected final byte[] selector;
+
     // If non-null, the address of a non-contract entity (e.g., account or token) whose
     // "bytecode" redirects all calls to a system contract address, and was determined
     // to be the redirecting entity for this call attempt
-    protected @Nullable final Address redirectAddress;
+    @Nullable
+    protected final Address redirectAddress;
 
     /**
      * @param input the input in bytes
      * @param options the AbstractCallAttempt parameters and options
      * @param redirectFunction the redirect function
      */
-    public AbstractCallAttempt(
-            // we are keeping the 'input' out of the 'options' for not duplicate and keep close to related params
-            @NonNull final Bytes input,
-            @NonNull final CallAttemptOptions<T> options,
-            @NonNull final Function redirectFunction) {
+    public AbstractCallAttempt(// we are keeping the 'input' out of the 'options' for not duplicate and keep close to related params
+    @NonNull final Bytes input, @NonNull final CallAttemptOptions<T> options, @NonNull final Function redirectFunction) {
         requireNonNull(input);
         requireNonNull(redirectFunction);
         this.options = requireNonNull(options);
         this.senderId = options.addressIdConverter().convertSender(options.senderAddress());
-
         if (isRedirectSelector(redirectFunction.selector(), input.toArrayUnsafe())) {
             Tuple abiCall = null;
             try {
@@ -74,7 +74,6 @@ public abstract class AbstractCallAttempt<T extends AbstractCallAttempt<T>> {
             this.redirectAddress = null;
             this.input = input;
         }
-
         this.selector = this.input.slice(0, 4).toArrayUnsafe();
     }
 
@@ -82,184 +81,84 @@ public abstract class AbstractCallAttempt<T extends AbstractCallAttempt<T>> {
 
     protected abstract T self();
 
-    /**
-     * Returns the default verification strategy for this call (i.e., the strategy that treats only
-     * contract id and delegatable contract id keys as active when they match the call's sender address).
-     *
-     * @return the default verification strategy for this call
-     */
-    public @NonNull VerificationStrategy defaultVerificationStrategy() {
-        return options.verificationStrategies()
-                .activatingOnlyContractKeysFor(
-                        options.authorizingAddress(),
-                        options.onlyDelegatableContractKeysActive(),
-                        options.enhancement().nativeOperations());
+    @NonNull
+    public VerificationStrategy defaultVerificationStrategy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the updater enhancement this call was attempted within.
-     *
-     * @return the updater enhancement this call was attempted within
-     */
-    public @NonNull HederaWorldUpdater.Enhancement enhancement() {
-        return options.enhancement();
+    @NonNull
+    public HederaWorldUpdater.Enhancement enhancement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the system contract gas calculator for this call.
-     *
-     * @return the system contract gas calculator for this call
-     */
-    public @NonNull SystemContractGasCalculator systemContractGasCalculator() {
-        return options.gasCalculator();
+    @NonNull
+    public SystemContractGasCalculator systemContractGasCalculator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the native operations this call was attempted within.
-     *
-     * @return the native operations this call was attempted within
-     */
-    public @NonNull HederaNativeOperations nativeOperations() {
-        return options.enhancement().nativeOperations();
+    @NonNull
+    public HederaNativeOperations nativeOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Tries to translate this call attempt into a {@link Call} from the given sender address.
-     *
-     * @return the executable call, or null if this attempt can't be translated to one
-     */
-    public @Nullable Call asExecutableCall() {
-        final var self = self();
-        for (final var translator : options.callTranslators()) {
-            final var call = translator.translateCallAttempt(self);
-            if (call != null) {
-                return call;
-            }
-        }
-        return null;
+    @Nullable
+    public Call asExecutableCall() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the ID of the sender of this call.
-     *
-     * @return the ID of the sender of this call
-     */
-    public @NonNull AccountID senderId() {
-        return senderId;
+    @NonNull
+    public AccountID senderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the address of the sender of this call.
-     *
-     * @return the address of the sender of this call
-     */
-    public @NonNull Address senderAddress() {
-        return options.senderAddress();
+    @NonNull
+    public Address senderAddress() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the address ID converter for this call.
-     *
-     * @return the address ID converter for this call
-     */
     public AddressIdConverter addressIdConverter() {
-        return options.addressIdConverter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the configuration for this call.
-     *
-     * @return the configuration for this call
-     */
     public Configuration configuration() {
-        return options.configuration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the selector of this call.
-     *
-     * @return the selector of this call
-     * @throws IllegalStateException if this is not a valid call
-     */
     public byte[] selector() {
-        return selector;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the input of this call.
-     *
-     * @return the input of this call
-     * @throws IllegalStateException if this is not a valid call
-     */
     public Bytes input() {
-        return input;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the raw byte array input of this call.
-     *
-     * @return the raw input of this call
-     * @throws IllegalStateException if this is not a valid call
-     */
     public byte[] inputBytes() {
-        return input.toArrayUnsafe();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return whether the current call attempt is a static call
-     */
     public boolean isStaticCall() {
-        return options.isStaticCall();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return whether the current call attempt is redirected to a system contract address
-     */
     public boolean isRedirect() {
-        return redirectAddress != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this call attempt is a selector for any of the given functions.
-     * @param functions selectors to match against
-     * @return boolean result
-     */
     public boolean isSelector(@NonNull final Function... functions) {
-        for (final var function : functions) {
-            if (Arrays.equals(function.selector(), this.selector())) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this call attempt is a selector for any of the given functions.
-     * @param methods selectors to match against
-     * @return boolean result
-     */
     public boolean isSelector(@NonNull final SystemContractMethod... methods) {
-        return isMethod(methods).isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<SystemContractMethod> isMethod(@NonNull final SystemContractMethod... methods) {
-        for (final var method : methods) {
-            if (Arrays.equals(method.selector(), this.selector()) && method.hasSupportedAddress(options.contractID())) {
-                return Optional.of(method);
-            }
-        }
-        return Optional.empty();
+    @NonNull
+    public Optional<SystemContractMethod> isMethod(@NonNull final SystemContractMethod... methods) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether this call attempt is a selector for any of the given functions.
-     * @param configEnabled whether the config is enabled
-     * @param methods selectors to match against
-     * @return boolean result
-     */
-    public boolean isSelectorIfConfigEnabled(
-            final boolean configEnabled, @NonNull final SystemContractMethod... methods) {
-        return configEnabled && isSelector(methods);
+    public boolean isSelectorIfConfigEnabled(final boolean configEnabled, @NonNull final SystemContractMethod... methods) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -272,30 +171,15 @@ public abstract class AbstractCallAttempt<T extends AbstractCallAttempt<T>> {
         return Arrays.equals(input, 0, functionSelector.length, functionSelector, 0, functionSelector.length);
     }
 
-    /**
-     * Returns whether only delegate contract keys are active.
-     *
-     * @return true if only delegate contract keys are active
-     */
     public boolean isOnlyDelegatableContractKeysActive() {
-        return options.onlyDelegatableContractKeysActive();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the system contract method registry for this call.
-     *
-     * @return the system contract method registry for this call
-     */
     public SystemContractMethodRegistry getSystemContractMethodRegistry() {
-        return options.systemContractMethodRegistry();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the target system contract ID of this call.
-     *
-     * @return the target system contract ID of this call
-     */
     public ContractID systemContractID() {
-        return options.contractID();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

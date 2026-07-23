@@ -17,10 +17,10 @@ public class RecoveredStateSavedPayload extends AbstractLogPayload {
     }
 
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRound(long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

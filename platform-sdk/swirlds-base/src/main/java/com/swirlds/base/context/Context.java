@@ -25,59 +25,24 @@ public interface Context {
      */
     AutoCloseable add(@NonNull String key, @NonNull String value);
 
-    /**
-     * Adds a key-value pair to the context.
-     *
-     * @param key   the key
-     * @param value the value
-     * @return an {@link AutoCloseable} that can be used to remove the key-value pair from the context
-     */
     default AutoCloseable add(@NonNull String key, int value) {
-        return add(key, Integer.toString(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a key-value pair to the context.
-     *
-     * @param key   the key
-     * @param value the value
-     * @return an {@link AutoCloseable} that can be used to remove the key-value pair from the context
-     */
     default AutoCloseable add(@NonNull String key, long value) {
-        return add(key, Long.toString(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a key-value pair to the context.
-     *
-     * @param key   the key
-     * @param value the value
-     * @return an {@link AutoCloseable} that can be used to remove the key-value pair from the context
-     */
     default AutoCloseable add(@NonNull String key, float value) {
-        return add(key, Float.toString(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a key-value pair to the context.
-     *
-     * @param key   the key
-     * @param value the value
-     * @return an {@link AutoCloseable} that can be used to remove the key-value pair from the context
-     */
     default AutoCloseable add(@NonNull String key, double value) {
-        return add(key, Double.toString(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds a key-value pair to the context.
-     *
-     * @param key   the key
-     * @param value the value
-     * @return an {@link AutoCloseable} that can be used to remove the key-value pair from the context
-     */
     default AutoCloseable add(@NonNull String key, boolean value) {
-        return add(key, Boolean.toString(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,25 +52,13 @@ public interface Context {
      */
     void remove(@NonNull String key);
 
-    /**
-     * Returns the global context. The content of the global context is shared by all threads. The global context can be
-     * used to store global values like the node id or the ip address of the node.
-     *
-     * @return the global context
-     */
     @NonNull
     static Context getGlobalContext() {
-        return GlobalContext.getInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the thread local context. The content of the thread local context is only visible to the current thread.
-     * The thread local context can be used to store thread local values like the thread id or the thread name.
-     *
-     * @return the thread local context
-     */
     @NonNull
     static Context getThreadLocalContext() {
-        return ThreadLocalContext.getInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

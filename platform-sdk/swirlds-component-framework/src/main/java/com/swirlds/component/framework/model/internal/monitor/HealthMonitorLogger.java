@@ -3,7 +3,6 @@ package com.swirlds.component.framework.model.internal.monitor;
 
 import static com.swirlds.base.units.TimeUnit.UNIT_NANOSECONDS;
 import static com.swirlds.logging.legacy.LogMarker.STARTUP;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.component.framework.schedulers.TaskScheduler;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -31,7 +30,8 @@ public class HealthMonitorLogger {
     /**
      * A rate limited logger for each scheduler.
      */
-    private final Map<String /* scheduler name */, RateLimitedLogger> schedulerLoggers = new HashMap<>();
+    private final Map<String, RateLimitedLogger> /* scheduler name */
+    schedulerLoggers = new HashMap<>();
 
     /**
      * Constructor.
@@ -41,12 +41,7 @@ public class HealthMonitorLogger {
      * @param healthLogThreshold the amount of time that must pass before we start logging health information
      * @param healthLogPeriod    the period at which we log health information
      */
-    public HealthMonitorLogger(
-            @NonNull final Time time,
-            @NonNull final List<TaskScheduler<?>> schedulers,
-            @NonNull final Duration healthLogThreshold,
-            @NonNull final Duration healthLogPeriod) {
-
+    public HealthMonitorLogger(@NonNull final Time time, @NonNull final List<TaskScheduler<?>> schedulers, @NonNull final Duration healthLogThreshold, @NonNull final Duration healthLogPeriod) {
         this.healthLogThreshold = healthLogThreshold;
         for (final TaskScheduler<?> scheduler : schedulers) {
             final String schedulerName = scheduler.getName();
@@ -55,28 +50,7 @@ public class HealthMonitorLogger {
         }
     }
 
-    /**
-     * Report an unhealthy scheduler.
-     *
-     * @param scheduler         the unhealthy scheduler
-     * @param unhealthyDuration the duration for which the scheduler has been unhealthy
-     */
-    public void reportUnhealthyScheduler(
-            @NonNull final TaskScheduler<?> scheduler, @NonNull final Duration unhealthyDuration) {
-        if (CompareTo.isLessThan(unhealthyDuration, healthLogThreshold)) {
-            // Don't log about small unhealthy durations
-            return;
-        }
-
-        final RateLimitedLogger rateLimitedLogger = schedulerLoggers.get(scheduler.getName());
-        final String formattedDuration =
-                UNIT_NANOSECONDS.buildFormatter(unhealthyDuration.toNanos()).render();
-        rateLimitedLogger.warn(
-                STARTUP.getMarker(),
-                "Task scheduler {} has been unhealthy for {}. It currently has {}/{} unhandled tasks.",
-                scheduler.getName(),
-                formattedDuration,
-                scheduler.getUnprocessedTaskCount(),
-                scheduler.getCapacity());
+    public void reportUnhealthyScheduler(@NonNull final TaskScheduler<?> scheduler, @NonNull final Duration unhealthyDuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

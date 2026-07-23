@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.annotations.TransactionScope;
 import com.hedera.node.app.spi.workflows.HandleContext;
 import com.hedera.node.config.data.AccountsConfig;
@@ -19,51 +18,52 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 @Module
 public interface TransactionConfigModule {
+
     @Provides
     @TransactionScope
     static Configuration provideConfiguration(@NonNull final HandleContext context) {
-        return requireNonNull(context).configuration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static ContractsConfig provideContractsConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(ContractsConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static HederaConfig provideHederaConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(HederaConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static LedgerConfig provideLedgerConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(LedgerConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static HooksConfig provideHooksConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(HooksConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static StakingConfig provideStakingConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(StakingConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static EntitiesConfig provideEntitiesConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(EntitiesConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @TransactionScope
     static AccountsConfig provideAccountsConfig(@NonNull final Configuration configuration) {
-        return requireNonNull(configuration).getConfigData(AccountsConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

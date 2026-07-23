@@ -2,7 +2,6 @@
 package com.swirlds.platform.uptime;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import java.time.Instant;
@@ -30,135 +29,42 @@ public class UptimeData {
 
     private final SortedMap<NodeId, NodeUptimeData> data = new TreeMap<>();
 
-    /**
-     * Get the consensus time when the most recent consensus event from the given node was observed, or null if no
-     * consensus event from the given node has ever been observed.
-     *
-     * @param id the node ID
-     * @return the consensus time when the most recent consensus event from the given node was observed, or null if no
-     * consensus event from the given node has ever been received
-     */
     @Nullable
     public Instant getLastEventTime(@NonNull final NodeId id) {
-        Objects.requireNonNull(id, "id must not be null");
-        final NodeUptimeData nodeData = data.get(id);
-        if (nodeData == null) {
-            return null;
-        }
-        return nodeData.getLastEventTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the round when the most recent consensus event from the given node was observed, or {@link UptimeData#NO_ROUND} if no
-     * consensus event from the given node has ever been observed.
-     *
-     * @param id the node ID
-     * @return the round when the most recent consensus event from the given node was observed, or {@link UptimeData#NO_ROUND} if
-     * no consensus event from the given node has ever been observed
-     */
     public long getLastEventRound(@NonNull final NodeId id) {
-        Objects.requireNonNull(id, "id must not be null");
-        final NodeUptimeData nodeData = data.get(id);
-        if (nodeData == null) {
-            return NO_ROUND;
-        }
-        return nodeData.getLastEventRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus time when the most recent judge from the given node was observed, or null if no judge from the
-     * given node has ever been observed.
-     *
-     * @param id the node ID
-     * @return the consensus time when the most recent judge from the given node was observed, or null if no judge
-     */
     @Nullable
     public Instant getLastJudgeTime(@NonNull final NodeId id) {
-        Objects.requireNonNull(id, "id must not be null");
-        final NodeUptimeData nodeData = data.get(id);
-        if (nodeData == null) {
-            return null;
-        }
-        return nodeData.getLastJudgeTime();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the round when the most recent judge from the given node was observed, or {@link UptimeData#NO_ROUND} if no judge from
-     * the given node has ever been observed.
-     *
-     * @param id the node ID
-     * @return the round when the most recent judge from the given node was observed, or {@link UptimeData#NO_ROUND} if no judge
-     * from the given node has ever been observed
-     */
     public long getLastJudgeRound(@NonNull final NodeId id) {
-        Objects.requireNonNull(id, "id must not be null");
-        final NodeUptimeData nodeData = data.get(id);
-        if (nodeData == null) {
-            return NO_ROUND;
-        }
-        return nodeData.getLastJudgeRound();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the set of node IDs that are currently being tracked.
-     *
-     * @return the set of node IDs that are currently being tracked
-     */
     @NonNull
     public Set<NodeId> getTrackedNodes() {
-        return new HashSet<>(data.keySet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Record data about the most recent event received by a node.
-     *
-     * @param event the event
-     * @param round the round number
-     */
     public void recordLastEvent(@NonNull final ConsensusEvent event, final long round) {
-        final NodeUptimeData nodeData = data.get(event.getCreatorId());
-        if (nodeData == null) {
-            logger.warn(
-                    EXCEPTION.getMarker(), "Node {} is not being tracked by the uptime tracker.", event.getCreatorId());
-            return;
-        }
-
-        nodeData.setLastEventRound(round).setLastEventTime(event.getConsensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Record data about the most recent judge received by a node.
-     *
-     * @param event the judge
-     * @param round the round number
-     */
     public void recordLastJudge(@NonNull final ConsensusEvent event, final long round) {
-        final NodeUptimeData nodeData = data.get(event.getCreatorId());
-        if (nodeData == null) {
-            logger.warn(
-                    EXCEPTION.getMarker(), "Node {} is not being tracked by the uptime tracker.", event.getCreatorId());
-            return;
-        }
-        nodeData.setLastJudgeRound(round).setLastJudgeTime(event.getConsensusTimestamp());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start tracking data for a new node.
-     *
-     * @param node the node ID
-     */
     public void addNode(@NonNull final NodeId node) {
-        Objects.requireNonNull(node, "node must not be null");
-        data.put(node, new NodeUptimeData());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop tracking data for a node.
-     *
-     * @param node the node ID
-     */
     public void removeNode(@NonNull final NodeId node) {
-        Objects.requireNonNull(node, "node must not be null");
-        data.remove(node);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.Metric;
 import com.swirlds.metrics.api.MetricType;
@@ -23,35 +22,22 @@ import java.util.function.Supplier;
  */
 public interface FunctionGauge<T> extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.GAUGE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default T get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,6 +55,7 @@ public interface FunctionGauge<T> extends Metric {
     final class Config<T> extends PlatformMetricConfig<FunctionGauge<T>, Config<T>> {
 
         private final Class<T> type;
+
         private final Supplier<T> supplier;
 
         /**
@@ -85,11 +72,7 @@ public interface FunctionGauge<T> extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        public Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final Class<T> type,
-                @NonNull final Supplier<T> supplier) {
+        public Config(@NonNull final String category, @NonNull final String name, @NonNull final Class<T> type, @NonNull final Supplier<T> supplier) {
             super(category, name, "%s");
             this.type = Objects.requireNonNull(type, "type must not be null");
             this.supplier = Objects.requireNonNull(supplier, "supplier must not be null");
@@ -111,102 +94,55 @@ public interface FunctionGauge<T> extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final Class<T> type,
-                @NonNull final Supplier<T> supplier) {
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final Class<T> type, @NonNull final Supplier<T> supplier) {
             super(category, name, description, unit, format);
             this.type = Objects.requireNonNull(type, "type must not be null");
             this.supplier = Objects.requireNonNull(supplier, "supplier must not be null");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public FunctionGauge.Config<T> withDescription(@NonNull final String description) {
-            return new FunctionGauge.Config<>(
-                    getCategory(), getName(), description, getUnit(), getFormat(), getType(), getSupplier());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public FunctionGauge.Config<T> withUnit(@NonNull final String unit) {
-            return new FunctionGauge.Config<>(
-                    getCategory(), getName(), getDescription(), unit, getFormat(), getType(), getSupplier());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format
-         * 		the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws IllegalArgumentException
-         * 		if {@code format} is {@code null} or consists only of whitespaces
-         */
         @NonNull
         public FunctionGauge.Config<T> withFormat(@NonNull final String format) {
-            return new FunctionGauge.Config<>(
-                    getCategory(), getName(), getDescription(), getUnit(), format, getType(), getSupplier());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the type of the returned values
-         *
-         * @return the type of the returned values
-         */
         @NonNull
         public Class<T> getType() {
-            return type;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code supplier}
-         *
-         * @return the {@code supplier}
-         */
         @NonNull
         public Supplier<T> getSupplier() {
-            return supplier;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @SuppressWarnings("unchecked")
         @Override
         public Class<FunctionGauge<T>> getResultClass() {
-            return (Class<FunctionGauge<T>>) (Class<?>) FunctionGauge.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public FunctionGauge<T> create(@NonNull final PlatformMetricsFactory factory) {
-            return factory.createFunctionGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("type", type.getName())
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

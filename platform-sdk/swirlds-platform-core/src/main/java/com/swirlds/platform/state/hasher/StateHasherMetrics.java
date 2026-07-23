@@ -11,10 +11,8 @@ import org.hiero.consensus.metrics.RunningAverageMetric;
  */
 public class StateHasherMetrics {
 
-    private static final RunningAverageMetric.Config STATE_HASHING_TIME_CONFIG = new RunningAverageMetric.Config(
-                    "platform", "sigStateHash")
-            .withDescription("average time it takes to hash a SignedState (in milliseconds)")
-            .withUnit("ms");
+    private static final RunningAverageMetric.Config STATE_HASHING_TIME_CONFIG = new RunningAverageMetric.Config("platform", "sigStateHash").withDescription("average time it takes to hash a SignedState (in milliseconds)").withUnit("ms");
+
     private final RunningAverageMetric stateHashingTime;
 
     /**
@@ -25,12 +23,8 @@ public class StateHasherMetrics {
     public StateHasherMetrics(@NonNull final Metrics metrics) {
         stateHashingTime = metrics.getOrCreate(STATE_HASHING_TIME_CONFIG);
     }
-    /**
-     * Report the time taken to hash a state.
-     *
-     * @param hashingTime the time taken to hash a state
-     */
+
     public void reportHashingTime(@NonNull final Duration hashingTime) {
-        stateHashingTime.update(hashingTime.toMillis());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

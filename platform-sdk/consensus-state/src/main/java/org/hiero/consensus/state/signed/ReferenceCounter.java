@@ -14,6 +14,7 @@ import org.hiero.base.Reservable;
 public class ReferenceCounter extends AbstractReservable {
 
     private final Runnable onDestroy;
+
     private final Runnable onReferenceCountException;
 
     /**
@@ -36,36 +37,18 @@ public class ReferenceCounter extends AbstractReservable {
         this.onReferenceCountException = onReferenceCountException;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onDestroy() {
-        onDestroy.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onReferenceCountException() {
-        if (onReferenceCountException != null) {
-            onReferenceCountException.run();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        final int reservationCount = getReservationCount();
-        if (reservationCount == Reservable.DESTROYED_REFERENCE_COUNT) {
-            return "destroyed(" + Reservable.DESTROYED_REFERENCE_COUNT + ")";
-        } else if (reservationCount == Reservable.IMPLICIT_REFERENCE_COUNT) {
-            return "implicit(" + Reservable.IMPLICIT_REFERENCE_COUNT + ")";
-        } else {
-            return "explicit(" + reservationCount + ")";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

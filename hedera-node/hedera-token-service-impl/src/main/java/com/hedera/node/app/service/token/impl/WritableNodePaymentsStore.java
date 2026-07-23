@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.node.app.service.token.impl.schemas.V0700TokenSchema.NODE_PAYMENTS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Timestamp;
 import com.hedera.hapi.node.state.token.NodePayments;
 import com.swirlds.state.spi.WritableSingletonState;
@@ -31,23 +30,11 @@ public class WritableNodePaymentsStore extends ReadableNodePaymentsStoreImpl {
         this.nodePaymentsState = requireNonNull(states).getSingleton(NODE_PAYMENTS_STATE_ID);
     }
 
-    /**
-     * Persists the node payments data to the underlying storage.
-     *
-     * @param nodePayments The node payments data to persist.
-     */
     public void put(@NonNull final NodePayments nodePayments) {
-        requireNonNull(nodePayments);
-        nodePaymentsState.put(nodePayments);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the node rewards state for a new payment period.
-     */
     public void resetForNewStakingPeriod(Timestamp lastNodeFeeDistributionTime) {
-        nodePaymentsState.put(NodePayments.newBuilder()
-                .payments(List.of())
-                .lastNodeFeeDistributionTime(lastNodeFeeDistributionTime)
-                .build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

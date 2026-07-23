@@ -18,6 +18,7 @@ import org.hiero.consensus.model.node.NodeId;
 public class QueueThreadObjectStreamConfiguration<T extends RunningHashable> {
 
     private final QueueThreadConfiguration<T> queueThreadConfiguration;
+
     private LinkedObjectStream<T> forwardTo;
 
     /**
@@ -28,233 +29,110 @@ public class QueueThreadObjectStreamConfiguration<T extends RunningHashable> {
         queueThreadConfiguration = new QueueThreadConfiguration<>(threadManager);
     }
 
-    /**
-     * Build a new thread.
-     */
     public QueueThreadObjectStream<T> build() {
-        if (forwardTo == null) {
-            throw new NullPointerException("forwardTo is null");
-        }
-
-        return new QueueThreadObjectStream<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the object stream to forward values to.
-     */
     public LinkedObjectStream<T> getForwardTo() {
-        return forwardTo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the object stream to forward values to.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setForwardTo(final LinkedObjectStream<T> forwardTo) {
-        this.forwardTo = forwardTo;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the capacity for created threads.
-     */
     public int getCapacity() {
-        return queueThreadConfiguration.getCapacity();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the capacity for created threads.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setCapacity(final int capacity) {
-        queueThreadConfiguration.setCapacity(capacity);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the maximum buffer size for created threads. Buffer size is not the same as queue capacity, it has to do
-     * with the buffer that is used when draining the queue.
-     */
     public int getMaxBufferSize() {
-        return queueThreadConfiguration.getMaxBufferSize();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the maximum buffer size for created threads. Buffer size is not the same as queue capacity, it has to do
-     * with the buffer that is used when draining the queue.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setMaxBufferSize(final int maxBufferSize) {
-        queueThreadConfiguration.setMaxBufferSize(maxBufferSize);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the the thread group that new threads will be created in.
-     */
     public ThreadGroup getThreadGroup() {
-        return queueThreadConfiguration.getThreadGroup();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the the thread group that new threads will be created in.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setThreadGroup(final ThreadGroup threadGroup) {
-        queueThreadConfiguration.setThreadGroup(threadGroup);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the daemon behavior of new threads.
-     */
     public boolean isDaemon() {
-        return queueThreadConfiguration.isDaemon();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the daemon behavior of new threads.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setDaemon(final boolean daemon) {
-        queueThreadConfiguration.setDaemon(daemon);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the priority of new threads.
-     */
     public int getPriority() {
-        return queueThreadConfiguration.getPriority();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the priority of new threads.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setPriority(final int priority) {
-        queueThreadConfiguration.setPriority(priority);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the class loader for new threads.
-     */
     public ClassLoader getContextClassLoader() {
-        return queueThreadConfiguration.getContextClassLoader();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the class loader for new threads.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setContextClassLoader(final ClassLoader contextClassLoader) {
-        queueThreadConfiguration.setContextClassLoader(contextClassLoader);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the exception handler for new threads.
-     */
     public Thread.UncaughtExceptionHandler getExceptionHandler() {
-        return queueThreadConfiguration.getExceptionHandler();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the exception handler for new threads.
-     *
-     * @return this object
-     */
-    public QueueThreadObjectStreamConfiguration<T> setExceptionHandler(
-            final Thread.UncaughtExceptionHandler exceptionHandler) {
-        queueThreadConfiguration.setExceptionHandler(exceptionHandler);
-        return this;
+    public QueueThreadObjectStreamConfiguration<T> setExceptionHandler(final Thread.UncaughtExceptionHandler exceptionHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the node ID that will run threads created by this object.
-     */
     @NonNull
     public NodeId getNodeId() {
-        return queueThreadConfiguration.getNodeId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the node ID.
-     *
-     * @return this object
-     */
     @NonNull
     public QueueThreadObjectStreamConfiguration<T> setNodeId(@NonNull final NodeId nodeId) {
-        Objects.requireNonNull(nodeId, "nodeId must not be null");
-        queueThreadConfiguration.setNodeId(nodeId);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of the component that new threads will be associated with.
-     */
     public String getComponent() {
-        return queueThreadConfiguration.getComponent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the name of the component that new threads will be associated with.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setComponent(final String component) {
-        queueThreadConfiguration.setComponent(component);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name for created threads.
-     */
     public String getThreadName() {
-        return queueThreadConfiguration.getThreadName();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the name for created threads.
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setThreadName(final String threadName) {
-        queueThreadConfiguration.setThreadName(threadName);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the node ID of the other node (if created threads will be dealing with a task related to a specific node).
-     */
     @NonNull
     public NodeId getOtherNodeId() {
-        return queueThreadConfiguration.getOtherNodeId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the node ID of the other node (if created threads will be dealing with a task related to a specific node).
-     *
-     * @return this object
-     */
     public QueueThreadObjectStreamConfiguration<T> setOtherNodeId(@NonNull final NodeId otherNodeId) {
-        Objects.requireNonNull(otherNodeId, "otherNodeId must not be null");
-        queueThreadConfiguration.setOtherNodeId(otherNodeId);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Intentionally package private. Get the underlying queue thread configuration.
-     */
     QueueThreadConfiguration<T> getQueueThreadConfiguration() {
-        return queueThreadConfiguration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

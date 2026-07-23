@@ -25,31 +25,30 @@ public class ProxyEvmContract extends AbstractProxyEvmAccount {
     }
 
     @Override
-    public @NonNull Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
-        return codeFactory.createCode(getCode(), false);
+    @NonNull
+    public Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Bytes getCode() {
-        return state.getCode(hederaContractId());
+    @NonNull
+    public Bytes getCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public com.hedera.pbj.runtime.io.buffer.Bytes getCodePBJ() {
-        return state.getCodePBJ(hederaContractId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Hash getCodeHash() {
-        return state.getCodeHash(hederaContractId(), codeFactory);
+    @NonNull
+    public Hash getCodeHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getCodeSize() {
-        ContractID cid = hederaContractId();
-        Bytecode code = state.contractStateStore.getBytecode(cid);
-        // While the length() call returns a long type, the underlying
-        // implementation (being a Java array and all) only returns an int.
-        return code == null ? 0 : (int) code.code().length();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

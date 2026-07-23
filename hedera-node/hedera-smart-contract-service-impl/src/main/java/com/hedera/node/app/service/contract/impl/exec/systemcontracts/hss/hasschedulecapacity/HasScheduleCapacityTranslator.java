@@ -22,18 +22,15 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class HasScheduleCapacityTranslator extends AbstractCallTranslator<HssCallAttempt> {
+
     private static final int EXPIRY_INDEX = 0;
+
     private static final int GAS_LIMIT_INDEX = 1;
 
-    public static final SystemContractMethod HAS_SCHEDULE_CAPACITY = SystemContractMethod.declare(
-                    "hasScheduleCapacity(uint256,uint256)", ReturnTypes.BOOL)
-            .withModifier(SystemContractMethod.Modifier.VIEW)
-            .withCategories(Category.SCHEDULE);
+    public static final SystemContractMethod HAS_SCHEDULE_CAPACITY = SystemContractMethod.declare("hasScheduleCapacity(uint256,uint256)", ReturnTypes.BOOL).withModifier(SystemContractMethod.Modifier.VIEW).withCategories(Category.SCHEDULE);
 
     @Inject
-    public HasScheduleCapacityTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public HasScheduleCapacityTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HSS, systemContractMethodRegistry, contractMetrics);
         registerMethods(HAS_SCHEDULE_CAPACITY);
     }
@@ -41,18 +38,11 @@ public class HasScheduleCapacityTranslator extends AbstractCallTranslator<HssCal
     @Override
     @NonNull
     public Optional<SystemContractMethod> identifyMethod(@NonNull final HssCallAttempt attempt) {
-        if (attempt.configuration().getConfigData(ContractsConfig.class).systemContractScheduleCallEnabled()) {
-            return attempt.isMethod(HAS_SCHEDULE_CAPACITY);
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Call callFrom(@NonNull final HssCallAttempt attempt) {
-        final var call = HAS_SCHEDULE_CAPACITY.decodeCall(attempt.inputBytes());
-        final long expiry = ConversionUtils.asLongLimitedToZeroOrMax(call.get(EXPIRY_INDEX));
-        final long gasLimit = ConversionUtils.asLongLimitedToZeroOrMax(call.get(GAS_LIMIT_INDEX));
-        return new HasScheduleCapacityCall(attempt, expiry, gasLimit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

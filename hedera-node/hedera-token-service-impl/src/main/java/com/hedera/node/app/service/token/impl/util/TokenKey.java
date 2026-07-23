@@ -19,7 +19,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_HAS_NO_SUPPLY_KEY
 import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_HAS_NO_WIPE_KEY;
 import static com.hedera.node.app.spi.validation.AttributeValidator.isKeyRemoval;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Token;
@@ -31,318 +30,335 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * All the keys that can be updated on a Token. This provides a way to update token keys.
  */
 public enum TokenKey {
+
     /**
      * The admin key.
      */
     ADMIN_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasAdminKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasAdminKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.adminKey(getNewKeyValue(update.adminKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.adminKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.adminKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_ADMIN_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_ADMIN_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The fee schedule key.
      */
     FEE_SCHEDULE_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasFeeScheduleKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasFeeScheduleKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.feeScheduleKey(getNewKeyValue(update.feeScheduleKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.feeScheduleKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.feeScheduleKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_FEE_SCHEDULE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_CUSTOM_FEE_SCHEDULE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The supply key.
      */
     SUPPLY_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasSupplyKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasSupplyKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.supplyKey(getNewKeyValue(update.supplyKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.supplyKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.supplyKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_SUPPLY_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_SUPPLY_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The wipe key.
      */
     WIPE_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasWipeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasWipeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.wipeKey(getNewKeyValue(update.wipeKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.wipeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.wipeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_WIPE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_WIPE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The pause key.
      */
     PAUSE_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasPauseKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasPauseKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.pauseKey(getNewKeyValue(update.pauseKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.pauseKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.pauseKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_PAUSE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_PAUSE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The freeze key.
      */
     FREEZE_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasFreezeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasFreezeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.freezeKey(getNewKeyValue(update.freezeKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.freezeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.freezeKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_FREEZE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_FREEZE_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The KYC key.
      */
     KYC_KEY {
+
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasKycKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasKycKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.kycKey(getNewKeyValue(update.kycKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.kycKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.kycKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_KYC_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_KYC_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * The metadata key.
      */
     METADATA_KEY {
+
         @Override
         public ResponseCodeEnum invalidKeyStatus() {
-            return INVALID_METADATA_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInUpdate(TokenUpdateTransactionBody update) {
-            return update.hasMetadataKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isPresentInitially(Token originalToken) {
-            return originalToken.hasMetadataKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setOn(final Token.Builder builder, TokenUpdateTransactionBody update) {
-            builder.metadataKey(getNewKeyValue(update.metadataKey()));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromUpdate(TokenUpdateTransactionBody update) {
-            return update.metadataKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Key getFromToken(Token originalToken) {
-            return originalToken.metadataKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public ResponseCodeEnum tokenHasNoKeyStatus() {
-            return TOKEN_HAS_NO_METADATA_KEY;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    };
+    }
+    ;
 
     /**
      * Check if the key is present in the update transaction body.
@@ -377,7 +393,8 @@ public enum TokenKey {
      * @param originalToken the original token
      * @return the key or null if the key is not present
      */
-    public abstract @Nullable Key getFromToken(Token originalToken);
+    @Nullable
+    public abstract Key getFromToken(Token originalToken);
 
     /**
      * Get the status code to be returned when the token has no key, based on the key type.
@@ -391,32 +408,12 @@ public enum TokenKey {
      */
     public abstract ResponseCodeEnum invalidKeyStatus();
 
-    /**
-     * Check if the transaction body has immutable sentinel key used for key removals.
-     * @param update the update transaction body
-     * @return true if the transaction body has the sentinel key and false otherwise
-     */
     public boolean containsKeyRemoval(@NonNull final TokenUpdateTransactionBody update) {
-        if (isPresentInUpdate(update)) {
-            return isKeyRemoval(getFromUpdate(update));
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the key on the token builder.
-     * @param update the update transaction body
-     * @param originalToken the original token
-     * @param builder the token builder
-     */
-    public void updateKey(
-            @NonNull final TokenUpdateTransactionBody update,
-            @NonNull final Token originalToken,
-            @NonNull final Token.Builder builder) {
-        if (isPresentInUpdate(update)) {
-            validateTrue(isPresentInitially(originalToken), tokenHasNoKeyStatus());
-            setOn(builder, update);
-        }
+    public void updateKey(@NonNull final TokenUpdateTransactionBody update, @NonNull final Token originalToken, @NonNull final Token.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

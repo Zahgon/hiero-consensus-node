@@ -6,10 +6,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 public enum DigestType {
-    /** 384-bit SHA2 message digest meeting current CNSA standards */
-    SHA_384(0x58ff811b, "SHA-384", "SUN", 48),
 
-    /** 512-bit SHA2 message digest meeting current CNSA standards */
+    /**
+     * 384-bit SHA2 message digest meeting current CNSA standards
+     */
+    SHA_384(0x58ff811b, "SHA-384", "SUN", 48),
+    /**
+     * 512-bit SHA2 message digest meeting current CNSA standards
+     */
     SHA_512(0x8fc9497e, "SHA-512", "SUN", 64);
 
     /**
@@ -52,77 +56,32 @@ public enum DigestType {
      */
     private final int outputLength;
 
-    /**
-     * @param id the unique identifier
-     * @return a valid DigestType or null if the provided id is not valid
-     */
     public static DigestType valueOf(final int id) {
-        switch (id) {
-            case 0x58ff811b:
-                return SHA_384;
-            case 0x8fc9497e:
-                return SHA_512;
-            default:
-                return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter to retrieve the unique identifier for the algorithm.
-     *
-     * @return the unique identifier
-     */
     public int id() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter to retrieve the JCE name for the algorithm.
-     *
-     * @return the JCE algorithm name
-     */
     public String algorithmName() {
-        return algorithmName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter to retrieve the JCE name for the cryptography provider.
-     *
-     * @return the JCE provider name
-     */
     public String provider() {
-        return provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter to retrieve the length of digest output in bytes.
-     *
-     * @return the length of the digest output in bytes
-     */
     public int digestLength() {
-        return outputLength;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Getter to retrieve the max length of digest output in bytes among all DigestType
-     *
-     * @return the max length of digest output in bytes among all DigestType
-     */
     public static int getMaxLength() {
-        return MAX_LENGTH;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a digest instance for this algorithm.
-     *
-     * @return a new message digest
-     */
     @NonNull
     public MessageDigest buildDigest() {
-        try {
-            return MessageDigest.getInstance(algorithmName());
-        } catch (final NoSuchAlgorithmException e) {
-            throw new RuntimeException("unable to create digest type", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

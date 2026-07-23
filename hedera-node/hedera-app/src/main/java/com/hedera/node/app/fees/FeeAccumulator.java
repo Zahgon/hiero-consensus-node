@@ -2,7 +2,6 @@
 package com.hedera.node.app.fees;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.node.app.service.token.api.FeeStreamBuilder;
 import com.hedera.node.app.service.token.api.TokenServiceApi;
@@ -21,9 +20,13 @@ import java.util.function.ObjLongConsumer;
  * account.
  */
 public class FeeAccumulator {
+
     private final TokenServiceApi tokenApi;
+
     private final FeeStreamBuilder feeStreamBuilder;
+
     private final LongConsumer onNodeFeeCharged;
+
     private final LongConsumer onNodeFeeRefunded;
 
     @Nullable
@@ -33,6 +36,7 @@ public class FeeAccumulator {
     private AccountID primaryPayerId;
 
     private long primaryRefundableNodeFee;
+
     private long primaryRefundableNonNodeFee;
 
     @Nullable
@@ -45,106 +49,35 @@ public class FeeAccumulator {
      * @param feeStreamBuilder the {@link FeeStreamBuilder} to record any changes
      * @param stack the {@link SavepointStackImpl} to use to manage savepoints
      */
-    public FeeAccumulator(
-            @NonNull final TokenServiceApi tokenApi,
-            @NonNull final FeeStreamBuilder feeStreamBuilder,
-            @NonNull final SavepointStackImpl stack) {
+    public FeeAccumulator(@NonNull final TokenServiceApi tokenApi, @NonNull final FeeStreamBuilder feeStreamBuilder, @NonNull final SavepointStackImpl stack) {
         this.tokenApi = requireNonNull(tokenApi);
         this.feeStreamBuilder = requireNonNull(feeStreamBuilder);
         this.onNodeFeeCharged = amount -> stack.peek().trackCollectedNodeFee(amount);
         this.onNodeFeeRefunded = amount -> stack.peek().trackRefundedNodeFee(amount);
     }
 
-    /**
-     * Charges the given network fee to the given payer account.
-     *
-     * @param payer The account to charge the fees to
-     * @param networkFee The network fee to charge
-     * @param cb if not null, a callback to receive the fee disbursements
-     * @return the amount of fees charged
-     */
-    public Fees chargeFee(
-            @NonNull final AccountID payer, final long networkFee, @Nullable final ObjLongConsumer<AccountID> cb) {
-        requireNonNull(payer);
-        requireNonNegative(networkFee);
-        final var chargedFees = tokenApi.chargeFee(payer, networkFee, (StreamBuilder) feeStreamBuilder, cb);
-        credit(payer, 0, chargedFees.totalFee());
-        return chargedFees;
+    public Fees chargeFee(@NonNull final AccountID payer, final long networkFee, @Nullable final ObjLongConsumer<AccountID> cb) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refunds the given network fee to the given payer account.
-     *
-     * @param payer The account to refund the fees to
-     * @param networkFee The network fee to refund
-     */
     public void refundFee(@NonNull final AccountID payer, final long networkFee) {
-        requireNonNull(payer);
-        requireNonNegative(networkFee);
-        requireRefundable(payer, 0, networkFee);
-        tokenApi.refundFee(payer, networkFee, feeStreamBuilder);
-        debit(payer, 0, networkFee);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Charges the given fees to the given payer account, distributing the network and service fees among the
-     * appropriate collection accounts; and the node fee (if any) to the given node account.
-     *
-     * @param payer The account to charge the fees to
-     * @param nodeAccount The node account to receive the node fee
-     * @param fees The fees to charge
-     * @param cb if not null, a callback to receive the fee disbursements
-     * @return the amount of fees charged
-     */
-    public Fees chargeFees(
-            @NonNull final AccountID payer,
-            @NonNull final AccountID nodeAccount,
-            @NonNull final Fees fees,
-            @Nullable final ObjLongConsumer<AccountID> cb) {
-        requireNonNull(payer);
-        requireNonNull(nodeAccount);
-        requireNonNull(fees);
-        validateNodeAccount(nodeAccount);
-        final var chargedFees = tokenApi.chargeFees(payer, nodeAccount, fees, feeStreamBuilder, cb, onNodeFeeCharged);
-        rememberNodeAccount(nodeAccount);
-        credit(payer, chargedFees.nodeFee(), chargedFees.totalWithoutNodeFee());
-        return chargedFees;
+    public Fees chargeFees(@NonNull final AccountID payer, @NonNull final AccountID nodeAccount, @NonNull final Fees fees, @Nullable final ObjLongConsumer<AccountID> cb) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refunds the given fees to the receiver account.
-     *
-     * @param payerId The account to refund the fees to.
-     * @param fees The fees to refund.
-     * @param nodeAccountId The node account to refund the fees from.
-     */
-    public void refundFees(
-            @NonNull final AccountID payerId, @NonNull final Fees fees, @NonNull final AccountID nodeAccountId) {
-        requireNonNull(payerId);
-        requireNonNull(nodeAccountId);
-        requireNonNull(fees);
-        validateNodeAccount(nodeAccountId);
-        requireRefundable(payerId, fees.nodeFee(), fees.totalWithoutNodeFee());
-        tokenApi.refundFees(payerId, nodeAccountId, fees, feeStreamBuilder, onNodeFeeRefunded);
-        rememberNodeAccount(nodeAccountId);
-        debit(payerId, fees.nodeFee(), fees.totalWithoutNodeFee());
+    public void refundFees(@NonNull final AccountID payerId, @NonNull final Fees fees, @NonNull final AccountID nodeAccountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resets the internal refundable fee ledger after this dispatch's stack has been rolled back.
-     */
     public void resetRefundableFees() {
-        nodeAccountId = null;
-        primaryPayerId = null;
-        primaryRefundableNodeFee = 0;
-        primaryRefundableNonNodeFee = 0;
-        overflowRefundableFees = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void validateNodeAccount(@NonNull final AccountID nodeAccountId) {
-        if (this.nodeAccountId != null
-                && this.nodeAccountId != nodeAccountId
-                && !this.nodeAccountId.equals(nodeAccountId)) {
+        if (this.nodeAccountId != null && this.nodeAccountId != nodeAccountId && !this.nodeAccountId.equals(nodeAccountId)) {
             throw new IllegalArgumentException("FeeAccumulator cannot change node account during its lifecycle");
         }
     }
@@ -173,9 +106,7 @@ public class FeeAccumulator {
             primaryRefundableNodeFee = Math.addExact(primaryRefundableNodeFee, nodeFee);
             primaryRefundableNonNodeFee = Math.addExact(primaryRefundableNonNodeFee, nonNodeFee);
         } else {
-            overflowRefundableFees()
-                    .computeIfAbsent(payerId, ignored -> new RefundableFees())
-                    .credit(nodeFee, nonNodeFee);
+            overflowRefundableFees().computeIfAbsent(payerId, ignored -> new RefundableFees()).credit(nodeFee, nonNodeFee);
         }
     }
 
@@ -193,16 +124,9 @@ public class FeeAccumulator {
         }
     }
 
-    private void requireRefundable(
-            @NonNull final AccountID payerId,
-            final long nodeFee,
-            final long nonNodeFee,
-            final long refundableNodeFee,
-            final long refundableNonNodeFee) {
+    private void requireRefundable(@NonNull final AccountID payerId, final long nodeFee, final long nonNodeFee, final long refundableNodeFee, final long refundableNonNodeFee) {
         if (nodeFee > refundableNodeFee || nonNodeFee > refundableNonNodeFee) {
-            throw new IllegalArgumentException(("Cannot refund more fees to %s than were charged; "
-                            + "requested node/non-node fees %d/%d but only %d/%d remain refundable")
-                    .formatted(payerId, nodeFee, nonNodeFee, refundableNodeFee, refundableNonNodeFee));
+            throw new IllegalArgumentException(("Cannot refund more fees to %s than were charged; " + "requested node/non-node fees %d/%d but only %d/%d remain refundable").formatted(payerId, nodeFee, nonNodeFee, refundableNodeFee, refundableNonNodeFee));
         }
     }
 
@@ -236,7 +160,9 @@ public class FeeAccumulator {
     }
 
     private static final class RefundableFees {
+
         private long nodeFee;
+
         private long nonNodeFee;
 
         private void credit(final long nodeFee, final long nonNodeFee) {

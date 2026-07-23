@@ -19,11 +19,12 @@ import org.hiero.consensus.concurrent.manager.ThreadManager;
  * @param <C> the type of the class extending this class
  * @param <T> the type of the objects in the queue
  */
-public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueThreadConfiguration<C, T>, T>
-        extends AbstractStoppableThreadConfiguration<C, InterruptableRunnable> {
+public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueThreadConfiguration<C, T>, T> extends AbstractStoppableThreadConfiguration<C, InterruptableRunnable> {
 
     public static final int DEFAULT_CAPACITY = 100;
+
     public static final int DEFAULT_MAX_BUFFER_SIZE = 10_000;
+
     public static final int UNLIMITED_CAPACITY = -1;
 
     /**
@@ -41,7 +42,9 @@ public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueTh
      */
     private InterruptableConsumer<T> handler;
 
-    /** An initialized queue to use. */
+    /**
+     * An initialized queue to use.
+     */
     private BlockingQueue<T> queue;
 
     private QueueThreadMetricsConfiguration metricsConfiguration;
@@ -64,7 +67,6 @@ public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueTh
 
     protected AbstractQueueThreadConfiguration(final ThreadManager threadManager) {
         super(threadManager);
-
         // Queue threads are not interruptable by default
         setStopBehavior(Stoppable.StopBehavior.BLOCKING);
     }
@@ -76,7 +78,6 @@ public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueTh
      */
     protected AbstractQueueThreadConfiguration(final AbstractQueueThreadConfiguration<C, T> that) {
         super(that);
-
         this.capacity = that.capacity;
         this.maxBufferSize = that.maxBufferSize;
         this.handler = that.handler;
@@ -91,177 +92,86 @@ public abstract class AbstractQueueThreadConfiguration<C extends AbstractQueueTh
     public abstract AbstractQueueThreadConfiguration<C, T> copy();
 
     public QueueThread<T> buildQueueThread(final boolean start) {
-        final QueueThread<T> thread = new QueueThreadImpl<>(this);
-
-        if (start) {
-            thread.start();
-        }
-
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the capacity for created threads. If -1 then the queue has no maximum capacity.
-     */
     public int getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the capacity for created threads.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setCapacity(final int capacity) {
-        throwIfImmutable();
-        this.capacity = capacity;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the capacity to unlimited.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setUnlimitedCapacity() {
-        throwIfImmutable();
-        this.capacity = UNLIMITED_CAPACITY;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the maximum buffer size for created threads. Buffer size is not the same as queue capacity, it has to do with
-     * the buffer that is used when draining the queue.
-     */
     public int getMaxBufferSize() {
-        return maxBufferSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the maximum buffer size for created threads. Buffer size is not the same as queue capacity, it has to do with
-     * the buffer that is used when draining the queue.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setMaxBufferSize(final int maxBufferSize) {
-        throwIfImmutable();
-        this.maxBufferSize = maxBufferSize;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the handler method that will be called against every item in the queue.
-     */
     public InterruptableConsumer<T> getHandler() {
-        return handler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the handler method that will be called against every item in the queue.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setHandler(final InterruptableConsumer<T> handler) {
-        throwIfImmutable();
-        this.handler = handler;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the idle callback that will be called periodically when the queue is empty.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setIdleCallback(@Nullable final InterruptableRunnable idleCallback) {
-        this.idleCallback = idleCallback;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the idle callback that will be called periodically when the queue is empty.
-     */
     @Nullable
     public InterruptableRunnable getIdleCallback() {
-        return idleCallback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get a callback that should be invoked, if non-null, whenever a batch of elements has been handled.
-     */
     @Nullable
     public InterruptableRunnable getBatchHandledCallback() {
-        return batchHandledCallback;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set a callback that should be invoked whenever a batch of elements has been handled.
-     *
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setBatchHandledCallback(@Nullable final InterruptableRunnable batchHandledCallback) {
-        this.batchHandledCallback = batchHandledCallback;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the amount of time that the thread blocks while waiting for work.
-     */
     @NonNull
     public Duration getWaitForWorkDuration() {
-        return waitForWorkDuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set the amount of time that the thread blocks while waiting for work.
-     *
-     * @param waitForWorkDuration the amount of time to wait
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setWaitForWorkDuration(@NonNull final Duration waitForWorkDuration) {
-        this.waitForWorkDuration = Objects.requireNonNull(waitForWorkDuration);
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the queue specified by the user, or null if none has been specified.
-     */
     public BlockingQueue<T> getQueue() {
-        return queue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the initialized queue. The default is a {@link LinkedBlockingQueue}.
-     *
-     * <p>
-     * Note: Please be cautious if a custom queue implementation is used with metrics enabled, and make sure that the
-     * {@code size()} method guarantees O(1). Otherwise, it will lead to significant performance loss during the metric
-     * sampling.
-     * </p>
-     *
-     * @param queue the initialized queue
-     * @return this object
-     */
     @SuppressWarnings("unchecked")
     public C setQueue(final BlockingQueue<T> queue) {
-        throwIfImmutable();
-        this.queue = queue;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public QueueThreadMetricsConfiguration getMetricsConfiguration() {
-        return metricsConfiguration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public C setMetricsConfiguration(final QueueThreadMetricsConfiguration metricsConfiguration) {
-        this.metricsConfiguration = metricsConfiguration;
-        return (C) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

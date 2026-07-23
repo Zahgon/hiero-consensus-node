@@ -2,7 +2,6 @@
 package com.hedera.node.app.fees;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SubType;
 import com.hedera.node.app.spi.fees.ResourcePriceCalculator;
@@ -19,16 +18,15 @@ import javax.inject.Inject;
 public class ResourcePriceCalculatorImpl implements ResourcePriceCalculator {
 
     private final Instant consensusNow;
+
     private final TransactionInfo txnInfo;
+
     private final FeeManager feeManager;
+
     private final ReadableStoreFactoryImpl readableStoreFactory;
 
     @Inject
-    public ResourcePriceCalculatorImpl(
-            @NonNull final Instant consensusNow,
-            @NonNull final TransactionInfo txnInfo,
-            @NonNull final FeeManager feeManager,
-            @NonNull final ReadableStoreFactoryImpl readableStoreFactory) {
+    public ResourcePriceCalculatorImpl(@NonNull final Instant consensusNow, @NonNull final TransactionInfo txnInfo, @NonNull final FeeManager feeManager, @NonNull final ReadableStoreFactoryImpl readableStoreFactory) {
         this.consensusNow = requireNonNull(consensusNow);
         this.txnInfo = requireNonNull(txnInfo);
         this.feeManager = requireNonNull(feeManager);
@@ -37,10 +35,7 @@ public class ResourcePriceCalculatorImpl implements ResourcePriceCalculator {
 
     @NonNull
     @Override
-    public FunctionalityResourcePrices resourcePricesFor(
-            @NonNull HederaFunctionality functionality, @NonNull SubType subType) {
-        return new FunctionalityResourcePrices(
-                requireNonNull(feeManager.getFeeData(functionality, consensusNow, subType)),
-                feeManager.congestionMultiplierFor(txnInfo.txBody(), functionality, readableStoreFactory));
+    public FunctionalityResourcePrices resourcePricesFor(@NonNull HederaFunctionality functionality, @NonNull SubType subType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

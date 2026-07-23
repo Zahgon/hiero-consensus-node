@@ -5,7 +5,6 @@ import static com.swirlds.base.formatting.StringFormattingUtils.formattedList;
 import static com.swirlds.base.units.UnitConstants.MILLISECONDS_TO_SECONDS;
 import static com.swirlds.logging.legacy.LogMarker.RECONNECT;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.ParseException;
 import com.hedera.pbj.runtime.io.stream.ReadableStreamingData;
 import com.swirlds.common.merkle.synchronization.LearningSynchronizer;
@@ -44,8 +43,11 @@ import org.hiero.consensus.state.signed.SignedStateInvalidException;
  */
 public class ReconnectStateLearner {
 
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(ReconnectStateLearner.class);
+
     /**
      * A value to send to signify the end of a reconnect. A random long value is chosen to minimize the possibility that
      * the stream is misaligned
@@ -53,11 +55,17 @@ public class ReconnectStateLearner {
     private static final long END_RECONNECT_MSG = 0x7747b5bd49693b61L;
 
     private final Connection connection;
+
     private final VirtualMapState currentState;
+
     private final Duration reconnectSocketTimeout;
+
     private final ReconnectMetrics statistics;
+
     private final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager;
+
     private final Configuration configuration;
+
     private final Metrics metrics;
 
     private SigSet sigSet;
@@ -70,7 +78,6 @@ public class ReconnectStateLearner {
     private final ThreadManager threadManager;
 
     /**
-     *
      * @param configuration the platform configuration
      * @param metrics the metrics system
      * @param threadManager responsible for managing thread lifecycles
@@ -80,20 +87,10 @@ public class ReconnectStateLearner {
      * @param statistics reconnect metrics
      * @param stateLifecycleManager the state lifecycle manager
      */
-    public ReconnectStateLearner(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final ThreadManager threadManager,
-            @NonNull final Connection connection,
-            @NonNull final VirtualMapState currentState,
-            @NonNull final Duration reconnectSocketTimeout,
-            @NonNull final ReconnectMetrics statistics,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
+    public ReconnectStateLearner(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final ThreadManager threadManager, @NonNull final Connection connection, @NonNull final VirtualMapState currentState, @NonNull final Duration reconnectSocketTimeout, @NonNull final ReconnectMetrics statistics, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
         this.stateLifecycleManager = requireNonNull(stateLifecycleManager);
-
         currentState.throwIfImmutable("Can not perform reconnect with immutable state");
         currentState.throwIfDestroyed("Can not perform reconnect with destroyed state");
-
         this.configuration = requireNonNull(configuration);
         this.metrics = requireNonNull(metrics);
         this.threadManager = requireNonNull(threadManager);
@@ -101,24 +98,11 @@ public class ReconnectStateLearner {
         this.currentState = requireNonNull(currentState);
         this.reconnectSocketTimeout = requireNonNull(reconnectSocketTimeout);
         this.statistics = requireNonNull(statistics);
-
         // Save some of the current state data for validation
     }
 
-    /**
-     * Send and receive the end reconnect message
-     *
-     * @param connection the connection to send/receive on
-     * @throws IOException if the connection breaks, times out, or the wrong message is received
-     */
     static void endReconnectHandshake(@NonNull final Connection connection) throws IOException {
-        connection.getDos().writeLong(END_RECONNECT_MSG);
-        connection.getDos().flush();
-        final long endReconnectMsg = connection.getDis().readLong();
-        if (endReconnectMsg != END_RECONNECT_MSG) {
-            throw new IOException("Did not receive expected end reconnect message. Expecting %x, Received %x"
-                    .formatted(END_RECONNECT_MSG, endReconnectMsg));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,14 +124,9 @@ public class ReconnectStateLearner {
      */
     private void resetSocketTimeout() throws ReconnectStateException {
         if (!connection.connected()) {
-            logger.debug(
-                    RECONNECT.getMarker(),
-                    "{} connection to {} is no longer connected. Returning.",
-                    connection.getSelfId(),
-                    connection.getOtherId());
+            logger.debug(RECONNECT.getMarker(), "{} connection to {} is no longer connected. Returning.", connection.getSelfId(), connection.getOtherId());
             return;
         }
-
         try {
             connection.setTimeout(originalSocketTimeout);
         } catch (final SocketException e) {
@@ -155,36 +134,9 @@ public class ReconnectStateLearner {
         }
     }
 
-    /**
-     * Perform the reconnect operation.
-     *
-     * @throws ReconnectStateException
-     * 		thrown if I/O related errors occur, when there is an error in the underlying protocol, or the received
-     * 		state is invalid
-     * @return the state received from the other node
-     */
     @NonNull
     public ReservedSignedState execute() throws ReconnectStateException {
-        increaseSocketTimeout();
-        ReservedSignedState reservedSignedState = null;
-        try {
-            receiveSignatures();
-            reservedSignedState = reconnect();
-            endReconnectHandshake(connection);
-            return reservedSignedState;
-        } catch (final IOException | SignedStateInvalidException | ParseException e) {
-            if (reservedSignedState != null) {
-                // if the state was received, we need to release it or it will be leaked
-                reservedSignedState.close();
-            }
-            throw new ReconnectStateException(e);
-        } catch (final InterruptedException e) {
-            // an interrupt can only occur in the reconnect() method, so we don't need to close the reservedSignedState
-            Thread.currentThread().interrupt();
-            throw new ReconnectStateException("interrupted while attempting to reconnect", e);
-        } finally {
-            resetSocketTimeout();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -196,19 +148,14 @@ public class ReconnectStateLearner {
     @NonNull
     private ReservedSignedState reconnect() throws InterruptedException {
         statistics.incrementReceiverStartTimes();
-
         final DataInputStream in = new DataInputStream(connection.getDis());
         final DataOutputStream out = new DataOutputStream(connection.getDos());
-
         connection.getDis().byteCounter().getAndReset();
-
         final ReconnectConfig reconnectConfig = configuration.getConfigData(ReconnectConfig.class);
-
         final ReconnectMapStats mapStats = new ReconnectMapMetrics(metrics, null, null);
         final VirtualMapLearner vmapLearner = new VirtualMapLearner(currentState.getRoot(), reconnectConfig, mapStats);
         final LearnerTreeView learnerView = vmapLearner.getLearnerView();
-        final LearningSynchronizer synchronizer =
-                new LearningSynchronizer(threadManager, in, out, learnerView, connection::disconnect, reconnectConfig);
+        final LearningSynchronizer synchronizer = new LearningSynchronizer(threadManager, in, out, learnerView, connection::disconnect, reconnectConfig);
         final long syncStartTime = System.currentTimeMillis();
         try {
             synchronizer.synchronize();
@@ -222,31 +169,15 @@ public class ReconnectStateLearner {
             vmapLearner.abortOnException();
             throw new ReconnectStateException(e);
         }
-
         final long synchronizationTimeMilliseconds = System.currentTimeMillis() - syncStartTime;
-        logger.info(RECONNECT.getMarker(), () -> new SynchronizationCompletePayload("Finished synchronization")
-                .setTimeInSeconds(synchronizationTimeMilliseconds * MILLISECONDS_TO_SECONDS)
-                .toString());
-
+        logger.info(RECONNECT.getMarker(), () -> new SynchronizationCompletePayload("Finished synchronization").setTimeInSeconds(synchronizationTimeMilliseconds * MILLISECONDS_TO_SECONDS).toString());
         final VirtualMapState receivedState = stateLifecycleManager.createStateFrom(vmapLearner.getVirtualMap());
-        final SignedState newSignedState = new SignedState(
-                configuration,
-                CryptoUtils::verifySignature,
-                receivedState,
-                "ReconnectLearner.reconnect()",
-                false,
-                false,
-                false);
+        final SignedState newSignedState = new SignedState(configuration, CryptoUtils::verifySignature, receivedState, "ReconnectLearner.reconnect()", false, false, false);
         SignedStateFileReader.registerServiceStates(newSignedState);
         newSignedState.setSigSet(sigSet);
-
         final double mbReceived = connection.getDis().byteCounter().getMebiBytes();
-        logger.info(
-                RECONNECT.getMarker(),
-                () -> new ReconnectDataUsagePayload("Reconnect data usage report", mbReceived).toString());
-
+        logger.info(RECONNECT.getMarker(), () -> new ReconnectDataUsagePayload("Reconnect data usage report", mbReceived).toString());
         statistics.incrementReceiverEndTimes();
-
         return newSignedState.reserve("ReconnectLearner.reconnect()");
     }
 
@@ -258,11 +189,9 @@ public class ReconnectStateLearner {
      */
     private void receiveSignatures() throws IOException, ParseException {
         logger.info(RECONNECT.getMarker(), "Receiving signed state signatures");
-
         sigSet = new SigSet();
         final ReadableStreamingData streamingData = new ReadableStreamingData(connection.getDis());
         sigSet.deserialize(streamingData);
-
         final StringBuilder sb = new StringBuilder();
         sb.append("Received signatures from nodes ");
         formattedList(sb, sigSet.iterator());

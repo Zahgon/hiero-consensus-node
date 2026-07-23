@@ -51,31 +51,21 @@ public abstract class AbstractLogHandler implements LogHandler {
 
     @Override
     public boolean isActive() {
-        return Boolean.TRUE.equals(
-                configuration.getValue(PROPERTY_HANDLER_ENABLED.formatted(configKey), Boolean.class, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEnabled(@NonNull final String name, @NonNull final Level level, @Nullable final Marker marker) {
-        if (marker == null) { // Favor the method that has chances to be inlined
-            return loggingLevelConfig.get().isEnabled(name, level);
-        } else {
-            return loggingLevelConfig.get().isEnabled(name, level, marker);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void update(@NonNull final Configuration configuration) {
-        loggingLevelConfig.set(HandlerLoggingLevelConfig.create(configuration, configKey));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the configuration
-     *
-     * @return the configuration
-     */
     @NonNull
     protected Configuration getConfiguration() {
-        return configuration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

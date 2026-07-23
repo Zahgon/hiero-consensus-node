@@ -13,18 +13,26 @@ import java.util.Optional;
  * Proxy configuration for Helidon HTTP/2 client.
  */
 public class BlockNodeHelidonHttpConfiguration {
+
     /**
      * Default "empty" configuration.
      */
     public static final BlockNodeHelidonHttpConfiguration DEFAULT = newBuilder().build();
 
     private final Duration flowControlBlockTimeout;
+
     private final Integer initialWindowSize;
+
     private final Integer maxFrameSize;
+
     private final Long maxHeaderListSize;
+
     private final String name;
+
     private final Boolean ping;
+
     private final Duration pingTimeout;
+
     private final Boolean priorKnowledge;
 
     private BlockNodeHelidonHttpConfiguration(final Builder builder) {
@@ -38,194 +46,140 @@ public class BlockNodeHelidonHttpConfiguration {
         priorKnowledge = builder.priorKnowledge;
     }
 
-    public @NonNull Optional<Duration> flowControlBlockTimeout() {
-        return Optional.ofNullable(flowControlBlockTimeout);
+    @NonNull
+    public Optional<Duration> flowControlBlockTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Integer> initialWindowSize() {
-        return Optional.ofNullable(initialWindowSize);
+    @NonNull
+    public Optional<Integer> initialWindowSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Integer> maxFrameSize() {
-        return Optional.ofNullable(maxFrameSize);
+    @NonNull
+    public Optional<Integer> maxFrameSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Long> maxHeaderListSize() {
-        return Optional.ofNullable(maxHeaderListSize);
+    @NonNull
+    public Optional<Long> maxHeaderListSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<String> name() {
-        return Optional.ofNullable(name);
+    @NonNull
+    public Optional<String> name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Boolean> ping() {
-        return Optional.ofNullable(ping);
+    @NonNull
+    public Optional<Boolean> ping() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Duration> pingTimeout() {
-        return Optional.ofNullable(pingTimeout);
+    @NonNull
+    public Optional<Duration> pingTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Optional<Boolean> priorKnowledge() {
-        return Optional.ofNullable(priorKnowledge);
+    @NonNull
+    public Optional<Boolean> priorKnowledge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert this HTTP/2 configuration to a Helidon-specific protocol configuration.
-     *
-     * @return the converted Helidon HTTP/2 protocol configuration
-     */
-    public @NonNull Http2ClientProtocolConfig toHttp2ClientProtocolConfig() {
-        final Http2ClientProtocolConfig.Builder b = Http2ClientProtocolConfig.builder();
-
-        flowControlBlockTimeout().ifPresent(b::flowControlBlockTimeout);
-        initialWindowSize().ifPresent(b::initialWindowSize);
-        maxFrameSize().ifPresent(b::maxFrameSize);
-        maxHeaderListSize().ifPresent(b::maxHeaderListSize);
-        name().ifPresent(b::name);
-        ping().ifPresent(b::ping);
-        pingTimeout().ifPresent(b::pingTimeout);
-        priorKnowledge().ifPresent(b::priorKnowledge);
-
-        return b.build();
+    @NonNull
+    public Http2ClientProtocolConfig toHttp2ClientProtocolConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(final Object o) {
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final BlockNodeHelidonHttpConfiguration that = (BlockNodeHelidonHttpConfiguration) o;
-        return Objects.equals(flowControlBlockTimeout, that.flowControlBlockTimeout)
-                && Objects.equals(initialWindowSize, that.initialWindowSize)
-                && Objects.equals(maxFrameSize, that.maxFrameSize)
-                && Objects.equals(maxHeaderListSize, that.maxHeaderListSize)
-                && Objects.equals(name, that.name)
-                && Objects.equals(ping, that.ping)
-                && Objects.equals(pingTimeout, that.pingTimeout)
-                && Objects.equals(priorKnowledge, that.priorKnowledge);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                flowControlBlockTimeout,
-                initialWindowSize,
-                maxFrameSize,
-                maxHeaderListSize,
-                name,
-                ping,
-                pingTimeout,
-                priorKnowledge);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "BlockNodeHelidonHttpConfiguration{" + "flowControlBlockTimeout="
-                + flowControlBlockTimeout + ", initialWindowSize="
-                + initialWindowSize + ", maxFrameSize="
-                + maxFrameSize + ", maxHeaderListSize="
-                + maxHeaderListSize + ", name="
-                + (name == null ? null : "'" + name + "'") + ", ping="
-                + ping + ", pingTimeout="
-                + pingTimeout + ", priorKnowledge="
-                + priorKnowledge + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Converts a HelidonHttpConfig proto to a BlockNodeHelidonHttpConfiguration object.
-     *
-     * @param httpConfig the original configuration to extract
-     * @return the extracted configuration
-     */
-    public static @NonNull BlockNodeHelidonHttpConfiguration from(@Nullable final HelidonHttpConfig httpConfig) {
-        if (httpConfig == null) {
-            return DEFAULT;
-        }
-
-        final Builder b = newBuilder();
-
-        final String _flowControlBlockTimeout = httpConfig.flowControlBlockTimeout();
-        if (_flowControlBlockTimeout != null && !_flowControlBlockTimeout.isBlank()) {
-            b.flowControlBlockTimeout(Duration.parse(_flowControlBlockTimeout));
-        }
-
-        b.initialWindowSize(httpConfig.initialWindowSize());
-        b.maxFrameSize(httpConfig.maxFrameSize());
-        b.maxHeaderListSize(httpConfig.maxHeaderListSize());
-        b.name(httpConfig.name());
-        b.ping(httpConfig.ping());
-
-        final String _pingTimeout = httpConfig.pingTimeout();
-        if (_pingTimeout != null && !_pingTimeout.isBlank()) {
-            b.pingTimeout(Duration.parse(_pingTimeout));
-        }
-
-        b.priorKnowledge(httpConfig.priorKnowledge());
-
-        return b.build();
+    @NonNull
+    public static BlockNodeHelidonHttpConfiguration from(@Nullable final HelidonHttpConfig httpConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static @NonNull Builder newBuilder() {
-        return new Builder();
+    @NonNull
+    public static Builder newBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private Duration flowControlBlockTimeout;
+
         private Integer initialWindowSize;
+
         private Integer maxFrameSize;
+
         private Long maxHeaderListSize;
+
         private String name;
+
         private Boolean ping;
+
         private Duration pingTimeout;
+
         private Boolean priorKnowledge;
 
         private Builder() {
             // no-op
         }
 
-        public @NonNull Builder flowControlBlockTimeout(@Nullable final Duration flowControlBlockTimeout) {
-            this.flowControlBlockTimeout = flowControlBlockTimeout;
-            return this;
+        @NonNull
+        public Builder flowControlBlockTimeout(@Nullable final Duration flowControlBlockTimeout) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder initialWindowSize(@Nullable final Integer initialWindowSize) {
-            this.initialWindowSize = initialWindowSize;
-            return this;
+        @NonNull
+        public Builder initialWindowSize(@Nullable final Integer initialWindowSize) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder maxFrameSize(@Nullable final Integer maxFrameSize) {
-            this.maxFrameSize = maxFrameSize;
-            return this;
+        @NonNull
+        public Builder maxFrameSize(@Nullable final Integer maxFrameSize) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder maxHeaderListSize(@Nullable final Long maxHeaderListSize) {
-            this.maxHeaderListSize = maxHeaderListSize;
-            return this;
+        @NonNull
+        public Builder maxHeaderListSize(@Nullable final Long maxHeaderListSize) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder name(@Nullable final String name) {
-            this.name = name;
-            return this;
+        @NonNull
+        public Builder name(@Nullable final String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder ping(@Nullable final Boolean ping) {
-            this.ping = ping;
-            return this;
+        @NonNull
+        public Builder ping(@Nullable final Boolean ping) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder pingTimeout(@Nullable final Duration pingTimeout) {
-            this.pingTimeout = pingTimeout;
-            return this;
+        @NonNull
+        public Builder pingTimeout(@Nullable final Duration pingTimeout) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Builder priorKnowledge(@Nullable final Boolean priorKnowledge) {
-            this.priorKnowledge = priorKnowledge;
-            return this;
+        @NonNull
+        public Builder priorKnowledge(@Nullable final Boolean priorKnowledge) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public BlockNodeHelidonHttpConfiguration build() {
-            return new BlockNodeHelidonHttpConfiguration(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network;
 
 import static com.swirlds.logging.legacy.LogMarker.SOCKET_EXCEPTIONS;
-
 import java.util.concurrent.locks.Condition;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,31 +19,32 @@ import org.hiero.consensus.gossip.impl.network.connection.NotConnectedConnection
  * there should be some external synchronization on them.
  */
 public class InboundConnectionManager implements ConnectionManager {
+
     private static final Logger logger = LogManager.getLogger(InboundConnectionManager.class);
-    /** the current connection in use, initially not connected. there is no synchronization on this variable */
+
+    /**
+     * the current connection in use, initially not connected. there is no synchronization on this variable
+     */
     private Connection currentConn = NotConnectedConnection.getSingleton();
-    /** locks the connection managed by this instance */
+
+    /**
+     * locks the connection managed by this instance
+     */
     private final AutoClosableResourceLock<Connection> lock = Locks.createResourceLock(currentConn);
-    /** condition to wait on for a new connection */
+
+    /**
+     * condition to wait on for a new connection
+     */
     private final Condition newConnectionSignal = lock.newCondition();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Connection waitForConnection() throws InterruptedException {
-        if (!currentConn.connected()) {
-            currentConn = waitForNewConnection();
-        }
-        return currentConn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Connection getConnection() {
-        return currentConn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -63,40 +63,13 @@ public class InboundConnectionManager implements ConnectionManager {
         }
     }
 
-    /**
-     * Provides a new connection initiated by the peer. If a peer establishes a new connection, we assume the previous
-     * one is broken, so we close and discard it.
-     *
-     * Note: The thread using this manager will not accept a new connection while it still has a valid one. This is
-     * another reason why this method has to close any connection that is currently open.
-     *
-     * @param connection
-     * 		a new connection
-     * @throws InterruptedException
-     * 		if the thread is interrupted while acquiring the lock
-     */
     @Override
     public void newConnection(final Connection connection) throws InterruptedException {
-        try (final LockedResource<Connection> lockedConn = lock.lockInterruptibly()) {
-            final Connection old = lockedConn.getResource();
-            if (old.connected()) {
-                logger.warn(
-                        SOCKET_EXCEPTIONS.getMarker(),
-                        "{} got new connection from {}, disconnecting old one",
-                        old.getSelfId(),
-                        old.getOtherId());
-            }
-            old.disconnect();
-            lockedConn.setResource(connection);
-            newConnectionSignal.signalAll();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isOutbound() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

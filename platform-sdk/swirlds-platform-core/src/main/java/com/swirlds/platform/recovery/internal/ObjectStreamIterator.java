@@ -50,6 +50,7 @@ public class ObjectStreamIterator<T extends SelfSerializable> implements IOItera
     private final boolean toleratePartialFile;
 
     private static final int EXPECTED_OBJECT_STREAM_VERSION = 1;
+
     private static final int EXPECTED_EVENT_STREAM_VERSION = 5;
 
     /**
@@ -78,18 +79,15 @@ public class ObjectStreamIterator<T extends SelfSerializable> implements IOItera
         this.byteCounter = meteredStream.byteCounter();
         this.in = new SerializableDataInputStream(meteredStream);
         this.toleratePartialFile = toleratePartialFile;
-
         try {
             final int eventStreamVersion = this.in.readInt();
             if (eventStreamVersion != EXPECTED_EVENT_STREAM_VERSION) {
                 throw new IOException("unexpected event stream version " + eventStreamVersion);
             }
-
             final int objectStreamVersion = this.in.readInt();
             if (objectStreamVersion != EXPECTED_OBJECT_STREAM_VERSION) {
                 throw new IOException("unexpected object stream version " + objectStreamVersion);
             }
-
         } catch (final EOFException e) {
             if (!toleratePartialFile) {
                 exception = e;
@@ -101,76 +99,27 @@ public class ObjectStreamIterator<T extends SelfSerializable> implements IOItera
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() throws IOException {
-        if (exception != null) {
-            throw new IOException(exception);
-        }
-
-        if (next == null) {
-            final long initialCount = byteCounter.getCount();
-            try {
-                next = in.readSerializable();
-            } catch (final EOFException e) {
-                if (byteCounter.getCount() > initialCount && !toleratePartialFile) {
-                    exception = e;
-                    throw e;
-                }
-                return false;
-            } catch (final IOException e) {
-                exception = e;
-                throw e;
-            }
-        }
-
-        return next != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T next() throws IOException {
-        if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-        try {
-            return next;
-        } finally {
-            next = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public T peek() throws IOException {
-        if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-        return next;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of bytes read from the stream so far.
-     */
     public long getBytesRead() {
-        return byteCounter.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        try {
-            in.close();
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

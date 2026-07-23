@@ -8,6 +8,7 @@ import java.util.concurrent.Callable;
  */
 @FunctionalInterface
 public interface ThrowingRunnable extends Callable<Void> {
+
     /**
      * Execute this runnable
      *
@@ -16,12 +17,8 @@ public interface ThrowingRunnable extends Callable<Void> {
      */
     void run() throws Exception;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     default Void call() throws Exception {
-        run();
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

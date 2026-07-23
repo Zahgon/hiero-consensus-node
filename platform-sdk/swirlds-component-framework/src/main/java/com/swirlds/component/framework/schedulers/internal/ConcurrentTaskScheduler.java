@@ -21,8 +21,11 @@ import java.util.function.Consumer;
 public class ConcurrentTaskScheduler<OUT> extends TaskScheduler<OUT> {
 
     private final ObjectCounter onRamp;
+
     private final ObjectCounter offRamp;
+
     private final ForkJoinPool pool;
+
     private final long capacity;
 
     @Nullable
@@ -44,28 +47,8 @@ public class ConcurrentTaskScheduler<OUT> extends TaskScheduler<OUT> {
      *                                 available?
      * @param inflightCount            if non-null, tracks the number of tasks currently being executed
      */
-    public ConcurrentTaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final ForkJoinPool pool,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final ObjectCounter onRamp,
-            @NonNull final ObjectCounter offRamp,
-            final long capacity,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled,
-            final boolean insertionIsBlocking,
-            @Nullable final AtomicLong inflightCount) {
-
-        super(
-                model,
-                name,
-                TaskSchedulerType.CONCURRENT,
-                uncaughtExceptionHandler,
-                flushEnabled,
-                squelchingEnabled,
-                insertionIsBlocking);
-
+    public ConcurrentTaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final ForkJoinPool pool, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final ObjectCounter onRamp, @NonNull final ObjectCounter offRamp, final long capacity, final boolean flushEnabled, final boolean squelchingEnabled, final boolean insertionIsBlocking, @Nullable final AtomicLong inflightCount) {
+        super(model, name, TaskSchedulerType.CONCURRENT, uncaughtExceptionHandler, flushEnabled, squelchingEnabled, insertionIsBlocking);
         this.pool = Objects.requireNonNull(pool);
         this.onRamp = Objects.requireNonNull(onRamp);
         this.offRamp = Objects.requireNonNull(offRamp);
@@ -73,66 +56,38 @@ public class ConcurrentTaskScheduler<OUT> extends TaskScheduler<OUT> {
         this.inflightCount = inflightCount;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void put(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.onRamp();
-        new ConcurrentTask(pool, offRamp, getUncaughtExceptionHandler(), handler, data, inflightCount).send();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean offer(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        final boolean accepted = onRamp.attemptOnRamp();
-        if (accepted) {
-            new ConcurrentTask(pool, offRamp, getUncaughtExceptionHandler(), handler, data, inflightCount).send();
-        }
-        return accepted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void inject(@NonNull final Consumer<Object> handler, @NonNull final Object data) {
-        onRamp.forceOnRamp();
-        new ConcurrentTask(pool, offRamp, getUncaughtExceptionHandler(), handler, data, inflightCount).send();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getUnprocessedTaskCount() {
-        return onRamp.getCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getInflightTaskCount() {
-        return inflightCount != null ? inflightCount.get() : 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCapacity() {
-        return capacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        throwIfFlushDisabled();
-        onRamp.waitUntilEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -26,12 +26,7 @@ public class ConfigViolationException extends IllegalStateException {
         this.violations = Collections.unmodifiableList(violations);
     }
 
-    /**
-     * Returns the immutable list of violations.
-     *
-     * @return the list of violations
-     */
     public List<ConfigViolation> getViolations() {
-        return violations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

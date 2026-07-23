@@ -12,18 +12,8 @@ import java.net.URL;
  */
 public final class UrlConverter implements ConfigConverter<URL> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public URL convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        try {
-            return new URL(value);
-        } catch (MalformedURLException e) {
-            throw new IllegalArgumentException("Value '" + value + "' is not a valid URL", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

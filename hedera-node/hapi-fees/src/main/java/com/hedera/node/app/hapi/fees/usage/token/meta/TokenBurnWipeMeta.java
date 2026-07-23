@@ -7,30 +7,30 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class TokenBurnWipeMeta extends TokenOpMetaBase {
+
     private final int serialNumsCount;
 
-    public TokenBurnWipeMeta(
-            final int bpt, final SubType subType, final long transferRecordRb, final int serialNumsCount) {
+    public TokenBurnWipeMeta(final int bpt, final SubType subType, final long transferRecordRb, final int serialNumsCount) {
         super(bpt, subType, transferRecordRb);
         this.serialNumsCount = serialNumsCount;
     }
 
     public int getSerialNumsCount() {
-        return serialNumsCount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public MoreObjects.ToStringHelper toStringHelper() {
-        return super.toStringHelper().add("serialNumsCount", serialNumsCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

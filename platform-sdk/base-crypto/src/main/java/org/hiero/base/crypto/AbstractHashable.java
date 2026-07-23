@@ -8,19 +8,13 @@ public abstract class AbstractHashable implements Hashable {
 
     private Hash hash = null;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash getHash() {
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHash(Hash hash) {
-        this.hash = hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

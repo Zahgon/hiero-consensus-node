@@ -75,24 +75,14 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
      * @param getSequenceNumberFromKey   a method that extracts the sequence number from a key
      */
     @SuppressWarnings("unchecked")
-    protected AbstractSequenceMap(
-            final long initialFirstSequenceNumber,
-            final int sequenceNumberCapacity,
-            final boolean allowExpansion,
-            @NonNull final ToLongFunction<K> getSequenceNumberFromKey) {
-
+    protected AbstractSequenceMap(final long initialFirstSequenceNumber, final int sequenceNumberCapacity, final boolean allowExpansion, @NonNull final ToLongFunction<K> getSequenceNumberFromKey) {
         this.initialFirstSequenceNumber = initialFirstSequenceNumber;
         this.sequenceNumberCapacity = sequenceNumberCapacity;
         this.allowExpansion = allowExpansion;
         this.getSequenceNumberFromKey = Objects.requireNonNull(getSequenceNumberFromKey);
-
         data = buildDataMap();
         keySets = new SequenceKeySet[sequenceNumberCapacity];
-
-        for (long sequenceNumber = initialFirstSequenceNumber;
-                sequenceNumber < initialFirstSequenceNumber + sequenceNumberCapacity;
-                sequenceNumber++) {
-
+        for (long sequenceNumber = initialFirstSequenceNumber; sequenceNumber < initialFirstSequenceNumber + sequenceNumberCapacity; sequenceNumber++) {
             keySets[getSequenceKeyIndex(sequenceNumber)] = new SequenceKeySet<>(sequenceNumber);
         }
     }
@@ -111,85 +101,47 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
      */
     protected abstract Map<K, V> buildDataMap();
 
-    /**
-     * Acquire a lock on window management. Held during purge/expand calls, and during clear. No-op for implementations
-     * that do not require thread safety.
-     */
     protected void windowLock() {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Release a lock on window management. Held during purge/expand calls, and during clear. No-op for implementations
-     * that do not require thread safety.
-     */
     protected void windowUnlock() {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquire an exclusive lock on a sequence number. No-op for implementations that do not require thread safety.
-     *
-     * @param sequenceNumber the sequence number to lock
-     */
     protected void lockSequenceNumber(final long sequenceNumber) {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Release an exclusive lock on a sequence number. No-op for implementations that do not require thread safety.
-     *
-     * @param sequenceNumber the sequence number to unlock
-     */
     protected void unlockSequenceNumber(final long sequenceNumber) {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Acquire an exclusive lock on all sequence numbers. No-op for implementations that do not require thread safety.
-     */
     protected void fullLock() {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Release an exclusive lock on all sequence numbers. No-op for implementations that do not require thread safety.
-     */
     protected void fullUnlock() {
-        // Override if thread safety is required
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * When the window is shifted significantly, it can be more efficient to grab all locks at the start, as compared to
-     * locking on each sequence number one at a time. This method describes the size of the shift required to trigger a
-     * full lock.
-     *
-     * @return shifts greater or equal to this in size will trigger a full lock
-     */
     protected int getFullLockThreshold() {
-        // Override if locking is needed
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public V get(final K key) {
-        return data.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean containsKey(final K key) {
-        return data.containsKey(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getSequenceNumberCapacity() {
-        return sequenceNumberCapacity;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -225,173 +177,29 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
         return keySets[getSequenceKeyIndex(sequenceNumber)];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public V computeIfAbsent(final K key, final Function<? super K, ? extends V> mappingFunction) {
-        V value = data.get(key);
-
-        if (value == null) {
-            value = mappingFunction.apply(key);
-            final boolean added = putIfAbsent(key, value);
-            if (!added) {
-                value = null;
-            }
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean putIfAbsent(final K key, final V value) {
-        final long sequenceNumber = getSequenceNumber(key);
-        SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-
-        lockSequenceNumber(sequenceNumber);
-        try {
-            if (keys.getSequenceNumber() != sequenceNumber) {
-                // the key is outside the allowed window
-                if (allowExpansion && sequenceNumber > getFirstSequenceNumberInWindow()) {
-                    expandCapacity(sequenceNumber);
-                    keys = getSequenceKeySet(sequenceNumber);
-                } else {
-                    return false;
-                }
-            }
-            if (data.containsKey(key)) {
-                // don't re-insert if the value is already present
-                return false;
-            }
-
-            data.put(key, value);
-            keys.getKeys().add(key);
-
-            return true;
-        } finally {
-            unlockSequenceNumber(sequenceNumber);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public V put(final K key, final V value) {
-        final long sequenceNumber = getSequenceNumber(key);
-        SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-
-        lockSequenceNumber(sequenceNumber);
-        try {
-            if (keys.getSequenceNumber() != sequenceNumber) {
-                // the key is outside the allowed window
-                if (allowExpansion && sequenceNumber > getFirstSequenceNumberInWindow()) {
-                    expandCapacity(sequenceNumber);
-                    keys = getSequenceKeySet(sequenceNumber);
-                } else {
-                    return null;
-                }
-            }
-
-            final V previousValue = data.put(key, value);
-            keys.getKeys().add(key);
-
-            return previousValue;
-        } finally {
-            unlockSequenceNumber(sequenceNumber);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public V remove(final K key) {
-        final long sequenceNumber = getSequenceNumber(key);
-        final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-
-        lockSequenceNumber(sequenceNumber);
-        try {
-            if (keys.getSequenceNumber() != sequenceNumber) {
-                // the key is outside the allowed window
-                return null;
-            }
-
-            keys.getKeys().remove(key);
-            return data.remove(key);
-
-        } finally {
-            unlockSequenceNumber(sequenceNumber);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void shiftWindow(final long firstSequenceNumberInWindow, final BiConsumer<K, V> removedValueHandler) {
-        windowLock();
-
-        final long shiftSize = firstSequenceNumberInWindow - getFirstSequenceNumberInWindow();
-        final boolean largeShift = shiftSize >= getFullLockThreshold();
-
-        if (largeShift) {
-            // Better to take locks once than to take them over and over
-            fullLock();
-        }
-
-        try {
-            final long previousFirstSequenceNumber = getFirstSequenceNumberInWindow();
-            if (firstSequenceNumberInWindow < previousFirstSequenceNumber) {
-                throw new IllegalStateException(
-                        "Window can only be shifted towards larger value. Current lowest sequence number = "
-                                + previousFirstSequenceNumber + ", requested lowest sequence number = "
-                                + firstSequenceNumberInWindow);
-            }
-            setFirstSequenceNumberInWindow(firstSequenceNumberInWindow);
-
-            // Purge old sequence numbers one by one in ascending order
-            for (int offset = 0; offset < sequenceNumberCapacity; offset++) {
-
-                // Stop purging once we encounter a high enough sequence number
-                final long sequenceNumberToReplace = previousFirstSequenceNumber + offset;
-                if (sequenceNumberToReplace >= firstSequenceNumberInWindow) {
-                    return;
-                }
-
-                // The keys associated with the current sequence number to replace
-                final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumberToReplace);
-
-                if (!largeShift) {
-                    lockSequenceNumber(sequenceNumberToReplace);
-                }
-                try {
-                    // Remove the old data from the map
-                    for (final K key : keys.getKeys()) {
-                        final V value = data.remove(key);
-                        if (removedValueHandler != null) {
-                            removedValueHandler.accept(key, value);
-                        }
-                    }
-
-                    // Prepare the key set for the new data
-                    keys.setSequenceNumber(
-                            mapToNewSequenceNumber(firstSequenceNumberInWindow, sequenceNumberToReplace));
-                    keys.getKeys().clear();
-                } finally {
-                    if (!largeShift) {
-                        unlockSequenceNumber(sequenceNumberToReplace);
-                    }
-                }
-            }
-        } finally {
-            windowUnlock();
-            if (largeShift) {
-                fullUnlock();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -402,14 +210,11 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
         // the distance between the new first sequence number in the window
         // and the sequence number that is being replaced
         final long difference = firstSequenceNumberInWindow - sequenceNumberToReplace;
-
         // The number of times we have wrapped around the buffer by increasing to the
         // new first sequence number. Will be 1 if we are increasing the minimum
         // sequence number by a small amount, may be larger than 1 if we suddenly
         // move the window a large distance in a single step.
-        final long wrapFactor =
-                difference / getSequenceNumberCapacity() + (difference % getSequenceNumberCapacity() == 0 ? 0 : 1);
-
+        final long wrapFactor = difference / getSequenceNumberCapacity() + (difference % getSequenceNumberCapacity() == 0 ? 0 : 1);
         // Every time we go one time around the buffer, the sequence number at a particular
         // index increases by an amount equal to the capacity.
         final long increase = wrapFactor * getSequenceNumberCapacity();
@@ -439,17 +244,14 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
             } else {
                 throw new IllegalStateException("Cannot expand capacity beyond " + MAX_ARRAY_SIZE);
             }
-
             final SequenceKeySet<K>[] oldKeySets = keySets;
             keySets = new SequenceKeySet[sequenceNumberCapacity];
-
             // Copy the old key sets into the new array
             for (int oldIndex = 0; oldIndex < oldCapacity; oldIndex++) {
                 final long sequenceNumber = oldKeySets[oldIndex].getSequenceNumber();
                 final int newIndex = getSequenceKeyIndex(sequenceNumber);
                 keySets[newIndex] = oldKeySets[oldIndex];
             }
-
             // Create new key sets for the added capacity
             for (int offset = 0; offset < (sequenceNumberCapacity - oldCapacity); offset++) {
                 final long newSequenceNumber = firstSequenceNumber + oldCapacity + offset;
@@ -462,106 +264,29 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void removeValuesWithSequenceNumber(final long sequenceNumber, final BiConsumer<K, V> removedValueHandler) {
-        windowLock();
-        try {
-            final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-            lockSequenceNumber(sequenceNumber);
-            try {
-                if (keys.getSequenceNumber() != sequenceNumber) {
-                    return;
-                }
-
-                for (final K key : keys.getKeys()) {
-                    final V value = data.remove(key);
-                    if (removedValueHandler != null) {
-                        removedValueHandler.accept(key, value);
-                    }
-                }
-                keys.getKeys().clear();
-            } finally {
-                unlockSequenceNumber(sequenceNumber);
-            }
-        } finally {
-            windowUnlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<K> getKeysWithSequenceNumber(final long sequenceNumber) {
-        final List<K> list = new LinkedList<>();
-        final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-
-        lockSequenceNumber(sequenceNumber);
-        try {
-            if (keys.getSequenceNumber() == sequenceNumber) {
-                list.addAll(keys.getKeys());
-            }
-        } finally {
-            unlockSequenceNumber(sequenceNumber);
-        }
-
-        return list;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<Map.Entry<K, V>> getEntriesWithSequenceNumber(final long sequenceNumber) {
-        final List<Map.Entry<K, V>> list = new LinkedList<>();
-        final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-
-        lockSequenceNumber(sequenceNumber);
-        try {
-            if (keys.getSequenceNumber() == sequenceNumber) {
-                for (final K key : keys.getKeys()) {
-                    list.add(new AbstractMap.SimpleEntry<>(key, data.get(key)));
-                }
-            }
-        } finally {
-            unlockSequenceNumber(sequenceNumber);
-        }
-
-        return list;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getSize() {
-        return data.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void clear() {
-        windowLock();
-        fullLock();
-
-        try {
-            data.clear();
-            setFirstSequenceNumberInWindow(initialFirstSequenceNumber);
-            for (int offset = 0; offset < sequenceNumberCapacity; offset++) {
-                final long sequenceNumber = initialFirstSequenceNumber + offset;
-                final SequenceKeySet<K> keys = getSequenceKeySet(sequenceNumber);
-                keys.setSequenceNumber(sequenceNumber);
-                keys.getKeys().clear();
-            }
-        } finally {
-            windowUnlock();
-            fullUnlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -574,6 +299,7 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
     private static class SequenceKeySet<K> {
 
         private long sequenceNumber;
+
         private final Set<K> keys = new HashSet<>();
 
         /**
@@ -616,10 +342,7 @@ public abstract class AbstractSequenceMap<K, V> implements SequenceMap<K, V> {
 
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .append("sequence number", sequenceNumber)
-                    .append("size", keys.size())
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

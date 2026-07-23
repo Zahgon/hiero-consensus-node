@@ -18,79 +18,58 @@ public final class AutoNoOpLock implements AutoClosableLock {
     };
 
     private static final MaybeLocked maybeLocked = new MaybeLocked() {
+
         @Override
         public boolean isLockAcquired() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            // intentional no-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
+
     private static final AutoClosableLock instance = new AutoNoOpLock();
 
     /**
      * Intentionally private. Use {@link #getInstance()} to get an instance.
      */
-    private AutoNoOpLock() {}
-
-    /**
-     * Get an instance of a no-op auto lock. A no-op lock doesn't have any state, so we can reuse the
-     * same one each time.
-     *
-     * @return an instance of a no-op auto-lock
-     */
-    @NonNull
-    public static AutoClosableLock getInstance() {
-        return instance;
+    private AutoNoOpLock() {
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @NonNull
+    public static AutoClosableLock getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
     @Override
     @NonNull
     public Locked lock() {
-        return locked;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked lockInterruptibly() {
-        return locked;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLocked tryLock() {
-        return maybeLocked;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLocked tryLock(final long time, @NonNull final TimeUnit unit) {
-        return maybeLocked;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Unsupported.
-     *
-     * @throws UnsupportedOperationException
-     * 		if called
-     */
     @Override
     @NonNull
     public Condition newCondition() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

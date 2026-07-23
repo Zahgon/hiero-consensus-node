@@ -20,32 +20,18 @@ public class FreezeUnfreezeDecoder {
     }
 
     public TransactionBody decodeFreeze(@NonNull final HtsCallAttempt attempt) {
-        final var call = FreezeUnfreezeTranslator.FREEZE.decodeCall(attempt.inputBytes());
-        return TransactionBody.newBuilder()
-                .tokenFreeze(freeze(attempt, call.get(0), call.get(1)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TransactionBody decodeUnfreeze(@NonNull final HtsCallAttempt attempt) {
-        final var call = FreezeUnfreezeTranslator.UNFREEZE.decodeCall(attempt.inputBytes());
-        return TransactionBody.newBuilder()
-                .tokenUnfreeze(unfreeze(attempt, call.get(0), call.get(1)))
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TokenFreezeAccountTransactionBody freeze(
-            @NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Address account) {
-        return TokenFreezeAccountTransactionBody.newBuilder()
-                .account(attempt.addressIdConverter().convert(account))
-                .token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token))
-                .build();
+    private TokenFreezeAccountTransactionBody freeze(@NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Address account) {
+        return TokenFreezeAccountTransactionBody.newBuilder().account(attempt.addressIdConverter().convert(account)).token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token)).build();
     }
 
-    private TokenUnfreezeAccountTransactionBody unfreeze(
-            @NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Address account) {
-        return TokenUnfreezeAccountTransactionBody.newBuilder()
-                .account(attempt.addressIdConverter().convert(account))
-                .token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token))
-                .build();
+    private TokenUnfreezeAccountTransactionBody unfreeze(@NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Address account) {
+        return TokenUnfreezeAccountTransactionBody.newBuilder().account(attempt.addressIdConverter().convert(account)).token(ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token)).build();
     }
 }

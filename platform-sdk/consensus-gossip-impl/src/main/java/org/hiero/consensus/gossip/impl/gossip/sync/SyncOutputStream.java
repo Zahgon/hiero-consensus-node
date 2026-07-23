@@ -26,40 +26,11 @@ public class SyncOutputStream extends SerializableDataOutputStream {
         this.connectionByteCounter = connectionByteCounter;
     }
 
-    /**
-     * Create a new {@link SyncOutputStream} that optionally compresses the data using gzip compression and
-     * counts the number of bytes written to it.
-     *
-     * @param configuration the configuration to use to determine whether to use gzip compression
-     * @param out the output stream to write to
-     * @param bufferSize the buffer size to use when writing to the output stream
-     * @return a new {@link SyncOutputStream}
-     */
-    public static SyncOutputStream createSyncOutputStream(
-            @NonNull final Configuration configuration, @NonNull final OutputStream out, final int bufferSize) {
-
-        final boolean compress = configuration.getConfigData(SocketConfig.class).gzipCompression();
-
-        final CountingOutputStream meteredStream = new CountingOutputStream(out, CounterType.THREAD_SAFE);
-
-        final OutputStream wrappedStream;
-        if (compress) {
-            wrappedStream = new DeflaterOutputStream(
-                    meteredStream, new Deflater(Deflater.DEFAULT_COMPRESSION, true), bufferSize, true);
-        } else {
-            wrappedStream = new BufferedOutputStream(meteredStream, bufferSize);
-        }
-
-        // we write the data to the buffer first, for efficiency
-        return new SyncOutputStream(wrappedStream, meteredStream.byteCounter());
+    public static SyncOutputStream createSyncOutputStream(@NonNull final Configuration configuration, @NonNull final OutputStream out, final int bufferSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the connection byte counter that counts the number of bytes written to this stream.
-     *
-     * @return the {@link ByteCounter}
-     */
     public ByteCounter connectionByteCounter() {
-        return connectionByteCounter;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -80,70 +80,16 @@ public class ServicesConfigExtension implements ConfigurationExtension {
 
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-
-        return Set.of(
-                AccountsConfig.class,
-                NodesConfig.class,
-                ApiPermissionConfig.class,
-                AutoRenew2Config.class,
-                AutoRenewConfig.class,
-                BalancesConfig.class,
-                BlockRecordStreamConfig.class,
-                BlockStreamConfig.class,
-                BlockNodeConnectionConfig.class,
-                BlockBufferConfig.class,
-                BootstrapConfig.class,
-                CacheConfig.class,
-                ConsensusConfig.class,
-                BlockStreamJumpstartConfig.class,
-                ContractsConfig.class,
-                HooksConfig.class,
-                EntitiesConfig.class,
-                ExpiryConfig.class,
-                FeesConfig.class,
-                FilesConfig.class,
-                GrpcConfig.class,
-                HederaConfig.class,
-                LedgerConfig.class,
-                NettyConfig.class,
-                NetworkAdminConfig.class,
-                RatesConfig.class,
-                SchedulingConfig.class,
-                StakingConfig.class,
-                StatsConfig.class,
-                TokensConfig.class,
-                TopicsConfig.class,
-                TraceabilityConfig.class,
-                AtomicBatchConfig.class,
-                VersionConfig.class,
-                TssConfig.class,
-                QuiescenceConfig.class,
-                JumboTransactionsConfig.class,
-                GovernanceTransactionsConfig.class,
-                GrpcUsageTrackerConfig.class,
-                OpsDurationConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public Set<ConverterPair<?>> getConverters() {
-        return Set.of(
-                ConverterPair.of(CongestionMultipliers.class, new CongestionMultipliersConverter()),
-                ConverterPair.of(EntityScaleFactors.class, new EntityScaleFactorsConverter()),
-                ConverterPair.of(KnownBlockValues.class, new KnownBlockValuesConverter()),
-                ConverterPair.of(ScaleFactor.class, new ScaleFactorConverter()),
-                ConverterPair.of(AccountID.class, new AccountIDConverter()),
-                ConverterPair.of(ContractID.class, new ContractIDConverter()),
-                ConverterPair.of(FileID.class, new FileIDConverter()),
-                ConverterPair.of(PermissionedAccountsRange.class, new PermissionedAccountsRangeConverter()),
-                ConverterPair.of(SemanticVersion.class, new SemanticVersionConverter()),
-                ConverterPair.of(LongPair.class, new LongPairConverter()),
-                ConverterPair.of(KeyValuePair.class, new KeyValuePairConverter()),
-                ConverterPair.of(HederaFunctionalitySet.class, new FunctionalitySetConverter()),
-                ConverterPair.of(Bytes.class, new BytesConverter()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public Set<ConfigValidator> getValidators() {
-        return Set.of(new EmulatesMapValidator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,11 +10,8 @@ import java.util.Set;
  */
 public class ReconnectConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(ReconnectConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

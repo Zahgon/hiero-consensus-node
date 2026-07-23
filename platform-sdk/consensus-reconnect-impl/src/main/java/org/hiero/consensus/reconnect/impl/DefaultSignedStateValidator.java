@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.consensusTimestampOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.getInfoString;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.platform.state.signed.SignedStateValidationData;
 import com.swirlds.platform.state.signed.SignedStateValidator;
@@ -19,16 +18,11 @@ import org.hiero.consensus.state.signed.SignedStateInvalidException;
  * Validates a signed state by summing the amount of weight held by the valid signatures on the state.
  */
 public class DefaultSignedStateValidator implements SignedStateValidator {
+
     private static final Logger logger = LogManager.getLogger(DefaultSignedStateValidator.class);
 
-    /**
-     * {@inheritDoc}
-     */
-    public void validate(
-            final SignedState signedState, final Roster roster, SignedStateValidationData previousStateData) {
-        throwIfOld(signedState, previousStateData);
-        signedState.pruneInvalidSignatures(roster);
-        signedState.throwIfNotVerifiable();
+    public void validate(final SignedState signedState, final Roster roster, SignedStateValidationData previousStateData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -41,25 +35,15 @@ public class DefaultSignedStateValidator implements SignedStateValidator {
      * @param previousStateData The validation data from the current address book and prior state, before reconnect.
      * @throws SignedStateInvalidException if the signed state is not at least as new as the previous state.
      */
-    private void throwIfOld(final SignedState signedState, final SignedStateValidationData previousStateData)
-            throws SignedStateInvalidException {
-
+    private void throwIfOld(final SignedState signedState, final SignedStateValidationData previousStateData) throws SignedStateInvalidException {
         State state = signedState.getState();
-        if (roundOf(state) < previousStateData.round()
-                || consensusTimestampOf(state).isBefore(previousStateData.consensusTimestamp())) {
+        if (roundOf(state) < previousStateData.round() || consensusTimestampOf(state).isBefore(previousStateData.consensusTimestamp())) {
             logger.error(EXCEPTION.getMarker(), """
-                            State is too old. Failed reconnect state:
-                            {}
-                            Original reconnect state:
-                            {}""", getInfoString(state), previousStateData.getInfoString());
-            throw new SignedStateInvalidException(("Received signed state is for a round smaller than or a "
-                            + "consensus earlier than what we started with. Original round %d, received round %d. "
-                            + "Original timestamp %s, received timestamp %s.")
-                    .formatted(
-                            previousStateData.round(),
-                            signedState.getRound(),
-                            previousStateData.consensusTimestamp(),
-                            signedState.getConsensusTimestamp()));
+                State is too old. Failed reconnect state:
+                {}
+                Original reconnect state:
+                {}""", getInfoString(state), previousStateData.getInfoString());
+            throw new SignedStateInvalidException(("Received signed state is for a round smaller than or a " + "consensus earlier than what we started with. Original round %d, received round %d. " + "Original timestamp %s, received timestamp %s.").formatted(previousStateData.round(), signedState.getRound(), previousStateData.consensusTimestamp(), signedState.getConsensusTimestamp()));
         }
     }
 }

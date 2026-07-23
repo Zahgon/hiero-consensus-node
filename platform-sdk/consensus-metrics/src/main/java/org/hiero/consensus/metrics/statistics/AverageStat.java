@@ -9,10 +9,12 @@ import org.hiero.consensus.metrics.StatEntry;
  * thread safe and performant.
  */
 public class AverageStat {
+
     /**
      * does not change very quickly
      */
     public static final double WEIGHT_SMOOTH = 0.01;
+
     /**
      * changes average quite rapidly
      */
@@ -34,41 +36,20 @@ public class AverageStat {
      * @param weight
      * 		the weight used to calculate the average
      */
-    public AverageStat(
-            final Metrics metrics,
-            final String category,
-            final String name,
-            final String desc,
-            final String format,
-            final double weight) {
+    public AverageStat(final Metrics metrics, final String category, final String name, final String desc, final String format, final double weight) {
         average = new AtomicAverage(weight);
-        metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, average::get)
-                .withDescription(desc)
-                .withFormat(format)
-                .withReset(this::reset));
+        metrics.getOrCreate(new StatEntry.Config<>(category, name, Double.class, average::get).withDescription(desc).withFormat(format).withReset(this::reset));
     }
 
     private void reset(final double unused) {
         average.reset();
     }
 
-    /**
-     * Update the average value
-     *
-     * @param value
-     * 		the value to update with
-     */
     public void update(final long value) {
-        average.update(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates the average with 1 or 0 depending on the boolean value
-     *
-     * @param value
-     * 		the value used to update the average
-     */
     public void update(final boolean value) {
-        update(value ? 1 : 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

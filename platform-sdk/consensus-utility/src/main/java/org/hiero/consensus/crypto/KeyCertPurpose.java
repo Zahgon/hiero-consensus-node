@@ -8,30 +8,23 @@ import org.hiero.consensus.node.NodeUtilities;
  * Denotes which of the three purposes a key or certificate serves
  */
 public enum KeyCertPurpose {
-    SIGNING("s"),
-    AGREEMENT("a");
 
-    /** the prefix used for certificate names */
+    SIGNING("s"), AGREEMENT("a");
+
+    /**
+     * the prefix used for certificate names
+     */
     private final String prefix;
 
     KeyCertPurpose(final String prefix) {
         this.prefix = prefix;
     }
 
-    /**
-     * @param nodeId the node identifier
-     * @return the name of the key or certificate used in a KeyStore for this member and key type
-     */
     public String storeName(final NodeId nodeId) {
-        return prefix + "-" + NodeUtilities.formatNodeName(nodeId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the prefix associated with a key or certificate purpose.
-     *
-     * @return the prefix.
-     */
     public String prefix() {
-        return prefix;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

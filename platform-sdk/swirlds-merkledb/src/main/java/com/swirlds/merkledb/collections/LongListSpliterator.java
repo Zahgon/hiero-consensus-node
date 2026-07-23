@@ -10,6 +10,7 @@ import java.util.function.LongConsumer;
  * A Spliterator.OfLong based on long array spliterator.
  */
 final class LongListSpliterator implements Spliterator.OfLong {
+
     private final LongList longList;
 
     /**
@@ -48,72 +49,33 @@ final class LongListSpliterator implements Spliterator.OfLong {
         this.fence = fence;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OfLong trySplit() {
-        final long lo = index;
-        final long mid = (lo + fence) >>> 1;
-        if (lo >= mid) {
-            return null;
-        } else {
-            index = mid;
-            return new LongListSpliterator(longList, lo, index);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void forEachRemaining(final LongConsumer action) {
-        Objects.requireNonNull(action);
-
-        LongList a;
-        long i;
-        long hi; // hoist accesses and checks from loop
-        if ((a = longList).size() >= (hi = fence) && (i = index) >= 0 && i < (index = hi)) {
-            do {
-                action.accept(a.get(i, 0));
-            } while (++i < hi);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean tryAdvance(LongConsumer action) {
-        Objects.requireNonNull(action);
-        if (index >= 0 && index < fence) {
-            action.accept(longList.get(index++, 0));
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long estimateSize() {
-        return (fence - index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int characteristics() {
-        return Spliterator.SIZED | Spliterator.SUBSIZED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Comparator<? super Long> getComparator() {
-        throw new IllegalStateException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

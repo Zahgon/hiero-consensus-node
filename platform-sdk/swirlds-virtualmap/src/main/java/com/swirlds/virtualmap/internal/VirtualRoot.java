@@ -52,7 +52,7 @@ public interface VirtualRoot extends FastCopyable, Hashable, Reservable, Seriali
     void waitUntilFlushed() throws InterruptedException;
 
     default long estimatedSize() {
-        return -1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -100,13 +100,7 @@ public interface VirtualRoot extends FastCopyable, Hashable, Reservable, Seriali
      */
     void onShutdown(boolean immediately);
 
-    /**
-     * Gets this virtual root fast copy version. The version is increased every time a mutable
-     * virtual root is copied.
-     *
-     * @return Fast copy version.
-     */
     default long getFastCopyVersion() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

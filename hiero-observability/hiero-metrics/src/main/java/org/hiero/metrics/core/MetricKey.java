@@ -12,8 +12,7 @@ import java.util.Objects;
  * Metric name and category must not be blank and must only contain valid characters
  * defined by {@link MetricUtils#NAME_UNIT_LABEL_REGEX}.
  */
-public record MetricKey<M extends Metric>(
-        @NonNull String name, @NonNull Class<M> type) {
+public record MetricKey<M extends Metric>(@NonNull String name, @NonNull Class<M> type) {
 
     /**
      * Creates a new metric key instance with the specified name and type. <br>
@@ -28,26 +27,12 @@ public record MetricKey<M extends Metric>(
         Objects.requireNonNull(type, "metric type must not be null");
     }
 
-    /**
-     * Convenient factory method to construct metric key with generics. <br>
-     * See {@link #MetricKey(String, Class)} for details.
-     */
     @SuppressWarnings("unchecked")
     public static <M extends Metric> MetricKey<M> of(@NonNull String name, @NonNull Class<? super M> type) {
-        return new MetricKey<>(name, (Class<M>) type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns a new metric key instance with the specified category prefixed to the metric name.
-     * The category and name are separated by an underscore ('_').
-     *
-     * @param category the category to prefix to the metric name, must not be blank
-     * @return a new metric key instance with the category prefixed to the name
-     * @throws NullPointerException     if category is {@code null}
-     * @throws IllegalArgumentException if category doesn't match regex {@value MetricUtils#NAME_UNIT_LABEL_REGEX}
-     */
     public MetricKey<M> addCategory(@NonNull String category) {
-        MetricUtils.throwArgBlank(category, "category");
-        return new MetricKey<>(category + '_' + name, type);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

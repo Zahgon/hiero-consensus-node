@@ -16,18 +16,6 @@ public class JsonParser implements SwirldsLogParser<JsonLogEntry> {
 
     @Override
     public JsonLogEntry parse(String line) {
-        ObjectMapper mapper = new ObjectMapper(factory);
-        JsonNode rootNode;
-        try {
-            rootNode = mapper.readTree(line);
-        } catch (JsonProcessingException e) {
-            return null;
-        }
-
-        if (rootNode == null) {
-            return null;
-        }
-
-        return new JsonLogEntry(rootNode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

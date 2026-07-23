@@ -7,11 +7,15 @@ package com.swirlds.logging.legacy.payload;
 public class ReconnectStartPayload extends AbstractLogPayload {
 
     private boolean receiving;
+
     private long nodeId;
+
     private long otherNodeId;
+
     private long round;
 
-    public ReconnectStartPayload() {}
+    public ReconnectStartPayload() {
+    }
 
     /**
      * @param message
@@ -26,12 +30,7 @@ public class ReconnectStartPayload extends AbstractLogPayload {
      * @param round
      * 		the latest signed round known by this node
      */
-    public ReconnectStartPayload(
-            final String message,
-            final boolean receiving,
-            final long nodeId,
-            final long otherNodeId,
-            final long round) {
+    public ReconnectStartPayload(final String message, final boolean receiving, final long nodeId, final long otherNodeId, final long round) {
         super(message);
         this.receiving = receiving;
         this.nodeId = nodeId;
@@ -40,34 +39,34 @@ public class ReconnectStartPayload extends AbstractLogPayload {
     }
 
     public boolean isReceiving() {
-        return receiving;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setReceiving(boolean receiving) {
-        this.receiving = receiving;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNodeId() {
-        return nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setNodeId(int nodeId) {
-        this.nodeId = nodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getOtherNodeId() {
-        return otherNodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOtherNodeId(int otherNodeId) {
-        this.otherNodeId = otherNodeId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRound(long round) {
-        this.round = round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

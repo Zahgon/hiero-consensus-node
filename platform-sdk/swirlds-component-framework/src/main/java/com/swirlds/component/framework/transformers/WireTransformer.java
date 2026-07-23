@@ -20,6 +20,7 @@ import java.util.function.Function;
 public class WireTransformer<A, B> {
 
     private final BindableInputWire<A, B> inputWire;
+
     private final OutputWire<B> outputWire;
 
     /**
@@ -33,17 +34,9 @@ public class WireTransformer<A, B> {
      *                             this transformer violates the intended usage pattern of the wiring framework and may
      *                             result in very poor system performance.
      */
-    public WireTransformer(
-            @NonNull final WiringModel model,
-            @NonNull final String transformerName,
-            @NonNull final String transformerInputName,
-            @NonNull final Function<A, B> transformer) {
+    public WireTransformer(@NonNull final WiringModel model, @NonNull final String transformerName, @NonNull final String transformerInputName, @NonNull final Function<A, B> transformer) {
         Objects.requireNonNull(transformer);
-
-        final TaskScheduler<B> taskScheduler = model.<B>schedulerBuilder(transformerName)
-                .withType(TaskSchedulerType.DIRECT_THREADSAFE)
-                .build();
-
+        final TaskScheduler<B> taskScheduler = model.<B>schedulerBuilder(transformerName).withType(TaskSchedulerType.DIRECT_THREADSAFE).build();
         inputWire = taskScheduler.buildInputWire(transformerInputName);
         inputWire.bind(transformer);
         outputWire = taskScheduler.getOutputWire();
@@ -56,47 +49,23 @@ public class WireTransformer<A, B> {
      * @param transformerName      the name of the transformer
      * @param transformerInputName the label for the input wire going into the transformer
      */
-    public WireTransformer(
-            @NonNull final WiringModel model,
-            @NonNull final String transformerName,
-            @NonNull final String transformerInputName) {
-
-        final TaskScheduler<B> taskScheduler = model.<B>schedulerBuilder(transformerName)
-                .withType(TaskSchedulerType.DIRECT_THREADSAFE)
-                .build();
-
+    public WireTransformer(@NonNull final WiringModel model, @NonNull final String transformerName, @NonNull final String transformerInputName) {
+        final TaskScheduler<B> taskScheduler = model.<B>schedulerBuilder(transformerName).withType(TaskSchedulerType.DIRECT_THREADSAFE).build();
         inputWire = taskScheduler.buildInputWire(transformerInputName);
         outputWire = taskScheduler.getOutputWire();
     }
 
-    /**
-     * Get the input wire for this transformer.
-     *
-     * @return the input wire
-     */
     @NonNull
     public InputWire<A> getInputWire() {
-        return inputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for this transformer.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<B> getOutputWire() {
-        return outputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Bind the transformation function to the input wire. Do not call this if the transformation function was provided
-     * in the constructor. Must be called prior to use if the transformation function was not provided in the
-     * constructor.
-     *
-     * @param transformer the transformation function
-     */
     public void bind(@NonNull final Function<A, B> transformer) {
-        inputWire.bind(transformer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

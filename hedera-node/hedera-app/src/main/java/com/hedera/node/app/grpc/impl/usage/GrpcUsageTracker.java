@@ -2,7 +2,6 @@
 package com.hedera.node.app.grpc.impl.usage;
 
 import static java.util.Objects.requireNonNull;
-
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.annotations.VisibleForTesting;
@@ -109,68 +108,21 @@ public class GrpcUsageTracker implements ServerInterceptor {
     GrpcUsageTracker(@NonNull final ConfigProvider configProvider, @NonNull final Clock clock) {
         this.configProvider = requireNonNull(configProvider);
         this.clock = requireNonNull(clock);
-
-        final GrpcUsageTrackerConfig config =
-                configProvider.getConfiguration().getConfigData(GrpcUsageTrackerConfig.class);
-
-        userAgentCache =
-                Caffeine.newBuilder().maximumSize(config.userAgentCacheSize()).build();
-
+        final GrpcUsageTrackerConfig config = configProvider.getConfiguration().getConfigData(GrpcUsageTrackerConfig.class);
+        userAgentCache = Caffeine.newBuilder().maximumSize(config.userAgentCacheSize()).build();
         scheduleNext();
-
         final Instant bucketTime = toBucketTime(clock.instant());
         bucketRef = new AtomicReference<>(new UsageBucket(bucketTime));
     }
 
     @Override
-    public <ReqT, RespT> Listener<ReqT> interceptCall(
-            final ServerCall<ReqT, RespT> call, final Metadata headers, final ServerCallHandler<ReqT, RespT> next) {
-
-        if (isEnabled.get()) {
-            final MethodDescriptor<?, ?> descriptor = call.getMethodDescriptor();
-            final String userAgentString = headers.get(userAgentHeaderKey);
-            final String uaString;
-
-            if (userAgentString != null && userAgentString.length() > MAX_UA_LENGTH) {
-                uaString = userAgentString.substring(0, MAX_UA_LENGTH);
-            } else {
-                uaString = userAgentString;
-            }
-
-            final RpcEndpointName rpcEndpointName = RpcEndpointName.from(descriptor);
-            final UserAgent userAgent = uaString == null || uaString.isBlank()
-                    ? UserAgent.UNSPECIFIED
-                    : userAgentCache.get(uaString, UserAgent::from);
-
-            bucketRef.get().recordInteraction(rpcEndpointName, userAgent);
-        }
-
-        return next.startCall(call, headers);
+    public <ReqT, RespT> Listener<ReqT> interceptCall(final ServerCall<ReqT, RespT> call, final Metadata headers, final ServerCallHandler<ReqT, RespT> next) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Logs the most recent round of usage data collected and schedules the next iteration.
-     */
     @VisibleForTesting
     void logAndResetUsageData() {
-        scheduleNext();
-
-        final Instant nextTime = toBucketTime(clock.instant());
-        final UsageBucket usageBucket = bucketRef.getAndSet(new UsageBucket(nextTime));
-        final String time = usageBucket.time.toString();
-
-        usageBucket.usageData.forEach((rpcEndpointName, usagesByAgent) -> {
-            usagesByAgent.forEach((userAgent, counter) -> {
-                accessLogger.info(
-                        "|time={}|service={}|method={}|sdkType={}|sdkVersion={}|count={}|",
-                        time,
-                        rpcEndpointName.serviceName(),
-                        rpcEndpointName.methodName(),
-                        userAgent.agentType().id(),
-                        userAgent.version(),
-                        counter.sum());
-            });
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -178,34 +130,15 @@ public class GrpcUsageTracker implements ServerInterceptor {
      * tracking is enabled and if the interval between usage logging changes.
      */
     private void scheduleNext() {
-        final GrpcUsageTrackerConfig config =
-                configProvider.getConfiguration().getConfigData(GrpcUsageTrackerConfig.class);
-
+        final GrpcUsageTrackerConfig config = configProvider.getConfiguration().getConfigData(GrpcUsageTrackerConfig.class);
         isEnabled.set(config.enabled());
         executor.schedule(this::logAndResetUsageData, config.logIntervalMinutes(), TimeUnit.MINUTES);
     }
 
-    /**
-     * Calculates the "bucket" time for the specified time. The bucket time is based on the interval specified in the
-     * configuration. For example, if the interval is 15 minutes the bucket time will be the specified time rounded down
-     * to the nearest 15-minute block such as :15 or :30.
-     *
-     * @param time the time to base the bucket time
-     * @return a new Instant whose time reflects the bucket timestamp based on the specified time and configuration
-     */
     @VisibleForTesting
     @NonNull
-    Instant toBucketTime(final @NonNull Instant time) {
-        final int bucketIntervalMinutes = configProvider
-                .getConfiguration()
-                .getConfigData(GrpcUsageTrackerConfig.class)
-                .logIntervalMinutes();
-
-        final ZonedDateTime zdt = time.atZone(ZoneOffset.UTC);
-        final int minutes = zdt.getMinute();
-        final int rem = minutes % bucketIntervalMinutes;
-
-        return time.truncatedTo(ChronoUnit.MINUTES).minus(rem, ChronoUnit.MINUTES);
+    Instant toBucketTime(@NonNull final Instant time) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -215,9 +148,7 @@ public class GrpcUsageTracker implements ServerInterceptor {
      * @param usageData the captured usage data
      */
     @VisibleForTesting
-    record UsageBucket(
-            @NonNull Instant time,
-            @NonNull ConcurrentMap<RpcEndpointName, ConcurrentMap<UserAgent, LongAdder>> usageData) {
+    record UsageBucket(@NonNull Instant time, @NonNull ConcurrentMap<RpcEndpointName, ConcurrentMap<UserAgent, LongAdder>> usageData) {
 
         UsageBucket {
             requireNonNull(time, "time is required");
@@ -229,13 +160,7 @@ public class GrpcUsageTracker implements ServerInterceptor {
         }
 
         void recordInteraction(@NonNull final RpcEndpointName rpcEndpointName, @NonNull final UserAgent userAgent) {
-            requireNonNull(rpcEndpointName, "rpcName is required");
-            requireNonNull(userAgent, "userAgent is required");
-
-            usageData
-                    .computeIfAbsent(rpcEndpointName, __ -> new ConcurrentHashMap<>())
-                    .computeIfAbsent(userAgent, __ -> new LongAdder())
-                    .increment();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

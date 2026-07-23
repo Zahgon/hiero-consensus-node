@@ -11,7 +11,9 @@ import org.hiero.consensus.model.event.CesEvent;
  */
 public class EventStreamTimestampLowerBound implements EventStreamLowerBound {
 
-    /** the timestamp of the bound */
+    /**
+     * the timestamp of the bound
+     */
     private final Instant timestamp;
 
     /**
@@ -23,11 +25,8 @@ public class EventStreamTimestampLowerBound implements EventStreamLowerBound {
         this.timestamp = Objects.requireNonNull(timestamp, "timestamp must not be null");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(@NonNull final CesEvent consensusEvent) {
-        return consensusEvent.getPlatformEvent().getConsensusTimestamp().compareTo(timestamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

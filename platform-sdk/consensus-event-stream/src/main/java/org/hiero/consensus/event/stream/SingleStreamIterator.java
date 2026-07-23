@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.stream;
 
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
-
 import com.swirlds.logging.legacy.LogMarker;
 import com.swirlds.logging.legacy.payload.StreamParseErrorPayload;
 import java.io.BufferedInputStream;
@@ -22,7 +21,10 @@ import org.hiero.base.io.streams.SerializableDataInputStream;
  * Parse an inputStream, return an Iterator from which we can get all SelfSerializable objects in the inputStream
  */
 public class SingleStreamIterator<T extends SelfSerializable> implements Iterator<T> {
-    /** use this for all logging, as controlled by the optional data/log4j2.xml file */
+
+    /**
+     * use this for all logging, as controlled by the optional data/log4j2.xml file
+     */
     private static final Logger logger = LogManager.getLogger(SingleStreamIterator.class);
 
     private static final Marker LOGM_OBJECT_STREAM = LogMarker.OBJECT_STREAM.getMarker();
@@ -56,16 +58,9 @@ public class SingleStreamIterator<T extends SelfSerializable> implements Iterato
             }
             // read OBJECT_STREAM_VERSION
             int objectStreamVersion = stream.readInt();
-            logger.info(
-                    LOGM_OBJECT_STREAM,
-                    "SingleStreamIterator :: read OBJECT_STREAM_VERSION: {}",
-                    () -> objectStreamVersion);
+            logger.info(LOGM_OBJECT_STREAM, "SingleStreamIterator :: read OBJECT_STREAM_VERSION: {}", () -> objectStreamVersion);
         } catch (IllegalArgumentException | IOException e) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    "SingleStreamIterator :: got Exception when parse File {}",
-                    file.getName(),
-                    e);
+            logger.error(EXCEPTION.getMarker(), "SingleStreamIterator :: got Exception when parse File {}", file.getName(), e);
             closeStream();
         }
     }
@@ -83,54 +78,15 @@ public class SingleStreamIterator<T extends SelfSerializable> implements Iterato
 
     @Override
     public boolean hasNext() {
-        try {
-            if (streamClosed) {
-                return false;
-            }
-            if (stream.available() == 0) {
-                // close current stream
-                closeStream();
-                return false;
-            }
-            return true;
-        } catch (IOException e) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    () -> new StreamParseErrorPayload("parseStream :: got IOException when readSerializable. "),
-                    e);
-            closeStream();
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T next() {
-        if (!hasNext()) {
-            throw new NoSuchElementException();
-        }
-        try {
-            return stream.readSerializable();
-        } catch (IOException e) {
-            logger.error(
-                    EXCEPTION.getMarker(),
-                    () -> new StreamParseErrorPayload("parseStream :: got IOException when readSerializable. "),
-                    e);
-            closeStream();
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * close current stream
-     */
     public void closeStream() {
-        try {
-            if (stream != null) {
-                stream.close();
-            }
-        } catch (IOException e) {
-            logger.error(EXCEPTION.getMarker(), "SingleStreamIterator :: got IOException when closing stream. ", e);
-        }
-        streamClosed = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,25 +13,18 @@ public class NoOpIntegerAccumulator extends AbstractNoOpMetric implements Intege
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getInitialValue() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final int other) {}
+    public void update(final int other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

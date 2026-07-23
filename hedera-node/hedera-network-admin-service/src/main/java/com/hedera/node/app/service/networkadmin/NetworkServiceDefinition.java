@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.networkadmin;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Transaction;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.hapi.node.transaction.Response;
@@ -18,16 +17,13 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class NetworkServiceDefinition implements RpcServiceDefinition {
+
     /**
      * The global singleton NetworkServiceDefinition INSTANCE.
      */
     public static final NetworkServiceDefinition INSTANCE = new NetworkServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("getVersionInfo", Query.class, Response.class),
-            new RpcMethodDefinition<>("getExecutionTime", Query.class, Response.class),
-            new RpcMethodDefinition<>("uncheckedSubmit", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("getAccountDetails", Query.class, Response.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("getVersionInfo", Query.class, Response.class), new RpcMethodDefinition<>("getExecutionTime", Query.class, Response.class), new RpcMethodDefinition<>("uncheckedSubmit", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("getAccountDetails", Query.class, Response.class));
 
     private NetworkServiceDefinition() {
         // Just something to keep the Gradle build believing we have a non-transitive
@@ -35,25 +31,15 @@ public final class NetworkServiceDefinition implements RpcServiceDefinition {
         requireNonNull(CommonUtils.class);
     }
 
-    /**
-     * Returns the base path for the Network Service.
-     *
-     * @return the base path
-     */
     @Override
     @NonNull
     public String basePath() {
-        return "proto.NetworkService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the set of rpc methods supported by the network service.
-     *
-     * @return the methods
-     */
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

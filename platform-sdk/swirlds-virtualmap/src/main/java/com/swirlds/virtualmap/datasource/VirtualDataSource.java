@@ -26,17 +26,13 @@ import java.util.stream.Stream;
  */
 public interface VirtualDataSource {
 
-    /** nominal value for a invalid path */
+    /**
+     * nominal value for a invalid path
+     */
     int INVALID_PATH = -1;
 
-    /**
-     * Close the data source and delete all its data.
-     *
-     * @throws IOException
-     * 		If there was a problem closing the data source
-     */
     default void close() throws IOException {
-        close(false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -72,14 +68,7 @@ public interface VirtualDataSource {
      * @param isReconnectContext if the save is in the context of a reconnect
      * @throws IOException If there was a problem saving changes to data source
      */
-    void saveRecords(
-            final long firstLeafPath,
-            final long lastLeafPath,
-            @NonNull final Stream<VirtualHashChunk> hashChunksToUpdate,
-            @NonNull final Stream<VirtualLeafBytes> leafRecordsToAddOrUpdate,
-            @NonNull final Stream<VirtualLeafBytes> leafRecordsToDelete,
-            final boolean isReconnectContext)
-            throws IOException;
+    void saveRecords(final long firstLeafPath, final long lastLeafPath, @NonNull final Stream<VirtualHashChunk> hashChunksToUpdate, @NonNull final Stream<VirtualLeafBytes> leafRecordsToAddOrUpdate, @NonNull final Stream<VirtualLeafBytes> leafRecordsToDelete, final boolean isReconnectContext) throws IOException;
 
     /**
      * Load virtual record bytes for a leaf node by key.

@@ -4,7 +4,6 @@ package com.hedera.node.app.records.impl.producers;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.CompletableFuture.completedFuture;
 import static java.util.concurrent.CompletableFuture.failedFuture;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.blockrecords.RunningHashes;
 import com.hedera.hapi.streams.HashAlgorithm;
@@ -27,26 +26,51 @@ import org.apache.logging.log4j.Logger;
  * which is a version of a consensus node that may be run as a standalone application, useful for development.
  */
 public final class StreamFileProducerSingleThreaded implements BlockRecordStreamProducer {
-    /** The logger */
+
+    /**
+     * The logger
+     */
     private static final Logger logger = LogManager.getLogger(StreamFileProducerSingleThreaded.class);
-    /** Creates new {@link BlockRecordWriter} instances */
+
+    /**
+     * Creates new {@link BlockRecordWriter} instances
+     */
     private final BlockRecordWriterFactory writerFactory;
-    /** The HAPI protobuf version. Does not change during execution. */
+
+    /**
+     * The HAPI protobuf version. Does not change during execution.
+     */
     private final SemanticVersion hapiVersion;
-    /** The {@link BlockRecordFormat} used to serialize items for output. */
+
+    /**
+     * The {@link BlockRecordFormat} used to serialize items for output.
+     */
     private final BlockRecordFormat format;
+
     /**
      * The {@link BlockRecordWriter} to use for writing produced block records. A new one is created at the beginning
      * of each new block.
      */
     private BlockRecordWriter writer;
-    /** The running hash at end of the last user transaction */
+
+    /**
+     * The running hash at end of the last user transaction
+     */
     private Bytes runningHash = null;
-    /** The previous running hash */
+
+    /**
+     * The previous running hash
+     */
     private Bytes runningHashNMinus1 = null;
-    /** The previous, previous running hash */
+
+    /**
+     * The previous, previous running hash
+     */
     private Bytes runningHashNMinus2 = null;
-    /** The previous, previous, previous running hash */
+
+    /**
+     * The previous, previous, previous running hash
+     */
     private Bytes runningHashNMinus3 = null;
 
     private long currentBlockNumber = 0;
@@ -59,10 +83,7 @@ public final class StreamFileProducerSingleThreaded implements BlockRecordStream
      * @param hapiVersion
      */
     @Inject
-    public StreamFileProducerSingleThreaded(
-            @NonNull final BlockRecordFormat format,
-            @NonNull final BlockRecordWriterFactory writerFactory,
-            final SemanticVersion hapiVersion) {
+    public StreamFileProducerSingleThreaded(@NonNull final BlockRecordFormat format, @NonNull final BlockRecordWriterFactory writerFactory, final SemanticVersion hapiVersion) {
         this.writerFactory = requireNonNull(writerFactory);
         this.format = requireNonNull(format);
         this.hapiVersion = hapiVersion;
@@ -70,125 +91,52 @@ public final class StreamFileProducerSingleThreaded implements BlockRecordStream
 
     // =========================================================================================================================================================================
     // public methods
-
-    /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Bytes> switchBlocks(
-            final long lastBlockNumber,
-            final long newBlockNumber,
-            @NonNull final Instant newBlockFirstTransactionConsensusTime) {
-
-        if (newBlockNumber != lastBlockNumber + 1) {
-            throw new IllegalArgumentException("Block numbers must be sequential, newBlockNumber=" + newBlockNumber
-                    + ", lastBlockNumber=" + lastBlockNumber);
-        }
-        requireNonNull(newBlockFirstTransactionConsensusTime);
-        this.currentBlockNumber = newBlockNumber;
-        final var lastRunningHash = asHashObject(getRunningHash());
-        final var closedRecordFileHash = closeWriter(lastRunningHash, lastBlockNumber);
-        openWriter(newBlockNumber, lastRunningHash, newBlockFirstTransactionConsensusTime);
-        logger.debug(
-                "Initializing block record writer for block {} with running hash {}",
-                currentBlockNumber,
-                lastRunningHash);
-        return closedRecordFileHash;
+    public CompletableFuture<Bytes> switchBlocks(final long lastBlockNumber, final long newBlockNumber, @NonNull final Instant newBlockFirstTransactionConsensusTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public CompletableFuture<Bytes> finishCurrentBlock() {
-        return closeWriter(asHashObject(getRunningHash()), currentBlockNumber);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public void close() {
-        closeWriter(asHashObject(getRunningHash()), currentBlockNumber);
-
-        runningHash = null;
-        runningHashNMinus1 = null;
-        runningHashNMinus2 = null;
-        runningHashNMinus3 = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public void initRunningHash(@NonNull final RunningHashes runningHashes) {
-        if (runningHash != null) {
-            throw new IllegalStateException("initRunningHash() must only be called once");
-        }
-
-        if (runningHashes.runningHash().equals(Bytes.EMPTY)) {
-            throw new IllegalArgumentException("The initial running hash cannot be empty");
-        }
-
-        runningHash = runningHashes.runningHash();
-        runningHashNMinus1 = runningHashes.nMinus1RunningHash();
-        runningHashNMinus2 = runningHashes.nMinus2RunningHash();
-        runningHashNMinus3 = runningHashes.nMinus3RunningHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @NonNull
     @Override
     public Bytes getRunningHash() {
-        assert runningHash != null : "initRunningHash() must be called before getRunningHash()";
-        return runningHash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Nullable
     @Override
     public Bytes getNMinus3RunningHash() {
-        return runningHashNMinus3;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Write record items to stream files. They must be in exact consensus time order! This must only be called after the user
-     * transaction has been committed to state and is 100% done.
-     *
-     * @param recordStreamItems the record stream items to write
-     */
     @Override
     public void writeRecordStreamItems(@NonNull final Stream<SingleTransactionRecord> recordStreamItems) {
-        // Serialize record stream items
-        final var serializedItems = recordStreamItems
-                .map(item -> format.serialize(item, currentBlockNumber, hapiVersion))
-                .toList();
-        // Compute new running hash, by adding each serialized record stream item to the current running hash
-        runningHashNMinus3 = runningHashNMinus2;
-        runningHashNMinus2 = runningHashNMinus1;
-        runningHashNMinus1 = runningHash;
-        runningHash = format.computeNewRunningHash(runningHash, serializedItems);
-
-        // Write serialized items to the block writer
-        serializedItems.forEach(item -> {
-            try {
-                writer.writeItem(item);
-            } catch (final Exception e) {
-                // This **may** prove fatal. The node should be able to carry on, but then fail when it comes to
-                // actually producing a valid record stream file. We need to have some way of letting all nodes know
-                // that this node has a problem, so we can make sure at least a minimal threshold of nodes is
-                // successfully producing a blockchain.
-                logger.error(
-                        "Error writing record stream item to block record writer for block {}", currentBlockNumber, e);
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // private implementation
-
     private HashObject asHashObject(@NonNull final Bytes hash) {
         return new HashObject(HashAlgorithm.SHA_384, (int) hash.length(), hash);
     }
 
-    private CompletableFuture<Bytes> closeWriter(
-            @NonNull final HashObject lastRunningHash, final long lastBlockNumber) {
+    private CompletableFuture<Bytes> closeWriter(@NonNull final HashObject lastRunningHash, final long lastBlockNumber) {
         if (writer != null) {
-            logger.debug(
-                    "Closing block record writer for block {} with running hash {}", lastBlockNumber, lastRunningHash);
-
+            logger.debug("Closing block record writer for block {} with running hash {}", lastBlockNumber, lastRunningHash);
             // If we fail to close the writer, then this node is almost certainly going to end up in deep trouble.
             // Make sure this is logged. In the FUTURE we may need to do something more drastic, like shut down the
             // node, or maybe retry a number of times before giving up.
@@ -204,10 +152,7 @@ public final class StreamFileProducerSingleThreaded implements BlockRecordStream
         return completedFuture(Bytes.EMPTY);
     }
 
-    private void openWriter(
-            final long newBlockNumber,
-            @NonNull final HashObject lastRunningHash,
-            @NonNull final Instant newBlockFirstTransactionConsensusTime) {
+    private void openWriter(final long newBlockNumber, @NonNull final HashObject lastRunningHash, @NonNull final Instant newBlockFirstTransactionConsensusTime) {
         try {
             writer = writerFactory.create();
             writer.init(hapiVersion, lastRunningHash, newBlockFirstTransactionConsensusTime, currentBlockNumber);

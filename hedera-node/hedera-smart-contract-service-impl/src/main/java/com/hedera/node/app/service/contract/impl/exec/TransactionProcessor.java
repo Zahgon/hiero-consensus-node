@@ -14,7 +14,6 @@ import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.sp
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.txStorageUsageFrom;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.contract.ContractCreateTransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.CustomGasCharging;
@@ -46,24 +45,24 @@ import org.hyperledger.besu.evm.processor.ContractCreationProcessor;
  * {@code ContractCallLocal}) can reduce to a single code path.
  */
 public class TransactionProcessor {
+
     private final FrameBuilder frameBuilder;
+
     private final FrameRunner frameRunner;
+
     private final CustomGasCharging gasCharging;
+
     private final CustomMessageCallProcessor messageCall;
+
     private final ContractCreationProcessor contractCreation;
+
     private final FeatureFlags featureFlags;
+
     private final CodeFactory codeFactory;
+
     private final HEVM hevm;
 
-    public TransactionProcessor(
-            @NonNull FrameBuilder frameBuilder,
-            @NonNull FrameRunner frameRunner,
-            @NonNull CustomGasCharging gasCharging,
-            @NonNull CustomMessageCallProcessor messageCall,
-            @NonNull ContractCreationProcessor contractCreation,
-            @NonNull FeatureFlags featureFlags,
-            @NonNull CodeFactory codeFactory,
-            @NonNull HEVM hevm) {
+    public TransactionProcessor(@NonNull FrameBuilder frameBuilder, @NonNull FrameRunner frameRunner, @NonNull CustomGasCharging gasCharging, @NonNull CustomMessageCallProcessor messageCall, @NonNull ContractCreationProcessor contractCreation, @NonNull FeatureFlags featureFlags, @NonNull CodeFactory codeFactory, @NonNull HEVM hevm) {
         this.frameBuilder = requireNonNull(frameBuilder);
         this.frameRunner = requireNonNull(frameRunner);
         this.gasCharging = requireNonNull(gasCharging);
@@ -81,98 +80,40 @@ public class TransactionProcessor {
      * @param relayer if non-null, the account relayed an Ethereum transaction on behalf of the sender
      * @param receiverAddress the address of the account receiving the top-level call
      */
-    private record InvolvedParties(
-            @NonNull HederaEvmAccount sender,
-            @Nullable HederaEvmAccount relayer,
-            @NonNull Address receiverAddress) {
+    private record InvolvedParties(@NonNull HederaEvmAccount sender, @Nullable HederaEvmAccount relayer, @NonNull Address receiverAddress) {
+
         @NonNull
         AccountID senderId() {
-            return sender.hederaId();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Returns the feature flags used by this processor.
-     *
-     * @return the feature flags
-     */
     public FeatureFlags featureFlags() {
-        return featureFlags;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Process the given transaction, returning the result of running it to completion
-     * and committing to the given updater.
-     *
-     * @param transaction the transaction to process
-     * @param updater the world updater to commit to
-     * @param context the context to use
-     * @param tracer the tracer to use
-     * @param config the node configuration
-     * @return the result of running the transaction to completion
-     */
-    public HederaEvmTransactionResult processTransaction(
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater,
-            @NonNull final HederaEvmContext context,
-            @NonNull final ActionSidecarContentTracer tracer,
-            @NonNull final Configuration config,
-            @NonNull final OpsDurationCounter opsDurationCounter) {
-        final var parties = computeInvolvedPartiesOrAbort(transaction, updater, config);
-        return processTransactionWithParties(
-                transaction, updater, context, tracer, config, opsDurationCounter, parties);
+    public HederaEvmTransactionResult processTransaction(@NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater, @NonNull final HederaEvmContext context, @NonNull final ActionSidecarContentTracer tracer, @NonNull final Configuration config, @NonNull final OpsDurationCounter opsDurationCounter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private HederaEvmTransactionResult processTransactionWithParties(
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater,
-            @NonNull final HederaEvmContext context,
-            @NonNull final ActionSidecarContentTracer tracer,
-            @NonNull final Configuration config,
-            @NonNull final OpsDurationCounter opsDurationCounter,
-            @NonNull final InvolvedParties parties) {
+    private HederaEvmTransactionResult processTransactionWithParties(@NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater, @NonNull final HederaEvmContext context, @NonNull final ActionSidecarContentTracer tracer, @NonNull final Configuration config, @NonNull final OpsDurationCounter opsDurationCounter, @NonNull final InvolvedParties parties) {
         // If it is hook dispatch, skip gas charging because gas is pre-paid in cryptoTransfer already
-        final var gasCharges = transaction.isHookExecution()
-                ? GasCharges.NONE
-                : gasCharging.chargeForGas(parties.sender(), parties.relayer(), context, updater, transaction);
-        final var initialFrame = frameBuilder.buildInitialFrameWith(
-                transaction,
-                updater,
-                context,
-                config,
-                opsDurationCounter,
-                featureFlags,
-                parties.sender().getAddress(),
-                parties.receiverAddress(),
-                gasCharges.intrinsicGas(),
-                codeFactory);
-
+        final var gasCharges = transaction.isHookExecution() ? GasCharges.NONE : gasCharging.chargeForGas(parties.sender(), parties.relayer(), context, updater, transaction);
+        final var initialFrame = frameBuilder.buildInitialFrameWith(transaction, updater, context, config, opsDurationCounter, featureFlags, parties.sender().getAddress(), parties.receiverAddress(), gasCharges.intrinsicGas(), codeFactory);
         // Compute the result of running the frame to completion
-        final var result = frameRunner.runToCompletion(
-                transaction.gasLimit(), parties.senderId(), initialFrame, tracer, messageCall, contractCreation, hevm);
-
+        final var result = frameRunner.runToCompletion(transaction.gasLimit(), parties.senderId(), initialFrame, tracer, messageCall, contractCreation, hevm);
         // Maybe refund some of the charged fees before committing if not a hook dispatch
         // Note that for hook dispatch, gas is charged during cryptoTransfer and will not be refunded once
         // hook is executed
         if (!transaction.isHookExecution()) {
-            gasCharging.maybeRefundGiven(
-                    transaction.unusedGas(result.gasUsed()),
-                    gasCharges.relayerAllowanceUsed(),
-                    parties.sender(),
-                    parties.relayer(),
-                    context,
-                    updater);
+            gasCharging.maybeRefundGiven(transaction.unusedGas(result.gasUsed()), gasCharges.relayerAllowanceUsed(), parties.sender(), parties.relayer(), context, updater);
         }
         initialFrame.getSelfDestructs().forEach(updater::deleteAccount);
-
         // Tries to commit and return the original result; returns a fees-only result on resource exhaustion
         return safeCommit(result, transaction, updater, context, accessTrackerFor(initialFrame));
     }
 
-    private InvolvedParties computeInvolvedPartiesOrAbort(
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater,
-            @NonNull final Configuration config) {
+    private InvolvedParties computeInvolvedPartiesOrAbort(@NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater, @NonNull final Configuration config) {
         try {
             return computeInvolvedParties(transaction, updater, config);
         } catch (final HandleException e) {
@@ -182,12 +123,7 @@ public class TransactionProcessor {
         }
     }
 
-    private HederaEvmTransactionResult safeCommit(
-            @NonNull final HederaEvmTransactionResult result,
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater,
-            @NonNull final HederaEvmContext context,
-            @Nullable final StorageAccessTracker accessTracker) {
+    private HederaEvmTransactionResult safeCommit(@NonNull final HederaEvmTransactionResult result, @NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater, @NonNull final HederaEvmContext context, @Nullable final StorageAccessTracker accessTracker) {
         try {
             updater.commit();
             if (result.isSuccess()) {
@@ -200,8 +136,7 @@ public class TransactionProcessor {
         } catch (final ResourceExhaustedException e) {
             updater.revert();
             final var sender = updater.getHederaAccount(transaction.senderId());
-            return resourceExhaustionFrom(
-                    requireNonNull(sender).hederaId(), transaction.gasLimit(), context.gasPrice(), e.getStatus());
+            return resourceExhaustionFrom(requireNonNull(sender).hederaId(), transaction.gasLimit(), context.gasPrice(), e.getStatus());
         }
     }
 
@@ -223,10 +158,7 @@ public class TransactionProcessor {
      * @param config the current node configuration
      * @return the involved parties determined while setting up the transaction
      */
-    private InvolvedParties computeInvolvedParties(
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater,
-            @NonNull final Configuration config) {
+    private InvolvedParties computeInvolvedParties(@NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater, @NonNull final Configuration config) {
         final var sender = updater.getHederaAccount(transaction.senderId());
         validateTrue(sender != null, INVALID_ACCOUNT_ID);
         HederaEvmAccount relayer = null;
@@ -268,19 +200,11 @@ public class TransactionProcessor {
      * @return whether the contract is not required to exist.
      */
     private boolean contractNotRequired(@Nullable final HederaEvmAccount to, @NonNull final Configuration config) {
-        final var maybeGrandfatheredNumber = (to == null || to.isTokenFacade() || to.isScheduleTxnFacade())
-                ? null
-                : to.hederaId().accountNumOrThrow();
-        return featureFlags.isAllowCallsToNonContractAccountsEnabled(
-                config.getConfigData(ContractsConfig.class), maybeGrandfatheredNumber);
+        final var maybeGrandfatheredNumber = (to == null || to.isTokenFacade() || to.isScheduleTxnFacade()) ? null : to.hederaId().accountNumOrThrow();
+        return featureFlags.isAllowCallsToNonContractAccountsEnabled(config.getConfigData(ContractsConfig.class), maybeGrandfatheredNumber);
     }
 
-    private InvolvedParties partiesWhenContractRequired(
-            @Nullable final HederaEvmAccount to,
-            @NonNull final HederaEvmAccount sender,
-            @Nullable final HederaEvmAccount relayer,
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater) {
+    private InvolvedParties partiesWhenContractRequired(@Nullable final HederaEvmAccount to, @NonNull final HederaEvmAccount sender, @Nullable final HederaEvmAccount relayer, @NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater) {
         final InvolvedParties parties;
         if (maybeLazyCreate(transaction, to)) {
             // Presumably these checks _could_ be done later as part of the message
@@ -297,12 +221,7 @@ public class TransactionProcessor {
         return parties;
     }
 
-    private InvolvedParties partiesWhenContractNotRequired(
-            @Nullable final HederaEvmAccount to,
-            @NonNull final HederaEvmAccount sender,
-            @Nullable final HederaEvmAccount relayer,
-            @NonNull final HederaEvmTransaction transaction,
-            @NonNull final HederaWorldUpdater updater) {
+    private InvolvedParties partiesWhenContractNotRequired(@Nullable final HederaEvmAccount to, @NonNull final HederaEvmAccount sender, @Nullable final HederaEvmAccount relayer, @NonNull final HederaEvmTransaction transaction, @NonNull final HederaWorldUpdater updater) {
         final InvolvedParties parties;
         if (maybeLazyCreate(transaction, to)) {
             // Only set up the lazy creation if the transaction has a value and a valid alias
@@ -312,25 +231,16 @@ public class TransactionProcessor {
                 updater.setupTopLevelLazyCreate(requireNonNull(parties.receiverAddress));
             } else {
                 updater.setContractNotRequired();
-                parties = new InvolvedParties(
-                        sender,
-                        relayer,
-                        contractIDToBesuAddress(updater.entityIdFactory(), transaction.contractIdOrThrow()));
+                parties = new InvolvedParties(sender, relayer, contractIDToBesuAddress(updater.entityIdFactory(), transaction.contractIdOrThrow()));
             }
         } else {
             updater.setContractNotRequired();
-            parties = new InvolvedParties(
-                    sender,
-                    relayer,
-                    to != null
-                            ? to.getAddress()
-                            : contractIDToBesuAddress(updater.entityIdFactory(), transaction.contractIdOrThrow()));
+            parties = new InvolvedParties(sender, relayer, to != null ? to.getAddress() : contractIDToBesuAddress(updater.entityIdFactory(), transaction.contractIdOrThrow()));
         }
         return parties;
     }
 
-    private boolean maybeLazyCreate(
-            @NonNull final HederaEvmTransaction transaction, @Nullable final HederaEvmAccount to) {
+    private boolean maybeLazyCreate(@NonNull final HederaEvmTransaction transaction, @Nullable final HederaEvmAccount to) {
         return to == null && transaction.isEthereumTransaction() && messageCall.isImplicitCreationEnabled();
     }
 }

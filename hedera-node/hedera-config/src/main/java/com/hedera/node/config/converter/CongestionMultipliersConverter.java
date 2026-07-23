@@ -11,11 +11,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 public class CongestionMultipliersConverter implements ConfigConverter<CongestionMultipliers> {
 
     @Override
-    public CongestionMultipliers convert(@NonNull final String value)
-            throws IllegalArgumentException, NullPointerException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return CongestionMultipliers.from(value);
+    public CongestionMultipliers convert(@NonNull final String value) throws IllegalArgumentException, NullPointerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.token.impl.schemas.V0490TokenSchema.ST
 import static com.hedera.node.app.service.token.impl.schemas.V0610TokenSchema.NODE_REWARDS_STATE_ID;
 import static com.hedera.node.app.service.token.impl.schemas.V0700TokenSchema.NODE_PAYMENTS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.token.NetworkStakingRewards;
 import com.hedera.hapi.node.state.token.NodePayments;
 import com.hedera.hapi.node.state.token.NodeRewards;
@@ -55,11 +54,17 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import java.time.ZoneId;
 import java.util.Set;
 
-/** An implementation of the {@link TokenService} interface. */
+/**
+ * An implementation of the {@link TokenService} interface.
+ */
 public class TokenServiceImpl implements TokenService {
+
     public static final long THREE_MONTHS_IN_SECONDS = 7776000L;
+
     public static final long MAX_SERIAL_NO_ALLOWED = 0xFFFFFFFFL;
+
     public static final long HBARS_TO_TINYBARS = 100_000_000L;
+
     public static final ZoneId ZONE_UTC = ZoneId.of("UTC");
 
     public TokenServiceImpl(@NonNull final AppContext appContext) {
@@ -68,69 +73,21 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        registry.register(new V0490TokenSchema());
-        registry.register(new V0530TokenSchema());
-        registry.register(new V0610TokenSchema());
-        registry.register(new V0700TokenSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        final var networkRewardsState = writableStates.getSingleton(STAKING_NETWORK_REWARDS_STATE_ID);
-        final var networkRewards = NetworkStakingRewards.newBuilder()
-                .pendingRewards(0)
-                .totalStakedRewardStart(0)
-                .totalStakedStart(0)
-                .stakingRewardsActivated(true)
-                .build();
-        networkRewardsState.put(networkRewards);
-        writableStates.<NodeRewards>getSingleton(NODE_REWARDS_STATE_ID).put(NodeRewards.DEFAULT);
-        writableStates.<NodePayments>getSingleton(NODE_PAYMENTS_STATE_ID).put(NodePayments.DEFAULT);
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<ServiceFeeCalculator> serviceFeeCalculators() {
-        return Set.of(
-                new CryptoApproveAllowanceFeeCalculator(),
-                new CryptoCreateFeeCalculator(),
-                new CryptoDeleteAllowanceFeeCalculator(),
-                new CryptoDeleteFeeCalculator(),
-                new CryptoUpdateFeeCalculator(),
-                new CryptoTransferFeeCalculator(),
-                new TokenAirdropFeeCalculator(),
-                new TokenAssociateFeeCalculator(),
-                new TokenBurnFeeCalculator(),
-                new TokenCancelAirdropFeeCalculator(),
-                new TokenClaimAirdropFeeCalculator(),
-                new TokenCreateFeeCalculator(),
-                new TokenDeleteFeeCalculator(),
-                new TokenDissociateFeeCalculator(),
-                new TokenFeeScheduleUpdateFeeCalculator(),
-                new TokenFreezeAccountFeeCalculator(),
-                new TokenGrantKycFeeCalculator(),
-                new TokenMintFeeCalculator(),
-                new TokenPauseFeeCalculator(),
-                new TokenRejectFeeCalculator(),
-                new TokenRevokeKycFeeCalculator(),
-                new TokenUpdateFeeCalculator(),
-                new TokenUpdateNftsFeeCalculator(),
-                new TokenUnfreezeAccountFeeCalculator(),
-                new TokenUnpauseFeeCalculator(),
-                new TokenWipeFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<QueryFeeCalculator> queryFeeCalculators() {
-        return Set.of(
-                new CryptoGetInfoFeeCalculator(),
-                new CryptoGetAccountRecordsFeeCalculator(),
-                new CryptoGetAccountBalanceFeeCalculator(),
-                new TokenGetInfoFeeCalculator(),
-                new TokenGetNftInfoFeeCalculator());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -24,7 +24,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.consensusSnap
 import static org.hiero.consensus.platformstate.PlatformStateUtils.creationSoftwareVersionOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.legacyRunningEventHashOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.swirlds.base.formatting.TextTable;
 import com.swirlds.state.State;
@@ -86,22 +85,7 @@ import org.hiero.consensus.state.signed.SignedState;
  * {@link SavedStateMetadataField#TOTAL_WEIGHT}
  * @param freezeState if true, the state is a freeze state, corresponds to {@link SavedStateMetadataField#FREEZE_STATE}
  */
-public record SavedStateMetadata(
-        long round,
-        @NonNull Hash hash,
-        @NonNull String hashMnemonic,
-        long numberOfConsensusEvents,
-        @NonNull Instant consensusTimestamp,
-        @Nullable Hash legacyRunningEventHash,
-        @Nullable String legacyRunningEventHashMnemonic,
-        long minimumBirthRoundNonAncient,
-        @NonNull String softwareVersion,
-        @NonNull Instant wallClockTime,
-        @NonNull NodeId nodeId,
-        @NonNull List<NodeId> signingNodes,
-        long signingWeightSum,
-        long totalWeight,
-        @Nullable Boolean freezeState) {
+public record SavedStateMetadata(long round, @NonNull Hash hash, @NonNull String hashMnemonic, long numberOfConsensusEvents, @NonNull Instant consensusTimestamp, @Nullable Hash legacyRunningEventHash, @Nullable String legacyRunningEventHashMnemonic, long minimumBirthRoundNonAncient, @NonNull String softwareVersion, @NonNull Instant wallClockTime, @NonNull NodeId nodeId, @NonNull List<NodeId> signingNodes, long signingWeightSum, long totalWeight, @Nullable Boolean freezeState) {
 
     // A note to engineers maintaining this code:
     //
@@ -110,7 +94,6 @@ public record SavedStateMetadata(
     // in production environments have been migrated and the
     // state files on disk have the new fields, then it is ok
     // to change the fields @NonNull/primitive and required.
-
     /**
      * The standard file name for the saved state metadata file.
      */
@@ -123,37 +106,15 @@ public record SavedStateMetadata(
 
     private static final Logger logger = LogManager.getLogger(SavedStateMetadata.class);
 
-    /**
-     * Parse the saved state metadata from the given file.
-     *
-     * @param metadataFile the file to parse
-     * @return the signed state metadata
-     */
     public static SavedStateMetadata parse(final Path metadataFile) throws IOException {
-        final Map<SavedStateMetadataField, String> data = parseStringMap(metadataFile);
-        return new SavedStateMetadata(
-                parsePrimitiveLong(data, ROUND),
-                parseNonNullHash(data, HASH),
-                parseNonNullString(data, HASH_MNEMONIC),
-                parsePrimitiveLong(data, NUMBER_OF_CONSENSUS_EVENTS),
-                parseNonNullInstant(data, CONSENSUS_TIMESTAMP),
-                parseHash(data, LEGACY_RUNNING_EVENT_HASH),
-                parseString(data, LEGACY_RUNNING_EVENT_HASH_MNEMONIC),
-                parsePrimitiveLong(data, MINIMUM_BIRTH_ROUND_NON_ANCIENT),
-                parseNonNullString(data, SOFTWARE_VERSION),
-                parseNonNullInstant(data, WALL_CLOCK_TIME),
-                NodeId.of(parsePrimitiveLong(data, NODE_ID)),
-                parseNodeIdList(data, SIGNING_NODES),
-                parsePrimitiveLong(data, SIGNING_WEIGHT_SUM),
-                parsePrimitiveLong(data, TOTAL_WEIGHT),
-                parseNullableBoolean(data, FREEZE_STATE));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static Boolean parseNullableBoolean(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) {
+    private static Boolean parseNullableBoolean(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) {
         if (data.containsKey(field)) {
             if ("null".equalsIgnoreCase(data.get(field))) {
-                return null; // Handle the case where the field is explicitly set to "null"
+                // Handle the case where the field is explicitly set to "null"
+                return null;
             }
             return Boolean.parseBoolean(data.get(field));
         } else {
@@ -162,43 +123,8 @@ public record SavedStateMetadata(
         }
     }
 
-    /**
-     * Create a new saved state metadata object from the given signed state.
-     *
-     * @param signedState the signed state
-     * @param selfId the ID of the node that created the signed state
-     * @param now the current time
-     * @return the signed state metadata
-     */
-    public static SavedStateMetadata create(
-            @NonNull final SignedState signedState, @NonNull final NodeId selfId, @NonNull final Instant now) {
-        Objects.requireNonNull(signedState, "signedState must not be null");
-        final State state = signedState.getState();
-        Objects.requireNonNull(state.getHash(), "state must be hashed");
-        Objects.requireNonNull(now, "now must not be null");
-
-        final long round = roundOf(state);
-        final Roster roster = RosterRetriever.retrieveActive(state, round);
-
-        final List<NodeId> signingNodes = signedState.getSigSet().getSigningNodes();
-        Collections.sort(signingNodes);
-
-        return new SavedStateMetadata(
-                signedState.getRound(),
-                state.getHash(),
-                Mnemonics.generateMnemonic(state.getHash()),
-                consensusSnapshotOf(state).nextConsensusNumber(),
-                Optional.ofNullable(signedState.getConsensusTimestamp()).orElse(Instant.EPOCH),
-                legacyRunningEventHashOf(state),
-                Mnemonics.generateMnemonic(legacyRunningEventHashOf(state)),
-                round == 0 ? 0 : ancientThresholdOf(state),
-                convertToString(creationSoftwareVersionOf(state)),
-                now,
-                selfId,
-                signingNodes,
-                signedState.getSigningWeight(),
-                roster == null ? 0 : RosterUtils.computeTotalWeight(roster),
-                signedState.isFreezeState());
+    public static SavedStateMetadata create(@NonNull final SignedState signedState, @NonNull final NodeId selfId, @NonNull final Instant now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -210,7 +136,6 @@ public record SavedStateMetadata(
     @NonNull
     private static String convertToString(@Nullable final Object value) {
         final String string = value == null ? "null" : value.toString();
-
         if (string.contains("\n")) {
             throw new IllegalArgumentException("Value cannot contain newlines: " + value);
         }
@@ -222,30 +147,24 @@ public record SavedStateMetadata(
      */
     @NonNull
     private static Map<SavedStateMetadataField, String> parseStringMap(@NonNull final Path metadataFile) {
-
         if (!Files.exists(metadataFile)) {
             // We must elegantly handle the case where the metadata file does not exist
             // until we have fully migrated all state snapshots in production environments.
             logger.warn(STARTUP.getMarker(), "Signed state does not have a metadata file at {}", metadataFile);
             return new EnumMap<>(SavedStateMetadataField.class);
         }
-
         try {
             final Map<SavedStateMetadataField, String> map = new EnumMap<>(SavedStateMetadataField.class);
-
             try (final BufferedReader reader = new BufferedReader(new FileReader(metadataFile.toFile()))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-
                     final int colonIndex = line.indexOf(":");
                     if (colonIndex == -1) {
                         logger.warn(STARTUP.getMarker(), "Invalid line in metadata file: {}", line);
                         continue;
                     }
-
                     final String keyString = line.substring(0, colonIndex).strip();
                     final String valueString = line.substring(colonIndex + 1).strip();
-
                     try {
                         final SavedStateMetadataField key = SavedStateMetadataField.valueOf(keyString);
                         map.put(key, valueString);
@@ -254,7 +173,6 @@ public record SavedStateMetadata(
                     }
                 }
             }
-
             return map;
         } catch (final IOException e) {
             logger.warn(STARTUP.getMarker(), "Failed to parse signed state metadata file: {}", metadataFile, e);
@@ -278,10 +196,8 @@ public record SavedStateMetadata(
      * @param value the invalid value
      * @param e the exception
      */
-    private static void logInvalidField(
-            @NonNull final SavedStateMetadataField field, @NonNull final String value, @NonNull final Exception e) {
-        logger.warn(
-                STARTUP.getMarker(), "Signed state metadata file has invalid value for field {}: {}", field, value, e);
+    private static void logInvalidField(@NonNull final SavedStateMetadataField field, @NonNull final String value, @NonNull final Exception e) {
+        logger.warn(STARTUP.getMarker(), "Signed state metadata file has invalid value for field {}: {}", field, value, e);
     }
 
     /**
@@ -301,21 +217,14 @@ public record SavedStateMetadata(
      * @param value the invalid value
      * @param e the exception
      */
-    private static void throwInvalidRequiredField(
-            @NonNull final SavedStateMetadataField field, @NonNull final String value, @NonNull final Exception e)
-            throws IOException {
-
+    private static void throwInvalidRequiredField(@NonNull final SavedStateMetadataField field, @NonNull final String value, @NonNull final Exception e) throws IOException {
         Objects.requireNonNull(field);
         Objects.requireNonNull(value);
         Objects.requireNonNull(e);
-
-        throw new IOException(
-                "Signed state metadata file has an invalid value for required field %s: %s ".formatted(field, value),
-                e);
+        throw new IOException("Signed state metadata file has an invalid value for required field %s: %s ".formatted(field, value), e);
     }
 
     // This unused method is intentionally not deleted, in case we ever decide to add a new long to this file.
-
     /**
      * Attempt to parse a long from the data map.
      *
@@ -324,14 +233,11 @@ public record SavedStateMetadata(
      * @return the parsed long, or null if the field is not present or the value is not a valid long
      */
     @Nullable
-    private static Long parseLong(
-            final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
-
+    private static Long parseLong(final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
         if (!data.containsKey(field)) {
             logMissingField(field);
             return null;
         }
-
         final String value = data.get(field);
         try {
             return Long.parseLong(value);
@@ -348,17 +254,12 @@ public record SavedStateMetadata(
      * @param field the field to parse
      * @return the parsed long, or null if the field is not present or the value is not a valid long
      */
-    private static long parsePrimitiveLong(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field)
-            throws IOException {
-
+    private static long parsePrimitiveLong(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) throws IOException {
         Objects.requireNonNull(field);
-
         if (!data.containsKey(field)) {
             throwMissingRequiredField(field);
             return Long.MIN_VALUE;
         }
-
         final String value = data.get(field);
         try {
             return Long.parseLong(value);
@@ -376,14 +277,11 @@ public record SavedStateMetadata(
      * @return the parsed string, or null if the field is not present or the value is not a valid hash
      */
     @Nullable
-    private static String parseString(
-            final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
-
+    private static String parseString(final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
         if (!data.containsKey(field)) {
             logMissingField(field);
             return null;
         }
-
         return data.get(field);
     }
 
@@ -396,22 +294,16 @@ public record SavedStateMetadata(
      */
     @SuppressWarnings("SameParameterValue")
     @NonNull
-    private static String parseNonNullString(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field)
-            throws IOException {
-
+    private static String parseNonNullString(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) throws IOException {
         Objects.requireNonNull(field);
-
         if (!data.containsKey(field)) {
             throwMissingRequiredField(field);
             return "we will never reach this point";
         }
-
         return data.get(field);
     }
 
     // This unused method is intentionally not deleted, in case we ever decide to add a new instant to this file.
-
     /**
      * Attempt to parse an instant from the data map.
      *
@@ -420,14 +312,11 @@ public record SavedStateMetadata(
      * @return the parsed instant, or null if the field is not present or the value is not a valid instant
      */
     @Nullable
-    private static Instant parseInstant(
-            final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
-
+    private static Instant parseInstant(final Map<SavedStateMetadataField, String> data, final SavedStateMetadataField field) {
         if (!data.containsKey(field)) {
             logMissingField(field);
             return null;
         }
-
         final String value = data.get(field);
         try {
             return Instant.parse(value);
@@ -446,17 +335,12 @@ public record SavedStateMetadata(
      * @return the parsed instant
      */
     @NonNull
-    private static Instant parseNonNullInstant(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field)
-            throws IOException {
-
+    private static Instant parseNonNullInstant(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) throws IOException {
         Objects.requireNonNull(field);
-
         if (!data.containsKey(field)) {
             throwMissingRequiredField(field);
             return Instant.MIN;
         }
-
         final String value = data.get(field);
         try {
             return Instant.parse(value);
@@ -475,24 +359,18 @@ public record SavedStateMetadata(
      */
     @SuppressWarnings("SameParameterValue")
     @NonNull
-    private static List<NodeId> parseNodeIdList(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field)
-            throws IOException {
-
+    private static List<NodeId> parseNodeIdList(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) throws IOException {
         if (!data.containsKey(field)) {
             throwMissingRequiredField(field);
             return null;
         }
-
         final String value = data.get(field);
         final String[] parts = value.split(",");
         final List<NodeId> list = new ArrayList<>();
-
         if (parts.length == 1 && parts[0].isBlank()) {
             // List is empty.
             return list;
         }
-
         for (final String part : parts) {
             try {
                 list.add(NodeId.of(Long.parseLong(part.strip())));
@@ -512,20 +390,15 @@ public record SavedStateMetadata(
      * @return the parsed hash, or null if the field is not present or the value is not a valid hash
      */
     @Nullable
-    private static Hash parseHash(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) {
-
+    private static Hash parseHash(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) {
         if (!data.containsKey(field)) {
             logMissingField(field);
             return null;
         }
-
         final String value = data.get(field);
-
         if (value.equalsIgnoreCase("null")) {
             return null;
         }
-
         try {
             return new Hash(unhex(value));
         } catch (final IllegalArgumentException e) {
@@ -543,17 +416,12 @@ public record SavedStateMetadata(
      */
     @SuppressWarnings("SameParameterValue")
     @NonNull
-    private static Hash parseNonNullHash(
-            @NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field)
-            throws IOException {
-
+    private static Hash parseNonNullHash(@NonNull final Map<SavedStateMetadataField, String> data, @NonNull final SavedStateMetadataField field) throws IOException {
         if (!data.containsKey(field)) {
             throwMissingRequiredField(field);
             return null;
         }
-
         final String value = data.get(field);
-
         try {
             return new Hash(unhex(value));
         } catch (final IllegalArgumentException e) {
@@ -576,10 +444,7 @@ public record SavedStateMetadata(
     /**
      * Put a value into the data map, throwing if the value is null.
      */
-    private static void putRequireNonNull(
-            @NonNull final Map<SavedStateMetadataField, String> map,
-            @NonNull final SavedStateMetadataField field,
-            @NonNull final Object value) {
+    private static void putRequireNonNull(@NonNull final Map<SavedStateMetadataField, String> map, @NonNull final SavedStateMetadataField field, @NonNull final Object value) {
         Objects.requireNonNull(field);
         Objects.requireNonNull(value);
         map.put(field, toStringWithoutNewlines(value));
@@ -594,13 +459,8 @@ public record SavedStateMetadata(
      * @param value the value to put into the map
      */
     @SuppressWarnings("SameParameterValue")
-    private static void putPossiblyNullObject(
-            @NonNull final Map<SavedStateMetadataField, String> map,
-            @NonNull final SavedStateMetadataField field,
-            @Nullable final Object value) {
-
+    private static void putPossiblyNullObject(@NonNull final Map<SavedStateMetadataField, String> map, @NonNull final SavedStateMetadataField field, @Nullable final Object value) {
         Objects.requireNonNull(field);
-
         map.put(field, toStringWithoutNewlines(value));
     }
 
@@ -609,7 +469,6 @@ public record SavedStateMetadata(
      */
     private Map<SavedStateMetadataField, String> buildStringMap() {
         final Map<SavedStateMetadataField, String> map = new EnumMap<>(SavedStateMetadataField.class);
-
         putRequireNonNull(map, ROUND, round);
         putRequireNonNull(map, HASH, hash);
         putRequireNonNull(map, HASH_MNEMONIC, hashMnemonic);
@@ -625,32 +484,10 @@ public record SavedStateMetadata(
         putRequireNonNull(map, SIGNING_WEIGHT_SUM, signingWeightSum);
         putRequireNonNull(map, TOTAL_WEIGHT, totalWeight);
         putPossiblyNullObject(map, FREEZE_STATE, freezeState);
-
         return map;
     }
 
-    /**
-     * Write the saved state metadata to the given file.
-     *
-     * @param metadataFile the file to write to
-     * @throws IOException if an error occurs while writing
-     */
     public void write(final Path metadataFile) throws IOException {
-
-        final Map<SavedStateMetadataField, String> map = buildStringMap();
-        final List<SavedStateMetadataField> keys = new ArrayList<>(map.keySet());
-        Collections.sort(keys);
-
-        final TextTable table = new TextTable().setBordersEnabled(false);
-
-        for (final SavedStateMetadataField key : keys) {
-            final String keyString = key.toString() + ": ";
-            final String valueString = map.get(key);
-            table.addRow(keyString, valueString);
-        }
-
-        try (final BufferedWriter writer = new BufferedWriter(new FileWriter(metadataFile.toFile()))) {
-            writer.write(table.render());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

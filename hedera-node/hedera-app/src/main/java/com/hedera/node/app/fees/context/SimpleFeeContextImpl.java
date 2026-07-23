@@ -2,7 +2,6 @@
 package com.hedera.node.app.fees.context;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.node.app.spi.fees.FeeContext;
 import com.hedera.node.app.spi.fees.SimpleFeeContext;
@@ -15,6 +14,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * a {@link QueryContext}.
  */
 public final class SimpleFeeContextImpl implements SimpleFeeContext {
+
     @Nullable
     private final FeeContext feeContext;
 
@@ -31,38 +31,33 @@ public final class SimpleFeeContextImpl implements SimpleFeeContext {
 
     @Override
     public int numTxnSignatures() {
-        return feeContext == null ? 0 : feeContext.numTxnSignatures();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnBytes() {
-        return feeContext == null ? 0 : feeContext.numTxnBytes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HederaFunctionality functionality() {
-        // This is used only for high volume transactions
-        if (feeContext == null) {
-            throw new UnsupportedOperationException("Not implemented for queries");
-        }
-        return requireNonNull(feeContext).functionality();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable FeeContext feeContext() {
-        return feeContext;
+    @Nullable
+    public FeeContext feeContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable QueryContext queryContext() {
-        return queryContext;
+    @Nullable
+    public QueryContext queryContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getHighVolumeThrottleUtilization(@NonNull HederaFunctionality functionality) {
-        if (feeContext == null) {
-            throw new UnsupportedOperationException("Not implemented for queries");
-        }
-        return feeContext.getHighVolumeThrottleUtilization(functionality);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

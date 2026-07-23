@@ -2,7 +2,6 @@
 package org.hiero.base.crypto.engine;
 
 import static com.swirlds.logging.legacy.LogMarker.TESTING_EXCEPTIONS;
-
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import org.apache.logging.log4j.LogManager;
@@ -38,44 +37,18 @@ public class RunningHashProvider extends CachingOperationProvider<Hash, Hash, Ha
         hashBuilder.update(hash);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected HashBuilder handleAlgorithmRequired(DigestType algorithmType) throws NoSuchAlgorithmException {
-        return new HashBuilder(MessageDigest.getInstance(algorithmType.algorithmName()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected Hash handleItem(
-            final HashBuilder hashBuilder, final DigestType algorithmType, final Hash runningHash, Hash newHashToAdd) {
-        // newHashToAdd should not be null
-        if (newHashToAdd == null) {
-            logger.trace(TESTING_EXCEPTIONS.getMarker(), NEW_HASH_NULL);
-            throw new IllegalArgumentException(NEW_HASH_NULL);
-        }
-
-        hashBuilder.reset();
-
-        // we only digest current hash when it is not null
-        if (runningHash != null) {
-            updateForHash(hashBuilder, runningHash);
-        }
-        // digest new hash
-        updateForHash(hashBuilder, newHashToAdd);
-
-        return hashBuilder.build();
+    protected Hash handleItem(final HashBuilder hashBuilder, final DigestType algorithmType, final Hash runningHash, Hash newHashToAdd) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public Hash compute(final Hash runningHash, final Hash newHashToAdd, final DigestType algorithmType)
-            throws NoSuchAlgorithmException {
-        return handleItem(loadAlgorithm(algorithmType), algorithmType, runningHash, newHashToAdd);
+    public Hash compute(final Hash runningHash, final Hash newHashToAdd, final DigestType algorithmType) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

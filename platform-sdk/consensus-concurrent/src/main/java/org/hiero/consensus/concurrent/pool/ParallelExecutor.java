@@ -29,16 +29,9 @@ public interface ParallelExecutor extends Mutable, Startable {
      *                                    exception will be the suppressed exception (or first of background task
      *                                    exceptions will be used as a base)
      */
-    <T> T doParallelWithHandler(
-            final Runnable errorHandler, Callable<T> foregroundTask, ThrowingRunnable... backgroundTasks)
-            throws ParallelExecutionException;
+    <T> T doParallelWithHandler(final Runnable errorHandler, Callable<T> foregroundTask, ThrowingRunnable... backgroundTasks) throws ParallelExecutionException;
 
-    /**
-     * More concise version of {@link #doParallelWithHandler(Runnable, Callable, ThrowingRunnable...)}, which assumes
-     * no-op handler of errors (so exception will be thrown, but no special code will get executed explicitly)
-     */
-    default <T> T doParallel(final Callable<T> foregroundTask, final ThrowingRunnable... backgroundTasks)
-            throws ParallelExecutionException {
-        return doParallelWithHandler(() -> {}, foregroundTask, backgroundTasks);
+    default <T> T doParallel(final Callable<T> foregroundTask, final ThrowingRunnable... backgroundTasks) throws ParallelExecutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

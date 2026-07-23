@@ -33,7 +33,9 @@ import java.util.function.Supplier;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
-/** A Dagger module for facilities in the {@link com.hedera.node.app.records} package. */
+/**
+ * A Dagger module for facilities in the {@link com.hedera.node.app.records} package.
+ */
 @Module
 public abstract class BlockRecordInjectionModule {
 
@@ -41,98 +43,37 @@ public abstract class BlockRecordInjectionModule {
         /* Nothing to do */
     }
 
-    /** Provides the normal, default {@link java.nio.file.FileSystem}.*/
     @Provides
     @Singleton
     static FileSystem provideFileSystem() {
-        return FileSystems.getDefault();
-    }
-
-    /**
-     * Provides a {@link BlockRecordStreamProducer} based on the configuration. It is possible to use a concurrent producer,
-     * or a single-threaded producer, based on configuration.
-     */
-    @Provides
-    @Singleton
-    public static BlockRecordStreamProducer provideStreamFileProducer(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final StreamFileProducerConcurrent concurrent,
-            @NonNull final StreamFileProducerSingleThreaded serial) {
-        final var recordStreamConfig = configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class);
-        final var producerType = recordStreamConfig.streamFileProducer().toUpperCase();
-        return switch (producerType) {
-            case "CONCURRENT" -> concurrent;
-            case "SERIAL" -> serial;
-            default -> throw new IllegalArgumentException("Unknown stream file producer type: " + producerType);
-        };
-    }
-
-    /** Provides an implementation of the {@link com.hedera.node.app.records.BlockRecordManager}. */
-    @Provides
-    @Singleton
-    public static BlockRecordManager provideBlockRecordManager(
-            @NonNull final InitTrigger initTrigger,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final WorkingStateAccessor state,
-            @NonNull final BlockRecordStreamProducer streamFileProducer,
-            @NonNull final QuiescenceController quiescenceController,
-            @NonNull final QuiescedHeartbeat quiescedHeartbeat,
-            @NonNull final Platform platform,
-            @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter,
-            @NonNull final BlockHashSigner blockHashSigner,
-            @NonNull final WrappedRecordBlockHashMigration wrappedRecordBlockHashMigration,
-            @NonNull final BlockRecordManager.Lifecycle blockLifecycle,
-            @NonNull @Named("wrb") final Supplier<BlockItemWriter> wrbWriterSupplier) {
-        final var merkleState = state.getState();
-        if (merkleState == null) {
-            throw new IllegalStateException("Merkle state is null");
-        }
-        return new BlockRecordManagerImpl(
-                configProvider,
-                merkleState,
-                streamFileProducer,
-                quiescenceController,
-                quiescedHeartbeat,
-                platform,
-                wrappedRecordHashesDiskWriter,
-                wrbWriterSupplier,
-                blockHashSigner,
-                initTrigger,
-                wrappedRecordBlockHashMigration.result(),
-                blockLifecycle);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    public static BlockRecordManager.Lifecycle provideBlockRecordManagerLifecycle(
-            @NonNull final NodeFeeManager nodeFeeManager) {
-        return new BlockRecordManager.Lifecycle() {
-            @Override
-            public void onOpenBlock(@NonNull final State state) {
-                nodeFeeManager.onOpenBlock(state);
-            }
+    public static BlockRecordStreamProducer provideStreamFileProducer(@NonNull final ConfigProvider configProvider, @NonNull final StreamFileProducerConcurrent concurrent, @NonNull final StreamFileProducerSingleThreaded serial) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-            @Override
-            public void onCloseBlock(@NonNull final State state) {
-                nodeFeeManager.onCloseBlock(state);
-            }
-        };
+    @Provides
+    @Singleton
+    public static BlockRecordManager provideBlockRecordManager(@NonNull final InitTrigger initTrigger, @NonNull final ConfigProvider configProvider, @NonNull final WorkingStateAccessor state, @NonNull final BlockRecordStreamProducer streamFileProducer, @NonNull final QuiescenceController quiescenceController, @NonNull final QuiescedHeartbeat quiescedHeartbeat, @NonNull final Platform platform, @NonNull final WrappedRecordFileBlockHashesDiskWriter wrappedRecordHashesDiskWriter, @NonNull final BlockHashSigner blockHashSigner, @NonNull final WrappedRecordBlockHashMigration wrappedRecordBlockHashMigration, @NonNull final BlockRecordManager.Lifecycle blockLifecycle, @NonNull @Named("wrb") final Supplier<BlockItemWriter> wrbWriterSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Provides
+    @Singleton
+    public static BlockRecordManager.Lifecycle provideBlockRecordManagerLifecycle(@NonNull final NodeFeeManager nodeFeeManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     public static BlockRecordFormat provideBlockRecordFormat(@NonNull final ConfigProvider configProvider) {
-        final var recordStreamConfig = configProvider.getConfiguration().getConfigData(BlockRecordStreamConfig.class);
-        final var recordFileVersion = recordStreamConfig.recordFileVersion();
-        return switch (recordFileVersion) {
-            case BlockRecordFormatV6.VERSION_6 -> BlockRecordFormatV6.INSTANCE;
-            case BlockRecordFormatV7.VERSION_7 -> BlockRecordFormatV7.INSTANCE;
-            default -> throw new IllegalArgumentException("Unknown block record version: " + recordFileVersion);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Binds
     @Singleton
-    public abstract BlockRecordWriterFactory provideBlockRecordWriterFactory(
-            @NonNull BlockRecordWriterFactoryImpl impl);
+    public abstract BlockRecordWriterFactory provideBlockRecordWriterFactory(@NonNull BlockRecordWriterFactoryImpl impl);
 }

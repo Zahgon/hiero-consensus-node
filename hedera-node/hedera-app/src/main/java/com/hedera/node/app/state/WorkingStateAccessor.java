@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.State;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import javax.inject.Inject;
@@ -13,6 +12,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class WorkingStateAccessor {
+
     private State state = null;
 
     @Inject
@@ -20,21 +20,12 @@ public class WorkingStateAccessor {
         // Default constructor
     }
 
-    /**
-     * Returns the working {@link State}.
-     * @return the working {@link State}.
-     */
     @Nullable
     public State getState() {
-        return state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Sets the working {@link State}.
-     * @param state the working {@link State}.
-     */
     public void setState(State state) {
-        requireNonNull(state);
-        this.state = state;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

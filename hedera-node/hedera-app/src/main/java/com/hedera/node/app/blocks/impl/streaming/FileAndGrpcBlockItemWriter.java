@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.node.app.blocks.BlockItemWriter;
 import com.hedera.node.app.spi.records.SelfNodeAccountIdManager;
@@ -17,8 +16,11 @@ import java.nio.file.FileSystem;
  * Writes serialized block items to files and streams bidirectionally for the publishBlockStream rpc in BlockStreamService.
  */
 public class FileAndGrpcBlockItemWriter implements BlockItemWriter {
+
     private final FileBlockItemWriter fileBlockItemWriter;
+
     private final GrpcBlockItemWriter grpcBlockItemWriter;
+
     private final ConfigProvider configProvider;
 
     /**
@@ -29,14 +31,9 @@ public class FileAndGrpcBlockItemWriter implements BlockItemWriter {
      * @param fileSystem the file system to use for writing block files
      * @param blockBufferService the block stream state manager
      */
-    public FileAndGrpcBlockItemWriter(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager,
-            @NonNull final FileSystem fileSystem,
-            @NonNull final BlockBufferService blockBufferService) {
+    public FileAndGrpcBlockItemWriter(@NonNull final ConfigProvider configProvider, @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager, @NonNull final FileSystem fileSystem, @NonNull final BlockBufferService blockBufferService) {
         this.fileBlockItemWriter = new FileBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem);
-        this.grpcBlockItemWriter =
-                new GrpcBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem, blockBufferService);
+        this.grpcBlockItemWriter = new GrpcBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem, blockBufferService);
         this.configProvider = requireNonNull(configProvider, "configProvider must not be null");
     }
 
@@ -47,38 +44,26 @@ public class FileAndGrpcBlockItemWriter implements BlockItemWriter {
 
     @Override
     public void openBlock(final long blockNumber) {
-        this.fileBlockItemWriter.openBlock(blockNumber);
-        if (shouldForwardNormalBlockStreamToGrpc()) {
-            this.grpcBlockItemWriter.openBlock(blockNumber);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writePbjItemAndBytes(@NonNull final BlockItem item, @NonNull final Bytes bytes) {
-        requireNonNull(item, "item cannot be null");
-        requireNonNull(bytes, "bytes cannot be null");
-        this.fileBlockItemWriter.writeItem(bytes.toByteArray());
-        if (shouldForwardNormalBlockStreamToGrpc()) {
-            this.grpcBlockItemWriter.writePbjItem(item);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void closeCompleteBlock() {
-        this.fileBlockItemWriter.closeCompleteBlock();
-        if (shouldForwardNormalBlockStreamToGrpc()) {
-            this.grpcBlockItemWriter.closeCompleteBlock();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void flushPendingBlock(@NonNull final PendingProof pendingProof) {
-        requireNonNull(pendingProof);
-        this.fileBlockItemWriter.flushPendingBlock(pendingProof);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void writePbjItem(@NonNull final BlockItem item) {
-        throw new UnsupportedOperationException("writePbjItem is not supported in this implementation");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

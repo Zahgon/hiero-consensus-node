@@ -4,7 +4,6 @@ package com.hedera.node.app.service.token.impl.handlers.staking;
 import static com.hedera.hapi.node.state.token.Account.StakedIdOneOfType.STAKED_ACCOUNT_ID;
 import static com.hedera.hapi.node.state.token.Account.StakedIdOneOfType.STAKED_NODE_ID;
 import static com.hedera.hapi.node.state.token.Account.StakedIdOneOfType.UNSET;
-
 import com.hedera.hapi.node.state.token.Account;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -17,146 +16,125 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * ABSENT_TO_ABSENT also means that the account was never staked before and not staked now.
  */
 public enum StakeIdChangeType {
+
     /**
      * If the account was not staked to a node and now is staked to a node.
      */
     /* ---  Cases ending with staking to a node */
     FROM_ABSENT_TO_NODE {
+
         @Override
         boolean awardsToNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * If the account was staked to an account and now is staked to a node.
      */
     FROM_ACCOUNT_TO_NODE {
+
         @Override
         boolean withdrawsFromAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean awardsToNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * If the account was staked to a node and now is staked to a different node or same node.
      */
     FROM_NODE_TO_NODE {
+
         @Override
         boolean withdrawsFromNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean awardsToNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /* --- Cases ending with staking to an account */
     /**
      * If the account was not staked and now is staked to an account.
      */
     FROM_ABSENT_TO_ACCOUNT {
+
         @Override
         boolean awardsToAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * If the account was staked to a node and now is staked to an account.
      */
     FROM_NODE_TO_ACCOUNT {
+
         @Override
         boolean withdrawsFromNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean awardsToAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * If the account was staked to an account and now is staked to another account.
      */
     FROM_ACCOUNT_TO_ACCOUNT {
+
         @Override
         boolean withdrawsFromAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         boolean awardsToAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /* --- Cases ending with absent staking */
     /**
      * If the account was not staked and now is not staked.
      */
-    FROM_ABSENT_TO_ABSENT {},
+    FROM_ABSENT_TO_ABSENT,
     /**
      * If the account was staked to an account and now is not staked.
      */
     FROM_ACCOUNT_TO_ABSENT {
+
         @Override
         boolean withdrawsFromAccount() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
+    }
+    ,
     /**
      * If the account was staked to a node and now is not staked.
      */
     FROM_NODE_TO_ABSENT {
+
         @Override
         boolean withdrawsFromNode() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    };
-    /**
-     * Returns the type of staking change for the given account.
-     *
-     * @param currentAccount the current account
-     * @param modifiedAccount the modified account
-     * @return the type of staking change for the given account
-     */
-    public static StakeIdChangeType forCase(
-            @Nullable final Account currentAccount, @NonNull final Account modifiedAccount) {
-        final var curStakedIdCase = currentAccount == null ? UNSET : getCurrentStakedIdCase(currentAccount);
-        final var newStakedIdCase = getCurrentStakedIdCase(modifiedAccount);
+    }
+    ;
 
-        // Ends with staking to a node
-        if (newStakedIdCase.equals(STAKED_NODE_ID)) {
-            if (curStakedIdCase.equals(UNSET)) {
-                return FROM_ABSENT_TO_NODE;
-            } else if (curStakedIdCase.equals(STAKED_ACCOUNT_ID)) {
-                return FROM_ACCOUNT_TO_NODE;
-            } else {
-                // We don't care if newStakedId == curStakedId, just run the withdraw/reward logic.
-                // It may be necessary in any case if declineReward changed
-                return FROM_NODE_TO_NODE;
-            }
-        } else if (newStakedIdCase.equals(STAKED_ACCOUNT_ID)) {
-            if (curStakedIdCase.equals(UNSET)) {
-                return FROM_ABSENT_TO_ACCOUNT;
-            } else if (curStakedIdCase.equals(STAKED_ACCOUNT_ID)) {
-                return FROM_ACCOUNT_TO_ACCOUNT;
-            } else {
-                return FROM_NODE_TO_ACCOUNT;
-            }
-        } else {
-            // We are in the newStakedIdCase == UNSET branch now
-            if (curStakedIdCase.equals(UNSET)) {
-                return FROM_ABSENT_TO_ABSENT;
-            } else if (curStakedIdCase.equals(STAKED_ACCOUNT_ID)) {
-                return FROM_ACCOUNT_TO_ABSENT;
-            } else {
-                return FROM_NODE_TO_ABSENT;
-            }
-        }
+    public static StakeIdChangeType forCase(@Nullable final Account currentAccount, @NonNull final Account modifiedAccount) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -180,18 +158,18 @@ public enum StakeIdChangeType {
     }
 
     boolean withdrawsFromNode() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean withdrawsFromAccount() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean awardsToNode() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean awardsToAccount() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

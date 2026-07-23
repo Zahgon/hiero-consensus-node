@@ -10,6 +10,7 @@ import java.util.function.DoubleSupplier;
 public final class DoubleMeasurementSnapshot extends MeasurementSnapshot {
 
     private double value;
+
     private final DoubleSupplier valueSupplier;
 
     public DoubleMeasurementSnapshot(@NonNull LabelValues dynamicLabelValues, DoubleSupplier valueSupplier) {
@@ -18,20 +19,17 @@ public final class DoubleMeasurementSnapshot extends MeasurementSnapshot {
         update();
     }
 
-    /**
-     * @return the {@code double} value of this measurement snapshot
-     */
     public double get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     void update() {
-        value = valueSupplier.getAsDouble();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "{" + super.toString() + ", value=" + value + "}";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

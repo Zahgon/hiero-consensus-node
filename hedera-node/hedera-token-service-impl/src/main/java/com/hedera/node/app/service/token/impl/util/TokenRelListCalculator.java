@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.token.impl.util;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenID;
 import com.hedera.hapi.node.state.token.Account;
@@ -25,6 +24,7 @@ import org.apache.logging.log4j.Logger;
  * relationships in some way
  */
 public class TokenRelListCalculator {
+
     private static final Logger log = LogManager.getLogger(TokenRelListCalculator.class);
 
     private final ReadableTokenRelationStore tokenRelStore;
@@ -37,127 +37,9 @@ public class TokenRelListCalculator {
         this.tokenRelStore = requireNonNull(tokenRelStore);
     }
 
-    /**
-     * Simulates removal of the given token relations from the given account's list of token rel links,
-     * by computing the updates to all relevant objects
-     *
-     * <p>
-     * <b>NOTE: This method does NOT alter any state!</b>. It merely takes the inputs and computes the
-     * expected outputs of the operation. <b>The returned objects from this method should then be saved
-     * to – or, in the case of the token rels to remove, removed from – their corresponding account
-     * or token rel store objects</b>
-     *
-     * <p>
-     * <b>Removal Examples</b>
-     * <p>
-     * Assume that valid account A has head token number 1, and that the following list of token
-     * relations ({@code TR}'s) exists for account A:
-     * <ol>
-     *     <li>TR(Account A, Token 1, prevToken = null, nextToken = 2)</li>
-     *     <li>TR(Account A, Token 2, prevToken = 1, nextToken = 3)</li>
-     *     <li>TR(Account A, Token 3, prevToken = 2, nextToken = 4)</li>
-     *     <li>TR(Account A, Token 4, prevToken = 3, nextToken = null)</li>
-     * </ol>
-     *
-     * <p> <i>Case 1: removing a token relation in the middle of the list</i>
-     *     Now let's say we want to remove {@code TR(Account A, Token 2)} from the linked list of
-     *     token relations. That is to say, {@code TR(Account A, Token 2} is the "target token
-     *     relation" to remove. To do so, we need to update {@code TR(Account A, token 1).nextToken()}
-     *     to point to {@code Token 3}, and {@code (Account A, token 3).prevToken()} to point to
-     *     {@code Token 1}. After this method performs its operation, the resulting list of token
-     *     relations will be:
-     * <ol>
-     *     <li>{@code TR(Account A, Token 1, prevToken = null, nextToken = 3)}</li>
-     *     <li>{@code TR(Account A, Token 3, prevToken = 1, nextToken = 4)}</li>
-     *     <li>{@code TR(Account A, Token 4, prevToken = 3, nextToken = null)}</li>
-     * </ol>
-     *
-     * TR(Account A, Token 2) is now removed from the list, and the prev/next pointers of the remaining
-     * token relations are updated accordingly (note that {@code TR(Account A, Token 4)} remains
-     * unchanged).
-     *
-     * <p> <i>Case 2: removing the head token relation</i>
-     *     If we remove the token relation {@code TR(Account A, Token 1)} at the head of the account's
-     *     token rel list, then the resulting list of token relations will be unchanged except for
-     *     {@code TR(Account A, Token 1)} which has been removed from the list, and
-     *     {@code TR(Account A, Token 2)}, which will now be the head of the list (i.e. it will have a
-     *     {@code prevToken} value of null)
-     *
-     * <p> <i>Case 3: removing the last/tail-end token relation</i>
-     *     Finally, if we remove the token relation {@code TR(Account A, Token 4)} at the end of the
-     *     account's token rel list, then the resulting list of token relations will also be unchanged
-     *     except for {@code TR(Account A, Token 5)}, which has been removed from the list, and
-     *     {@code TR(Account A, Token 4}), which is now the end of the list (i.e. it has a
-     *     {@code nextToken} value of null)
-     *
-     * @param account the account to remove the token relations from
-     * @param tokenRelsToDelete the token relations to remove
-     * @return new objects that represent the updated account and token relations, as well as the token relations
-     * to delete
-     * @throws IllegalArgumentException if any of the token relations don't have the same {@link AccountID} as the given account object
-     */
     @NonNull
-    public TokenRelsRemovalResult removeTokenRels(
-            @NonNull final Account account, @NonNull final List<TokenRelation> tokenRelsToDelete) {
-        // Precondition: verify all token relation objects have the same account number as the given account object
-        if (tokenRelsToDelete.stream()
-                .anyMatch(tokenRel -> tokenRel != null && !tokenRel.accountId().equals(account.accountId()))) {
-            throw new IllegalArgumentException("All token relations must be for the same account");
-        }
-
-        // Data Preprocessing: remove nulls and duplicate token rels
-        final var cleanedTokenRelsToDelete = filterNullsAndDuplicates(tokenRelsToDelete);
-
-        final var currentHeadTokenId = account.headTokenId();
-        final var accountId = account.accountId();
-
-        // We'll create this mapping of (tokenId -> tokenRel) to make it easier to check if a token rel is in the list
-        // of token rels to delete. It's only for ease of lookup and doesn't affect the algorithm
-        final var tokenRelsToDeleteByTokenId = cleanedTokenRelsToDelete.stream()
-                .collect(Collectors.toMap(TokenRelation::tokenId, tokenRel -> tokenRel));
-
-        // Recreate all the token relations updated prev and next pointers. This includes the token relations that will
-        // be deleted, but these will be filtered out later
-        final var updatedTokenRels = new HashMap<TokenID, TokenRelation>();
-        for (final TokenRelation currentTokenRelToDelete : cleanedTokenRelsToDelete) {
-            // Grab the current, previous, and next token relations <b>with any updates</b> that were made to them in
-            // previous iterations
-            final var currentTokenRel = requireNonNull(getInPriorityOrder(
-                    updatedTokenRels, tokenRelsToDeleteByTokenId, accountId, currentTokenRelToDelete.tokenId()));
-            final var currentPrevTokenRel = getInPriorityOrder(
-                    updatedTokenRels, tokenRelsToDeleteByTokenId, accountId, currentTokenRel.previousToken());
-            final var currentNextTokenRel = getInPriorityOrder(
-                    updatedTokenRels, tokenRelsToDeleteByTokenId, accountId, currentTokenRel.nextToken());
-
-            // The `updatedTokenRelsSurroundingCurrentTokenRel` var will contain the updated token rels that were
-            // updated to point AWAY from the target token rel that we're removing, i.e. we're getting the updates to
-            // the token relations to the previous() and next() of the current target token relation, which target token
-            // relation we want to remove
-            final var updatedTokenRelsSurroundingCurrentTokenRel =
-                    updatePointersSurroundingTargetTokenRel(currentPrevTokenRel, currentNextTokenRel);
-
-            final var updatedPrevTokenRel = updatedTokenRelsSurroundingCurrentTokenRel.updatedPrevTokenRel();
-            // Note: even though we might delete the token relation represented by `updatedPrevTokenRel` later in this
-            // loop, we still need to have an updated token rel object since the algorithm removes one token rel at a
-            // time. Otherwise, the resulting pointers would be not always be correct
-            if (updatedPrevTokenRel != null) updatedTokenRels.put(updatedPrevTokenRel.tokenId(), updatedPrevTokenRel);
-
-            final var updatedNextTokenRel = updatedTokenRelsSurroundingCurrentTokenRel.updatedNextTokenRel();
-            // Likewise with `updatedNextTokenRel`, we need to update this token rel for now, even if we might delete it
-            // later in this loop
-            if (updatedNextTokenRel != null) updatedTokenRels.put(updatedNextTokenRel.tokenId(), updatedNextTokenRel);
-        }
-
-        // Now, filter out all the token rels that are in the list of token rels to delete from `updatedTokenRels`:
-        final var updatedTokenRelsToKeep = updatedTokenRels.values().stream()
-                .filter(tokenRel -> !tokenRelsToDeleteByTokenId.containsKey(tokenRel.tokenId()))
-                .toList();
-
-        // Calculate the account's new head token number, given the token relations to delete
-        final var updatedHeadTokenId = calculateHeadTokenAfterDeletions(
-                currentHeadTokenId, account, updatedTokenRels, tokenRelsToDeleteByTokenId);
-
-        return new TokenRelsRemovalResult(updatedHeadTokenId, updatedTokenRelsToKeep);
+    public TokenRelsRemovalResult removeTokenRels(@NonNull final Account account, @NonNull final List<TokenRelation> tokenRelsToDelete) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
@@ -188,21 +70,19 @@ public class TokenRelListCalculator {
      * @param tokenIdToLookup the token ID of the token relation to retrieve
      */
     @Nullable
-    private TokenRelation getInPriorityOrder(
-            @NonNull final Map<TokenID, TokenRelation> updatedTokenRels,
-            @NonNull final Map<TokenID, TokenRelation> tokenRelsToDeleteByTokenId,
-            @NonNull final AccountID accountId,
-            final TokenID tokenIdToLookup) {
-        if (tokenIdToLookup == null) return null; // when prev/next is null
+    private TokenRelation getInPriorityOrder(@NonNull final Map<TokenID, TokenRelation> updatedTokenRels, @NonNull final Map<TokenID, TokenRelation> tokenRelsToDeleteByTokenId, @NonNull final AccountID accountId, final TokenID tokenIdToLookup) {
+        // when prev/next is null
+        if (tokenIdToLookup == null)
+            return null;
         // First we check for the token rel (accountId, token ID) in the updated token relations. This way we get the
         // most recent prev/next pointer changes even though these changes haven't been committed to any store
         final var updatedTokenRelsValue = updatedTokenRels.get(tokenIdToLookup);
-        if (updatedTokenRelsValue != null) return updatedTokenRelsValue;
-
+        if (updatedTokenRelsValue != null)
+            return updatedTokenRelsValue;
         // Next we check for the token rel in our already-loaded collection of token relations to delete
         final var tokensToDeleteRelsValue = tokenRelsToDeleteByTokenId.get(tokenIdToLookup);
-        if (tokensToDeleteRelsValue != null) return tokensToDeleteRelsValue;
-
+        if (tokensToDeleteRelsValue != null)
+            return tokensToDeleteRelsValue;
         // Finally, if we haven't found the token rel already, we resort to the token relation store to retrieve it (if
         // it exists)
         return tokenRelStore.get(accountId, tokenIdToLookup);
@@ -220,25 +100,17 @@ public class TokenRelListCalculator {
      * with updated previous and next pointers
      */
     @NonNull
-    private TokenRelPointerUpdateResult updatePointersSurroundingTargetTokenRel(
-            @Nullable TokenRelation prevTokenRel, @Nullable final TokenRelation nextTokenRel) {
+    private TokenRelPointerUpdateResult updatePointersSurroundingTargetTokenRel(@Nullable TokenRelation prevTokenRel, @Nullable final TokenRelation nextTokenRel) {
         final var prevTokenRelTokenId = prevTokenRel != null ? prevTokenRel.tokenId() : null;
         final var nextTokenRelTokenId = nextTokenRel != null ? nextTokenRel.tokenId() : null;
-
         // Create a copy of `prevTokenRel` with `prevTokenRel.nextToken()` now pointing to `nextTokenRel.tokenNumber()`
         // instead of `targetTokenRel.tokenNumber()`. If `prevTokenRel` is null, then no updated token relation will be
         // created, indicating that there is/was no previous token relation to be updated
-        final TokenRelation newPrevTokenRel = prevTokenRel != null
-                ? prevTokenRel.copyBuilder().nextToken(nextTokenRelTokenId).build()
-                : null;
-
+        final TokenRelation newPrevTokenRel = prevTokenRel != null ? prevTokenRel.copyBuilder().nextToken(nextTokenRelTokenId).build() : null;
         // Likewise, create a copy of nextTokenRel that points to `prevTokenRel` instead of `targetTokenRel`. Like
         // `prevTokenRel`, if `nextTokenRel` is null, then `newNextTokenRel` will be passed as null to the {@code Pair}
         // return value
-        final TokenRelation newNextTokenRel = nextTokenRel != null
-                ? nextTokenRel.copyBuilder().previousToken(prevTokenRelTokenId).build()
-                : null;
-
+        final TokenRelation newNextTokenRel = nextTokenRel != null ? nextTokenRel.copyBuilder().previousToken(prevTokenRelTokenId).build() : null;
         return new TokenRelPointerUpdateResult(newPrevTokenRel, newNextTokenRel);
     }
 
@@ -255,13 +127,8 @@ public class TokenRelListCalculator {
      * @param tokenRelsToDeleteByTokenId a map of token relations to delete, keyed by token ID for convenience of lookup
      * @return the new head token number for the account
      */
-    private TokenID calculateHeadTokenAfterDeletions(
-            final TokenID currentHeadTokenId,
-            @NonNull final Account account,
-            @NonNull final Map<TokenID, TokenRelation> updatedTokenRels,
-            @NonNull final Map<TokenID, TokenRelation> tokenRelsToDeleteByTokenId) {
+    private TokenID calculateHeadTokenAfterDeletions(final TokenID currentHeadTokenId, @NonNull final Account account, @NonNull final Map<TokenID, TokenRelation> updatedTokenRels, @NonNull final Map<TokenID, TokenRelation> tokenRelsToDeleteByTokenId) {
         final var accountId = account.accountId();
-
         if (currentHeadTokenId == null) {
             // there is no head token number to begin with, so we return null
             return null;
@@ -273,9 +140,7 @@ public class TokenRelListCalculator {
         var safetyCounter = 0;
         TokenRelation currentWalkedTokenRel;
         do {
-            currentWalkedTokenRel = updatedTokenRels.containsKey(currentTokenId)
-                    ? updatedTokenRels.get(currentTokenId)
-                    : tokenRelStore.get(accountId, currentTokenId);
+            currentWalkedTokenRel = updatedTokenRels.containsKey(currentTokenId) ? updatedTokenRels.get(currentTokenId) : tokenRelStore.get(accountId, currentTokenId);
             if (currentWalkedTokenRel != null) {
                 if (!tokenRelsToDeleteByTokenId.containsKey(currentWalkedTokenRel.tokenId())) {
                     // we found the first existing token rel that is not in the list of token rels to delete
@@ -291,18 +156,12 @@ public class TokenRelListCalculator {
                 // loop (since `currentWalkedTokenRel` is null)
                 currentTokenId = null;
             }
-
             // Default to a null pointer for infinite looping cases
             if (safetyCounter++ > account.numberAssociations()) {
-                log.error(
-                        "Encountered token rels list that exceeds total token associations for account {}.{}.{}",
-                        account.accountId().shardNum(),
-                        account.accountId().realmNum(),
-                        account.accountId().accountNum());
+                log.error("Encountered token rels list that exceeds total token associations for account {}.{}.{}", account.accountId().shardNum(), account.accountId().realmNum(), account.accountId().accountNum());
                 return null;
             }
         } while (currentWalkedTokenRel != null && currentTokenId != null);
-
         // At this point, `currentTokenNum` is either null (if we reached the end of the linked token rel pointers
         // chain), zero if a token rel's previous or next pointer was incorrectly set to zero (e.g. initialized by
         // default to zero and not set), or the token number of the first token rel that will NOT be deleted. In the
@@ -323,9 +182,9 @@ public class TokenRelListCalculator {
      *                                     on these token relations should point to any of the token
      *                                     relations in {@code tokenRelsToDelete}
      */
-    public record TokenRelsRemovalResult(
-            @Nullable TokenID updatedHeadTokenId, @NonNull List<TokenRelation> updatedTokenRelsStillInChain) {}
+    public record TokenRelsRemovalResult(@Nullable TokenID updatedHeadTokenId, @NonNull List<TokenRelation> updatedTokenRelsStillInChain) {
+    }
 
-    private record TokenRelPointerUpdateResult(
-            @Nullable TokenRelation updatedPrevTokenRel, @Nullable TokenRelation updatedNextTokenRel) {}
+    private record TokenRelPointerUpdateResult(@Nullable TokenRelation updatedPrevTokenRel, @Nullable TokenRelation updatedNextTokenRel) {
+    }
 }

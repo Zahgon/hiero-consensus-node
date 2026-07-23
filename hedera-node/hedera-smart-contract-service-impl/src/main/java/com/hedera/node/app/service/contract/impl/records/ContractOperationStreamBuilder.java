@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.token.HookDispatchUtils.HTS_HOOKS_CONT
 import static com.hedera.node.config.types.StreamMode.BLOCKS;
 import static com.hedera.node.config.types.StreamMode.RECORDS;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.output.MapUpdateChange;
 import com.hedera.hapi.block.stream.trace.ContractSlotUsage;
 import com.hedera.hapi.block.stream.trace.EvmTransactionLog;
@@ -45,6 +44,7 @@ import java.util.function.Predicate;
  * transaction.
  */
 public interface ContractOperationStreamBuilder extends DeleteCapableTransactionStreamBuilder {
+
     /**
      * Sets the predicate the builder will expose to downstream clients producing {@link MapUpdateChange}s
      * in the block stream, to check if a particular storage update changed just {@code prev}/{@code next}
@@ -76,75 +76,8 @@ public interface ContractOperationStreamBuilder extends DeleteCapableTransaction
      */
     Set<AccountID> explicitRewardSituationIds();
 
-    /**
-     * Updates this record builder to include the standard contract fields from the given outcome.
-     *
-     * @param outcome the EVM transaction outcome
-     * @param context the handle context
-     * @param idFactory the entity id factory
-     * @return this updated builder
-     */
-    default ContractOperationStreamBuilder withCommonFieldsSetFrom(
-            @NonNull final CallOutcome outcome,
-            @NonNull final HandleContext context,
-            @NonNull final EntityIdFactory idFactory) {
-        requireNonNull(outcome);
-        requireNonNull(context);
-        requireNonNull(idFactory);
-        if (hasTraceDataSizeLimitExceeded()) {
-            return this;
-        }
-        if (outcome.actions() != null) {
-            // (FUTURE) Remove after switching to block stream
-            addContractActions(new ContractActions(outcome.actions()), false);
-            // No-op for the RecordStreamBuilder
-            addActions(outcome.actions());
-            if (hasTraceDataSizeLimitExceeded()) {
-                return this;
-            }
-        }
-        if (outcome.hasTxStorageUsage()) {
-            final var txStorageUsage = outcome.txStorageUsageOrThrow();
-            final var storageAccesses = txStorageUsage.accesses();
-            // (FUTURE) Remove this check after switching to block stream
-            final var streamMode = context.configuration()
-                    .getConfigData(BlockStreamConfig.class)
-                    .streamMode();
-            if (streamMode != BLOCKS && !storageAccesses.isEmpty()) {
-                addContractStateChanges(requireNonNull(asPbjStateChanges(storageAccesses)), false);
-            }
-            final boolean traceExplicitWrites = !txStorageUsage.hasChangedKeys();
-            if (streamMode != RECORDS) {
-                addContractSlotUsages(requireNonNull(asPbjSlotUsages(storageAccesses, traceExplicitWrites)));
-            }
-            if (hasTraceDataSizeLimitExceeded()) {
-                return this;
-            }
-            if (!traceExplicitWrites) {
-                final var changedKeys = txStorageUsage.changedKeysOrThrow();
-                testForIdenticalKeys(o -> {
-                    if (o instanceof SlotKey slotKey) {
-                        return !changedKeys.contains(slotKey);
-                    }
-                    if (o instanceof EvmHookSlotKey evmHookSlotKey) {
-                        return !changedKeys.contains(
-                                new SlotKey(idFactory.newContractId(HTS_HOOKS_CONTRACT_NUM), evmHookSlotKey.key()));
-                    }
-                    return false;
-                });
-            }
-        }
-        // No-ops for the RecordStreamBuilder
-        if (outcome.hasLogs()) {
-            addLogs(outcome.logsOrThrow());
-        }
-        if (outcome.hasChangedNonces()) {
-            changedNonceInfo(outcome.changedNonceInfosOrThrow());
-        }
-        if (outcome.hasCreatedContractIds()) {
-            createdContractIds(outcome.createdContractIdsOrThrow());
-        }
-        return this;
+    default ContractOperationStreamBuilder withCommonFieldsSetFrom(@NonNull final CallOutcome outcome, @NonNull final HandleContext context, @NonNull final EntityIdFactory idFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -197,8 +130,7 @@ public interface ContractOperationStreamBuilder extends DeleteCapableTransaction
      */
     @NonNull
     @Deprecated
-    ContractOperationStreamBuilder addContractStateChanges(
-            @NonNull ContractStateChanges contractStateChanges, boolean isMigration);
+    ContractOperationStreamBuilder addContractStateChanges(@NonNull ContractStateChanges contractStateChanges, boolean isMigration);
 
     /**
      * Updates this stream builder to include contract slot usages.

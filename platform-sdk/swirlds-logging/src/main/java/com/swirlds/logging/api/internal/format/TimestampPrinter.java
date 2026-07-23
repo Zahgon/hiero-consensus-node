@@ -29,25 +29,14 @@ public class TimestampPrinter {
     private static final EpochCachedFormatter FORMATTER = new EpochCachedFormatter();
 
     private static final String BROKEN_TIMESTAMP = "BROKEN-TIMESTAMP";
+
     private static final int DATE_FIELD_MAX_SIZE = 26;
 
-    private TimestampPrinter() {}
+    private TimestampPrinter() {
+    }
 
-    /**
-     * Returns the String representation matching {@link DateTimeFormatter#ISO_LOCAL_DATE_TIME} for the epoc value
-     * {@code timestamp}
-     */
-    public static void print(final @NonNull StringBuilder writer, final long timestamp) {
-        String format;
-        try {
-            format = FORMATTER.format(timestamp);
-
-        } catch (final Throwable e) {
-            EMERGENCY_LOGGER.log(Level.ERROR, "Failed to format instant", e);
-            format = BROKEN_TIMESTAMP;
-        }
-        writer.append(format);
-        writer.append(PADDING_VALUES[DATE_FIELD_MAX_SIZE - format.length()]);
+    public static void print(@NonNull final StringBuilder writer, final long timestamp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -61,7 +50,8 @@ public class TimestampPrinter {
      *
      * @return An array of whitespace fillers with varying lengths.
      */
-    private static @NonNull String[] preparePaddingValues() {
+    @NonNull
+    private static String[] preparePaddingValues() {
         final String[] fillers = new String[DATE_FIELD_MAX_SIZE + 1];
         fillers[0] = "";
         for (int i = 1; i <= DATE_FIELD_MAX_SIZE; i++) {

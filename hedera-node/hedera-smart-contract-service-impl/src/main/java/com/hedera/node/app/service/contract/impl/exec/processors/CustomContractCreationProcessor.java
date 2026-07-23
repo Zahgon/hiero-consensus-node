@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.pr
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.tuweniToPbjBytes;
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.evm.frame.MessageFrame.State.EXCEPTIONAL_HALT;
-
 import com.hedera.hapi.block.stream.trace.ExecutedInitcode;
 import com.hedera.hapi.block.stream.trace.InitcodeBookends;
 import com.hedera.hapi.streams.ContractBytecode;
@@ -38,13 +37,13 @@ import org.hyperledger.besu.evm.tracing.OperationTracer;
  * dispatch method.
  */
 public class CustomContractCreationProcessor extends PublicContractCreationProcessor {
+
     // By convention, the halt reason should be INSUFFICIENT_GAS when the contract already exists
-    private static final Optional<ExceptionalHaltReason> COLLISION_HALT_REASON =
-            Optional.of(ExceptionalHaltReason.INSUFFICIENT_GAS);
-    private static final Optional<ExceptionalHaltReason> ENTITY_LIMIT_HALT_REASON =
-            Optional.of(CustomExceptionalHaltReason.CONTRACT_ENTITY_LIMIT_REACHED);
-    private static final Optional<ExceptionalHaltReason> CHILD_RECORDS_LIMIT_HALT_REASON =
-            Optional.of(CustomExceptionalHaltReason.INSUFFICIENT_CHILD_RECORDS);
+    private static final Optional<ExceptionalHaltReason> COLLISION_HALT_REASON = Optional.of(ExceptionalHaltReason.INSUFFICIENT_GAS);
+
+    private static final Optional<ExceptionalHaltReason> ENTITY_LIMIT_HALT_REASON = Optional.of(CustomExceptionalHaltReason.CONTRACT_ENTITY_LIMIT_REACHED);
+
+    private static final Optional<ExceptionalHaltReason> CHILD_RECORDS_LIMIT_HALT_REASON = Optional.of(CustomExceptionalHaltReason.INSUFFICIENT_CHILD_RECORDS);
 
     /**
      * @param evm the EVM to use
@@ -52,111 +51,32 @@ public class CustomContractCreationProcessor extends PublicContractCreationProce
      * @param contractValidationRules the rules against which the contract will be validated
      * @param initialContractNonce the initial contract nonce to use for the creation
      */
-    public CustomContractCreationProcessor(
-            @NonNull final HEVM evm,
-            final boolean requireCodeDepositToSucceed,
-            @NonNull final List<ContractValidationRule> contractValidationRules,
-            final long initialContractNonce) {
-        super(
-                requireNonNull(evm),
-                requireCodeDepositToSucceed,
-                requireNonNull(contractValidationRules),
-                initialContractNonce);
+    public CustomContractCreationProcessor(@NonNull final HEVM evm, final boolean requireCodeDepositToSucceed, @NonNull final List<ContractValidationRule> contractValidationRules, final long initialContractNonce) {
+        super(requireNonNull(evm), requireCodeDepositToSucceed, requireNonNull(contractValidationRules), initialContractNonce);
     }
 
     @Override
     public void start(@NonNull final MessageFrame frame, @NonNull final OperationTracer tracer) {
-        final var addressToCreate = frame.getContractAddress();
-        final MutableAccount contract;
-        try {
-            contract = frame.getWorldUpdater().getOrCreate(addressToCreate);
-        } catch (final ResourceExhaustedException e) {
-            haltOnResourceExhaustion(frame, tracer, e);
-            return;
-        }
-
-        if (alreadyCreated(contract)) {
-            halt(frame, tracer, COLLISION_HALT_REASON);
-        } else {
-            final var updater = proxyUpdaterFor(frame);
-            if (isHollow(contract)) {
-                updater.finalizeHollowAccount(addressToCreate, frame.getSenderAddress());
-            }
-            // A contract creation is never a delegate call, hence the false argument below
-            final var maybeReasonToHalt = updater.tryTransfer(
-                    frame.getSenderAddress(), addressToCreate, frame.getValue().toLong(), false);
-            if (maybeReasonToHalt.isPresent()) {
-                // For some reason Besu doesn't trace the creation on a modification exception, but
-                // since our tracer maintains an action stack that must stay in sync with the EVM
-                // frame stack, we need to trace the failed creation here too
-                halt(frame, tracer, maybeReasonToHalt);
-            } else {
-                contract.setNonce(INITIAL_CONTRACT_NONCE);
-                frame.addCreate(addressToCreate);
-                frame.setState(MessageFrame.State.CODE_EXECUTING);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void haltOnResourceExhaustion(
-            @NonNull final MessageFrame frame,
-            @NonNull final OperationTracer tracer,
-            @NonNull final ResourceExhaustedException e) {
-        switch (e.getStatus()) {
-            case MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED -> halt(frame, tracer, ENTITY_LIMIT_HALT_REASON);
-            case MAX_CHILD_RECORDS_EXCEEDED -> halt(frame, tracer, CHILD_RECORDS_LIMIT_HALT_REASON);
-            default -> throw new IllegalStateException("Unexpected creation failure reason", e);
+    private void haltOnResourceExhaustion(@NonNull final MessageFrame frame, @NonNull final OperationTracer tracer, @NonNull final ResourceExhaustedException e) {
+        switch(e.getStatus()) {
+            case MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED ->
+                halt(frame, tracer, ENTITY_LIMIT_HALT_REASON);
+            case MAX_CHILD_RECORDS_EXCEEDED ->
+                halt(frame, tracer, CHILD_RECORDS_LIMIT_HALT_REASON);
+            default ->
+                throw new IllegalStateException("Unexpected creation failure reason", e);
         }
     }
 
     @Override
     public void codeSuccess(@NonNull final MessageFrame frame, @NonNull final OperationTracer tracer) {
-        super.codeSuccess(requireNonNull(frame), requireNonNull(tracer));
-        final boolean validationRuleFailed = frame.getState() == EXCEPTIONAL_HALT;
-        if (hasBytecodeSidecarsEnabled(frame)) {
-            final var recipient = proxyUpdaterFor(frame).getHederaAccount(frame.getRecipientAddress());
-            final var recipientId = requireNonNull(recipient).hederaContractId();
-            final var pendingCreationMetadata = getAndClearPendingCreationMetadata(frame, recipientId);
-            final var bytecode = tuweniToPbjBytes(recipient.getCode());
-            final var initcode = pendingCreationMetadata.needsInitcodeExternalized()
-                    ? tuweniToPbjBytes(frame.getCode().getBytes())
-                    : null;
-            // (FUTURE) Remove this sidecar if/else after switching to block stream
-            if (validationRuleFailed) {
-                if (initcode != null) {
-                    final var sidecar =
-                            ContractBytecode.newBuilder().initcode(initcode).build();
-                    pendingCreationMetadata.streamBuilder().addContractBytecode(sidecar, false);
-                }
-            } else {
-                final var sidecar =
-                        ContractBytecode.newBuilder().contractId(recipientId).runtimeBytecode(bytecode);
-                if (initcode != null) {
-                    sidecar.initcode(initcode);
-                }
-                pendingCreationMetadata.streamBuilder().addContractBytecode(sidecar.build(), false);
-            }
-            // Below is a no-op for the RecordStreamBuilder
-            if (!validationRuleFailed && initcode != null) {
-                final var initcodeBuilder = ExecutedInitcode.newBuilder().contractId(recipientId);
-                final int i = indexOf(initcode, bytecode);
-                if (i != -1) {
-                    final var leftBookend = initcode.slice(0, i);
-                    final int rightIndex = i + (int) bytecode.length();
-                    final var rightBookend = initcode.slice(rightIndex, (int) initcode.length() - rightIndex);
-                    initcodeBuilder.initcodeBookends(new InitcodeBookends(leftBookend, rightBookend));
-                } else {
-                    initcodeBuilder.explicitInitcode(initcode);
-                }
-                pendingCreationMetadata.streamBuilder().addInitcode(initcodeBuilder.build());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void halt(
-            @NonNull final MessageFrame frame,
-            @NonNull final OperationTracer tracer,
-            @NonNull final Optional<ExceptionalHaltReason> reason) {
+    private void halt(@NonNull final MessageFrame frame, @NonNull final OperationTracer tracer, @NonNull final Optional<ExceptionalHaltReason> reason) {
         frame.setState(EXCEPTIONAL_HALT);
         frame.setExceptionalHaltReason(reason);
         tracer.traceAccountCreationResult(frame, reason);

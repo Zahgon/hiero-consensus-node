@@ -2,7 +2,6 @@
 package com.hedera.node.app.history;
 
 import static java.util.Objects.requireNonNull;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.io.BufferedOutputStream;
 import java.io.FileInputStream;
@@ -21,134 +20,61 @@ import org.apache.logging.log4j.Logger;
  * with security limits aligned with {@code UnzipUtility}.
  */
 public final class TarGzExtractor {
+
     private static final Logger log = LogManager.getLogger(TarGzExtractor.class);
 
     // Security limits
     private static final int MAX_ENTRIES = 10_000;
-    private static final long MAX_TOTAL_BYTES = 10L * 1024L * 1024L * 1024L; // 10 GiB
-    private static final long MAX_ENTRY_BYTES = 4L * 1024L * 1024L * 1024L; // 4 GiB
+
+    // 10 GiB
+    private static final long MAX_TOTAL_BYTES = 10L * 1024L * 1024L * 1024L;
+
+    // 4 GiB
+    private static final long MAX_ENTRY_BYTES = 4L * 1024L * 1024L * 1024L;
+
     private static final int MAX_DEPTH = 20;
+
     private static final int MAX_NAME_LENGTH = 4096;
+
     private static final int EXTRACT_BUFFER_SIZE = 8192;
 
     // Tar format constants
     private static final int BLOCK_SIZE = 512;
+
     private static final int NAME_OFFSET = 0;
+
     private static final int NAME_LENGTH = 100;
+
     private static final int SIZE_OFFSET = 124;
+
     private static final int SIZE_LENGTH = 12;
+
     private static final int TYPEFLAG_OFFSET = 156;
+
     private static final int MAGIC_OFFSET = 257;
+
     private static final int PREFIX_OFFSET = 345;
+
     private static final int PREFIX_LENGTH = 155;
 
     // Type flag values
     private static final byte TYPEFLAG_DIRECTORY = '5';
+
     private static final byte TYPEFLAG_SYMLINK = '2';
+
     private static final byte TYPEFLAG_LINK = '1';
+
     private static final byte TYPEFLAG_GNU_LONGNAME = 'L';
 
-    private TarGzExtractor() {}
+    private TarGzExtractor() {
+    }
 
-    /**
-     * Extracts a {@code .tar.gz} archive to the given destination directory.
-     *
-     * @param tarGzPath path to the {@code .tar.gz} file
-     * @param destDir   directory to extract into
-     * @throws IOException on I/O error or if any security limit is exceeded
-     */
     public static void extract(@NonNull final Path tarGzPath, @NonNull final Path destDir) throws IOException {
-        requireNonNull(tarGzPath);
-        requireNonNull(destDir);
-        final Path resolvedDestDir = destDir.toAbsolutePath().normalize();
-        final Path canonicalDestDir =
-                resolvedDestDir.toFile().getCanonicalFile().toPath();
-
-        try (var fis = new FileInputStream(tarGzPath.toFile());
-                var gis = new GZIPInputStream(fis)) {
-            int entryCount = 0;
-            long totalExtractedBytes = 0L;
-            String longName = null;
-
-            while (true) {
-                final byte[] header = gis.readNBytes(BLOCK_SIZE);
-                if (header.length < BLOCK_SIZE || isAllZeros(header)) {
-                    break;
-                }
-
-                final byte typeFlag = header[TYPEFLAG_OFFSET];
-                final long entrySize = parseOctalSize(header);
-
-                // Handle GNU long name extension: data is the real name, next header is the entry
-                if (typeFlag == TYPEFLAG_GNU_LONGNAME) {
-                    longName = readLongName(gis, entrySize);
-                    continue;
-                }
-
-                // Skip PAX extended headers
-                if (typeFlag == 'x' || typeFlag == 'g' || typeFlag == 'X') {
-                    skipDataBlocks(gis, entrySize);
-                    continue;
-                }
-
-                entryCount++;
-                if (entryCount > MAX_ENTRIES) {
-                    throw new IOException("Tar archive contains too many entries (>" + MAX_ENTRIES + ")");
-                }
-
-                final String entryName;
-                if (longName != null) {
-                    entryName = longName;
-                    longName = null;
-                } else {
-                    entryName = parseTarName(header);
-                }
-
-                validateEntryName(entryName);
-
-                final int depth = Path.of(entryName).normalize().getNameCount();
-                if (depth > MAX_DEPTH) {
-                    throw new IOException(
-                            "Tar entry nested too deeply (depth=" + depth + ", max=" + MAX_DEPTH + "): " + entryName);
-                }
-
-                // Reject symbolic and hard links for security
-                if (typeFlag == TYPEFLAG_SYMLINK || typeFlag == TYPEFLAG_LINK) {
-                    log.warn("Skipping symbolic/hard link in tar archive: {}", entryName);
-                    skipDataBlocks(gis, entrySize);
-                    continue;
-                }
-
-                final Path filePath = resolvedDestDir.resolve(entryName).normalize();
-                if (!filePath.startsWith(resolvedDestDir)) {
-                    throw new IOException("Tar entry is outside destination directory: " + entryName);
-                }
-
-                final Path canonicalPath = filePath.toFile().getCanonicalFile().toPath();
-                if (!canonicalPath.startsWith(canonicalDestDir)) {
-                    throw new IOException("Tar entry is outside destination directory (symlink): " + entryName);
-                }
-
-                if (typeFlag == TYPEFLAG_DIRECTORY) {
-                    Files.createDirectories(filePath);
-                    skipDataBlocks(gis, entrySize);
-                } else {
-                    Files.createDirectories(filePath.getParent());
-                    final long remaining = MAX_TOTAL_BYTES - totalExtractedBytes;
-                    totalExtractedBytes += extractEntry(gis, filePath, entrySize, remaining);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // --- Entry extraction ---
-
-    private static long extractEntry(
-            @NonNull final InputStream is,
-            @NonNull final Path filePath,
-            final long entrySize,
-            final long remainingTotalBytes)
-            throws IOException {
+    private static long extractEntry(@NonNull final InputStream is, @NonNull final Path filePath, final long entrySize, final long remainingTotalBytes) throws IOException {
         long written = 0L;
         try (var bos = new BufferedOutputStream(new FileOutputStream(filePath.toFile()))) {
             final var buffer = new byte[EXTRACT_BUFFER_SIZE];
@@ -163,8 +89,7 @@ public final class TarGzExtractor {
                     throw new IOException("Tar entry exceeds max size (" + MAX_ENTRY_BYTES + " bytes): " + filePath);
                 }
                 if (written + read > remainingTotalBytes) {
-                    throw new IOException(
-                            "Tar archive exceeds max total extracted size (" + MAX_TOTAL_BYTES + " bytes)");
+                    throw new IOException("Tar archive exceeds max total extracted size (" + MAX_TOTAL_BYTES + " bytes)");
                 }
                 bos.write(buffer, 0, read);
                 written += read;
@@ -187,7 +112,6 @@ public final class TarGzExtractor {
     }
 
     // --- Header parsing ---
-
     private static boolean isAllZeros(@NonNull final byte[] block) {
         for (final byte b : block) {
             if (b != 0) {
@@ -212,8 +136,7 @@ public final class TarGzExtractor {
         return name;
     }
 
-    private static String extractNullTerminatedString(
-            @NonNull final byte[] block, final int offset, final int maxLength) {
+    private static String extractNullTerminatedString(@NonNull final byte[] block, final int offset, final int maxLength) {
         int end = offset;
         for (int i = offset; i < offset + maxLength; i++) {
             if (block[i] == 0) {
@@ -233,8 +156,7 @@ public final class TarGzExtractor {
             }
             return size;
         }
-        final String octal =
-                extractNullTerminatedString(header, SIZE_OFFSET, SIZE_LENGTH).trim();
+        final String octal = extractNullTerminatedString(header, SIZE_OFFSET, SIZE_LENGTH).trim();
         if (octal.isEmpty()) {
             return 0;
         }
@@ -256,7 +178,6 @@ public final class TarGzExtractor {
     }
 
     // --- Stream positioning ---
-
     private static void skipDataBlocks(@NonNull final InputStream is, final long dataSize) throws IOException {
         final long padding = (BLOCK_SIZE - (dataSize % BLOCK_SIZE)) % BLOCK_SIZE;
         long toSkip = dataSize + padding;
@@ -290,7 +211,6 @@ public final class TarGzExtractor {
     }
 
     // --- Entry name validation ---
-
     private static void validateEntryName(@NonNull final String name) throws IOException {
         if (name == null || name.isEmpty()) {
             throw new IOException("Tar entry has an empty name");

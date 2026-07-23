@@ -26,33 +26,7 @@ public class ReconnectProtocolFactoryImpl implements ReconnectProtocolFactory {
 
     @Override
     @NonNull
-    public Protocol createProtocol(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final ThreadManager threadManager,
-            @NonNull final Supplier<ReservedSignedState> latestCompleteState,
-            @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor,
-            @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
-        final ReconnectConfig reconnectConfig = configuration.getConfigData(ReconnectConfig.class);
-
-        final ReconnectStateTeacherThrottle reconnectStateTeacherThrottle =
-                new ReconnectStateTeacherThrottle(reconnectConfig, time);
-
-        final ReconnectMetrics reconnectMetrics = new ReconnectMetrics(metrics);
-
-        return new ReconnectStateSyncProtocol(
-                configuration,
-                metrics,
-                time,
-                threadManager,
-                reconnectStateTeacherThrottle,
-                latestCompleteState,
-                reconnectConfig.asyncStreamTimeout(),
-                reconnectMetrics,
-                fallenBehindMonitor,
-                reservedSignedStateResultPromise,
-                stateLifecycleManager);
+    public Protocol createProtocol(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final ThreadManager threadManager, @NonNull final Supplier<ReservedSignedState> latestCompleteState, @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultPromise, @NonNull final FallenBehindMonitor fallenBehindMonitor, @NonNull final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

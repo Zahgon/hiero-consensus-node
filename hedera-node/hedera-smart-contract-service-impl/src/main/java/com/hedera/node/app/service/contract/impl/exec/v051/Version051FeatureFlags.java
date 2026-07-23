@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.v051;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.v050.Version050FeatureFlags;
 import com.hedera.node.config.data.ContractsConfig;
 import com.swirlds.config.api.Configuration;
@@ -12,6 +11,7 @@ import javax.inject.Singleton;
 
 @Singleton
 public class Version051FeatureFlags extends Version050FeatureFlags {
+
     @Inject
     public Version051FeatureFlags() {
         // Dagger2
@@ -19,13 +19,11 @@ public class Version051FeatureFlags extends Version050FeatureFlags {
 
     @Override
     public boolean isHederaAccountServiceEnabled(@NonNull Configuration config) {
-        requireNonNull(config);
-        return config.getConfigData(ContractsConfig.class).systemContractAccountServiceEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isAuthorizedRawMethodEnabled(@NonNull Configuration config) {
-        requireNonNull(config);
-        return config.getConfigData(ContractsConfig.class).systemContractAccountServiceIsAuthorizedRawEnabled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

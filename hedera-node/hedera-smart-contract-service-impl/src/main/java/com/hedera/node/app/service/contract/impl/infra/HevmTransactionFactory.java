@@ -35,7 +35,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
 import static org.apache.tuweni.bytes.Bytes.EMPTY;
-
 import com.esaulpaugh.headlong.util.Integers;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.Duration;
@@ -79,42 +78,41 @@ import org.hyperledger.besu.evm.gascalculator.GasCalculator;
 public class HevmTransactionFactory {
 
     private final NetworkInfo networkInfo;
+
     private final LedgerConfig ledgerConfig;
+
     private final HederaConfig hederaConfig;
+
     private final FeatureFlags featureFlags;
+
     private final GasCalculator gasCalculator;
+
     private final ContractsConfig contractsConfig;
+
     private final EntitiesConfig entitiesConfig;
+
     private final HooksConfig hooksConfig;
+
     private final ReadableFileStore fileStore;
+
     private final TokenServiceApi tokenServiceApi;
+
     private final ReadableAccountStore accountStore;
+
     private final ExpiryValidator expiryValidator;
+
     private final AttributeValidator attributeValidator;
+
     private final HydratedEthTxData hydratedEthTxData;
+
     private final EthTxSigsCache ethereumSignatures;
+
     private final HederaEvmContext hederaEvmContext;
+
     private final EntityIdFactory entityIdFactory;
 
     @Inject
-    public HevmTransactionFactory(
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final LedgerConfig ledgerConfig,
-            @NonNull final HederaConfig hederaConfig,
-            @NonNull final FeatureFlags featureFlags,
-            @NonNull final GasCalculator gasCalculator,
-            @NonNull final ContractsConfig contractsConfig,
-            @NonNull final EntitiesConfig entitiesConfig,
-            @Nullable final HydratedEthTxData hydratedEthTxData,
-            @NonNull @InitialState final ReadableAccountStore accountStore,
-            @NonNull final ExpiryValidator expiryValidator,
-            @NonNull @InitialState final ReadableFileStore fileStore,
-            @NonNull final AttributeValidator attributeValidator,
-            @NonNull @InitialState final TokenServiceApi tokenServiceApi,
-            @NonNull final EthTxSigsCache ethereumSignatures,
-            @NonNull final HederaEvmContext hederaEvmContext,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final HooksConfig hooksConfig) {
+    public HevmTransactionFactory(@NonNull final NetworkInfo networkInfo, @NonNull final LedgerConfig ledgerConfig, @NonNull final HederaConfig hederaConfig, @NonNull final FeatureFlags featureFlags, @NonNull final GasCalculator gasCalculator, @NonNull final ContractsConfig contractsConfig, @NonNull final EntitiesConfig entitiesConfig, @Nullable final HydratedEthTxData hydratedEthTxData, @NonNull @InitialState final ReadableAccountStore accountStore, @NonNull final ExpiryValidator expiryValidator, @NonNull @InitialState final ReadableFileStore fileStore, @NonNull final AttributeValidator attributeValidator, @NonNull @InitialState final TokenServiceApi tokenServiceApi, @NonNull final EthTxSigsCache ethereumSignatures, @NonNull final HederaEvmContext hederaEvmContext, @NonNull final EntityIdFactory entityIdFactory, @NonNull final HooksConfig hooksConfig) {
         this.featureFlags = featureFlags;
         this.hydratedEthTxData = hydratedEthTxData;
         this.gasCalculator = requireNonNull(gasCalculator);
@@ -134,45 +132,14 @@ public class HevmTransactionFactory {
         this.hooksConfig = requireNonNull(hooksConfig);
     }
 
-    /**
-     * Given a {@link TransactionBody}, creates the implied {@link HederaEvmTransaction}.
-     *
-     * @param body the {@link TransactionBody} to convert
-     * @param payerId transaction payer id
-     * @return the implied {@link HederaEvmTransaction}
-     * @throws IllegalArgumentException if the {@link TransactionBody} is not a contract operation
-     */
     public HederaEvmTransaction fromHapiTransaction(@NonNull final TransactionBody body, @NonNull AccountID payerId) {
-        final var hederaEvmTxn =
-                switch (body.data().kind()) {
-                    case CONTRACT_CREATE_INSTANCE -> fromHapiCreate(payerId, body.contractCreateInstanceOrThrow());
-                    case CONTRACT_CALL -> fromHapiCall(payerId, body.contractCallOrThrow());
-                    case ETHEREUM_TRANSACTION -> fromHapiEthereum(payerId, body.ethereumTransactionOrThrow());
-                    case HOOK_DISPATCH -> fromHookDispatch(payerId, body.hookDispatchOrThrow());
-                    default -> throw new IllegalArgumentException("Not a contract operation");
-                };
-        assertValidGasAndAmount(hederaEvmTxn);
-        return hederaEvmTxn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private HederaEvmTransaction fromHapiCreate(
-            @NonNull final AccountID payer, @NonNull final ContractCreateTransactionBody body) {
+    private HederaEvmTransaction fromHapiCreate(@NonNull final AccountID payer, @NonNull final ContractCreateTransactionBody body) {
         assertValidCreation(body);
         final var payload = initcodeFor(body);
-        return new HederaEvmTransaction(
-                payer,
-                null,
-                null,
-                NOT_APPLICABLE,
-                payload,
-                null,
-                body.initialBalance(),
-                body.gas(),
-                NOT_APPLICABLE,
-                NOT_APPLICABLE,
-                body,
-                null,
-                null);
+        return new HederaEvmTransaction(payer, null, null, NOT_APPLICABLE, payload, null, body.initialBalance(), body.gas(), NOT_APPLICABLE, NOT_APPLICABLE, body, null, null);
     }
 
     /**
@@ -184,144 +151,39 @@ public class HevmTransactionFactory {
      * @return the created {@link HederaEvmTransaction}
      * @throws HandleException if the {@link HookDispatchTransactionBody} is invalid
      */
-    private HederaEvmTransaction fromHookDispatch(
-            @NonNull final AccountID payer, @NonNull final HookDispatchTransactionBody body) {
+    private HederaEvmTransaction fromHookDispatch(@NonNull final AccountID payer, @NonNull final HookDispatchTransactionBody body) {
         assertValidHookDispatch(body);
-        return new HederaEvmTransaction(
-                payer,
-                null,
-                entityIdFactory.newContractId(HTS_HOOKS_CONTRACT_NUM),
-                NOT_APPLICABLE,
-                body.executionOrThrow().callOrThrow().evmHookCallOrThrow().data(),
-                null,
-                0,
-                body.executionOrThrow().callOrThrow().evmHookCallOrThrow().gasLimit(),
-                NOT_APPLICABLE,
-                NOT_APPLICABLE,
-                null,
-                null,
-                body);
+        return new HederaEvmTransaction(payer, null, entityIdFactory.newContractId(HTS_HOOKS_CONTRACT_NUM), NOT_APPLICABLE, body.executionOrThrow().callOrThrow().evmHookCallOrThrow().data(), null, 0, body.executionOrThrow().callOrThrow().evmHookCallOrThrow().gasLimit(), NOT_APPLICABLE, NOT_APPLICABLE, null, null, body);
     }
 
-    private HederaEvmTransaction fromHapiCall(
-            @NonNull final AccountID payer, @NonNull final ContractCallTransactionBody body) {
+    private HederaEvmTransaction fromHapiCall(@NonNull final AccountID payer, @NonNull final ContractCallTransactionBody body) {
         assertValidCall(body);
-        return new HederaEvmTransaction(
-                payer,
-                null,
-                asPriorityId(body.contractIDOrThrow(), accountStore),
-                NOT_APPLICABLE,
-                body.functionParameters(),
-                null,
-                body.amount(),
-                body.gas(),
-                NOT_APPLICABLE,
-                NOT_APPLICABLE,
-                null,
-                null,
-                null);
+        return new HederaEvmTransaction(payer, null, asPriorityId(body.contractIDOrThrow(), accountStore), NOT_APPLICABLE, body.functionParameters(), null, body.amount(), body.gas(), NOT_APPLICABLE, NOT_APPLICABLE, null, null, null);
     }
 
-    private HederaEvmTransaction fromHapiEthereum(
-            @NonNull final AccountID payerId, @NonNull final EthereumTransactionBody body) {
+    private HederaEvmTransaction fromHapiEthereum(@NonNull final AccountID payerId, @NonNull final EthereumTransactionBody body) {
         final var ethTxData = assertValidEthTx(body);
         final var senderId = asAliasedSender(ethTxData);
-        return ethTxData.hasToAddress()
-                ? fromEthTxCall(payerId, senderId, ethTxData, body.maxGasAllowance())
-                : fromEthTxCreate(payerId, senderId, ethTxData, body.maxGasAllowance());
+        return ethTxData.hasToAddress() ? fromEthTxCall(payerId, senderId, ethTxData, body.maxGasAllowance()) : fromEthTxCreate(payerId, senderId, ethTxData, body.maxGasAllowance());
     }
 
-    private @NonNull HederaEvmTransaction fromEthTxCall(
-            @NonNull final AccountID relayerId,
-            @NonNull final AccountID senderId,
-            @NonNull final EthTxData ethTxData,
-            final long maxGasAllowance) {
+    @NonNull
+    private HederaEvmTransaction fromEthTxCall(@NonNull final AccountID relayerId, @NonNull final AccountID senderId, @NonNull final EthTxData ethTxData, final long maxGasAllowance) {
         validateTrue(ethTxData.getAmount() >= 0, CONTRACT_NEGATIVE_VALUE);
-        return new HederaEvmTransaction(
-                senderId,
-                relayerId,
-                asPriorityId(entityIdFactory.newContractIdWithEvmAddress(Bytes.wrap(ethTxData.to())), accountStore),
-                ethTxData.nonce(),
-                ethTxData.hasCallData() ? Bytes.wrap(ethTxData.callData()) : Bytes.EMPTY,
-                Bytes.wrap(ethTxData.chainId()),
-                ethTxData.effectiveTinybarValue(),
-                ethTxData.gasLimit(),
-                ethTxData.effectiveOfferedGasPriceInTinybars(hederaEvmContext.gasPrice()),
-                maxGasAllowance,
-                null,
-                null,
-                null);
+        return new HederaEvmTransaction(senderId, relayerId, asPriorityId(entityIdFactory.newContractIdWithEvmAddress(Bytes.wrap(ethTxData.to())), accountStore), ethTxData.nonce(), ethTxData.hasCallData() ? Bytes.wrap(ethTxData.callData()) : Bytes.EMPTY, Bytes.wrap(ethTxData.chainId()), ethTxData.effectiveTinybarValue(), ethTxData.gasLimit(), ethTxData.effectiveOfferedGasPriceInTinybars(hederaEvmContext.gasPrice()), maxGasAllowance, null, null, null);
     }
 
-    private @NonNull HederaEvmTransaction fromEthTxCreate(
-            @NonNull final AccountID relayerId,
-            @NonNull final AccountID senderId,
-            @NonNull final EthTxData ethTxData,
-            final long maxGasAllowance) {
-        return new HederaEvmTransaction(
-                senderId,
-                relayerId,
-                null,
-                ethTxData.nonce(),
-                Bytes.wrap(ethTxData.callData()),
-                Bytes.wrap(ethTxData.chainId()),
-                ethTxData.effectiveTinybarValue(),
-                ethTxData.gasLimit(),
-                ethTxData.effectiveOfferedGasPriceInTinybars(hederaEvmContext.gasPrice()),
-                maxGasAllowance,
-                synthEthTxCreation(ledgerConfig.autoRenewPeriodMinDuration(), ethTxData),
-                null,
-                null);
+    @NonNull
+    private HederaEvmTransaction fromEthTxCreate(@NonNull final AccountID relayerId, @NonNull final AccountID senderId, @NonNull final EthTxData ethTxData, final long maxGasAllowance) {
+        return new HederaEvmTransaction(senderId, relayerId, null, ethTxData.nonce(), Bytes.wrap(ethTxData.callData()), Bytes.wrap(ethTxData.chainId()), ethTxData.effectiveTinybarValue(), ethTxData.gasLimit(), ethTxData.effectiveOfferedGasPriceInTinybars(hederaEvmContext.gasPrice()), maxGasAllowance, synthEthTxCreation(ledgerConfig.autoRenewPeriodMinDuration(), ethTxData), null, null);
     }
 
-    /**
-     * Given an {@link Exception} and a {@link ContractCallTransactionBody},
-     * create and return a {@link HederaEvmTransaction} containing the exception and gas limit
-     *
-     * @param exception the {@link Exception} to wrap
-     * @return the  {@link HederaEvmTransaction} containing the exception
-     */
-    public HederaEvmTransaction fromContractTxException(
-            @NonNull final TransactionBody body, @NonNull final HandleException exception) {
-        AccountID sender = null;
-        AccountID relayer = null;
-
-        final var gasLimit =
-                switch (body.data().kind()) {
-                    case CONTRACT_CREATE_INSTANCE ->
-                        body.contractCreateInstanceOrThrow().gas();
-                    case CONTRACT_CALL -> body.contractCallOrThrow().gas();
-                    case ETHEREUM_TRANSACTION -> {
-                        final var ethTxData = assertValidEthTx(body.ethereumTransactionOrThrow());
-                        sender = asAliasedSender(ethTxData);
-                        relayer = body.transactionID().accountID();
-                        yield ethTxData.gasLimit();
-                    }
-                    case HOOK_DISPATCH ->
-                        body.hookDispatchOrThrow()
-                                .executionOrThrow()
-                                .callOrThrow()
-                                .evmHookCallOrThrow()
-                                .gasLimit();
-                    default -> throw new IllegalArgumentException("Not a contract operation");
-                };
-        return new HederaEvmTransaction(
-                sender == null ? AccountID.DEFAULT : sender,
-                relayer,
-                null,
-                NOT_APPLICABLE,
-                Bytes.EMPTY,
-                null,
-                0,
-                gasLimit,
-                NOT_APPLICABLE,
-                NOT_APPLICABLE,
-                null,
-                exception,
-                body.hookDispatch());
+    public HederaEvmTransaction fromContractTxException(@NonNull final TransactionBody body, @NonNull final HandleException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull EthTxData assertValidEthTx(@NonNull final EthereumTransactionBody body) {
+    @NonNull
+    private EthTxData assertValidEthTx(@NonNull final EthereumTransactionBody body) {
         validateTrue(body.maxGasAllowance() >= 0, NEGATIVE_ALLOWANCE_AMOUNT);
         if (!requireNonNull(hydratedEthTxData).isAvailable()) {
             throw new HandleException(hydratedEthTxData.status());
@@ -349,18 +211,13 @@ public class HevmTransactionFactory {
      */
     private void assertValidHookDispatch(@NonNull final HookDispatchTransactionBody body) {
         final var execution = body.executionOrThrow();
-
         final var gasLimit = execution.callOrThrow().evmHookCallOrThrow().gasLimit();
         validateTrue(gasLimit > 0, INSUFFICIENT_GAS);
         validateTrue(gasLimit >= hooksConfig.evmHookIntrinsicGasCost(), INSUFFICIENT_GAS);
         validateTrue(gasLimit <= getMaxGasLimit(contractsConfig), MAX_GAS_LIMIT_EXCEEDED);
-
         final var entityId = execution.hookEntityIdOrThrow();
-
         final var isAccount = entityId.hasAccountId();
-        final var entity = isAccount
-                ? accountStore.getAccountById(entityId.accountIdOrThrow())
-                : accountStore.getContractById(entityId.contractIdOrThrow());
+        final var entity = isAccount ? accountStore.getAccountById(entityId.accountIdOrThrow()) : accountStore.getContractById(entityId.contractIdOrThrow());
         validateTrue(entity != null, isAccount ? INVALID_ACCOUNT_ID : INVALID_CONTRACT_ID);
         validateTrue(!entity.deleted(), isAccount ? ACCOUNT_DELETED : CONTRACT_DELETED);
     }
@@ -375,21 +232,12 @@ public class HevmTransactionFactory {
         validateTrue(body.gas() >= 0, CONTRACT_NEGATIVE_GAS);
         validateTrue(body.initialBalance() >= 0, CONTRACT_NEGATIVE_VALUE);
         validateTrue(body.gas() <= getMaxGasLimit(contractsConfig), MAX_GAS_LIMIT_EXCEEDED);
-        final var usesInvalidAutoAssociations = body.maxAutomaticTokenAssociations() < UNLIMITED_AUTOMATIC_ASSOCIATIONS
-                && entitiesConfig.unlimitedAutoAssociationsEnabled();
+        final var usesInvalidAutoAssociations = body.maxAutomaticTokenAssociations() < UNLIMITED_AUTOMATIC_ASSOCIATIONS && entitiesConfig.unlimitedAutoAssociationsEnabled();
         validateFalse(usesInvalidAutoAssociations, INVALID_MAX_AUTO_ASSOCIATIONS);
-        validateTrue(
-                body.maxAutomaticTokenAssociations() <= ledgerConfig.maxAutoAssociations(),
-                REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
+        validateTrue(body.maxAutomaticTokenAssociations() <= ledgerConfig.maxAutoAssociations(), REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
         final var usesNonDefaultProxyId = body.hasProxyAccountID() && !AccountID.DEFAULT.equals(body.proxyAccountID());
         validateFalse(usesNonDefaultProxyId, PROXY_ACCOUNT_ID_FIELD_IS_DEPRECATED);
-        tokenServiceApi.assertValidStakingElectionForCreation(
-                body.declineReward(),
-                body.stakedId().kind().name(),
-                body.stakedAccountId(),
-                body.stakedNodeId(),
-                accountStore,
-                networkInfo);
+        tokenServiceApi.assertValidStakingElectionForCreation(body.declineReward(), body.stakedId().kind().name(), body.stakedAccountId(), body.stakedNodeId(), accountStore, networkInfo);
         attributeValidator.validateMemo(body.memo());
         final var effectiveKey = body.adminKeyOrElse(Key.DEFAULT);
         if (!isEmpty(effectiveKey)) {
@@ -399,17 +247,11 @@ public class HevmTransactionFactory {
                 throw new HandleException(SERIALIZATION_FAILED);
             }
         }
-        expiryValidator.resolveCreationAttempt(
-                true,
-                new ExpiryMeta(
-                        NA, autoRenewPeriod, body.hasAutoRenewAccountId() ? body.autoRenewAccountIdOrThrow() : null),
-                HederaFunctionality.CONTRACT_CREATE);
+        expiryValidator.resolveCreationAttempt(true, new ExpiryMeta(NA, autoRenewPeriod, body.hasAutoRenewAccountId() ? body.autoRenewAccountIdOrThrow() : null), HederaFunctionality.CONTRACT_CREATE);
     }
 
     private void assertValidGasAndAmount(@NonNull final HederaEvmTransaction hederaEvmTxn) {
-        final var minGasLimit = Math.max(
-                ContractServiceImpl.INTRINSIC_GAS_LOWER_BOUND,
-                gasCalculator.transactionIntrinsicGasCost(EMPTY, false, 0L));
+        final var minGasLimit = Math.max(ContractServiceImpl.INTRINSIC_GAS_LOWER_BOUND, gasCalculator.transactionIntrinsicGasCost(EMPTY, false, 0L));
         validateTrue(hederaEvmTxn.gasLimit() >= minGasLimit, INSUFFICIENT_GAS);
         validateTrue(hederaEvmTxn.value() >= 0, CONTRACT_NEGATIVE_VALUE);
         validateTrue(hederaEvmTxn.gasLimit() <= getMaxGasLimit(contractsConfig), MAX_GAS_LIMIT_EXCEEDED);
@@ -426,8 +268,7 @@ public class HevmTransactionFactory {
             validateTrue(initcode.contents().length() > 0, CONTRACT_FILE_EMPTY);
             try {
                 final var hexedInitcode = new String(removeIfAnyLeading0x(initcode.contents()));
-                return Bytes.fromHex(
-                        hexedInitcode + body.constructorParameters().toHex());
+                return Bytes.fromHex(hexedInitcode + body.constructorParameters().toHex());
             } catch (IllegalArgumentException | NullPointerException ignore) {
                 throw new HandleException(ERROR_DECODING_BYTESTRING);
             }

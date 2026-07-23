@@ -42,11 +42,7 @@ public class DefaultThreadFactory implements ThreadFactory {
      * @param exceptionHandler  the uncaught exception handler
      * @param onStartup         the runnable to run on startup
      */
-    public DefaultThreadFactory(
-            @NonNull final ThreadGroup group,
-            @NonNull final Supplier<String> threadNameFactory,
-            @NonNull final UncaughtExceptionHandler exceptionHandler,
-            @Nullable final Runnable onStartup) {
+    public DefaultThreadFactory(@NonNull final ThreadGroup group, @NonNull final Supplier<String> threadNameFactory, @NonNull final UncaughtExceptionHandler exceptionHandler, @Nullable final Runnable onStartup) {
         this.group = Objects.requireNonNull(group, "group must not be null");
         this.threadNameFactory = Objects.requireNonNull(threadNameFactory, "name must not be null");
         this.exceptionHandler = Objects.requireNonNull(exceptionHandler, "exceptionHandler must not be null");
@@ -56,27 +52,11 @@ public class DefaultThreadFactory implements ThreadFactory {
     @Override
     @NonNull
     public Thread newThread(@NonNull final Runnable innerRunnable) {
-        Objects.requireNonNull(innerRunnable, "innerRunnable must not be null");
-        final Runnable runnable = () -> {
-            if (onStartup != null) {
-                onStartup.run();
-            }
-            innerRunnable.run();
-        };
-        Thread thread = new Thread(group, runnable, threadNameFactory.get(), 0);
-        thread.setUncaughtExceptionHandler(exceptionHandler);
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a new instance of {@link DefaultThreadFactory}.
-     * @param threadNamePrefix the thread name prefix
-     * @return the new instance
-     */
     @NonNull
     public static Supplier<String> createThreadNameFactory(@NonNull final String threadNamePrefix) {
-        Objects.requireNonNull(threadNamePrefix, "threadNamePrefix must not be null");
-        final AtomicLong threadNumber = new AtomicLong(1);
-        return () -> threadNamePrefix + "-" + threadNumber.getAndIncrement();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

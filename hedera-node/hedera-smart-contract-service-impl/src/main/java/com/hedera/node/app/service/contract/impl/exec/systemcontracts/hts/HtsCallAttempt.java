@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.isLongZeroAddress;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Function;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenID;
@@ -26,7 +25,10 @@ import org.hyperledger.besu.datatypes.Address;
  * attempt into an appropriate {@link Call} subclass, giving the {@link Call} everything it will need to execute.
  */
 public class HtsCallAttempt extends AbstractCallAttempt<HtsCallAttempt> {
-    /** Selector for redirectForToken(address,bytes) method. */
+
+    /**
+     * Selector for redirectForToken(address,bytes) method.
+     */
     public static final Function REDIRECT_FOR_TOKEN = new Function("redirectForToken(address,bytes)");
 
     // The id address of the account authorizing the call, in the sense
@@ -48,95 +50,45 @@ public class HtsCallAttempt extends AbstractCallAttempt<HtsCallAttempt> {
         } else {
             redirectToken = null;
         }
-        this.authorizingId = (options.authorizingAddress() != senderAddress())
-                ? addressIdConverter().convertSender(options.authorizingAddress())
-                : senderId;
+        this.authorizingId = (options.authorizingAddress() != senderAddress()) ? addressIdConverter().convertSender(options.authorizingAddress()) : senderId;
     }
 
     @Override
     protected SystemContract systemContractKind() {
-        return SystemContractMethod.SystemContract.HTS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected HtsCallAttempt self() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the token that is the target of this redirect, if it existed.
-     *
-     * @return the token that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not a token redirect
-     */
-    public @Nullable Token redirectToken() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not a token redirect");
-        }
-        return redirectToken;
+    @Nullable
+    public Token redirectToken() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the id of the token that is the target of this redirect, if it existed.
-     *
-     * @return the id of the token that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not a token redirect
-     */
-    public @Nullable TokenID redirectTokenId() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not a token redirect");
-        }
-        return redirectToken == null ? null : redirectToken.tokenId();
+    @Nullable
+    public TokenID redirectTokenId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the type of the token that is the target of this redirect, if it existed.
-     *
-     * @return the type of the token that is the target of this redirect, or null if it didn't exist
-     * @throws IllegalStateException if this is not a token redirect
-     */
-    public @Nullable TokenType redirectTokenType() {
-        if (!isRedirect()) {
-            throw new IllegalStateException("Not a token redirect");
-        }
-        return redirectToken == null ? null : redirectToken.tokenType();
+    @Nullable
+    public TokenType redirectTokenType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the token at the given Besu address, if it exists.
-     *
-     * @param tokenAddress the Besu address of the token to look up
-     * @return the token that is the target of this redirect, or null if it didn't exist
-     */
-    public @Nullable Token linkedToken(@NonNull final Address tokenAddress) {
-        requireNonNull(tokenAddress);
-        return linkedToken(tokenAddress.toArray());
+    @Nullable
+    public Token linkedToken(@NonNull final Address tokenAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the token at the given EVM address, if it exists.
-     *
-     * @param evmAddress the headlong address of the token to look up
-     * @return the token that is the target of this redirect, or null if it didn't exist
-     */
-    public @Nullable Token linkedToken(@NonNull final byte[] evmAddress) {
-        requireNonNull(evmAddress);
-        if (isLongZeroAddress(evmAddress)) {
-            return enhancement()
-                    .nativeOperations()
-                    .getToken(nativeOperations().entityIdFactory().newTokenId(numberOfLongZero(evmAddress)));
-        } else {
-            // No point in looking up a token that can't exist
-            return null;
-        }
+    @Nullable
+    public Token linkedToken(@NonNull final byte[] evmAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the ID of the sender of this call in the EVM frame.
-     *
-     * @return the ID of the sender of this call in the EVM frame
-     */
     public AccountID authorizingId() {
-        return authorizingId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

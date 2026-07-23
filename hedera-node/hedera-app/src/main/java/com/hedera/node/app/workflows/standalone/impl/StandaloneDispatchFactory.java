@@ -8,7 +8,6 @@ import static com.hedera.node.app.workflows.handle.HandleWorkflow.initializeBuil
 import static com.hedera.node.app.workflows.handle.dispatch.ChildDispatchFactory.NO_OP_KEY_VERIFIER;
 import static com.hedera.node.app.workflows.prehandle.PreHandleResult.Status.UNKNOWN_FAILURE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.SignatureMap;
 import com.hedera.hapi.node.transaction.SignedTransaction;
@@ -77,39 +76,39 @@ import org.hiero.consensus.model.transaction.TransactionWrapper;
  */
 @Singleton
 public class StandaloneDispatchFactory {
+
     private final FeeManager feeManager;
+
     private final AppFeeCharging appFeeCharging;
+
     private final Authorizer authorizer;
+
     private final NetworkInfo networkInfo;
+
     private final ConfigProvider configProvider;
+
     private final DispatchProcessor dispatchProcessor;
+
     private final PreHandleWorkflow preHandleWorkflow;
+
     private final ServiceScopeLookup serviceScopeLookup;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final StoreMetricsService storeMetricsService;
+
     private final ChildDispatchFactory childDispatchFactory;
+
     private final TransactionDispatcher transactionDispatcher;
+
     private final NetworkUtilizationManager networkUtilizationManager;
+
     private final TransactionChecker transactionChecker;
+
     private final Map<Class<?>, ServiceApiProvider<?>> apiProviders;
 
     @Inject
-    public StandaloneDispatchFactory(
-            @NonNull final FeeManager feeManager,
-            @NonNull final AppFeeCharging appFeeCharging,
-            @NonNull final Authorizer authorizer,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final PreHandleWorkflow preHandleWorkflow,
-            @NonNull final ServiceScopeLookup serviceScopeLookup,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final StoreMetricsService storeMetricsService,
-            @NonNull final ChildDispatchFactory childDispatchFactory,
-            @NonNull final TransactionDispatcher transactionDispatcher,
-            @NonNull final NetworkUtilizationManager networkUtilizationManager,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final ScheduleServiceImpl scheduleService) {
+    public StandaloneDispatchFactory(@NonNull final FeeManager feeManager, @NonNull final AppFeeCharging appFeeCharging, @NonNull final Authorizer authorizer, @NonNull final NetworkInfo networkInfo, @NonNull final ConfigProvider configProvider, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final PreHandleWorkflow preHandleWorkflow, @NonNull final ServiceScopeLookup serviceScopeLookup, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final StoreMetricsService storeMetricsService, @NonNull final ChildDispatchFactory childDispatchFactory, @NonNull final TransactionDispatcher transactionDispatcher, @NonNull final NetworkUtilizationManager networkUtilizationManager, @NonNull final TransactionChecker transactionChecker, @NonNull final ScheduleServiceImpl scheduleService) {
         this.feeManager = requireNonNull(feeManager);
         this.appFeeCharging = requireNonNull(appFeeCharging);
         this.authorizer = requireNonNull(authorizer);
@@ -125,117 +124,15 @@ public class StandaloneDispatchFactory {
         this.networkUtilizationManager = requireNonNull(networkUtilizationManager);
         this.transactionChecker = requireNonNull(transactionChecker);
         requireNonNull(scheduleService);
-        this.apiProviders = Map.of(
-                TokenServiceApi.class,
-                TOKEN_SERVICE_API_PROVIDER,
-                ScheduleServiceApi.class,
-                scheduleService.apiProvider());
+        this.apiProviders = Map.of(TokenServiceApi.class, TOKEN_SERVICE_API_PROVIDER, ScheduleServiceApi.class, scheduleService.apiProvider());
     }
 
-    /**
-     * Constructs a new {@link Dispatch} for the given transaction body, state, and consensus time. When the
-     * dispatch is processed with the {@link DispatchProcessor}, its side effects will be committed to the
-     * {@link State} provided.
-     *
-     * @param state the state to use
-     * @param transactionBody the transaction body to use
-     * @param consensusNow the consensus time to use
-     * @return a new dispatch
-     */
-    public Dispatch newDispatch(
-            @NonNull final State state,
-            @NonNull final TransactionBody transactionBody,
-            @NonNull final Instant consensusNow) {
-        final var config = configProvider.getConfiguration();
-        final var consensusConfig = config.getConfigData(ConsensusConfig.class);
-        final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
-        final var contractsConfig = config.getConfigData(ContractsConfig.class);
-        final var stack = SavepointStackImpl.newRootStack(
-                state,
-                consensusConfig.handleMaxPrecedingRecords(),
-                consensusConfig.handleMaxFollowingRecords(),
-                new BoundaryStateChangeListener(storeMetricsService, () -> config),
-                new ImmediateStateChangeListener(),
-                blockStreamConfig.streamMode(),
-                contractsConfig.maxSerializedTraceDataBytes());
-        final var readableStoreFactory = new ReadableStoreFactoryImpl(stack);
-        final var entityIdStore = new WritableEntityIdStoreImpl(stack.getWritableStates(EntityIdService.NAME));
-        final var consensusTransaction = consensusTransactionFor(transactionBody);
-        final var creatorInfo = creatorInfoFor(transactionBody);
-        final var preHandleResult = preHandleWorkflow.getCurrentPreHandleResult(
-                creatorInfo, consensusTransaction, readableStoreFactory, (ignore, ignored) -> {});
-        final var tokenContext = new TokenContextImpl(config, stack, consensusNow, entityIdStore);
-        final var txnInfo = requireNonNull(preHandleResult.txInfo());
-        final var writableStoreFactory =
-                new WritableStoreFactory(stack, serviceScopeLookup.getServiceName(txnInfo.txBody()), entityIdStore);
-        // Standalone executor doesn't need to accumulate node fees
-        final var serviceApiFactory = new ServiceApiFactory(stack, config, apiProviders, NodeFeeAccumulator.NOOP);
-        final var priceCalculator =
-                new ResourcePriceCalculatorImpl(consensusNow, txnInfo, feeManager, readableStoreFactory);
-        final var storeFactory = new StoreFactoryImpl(readableStoreFactory, writableStoreFactory, serviceApiFactory);
-        final var entityNumGenerator = new EntityNumGeneratorImpl(entityIdStore);
-        final var throttleAdvisor = new AppThrottleAdviser(networkUtilizationManager, consensusNow);
-        final var baseBuilder = initializeBuilderInfo(
-                stack.getBaseBuilder(StreamBuilder.class), txnInfo, exchangeRateManager.exchangeRates());
-        final var feeAccumulator = new FeeAccumulator(
-                serviceApiFactory.getApi(TokenServiceApi.class), (FeeStreamBuilder) baseBuilder, stack);
-        final var blockRecordInfo = BlockRecordInfoImpl.from(state);
-
-        final var dispatchHandleContext = new DispatchHandleContext(
-                consensusNow,
-                creatorInfo,
-                txnInfo,
-                config,
-                authorizer,
-                blockRecordInfo,
-                priceCalculator,
-                feeManager,
-                appFeeCharging,
-                storeFactory,
-                requireNonNull(txnInfo.payerID()),
-                NO_OP_KEY_VERIFIER,
-                txnInfo.functionality(),
-                preHandleResult.payerKey() == null ? Key.DEFAULT : preHandleResult.payerKey(),
-                exchangeRateManager,
-                stack,
-                entityNumGenerator,
-                transactionDispatcher,
-                networkInfo,
-                childDispatchFactory,
-                dispatchProcessor,
-                throttleAdvisor,
-                feeAccumulator,
-                EMPTY_METADATA,
-                transactionChecker,
-                preHandleResult.innerResults(),
-                preHandleWorkflow,
-                HandleContext.TransactionCategory.USER);
-        final var fees = transactionDispatcher.dispatchComputeFees(dispatchHandleContext);
-        return new RecordDispatch(
-                baseBuilder,
-                config,
-                fees,
-                txnInfo,
-                requireNonNull(txnInfo.payerID()),
-                readableStoreFactory,
-                feeAccumulator,
-                NO_OP_KEY_VERIFIER,
-                creatorInfo,
-                consensusNow,
-                preHandleResult.getRequiredKeys(),
-                preHandleResult.getHollowAccounts(),
-                dispatchHandleContext,
-                stack,
-                ParentTxnFactory.getTxnCategory(preHandleResult),
-                tokenContext,
-                preHandleResult,
-                HandleContext.ConsensusThrottling.ON,
-                null);
+    public Dispatch newDispatch(@NonNull final State state, @NonNull final TransactionBody transactionBody, @NonNull final Instant consensusNow) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ConsensusTransaction consensusTransactionFor(@NonNull final TransactionBody transactionBody) {
-        final var signedTx =
-                new SignedTransaction(TransactionBody.PROTOBUF.toBytes(transactionBody), SignatureMap.DEFAULT, false);
+        final var signedTx = new SignedTransaction(TransactionBody.PROTOBUF.toBytes(transactionBody), SignatureMap.DEFAULT, false);
         final var serializedSignedTx = SignedTransaction.PROTOBUF.toBytes(signedTx);
         final var consensusTransaction = new TransactionWrapper(serializedSignedTx);
         consensusTransaction.setMetadata(temporaryPreHandleResult());
@@ -243,8 +140,7 @@ public class StandaloneDispatchFactory {
     }
 
     private NodeInfo creatorInfoFor(@NonNull final TransactionBody transactionBody) {
-        return new NodeInfoImpl(
-                0, transactionBody.nodeAccountIDOrThrow(), 0, List.of(), Bytes.EMPTY, List.of(), false, null);
+        return new NodeInfoImpl(0, transactionBody.nodeAccountIDOrThrow(), 0, List.of(), Bytes.EMPTY, List.of(), false, null);
     }
 
     private PreHandleResult temporaryPreHandleResult() {

@@ -27,101 +27,94 @@ public class VersionedConfigImpl implements VersionedConfiguration {
 
     @Override
     public long getVersion() {
-        return version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Stream<String> getPropertyNames() {
-        return wrappedConfig.getPropertyNames();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean exists(@NonNull final String s) {
-        return wrappedConfig.exists(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isListValue(@NonNull final String propertyName) {
-        return wrappedConfig.isListValue(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getValue(@NonNull final String s) throws NoSuchElementException {
-        return wrappedConfig.getValue(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getValue(@NonNull final String s, final String s1) {
-        return wrappedConfig.getValue(s, s1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> T getValue(@NonNull final String s, @NonNull final Class<T> aClass)
-            throws NoSuchElementException, IllegalArgumentException {
-        return wrappedConfig.getValue(s, aClass);
+    public <T> T getValue(@NonNull final String s, @NonNull final Class<T> aClass) throws NoSuchElementException, IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> T getValue(@NonNull final String s, @NonNull final Class<T> aClass, final T t)
-            throws IllegalArgumentException {
-        return wrappedConfig.getValue(s, aClass, t);
+    public <T> T getValue(@NonNull final String s, @NonNull final Class<T> aClass, final T t) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getValues(@NonNull final String s) {
-        return wrappedConfig.getValues(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<String> getValues(@NonNull final String s, final List<String> list) {
-        return wrappedConfig.getValues(s, list);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> List<T> getValues(@NonNull final String s, @NonNull final Class<T> aClass)
-            throws NoSuchElementException, IllegalArgumentException {
-        return wrappedConfig.getValues(s, aClass);
+    public <T> List<T> getValues(@NonNull final String s, @NonNull final Class<T> aClass) throws NoSuchElementException, IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> List<T> getValues(@NonNull final String s, @NonNull final Class<T> aClass, final List<T> list)
-            throws IllegalArgumentException {
-        return wrappedConfig.getValues(s, aClass, list);
+    public <T> List<T> getValues(@NonNull final String s, @NonNull final Class<T> aClass, final List<T> list) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public <T extends Record> T getConfigData(@NonNull final Class<T> aClass) {
-        return wrappedConfig.getConfigData(aClass);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Collection<Class<? extends Record>> getConfigDataTypes() {
-        return wrappedConfig.getConfigDataTypes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getValueSet(@NonNull String propertyName) {
-        return wrappedConfig.getValueSet(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Set<String> getValueSet(@NonNull String propertyName, @Nullable Set<String> defaultValue) {
-        return wrappedConfig.getValueSet(propertyName, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> Set<T> getValueSet(@NonNull String propertyName, @NonNull Class<T> propertyType)
-            throws NoSuchElementException, IllegalArgumentException {
-        return wrappedConfig.getValueSet(propertyName, propertyType);
+    public <T> Set<T> getValueSet(@NonNull String propertyName, @NonNull Class<T> propertyType) throws NoSuchElementException, IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> Set<T> getValueSet(
-            @NonNull String propertyName, @NonNull Class<T> propertyType, @Nullable Set<T> defaultValue)
-            throws IllegalArgumentException {
-        return wrappedConfig.getValueSet(propertyName, propertyType, defaultValue);
+    public <T> Set<T> getValueSet(@NonNull String propertyName, @NonNull Class<T> propertyType, @Nullable Set<T> defaultValue) throws IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics.platform;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.MetricConfig;
 import com.swirlds.metrics.api.snapshot.Snapshot.SnapshotEntry;
@@ -20,9 +19,13 @@ import org.hiero.consensus.metrics.IntegerPairAccumulator;
 public class PlatformIntegerPairAccumulator<T> extends AbstractMetric implements IntegerPairAccumulator<T> {
 
     private final DataType dataType;
+
     private final AtomicIntPair container;
+
     private final BiFunction<Integer, Integer, T> resultFunction;
+
     private final IntSupplier leftInitializer;
+
     private final IntSupplier rightInitializer;
 
     /**
@@ -36,79 +39,49 @@ public class PlatformIntegerPairAccumulator<T> extends AbstractMetric implements
         this.resultFunction = config.getResultFunction();
         this.leftInitializer = config.getLeftInitializer();
         this.rightInitializer = config.getRightInitializer();
-
         this.container.set(leftInitializer.getAsInt(), rightInitializer.getAsInt());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public DataType getDataType() {
-        return dataType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public List<SnapshotEntry> takeSnapshot() {
-        final T result =
-                container.computeAndSet(resultFunction, leftInitializer.getAsInt(), rightInitializer.getAsInt());
-        return List.of(new SnapshotEntry(VALUE, result));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public T get() {
-        return container.compute(resultFunction);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void reset() {
-        container.set(leftInitializer.getAsInt(), rightInitializer.getAsInt());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getLeft() {
-        return container.getLeft();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getRight() {
-        return container.getRight();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final int leftValue, final int rightValue) {
-        container.accumulate(leftValue, rightValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .appendSuper(super.toString())
-                .append("value", get())
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

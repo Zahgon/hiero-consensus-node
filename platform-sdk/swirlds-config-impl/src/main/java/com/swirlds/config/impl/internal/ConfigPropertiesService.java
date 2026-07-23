@@ -44,62 +44,39 @@ class ConfigPropertiesService implements ConfigLifecycle {
 
     @Override
     public void init() {
-        throwIfInitialized();
-        configSourceService.getSources().forEach(configSource -> {
-            final Set<String> propertyNames = configSource.getPropertyNames();
-            propertyNames.forEach(propertyName -> {
-                ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-                if (configSource.isListProperty(propertyName)) {
-                    internalListProperties.put(propertyName, configSource.getListValue(propertyName));
-                } else {
-                    internalProperties.put(propertyName, configSource.getValue(propertyName));
-                }
-            });
-        });
-        initialized = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispose() {
-        internalProperties.clear();
-        internalListProperties.clear();
-        initialized = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isInitialized() {
-        return initialized;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     Stream<String> getPropertyNames() {
-        throwIfNotInitialized();
-        return Stream.concat(internalProperties.keySet().stream(), internalListProperties.keySet().stream());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean containsKey(@NonNull final String propertyName) {
-        throwIfNotInitialized();
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        return internalProperties.containsKey(propertyName) || internalListProperties.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     String getProperty(@NonNull final String propertyName) {
-        throwIfNotInitialized();
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        return internalProperties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     boolean isListProperty(@NonNull final String propertyName) {
-        throwIfNotInitialized();
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        return internalListProperties.containsKey(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     List<String> getListProperty(@NonNull final String propertyName) {
-        throwIfNotInitialized();
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        return internalListProperties.get(propertyName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

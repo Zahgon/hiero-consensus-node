@@ -20,6 +20,7 @@ import java.util.List;
 public class WireListSplitter<T> {
 
     private final BindableInputWire<List<T>, T> inputWire;
+
     private final StandardOutputWire<T> outputWire;
 
     /**
@@ -29,17 +30,10 @@ public class WireListSplitter<T> {
      * @param splitterName      the name of the output channel
      * @param splitterInputName the label for the input wire going into the splitter
      */
-    public WireListSplitter(
-            @NonNull final WiringModel model,
-            @NonNull final String splitterName,
-            @NonNull final String splitterInputName) {
-        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(splitterName)
-                .withType(TaskSchedulerType.DIRECT_THREADSAFE)
-                .build();
-
+    public WireListSplitter(@NonNull final WiringModel model, @NonNull final String splitterName, @NonNull final String splitterInputName) {
+        final TaskScheduler<T> taskScheduler = model.<T>schedulerBuilder(splitterName).withType(TaskSchedulerType.DIRECT_THREADSAFE).build();
         inputWire = taskScheduler.buildInputWire(splitterInputName);
         outputWire = (StandardOutputWire<T>) taskScheduler.getOutputWire();
-
         inputWire.bindConsumer(list -> {
             for (final T t : list) {
                 outputWire.forward(t);
@@ -47,23 +41,13 @@ public class WireListSplitter<T> {
         });
     }
 
-    /**
-     * Get the input wire for this splitter.
-     *
-     * @return the input wire
-     */
     @NonNull
     public InputWire<List<T>> getInputWire() {
-        return inputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the output wire for this splitter.
-     *
-     * @return the output wire
-     */
     @NonNull
     public OutputWire<T> getOutputWire() {
-        return outputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

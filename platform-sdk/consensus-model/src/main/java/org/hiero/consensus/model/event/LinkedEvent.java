@@ -8,13 +8,25 @@ import java.util.Objects;
 import org.hiero.base.crypto.Hash;
 
 public class LinkedEvent<T extends LinkedEvent<T>> {
-    /** the event we are wrapping with links */
+
+    /**
+     * the event we are wrapping with links
+     */
     private final PlatformEvent platformEvent;
-    /** the self parent of this */
+
+    /**
+     * the self parent of this
+     */
     private T selfParent;
-    /** the other-parents of this */
+
+    /**
+     * the other-parents of this
+     */
     private List<T> otherParents;
-    /** the parents of this */
+
+    /**
+     * the parents of this
+     */
     private List<T> allParents;
 
     /**
@@ -28,8 +40,7 @@ public class LinkedEvent<T extends LinkedEvent<T>> {
     public LinkedEvent(@NonNull final PlatformEvent platformEvent, @NonNull final List<T> allParents) {
         this.platformEvent = Objects.requireNonNull(platformEvent);
         this.allParents = Objects.requireNonNull(allParents, "allParents");
-        if (!allParents.isEmpty()
-                && allParents.getFirst().getPlatformEvent().getCreatorId().equals(platformEvent.getCreatorId())) {
+        if (!allParents.isEmpty() && allParents.getFirst().getPlatformEvent().getCreatorId().equals(platformEvent.getCreatorId())) {
             // this event DOES have a self parent that is linked
             this.selfParent = allParents.getFirst();
             this.otherParents = allParents.subList(1, allParents.size());
@@ -40,84 +51,45 @@ public class LinkedEvent<T extends LinkedEvent<T>> {
         }
     }
 
-    /**
-     * @return the platform event wrapped by this
-     */
     public PlatformEvent getPlatformEvent() {
-        return platformEvent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the self parent of this
-     */
-    public @Nullable T getSelfParent() {
-        return selfParent;
+    @Nullable
+    public T getSelfParent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the other parents of this
-     */
-    public @NonNull List<T> getOtherParents() {
-        return otherParents;
+    @NonNull
+    public List<T> getOtherParents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return all parents of this
-     */
-    public @NonNull List<T> getAllParents() {
-        return allParents;
+    @NonNull
+    public List<T> getAllParents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return returns {@link PlatformEvent#getHash()}}
-     */
     public Hash getBaseHash() {
-        return platformEvent.getHash();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Erase all references to other events within this event. This can be used so other events can
-     * be garbage collected, even if this one still has things pointing to it.
-     */
     public void clear() {
-        selfParent = null;
-        otherParents = List.of();
-        allParents = List.of();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Two linked events are equal iff their reference platform event hashes are equal.
-     *
-     * @return true iff {@code this} and {@code o} reference platform event hashes that compare equal
-     */
     @Override
     public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (!(o instanceof final LinkedEvent<?> le)) {
-            return false;
-        }
-
-        return getBaseHash().equals(le.getBaseHash());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The hash code of a linked event is the hash of the platform event which this linked event references.
-     *
-     * @return the hash code
-     */
     @Override
     public int hashCode() {
-        return getBaseHash().hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return platformEvent.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

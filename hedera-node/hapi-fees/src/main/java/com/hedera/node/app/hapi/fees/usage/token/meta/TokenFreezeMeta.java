@@ -6,6 +6,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class TokenFreezeMeta {
+
     private final int bpt;
 
     public TokenFreezeMeta(final int bpt) {
@@ -13,25 +14,25 @@ public class TokenFreezeMeta {
     }
 
     public int getBpt() {
-        return bpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return toStringHelper().toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MoreObjects.ToStringHelper toStringHelper() {
-        return MoreObjects.toStringHelper(this).add("bpt", bpt);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

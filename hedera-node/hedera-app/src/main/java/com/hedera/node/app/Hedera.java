@@ -31,7 +31,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.freezeTimeOf;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.lastFrozenTimeOf;
 import static org.hiero.consensus.platformstate.V0540PlatformStateSchema.PLATFORM_STATE_STATE_ID;
 import static org.hiero.consensus.roster.RosterUtils.rosterFrom;
-
 import com.hedera.cryptography.hints.HintsLibraryBridge;
 import com.hedera.cryptography.wraps.WRAPSLibraryBridge;
 import com.hedera.hapi.block.stream.output.StateChanges;
@@ -211,7 +210,6 @@ import org.hiero.consensus.transaction.TransactionPoolNexus;
  ************                ************                                                                       *
  ****************        ****************************************************************************************
 */
-
 /**
  * Represents the Hedera Consensus Node.
  *
@@ -219,8 +217,7 @@ import org.hiero.consensus.transaction.TransactionPoolNexus;
  * including its state. It constructs the Dagger dependency tree, and manages the gRPC server, and in all other ways,
  * controls execution of the node. If you want to understand our system, this is a great place to start!
  */
-public final class Hedera
-        implements SwirldMain, AppContext.Gossip, Consumer<PlatformEvent>, ConsensusStateEventHandler {
+public final class Hedera implements SwirldMain, AppContext.Gossip, Consumer<PlatformEvent>, ConsensusStateEventHandler {
 
     private static final Logger logger = LogManager.getLogger(Hedera.class);
 
@@ -236,19 +233,23 @@ public final class Hedera
      * The swirld name. Currently, there is only one swirld.
      */
     public static final String SWIRLD_NAME = "123";
+
     /**
      * The registry to use.
      */
     private final ServicesRegistry servicesRegistry;
+
     /**
      * The services migrator to use.
      */
     private final ServiceMigrator serviceMigrator;
+
     /**
      * The current version of the software; it is not possible for a node's version to change
      * without restarting the process, so final.
      */
     private final SemanticVersion version;
+
     /**
      * The current version of the HAPI protobufs.
      */
@@ -339,17 +340,21 @@ public final class Hedera
      */
     private final StartupNetworksFactory startupNetworksFactory;
 
-    /** Transaction size limits */
+    /**
+     * Transaction size limits
+     */
     private final TransactionLimits transactionLimits;
-    /** the transaction pool, stores transactions that should be submitted to the network */
+
+    /**
+     * the transaction pool, stores transactions that should be submitted to the network
+     */
     private final TransactionPoolNexus transactionPool;
 
     /**
      * The wrapped record block hash migration instance, shared between ServicesMain (compute) and
      * SystemTransactions (state write) via Dagger.
      */
-    private final WrappedRecordBlockHashMigration wrappedRecordBlockHashMigration =
-            new WrappedRecordBlockHashMigration();
+    private final WrappedRecordBlockHashMigration wrappedRecordBlockHashMigration = new WrappedRecordBlockHashMigration();
 
     /**
      * The WRAPS proving key verification instance. Verification and state persistence
@@ -361,15 +366,18 @@ public final class Hedera
      * The Hashgraph Platform. This is set during state initialization.
      */
     private Platform platform;
+
     /**
      * The current status of the platform.
      */
     private PlatformStatus platformStatus = STARTING_UP;
+
     /**
      * The configuration for this node; non-final because its sources depend on whether
      * we are initializing the first consensus state from genesis or a saved state.
      */
     private ConfigProviderImpl configProvider;
+
     /**
      * DI for all objects needed to implement Hedera node lifecycles; non-final because
      * it is completely recreated every time the platform initializes a new state as the
@@ -437,34 +445,30 @@ public final class Hedera
 
     @FunctionalInterface
     public interface StartupNetworksFactory {
+
         @NonNull
         StartupNetworks apply(@NonNull ConfigProvider configProvider);
     }
 
     @FunctionalInterface
     public interface HintsServiceFactory {
+
         @NonNull
-        HintsService apply(
-                @NonNull AppContext appContext,
-                @NonNull Configuration bootstrapConfig,
-                @NonNull RsaContext rsaContext,
-                @NonNull ConcurrentMap<Bytes, BlockHashSigning> rsaSignings);
+        HintsService apply(@NonNull AppContext appContext, @NonNull Configuration bootstrapConfig, @NonNull RsaContext rsaContext, @NonNull ConcurrentMap<Bytes, BlockHashSigning> rsaSignings);
     }
 
     @FunctionalInterface
     public interface HistoryServiceFactory {
+
         @NonNull
         HistoryService apply(@NonNull AppContext appContext, @NonNull Configuration bootstrapConfig);
     }
 
     @FunctionalInterface
     public interface BlockHashSignerFactory {
+
         @NonNull
-        BlockHashSigner apply(
-                @NonNull RsaContext rsaContext,
-                @NonNull ConcurrentMap<Bytes, BlockHashSigning> rsaSignings,
-                @NonNull TssSubmissions submissions,
-                @NonNull BlockHashSigner succinctSignatureDelegate);
+        BlockHashSigner apply(@NonNull RsaContext rsaContext, @NonNull ConcurrentMap<Bytes, BlockHashSigning> rsaSignings, @NonNull TssSubmissions submissions, @NonNull BlockHashSigner succinctSignatureDelegate);
     }
 
     /*==================================================================================================================
@@ -472,7 +476,6 @@ public final class Hedera
     * Hedera Object Construction.
     *
     =================================================================================================================*/
-
     /**
      * Creates a Hedera node and registers its own and its services' {@link RuntimeConstructable} factories
      * with the given {@link ConstructableRegistry}.
@@ -492,19 +495,7 @@ public final class Hedera
      * @param metrics the metrics object to use for reporting
      * @param time the time source to use for measuring time
      */
-    public Hedera(
-            @NonNull final ConstructableRegistry constructableRegistry,
-            @NonNull final ServicesRegistry.Factory registryFactory,
-            @NonNull final ServiceMigrator migrator,
-            @NonNull final InstantSource instantSource,
-            @NonNull final StartupNetworksFactory startupNetworksFactory,
-            @NonNull final HintsServiceFactory hintsServiceFactory,
-            @NonNull final HistoryServiceFactory historyServiceFactory,
-            @NonNull final BlockHashSignerFactory blockHashSignerFactory,
-            @NonNull final Configuration configuration,
-            @NonNull final FileSystemManager fileSystemManager,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time) {
+    public Hedera(@NonNull final ConstructableRegistry constructableRegistry, @NonNull final ServicesRegistry.Factory registryFactory, @NonNull final ServiceMigrator migrator, @NonNull final InstantSource instantSource, @NonNull final StartupNetworksFactory startupNetworksFactory, @NonNull final HintsServiceFactory hintsServiceFactory, @NonNull final HistoryServiceFactory historyServiceFactory, @NonNull final BlockHashSignerFactory blockHashSignerFactory, @NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager, @NonNull final Metrics metrics, @NonNull final Time time) {
         requireNonNull(registryFactory);
         requireNonNull(constructableRegistry);
         requireNonNull(hintsServiceFactory);
@@ -515,119 +506,55 @@ public final class Hedera
         this.blockHashSignerFactory = requireNonNull(blockHashSignerFactory);
         this.storeMetricsService = new StoreMetricsServiceImpl(metrics);
         logger.info("""
-
-                        {}
-
-                        Welcome to Hedera! Developed with ❤\uFE0F by the Open Source Community.
-                        https://github.com/hashgraph/hedera-services
-
-                        """, HEDERA);
+            
+            {}
+            
+            Welcome to Hedera! Developed with ❤\uFE0F by the Open Source Community.
+            https://github.com/hashgraph/hedera-services
+            
+            """, HEDERA);
         bootstrapConfigProvider = new BootstrapConfigProviderImpl();
         final var bootstrapConfig = bootstrapConfigProvider.getConfiguration();
         hapiVersion = bootstrapConfig.getConfigData(VersionConfig.class).hapiVersion();
-        quiescenceEnabled =
-                bootstrapConfig.getConfigData(QuiescenceConfig.class).enabled();
+        quiescenceEnabled = bootstrapConfig.getConfigData(QuiescenceConfig.class).enabled();
         final var versionConfig = bootstrapConfig.getConfigData(VersionConfig.class);
-        version = versionConfig
-                .servicesVersion()
-                .copyBuilder()
-                .build("" + bootstrapConfig.getConfigData(HederaConfig.class).configVersion())
-                .build();
+        version = versionConfig.servicesVersion().copyBuilder().build("" + bootstrapConfig.getConfigData(HederaConfig.class).configVersion()).build();
         streamMode = bootstrapConfig.getConfigData(BlockStreamConfig.class).streamMode();
         servicesRegistry = registryFactory.create(constructableRegistry, bootstrapConfig);
-        logger.info(
-                "Creating Hedera Consensus Node {} with HAPI {}",
-                () -> HapiUtils.toString(version),
-                () -> HapiUtils.toString(hapiVersion));
+        logger.info("Creating Hedera Consensus Node {} with HAPI {}", () -> HapiUtils.toString(version), () -> HapiUtils.toString(hapiVersion));
         fileServiceImpl = new FileServiceImpl();
         addressBookServiceImpl = new AddressBookServiceImpl();
-
         final Supplier<Configuration> configSupplier = () -> configProvider().getConfiguration();
-        this.appContext = new AppContextImpl(
-                instantSource,
-                new AppSignatureVerifier(
-                        bootstrapConfig.getConfigData(HederaConfig.class),
-                        new SignatureExpanderImpl(),
-                        new SignatureVerifierImpl()),
-                this,
-                configSupplier,
-                () -> requireNonNull(daggerApp).networkInfo().selfNodeInfo(),
-                () -> this.metrics,
-                new AppScheduleThrottleFactory(
-                        configSupplier,
-                        () -> requireNonNull(daggerApp).workingStateAccessor().getState(),
-                        () -> requireNonNull(daggerApp).throttleServiceManager().activeThrottleDefinitionsOrThrow(),
-                        ThrottleAccumulator::new),
-                () -> requireNonNull(daggerApp).appFeeCharging(),
-                new AppEntityIdFactory(bootstrapConfig));
+        this.appContext = new AppContextImpl(instantSource, new AppSignatureVerifier(bootstrapConfig.getConfigData(HederaConfig.class), new SignatureExpanderImpl(), new SignatureVerifierImpl()), this, configSupplier, () -> requireNonNull(daggerApp).networkInfo().selfNodeInfo(), () -> this.metrics, new AppScheduleThrottleFactory(configSupplier, () -> requireNonNull(daggerApp).workingStateAccessor().getState(), () -> requireNonNull(daggerApp).throttleServiceManager().activeThrottleDefinitionsOrThrow(), ThrottleAccumulator::new), () -> requireNonNull(daggerApp).appFeeCharging(), new AppEntityIdFactory(bootstrapConfig));
         boundaryStateChangeListener = new BoundaryStateChangeListener(storeMetricsService, configSupplier);
         rsaContext = new RsaContext(configSupplier);
         hintsService = hintsServiceFactory.apply(appContext, bootstrapConfig, rsaContext, rsaSignings);
         historyService = historyServiceFactory.apply(appContext, bootstrapConfig);
-        utilServiceImpl = new UtilServiceImpl(appContext, (txnBytes, config) -> requireNonNull(daggerApp)
-                .transactionChecker()
-                .parseSignedAndCheck(txnBytes)
-                .txBody());
+        utilServiceImpl = new UtilServiceImpl(appContext, (txnBytes, config) -> requireNonNull(daggerApp).transactionChecker().parseSignedAndCheck(txnBytes).txBody());
         tokenServiceImpl = new TokenServiceImpl(appContext);
         consensusServiceImpl = new ConsensusServiceImpl();
         networkServiceImpl = new NetworkServiceImpl();
         contractServiceImpl = new ContractServiceImpl(appContext, metrics);
         scheduleServiceImpl = new ScheduleServiceImpl(appContext);
-        final var rosterServiceImpl =
-                new RosterServiceImpl(this::canAdoptRoster, this::onAdoptRoster, this::startupNetworks);
+        final var rosterServiceImpl = new RosterServiceImpl(this::canAdoptRoster, this::onAdoptRoster, this::startupNetworks);
         final var platformStateService = new PlatformStateService();
         blockStreamService = new BlockStreamService();
-        transactionLimits = new TransactionLimits(
-                bootstrapConfig.getConfigData(HederaConfig.class).nodeTransactionMaxBytes(),
-                bootstrapConfig.getConfigData(HederaConfig.class).maxTransactionBytesPerEvent());
-        transactionPool = new TransactionPoolNexus(
-                transactionLimits,
-                bootstrapConfig.getConfigData(HederaConfig.class).throttleTransactionQueueSize(),
-                java.time.Duration.ofSeconds(
-                        bootstrapConfig.getConfigData(HederaConfig.class).maximumPermissibleUnhealthySeconds()),
-                metrics,
-                instantSource);
-
+        transactionLimits = new TransactionLimits(bootstrapConfig.getConfigData(HederaConfig.class).nodeTransactionMaxBytes(), bootstrapConfig.getConfigData(HederaConfig.class).maxTransactionBytesPerEvent());
+        transactionPool = new TransactionPoolNexus(transactionLimits, bootstrapConfig.getConfigData(HederaConfig.class).throttleTransactionQueueSize(), java.time.Duration.ofSeconds(bootstrapConfig.getConfigData(HederaConfig.class).maximumPermissibleUnhealthySeconds()), metrics, instantSource);
         // Register all service schema RuntimeConstructable factories before platform init
-        Set.of(
-                        new EntityIdServiceImpl(),
-                        new ConsensusServiceImpl(),
-                        contractServiceImpl,
-                        fileServiceImpl,
-                        hintsService,
-                        historyService,
-                        new FreezeServiceImpl(),
-                        scheduleServiceImpl,
-                        new TokenServiceImpl(appContext),
-                        utilServiceImpl,
-                        new RecordCacheService(),
-                        new BlockRecordService(),
-                        blockStreamService,
-                        new FeeService(),
-                        new CongestionThrottleService(),
-                        networkServiceImpl,
-                        addressBookServiceImpl,
-                        rosterServiceImpl,
-                        platformStateService)
-                .forEach(servicesRegistry::register);
+        Set.of(new EntityIdServiceImpl(), new ConsensusServiceImpl(), contractServiceImpl, fileServiceImpl, hintsService, historyService, new FreezeServiceImpl(), scheduleServiceImpl, new TokenServiceImpl(appContext), utilServiceImpl, new RecordCacheService(), new BlockRecordService(), blockStreamService, new FeeService(), new CongestionThrottleService(), networkServiceImpl, addressBookServiceImpl, rosterServiceImpl, platformStateService).forEach(servicesRegistry::register);
         onSealConsensusRound = this::sealConsensusRound;
         stateLifecycleManager = new VirtualMapStateLifecycleManager(metrics, time, configuration, fileSystemManager);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public SemanticVersion getSemanticVersion() {
-        return version;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the shared {@link WrappedRecordBlockHashMigration} instance.
-     */
     public WrappedRecordBlockHashMigration wrappedRecordBlockHashMigration() {
-        return wrappedRecordBlockHashMigration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*==================================================================================================================
@@ -635,86 +562,24 @@ public final class Hedera
     * Initialization Step 1: Create a new state (either genesis or restart, once per node).
     *
     =================================================================================================================*/
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ConsensusStateEventHandler newConsensusStateEvenHandler() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reportUnhealthyDuration(@NonNull final java.time.Duration duration) {
-        transactionPool.reportUnhealthyDuration(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void accept(@NonNull final PlatformEvent event) {
-        requireNonNull(event);
-        if (quiescenceEnabled) {
-            final var app = requireNonNull(daggerApp);
-            // First set a minimal PreHandleResult on every event so the quiescence controller can classify them
-            final var transactions = new ArrayList<Transaction>(1000);
-            event.forEachTransaction(transactions::add);
-            final int maxBytes = configProvider
-                    .getConfiguration()
-                    .getConfigData(HederaConfig.class)
-                    .nodeTransactionMaxBytes();
-            transactions.stream().parallel().forEach(tx -> {
-                TransactionInfo txInfo = null;
-                try {
-                    txInfo = app.transactionChecker().parseSignedAndCheck(tx.getApplicationTransaction(), maxBytes);
-                } catch (PreCheckException ignore) {
-                }
-                tx.setMetadata(PreHandleResult.shortCircuitingTransaction(txInfo));
-            });
-            app.quiescenceController().staleEvent(event);
-            // If this is a self-created event, decrement in-flight counts by stale transactions that landed
-            if (event.getCreatorId().equals(platform.getSelfId())) {
-                app.txPipelineTracker().countLanded(transactions.iterator());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void newPlatformStatus(@NonNull final PlatformStatus platformStatus) {
-        final var app = requireNonNull(daggerApp);
-        this.platformStatus = platformStatus;
-        transactionPool.updatePlatformStatus(platformStatus);
-        // No-op if quiescence is disabled
-        app.quiescenceController().platformStatusUpdate(platformStatus);
-        logger.info("HederaNode#{} is {}", platform.getSelfId(), platformStatus.name());
-        final var streamToBlockNodes = configProvider
-                .getConfiguration()
-                .getConfigData(BlockStreamConfig.class)
-                .streamToBlockNodes();
-        switch (platformStatus) {
-            case ACTIVE -> startGrpcServer();
-            case FREEZE_COMPLETE -> {
-                logger.info("Platform status is now FREEZE_COMPLETE");
-                shutdownGrpcServer();
-                closeRecordStreams();
-                if (streamToBlockNodes && isNotEmbedded()) {
-                    logger.info("FREEZE_COMPLETE - Shutting down connections to Block Nodes");
-                    app.blockNodeConnectionManager().shutdown();
-                }
-            }
-            case CATASTROPHIC_FAILURE -> {
-                logger.error("Platform status is now CATASTROPHIC_FAILURE");
-                shutdownGrpcServer();
-                if (streamToBlockNodes && isNotEmbedded()) {
-                    logger.info("CATASTROPHIC_FAILURE - Shutting down connections to Block Nodes");
-                    app.blockNodeConnectionManager().shutdown();
-                }
-
-                // Wait for the block stream to close any pending or current blocks–-we may need them for triage
-                blockStreamManager().awaitFatalShutdown(SHUTDOWN_TIMEOUT);
-            }
-            case REPLAYING_EVENTS, STARTING_UP, OBSERVING, RECONNECT_COMPLETE, CHECKING, FREEZING, BEHIND -> {
-                // Nothing to do here, just enumerate for completeness
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*==================================================================================================================
@@ -723,117 +588,15 @@ public final class Hedera
     * Includes migration when needed.
     *
     =================================================================================================================*/
-
-    /**
-     * Initializes the States API in the given state based on the given startup conditions.
-     *
-     * @param state the state to initialize
-     * @param trigger the trigger that is calling migration
-     * @param platformConfig the platform configuration
-     */
-    public void initializeStatesApi(
-            @NonNull final State state,
-            @NonNull final InitTrigger trigger,
-            @NonNull final Configuration platformConfig) {
-        requireNonNull(state);
-        requireNonNull(platformConfig);
-        this.configProvider = new ConfigProviderImpl(trigger == GENESIS, metrics);
-        this.genesisNetworkSupplier = () -> startupNetworks().genesisNetworkOrThrow(platformConfig);
-        final var deserializedVersion = creationSemanticVersionOf(state);
-        logger.info(
-                "Initializing Hedera state version {} in {} mode with trigger {} and previous version {}",
-                version,
-                configProvider
-                        .getConfiguration()
-                        .getConfigData(HederaConfig.class)
-                        .activeProfile(),
-                trigger,
-                deserializedVersion == null ? "<NONE>" : deserializedVersion);
-        if (trigger != GENESIS) {
-            requireNonNull(deserializedVersion, "Deserialized version cannot be null for trigger " + trigger);
-        }
-        if (isBlockStreamEnabled()) {
-            withListeners(state);
-        }
-        if (SEMANTIC_VERSION_COMPARATOR.compare(version, deserializedVersion) < 0) {
-            logger.fatal(
-                    "Fatal error, state source version {} is higher than node software version {}",
-                    deserializedVersion,
-                    version);
-            throw new IllegalStateException("Cannot downgrade from " + deserializedVersion + " to " + version);
-        }
-        try {
-            migrateSchemas(state, deserializedVersion, trigger, platformConfig);
-            logConfiguration();
-        } catch (final Throwable t) {
-            logger.fatal("Critical failure during schema migration", t);
-            throw new IllegalStateException("Critical failure during migration", t);
-        }
-        if (trigger != GENESIS) {
-            logger.info(
-                    "Platform state includes freeze time={} and last frozen={}",
-                    freezeTimeOf(state),
-                    lastFrozenTimeOf(state));
-        }
+    public void initializeStatesApi(@NonNull final State state, @NonNull final InitTrigger trigger, @NonNull final Configuration platformConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Invoked by the platform when the state should be initialized.
-     */
     @Override
-    @SuppressWarnings("java:S1181") // catching Throwable instead of Exception when we do a direct System.exit()
-    public void onStateInitialized(
-            @NonNull final State state,
-            @NonNull final Platform platform,
-            @NonNull final InitTrigger trigger,
-            @Nullable final SemanticVersion previousVersion) {
-        // A Hedera object can receive multiple onStateInitialized() calls throughout its lifetime if
-        // the platform needs to initialize a learned state after reconnect; however, it cannot be
-        // used by multiple platform instances
-        if (this.platform != null && this.platform != platform) {
-            logger.fatal("Fatal error, platform should never change once set");
-            throw new IllegalStateException("Platform should never change once set");
-        }
-        this.platform = requireNonNull(platform);
-        //  Reconnect states are constructed from raw VirtualMap and need schema metadata initialization.
-        if (trigger == InitTrigger.RECONNECT) {
-            initializeStatesApi(state, trigger, platform.getContext().getConfiguration());
-        }
-        // With the States API grounded in the working state, we can create the object graph from it
-        initializeDagger(state, trigger);
-
-        // Verify the WRAPS proving key hash (if configured)
-        if (configProvider.getConfiguration().getConfigData(TssConfig.class).wrapsEnabled()) {
-            ensureWrapsProvingKey();
-        }
-
-        // Perform any service initialization that has to be postponed until Dagger is available
-        // (simple boolean is usable since we're still single-threaded when `onStateInitialized` is called)
-        if (!onceOnlyServiceInitializationPostDaggerHasHappened) {
-            contractServiceImpl.createMetrics();
-            onceOnlyServiceInitializationPostDaggerHasHappened = true;
-            try {
-                // Verify the native libraries
-                contractServiceImpl.nativeLibVerifier().verifyNativeLibs();
-            } catch (final IllegalStateException e) {
-                // This block will be invoked only if the contracts.evm.nativeLibVerification.halt is enabled
-                // We should be shutting down the node if the verification fails
-                // to ensure that no unhandled exceptions from the native libs are thrown
-                // so that we prevent possibly catastrophic failures.
-                shutdown();
-                System.exit(1);
-            }
-        }
-
-        NodeId selfId = platform.getSelfId();
-        assertEnvSanityChecks(selfId);
-        logger.info("Initializing Hedera app with HederaNode#{}", selfId);
-        Locale.setDefault(Locale.US);
-        logger.info("Locale to set to US en");
-
-        // It is possible a network interrupt could make a node reconnect in a window where
-        // the hinTS signing scheme was changed; so we clear the cached assets just-in-case
-        HintsLibraryBridge.getInstance().resetCache();
+    // catching Throwable instead of Exception when we do a direct System.exit()
+    @SuppressWarnings("java:S1181")
+    public void onStateInitialized(@NonNull final State state, @NonNull final Platform platform, @NonNull final InitTrigger trigger, @Nullable final SemanticVersion previousVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -841,8 +604,7 @@ public final class Hedera
      * verifies the on-disk file, and downloads if needed.
      */
     private void ensureWrapsProvingKey() {
-        wrapsProvingKeyVerification.ensureProvingKey(
-                configProvider.getConfiguration(), new HttpWrapsProvingKeyDownloader());
+        wrapsProvingKeyVerification.ensureProvingKey(configProvider.getConfiguration(), new HttpWrapsProvingKeyDownloader());
     }
 
     /**
@@ -859,34 +621,15 @@ public final class Hedera
      * @param trigger trigger that is calling migration
      * @param platformConfig platform configuration
      */
-    private void migrateSchemas(
-            @NonNull final State state,
-            @Nullable final SemanticVersion deserializedVersion,
-            @NonNull final InitTrigger trigger,
-            @NonNull final Configuration platformConfig) {
+    private void migrateSchemas(@NonNull final State state, @Nullable final SemanticVersion deserializedVersion, @NonNull final InitTrigger trigger, @NonNull final Configuration platformConfig) {
         final var isUpgrade = SEMANTIC_VERSION_COMPARATOR.compare(version, deserializedVersion) > 0;
-        logger.info(
-                "{} from Services version {} @ current {} with trigger {}",
-                () -> isUpgrade ? "Upgrading" : (deserializedVersion == null ? "Starting" : "Restarting"),
-                () -> HapiUtils.toString(deserializedVersion),
-                () -> HapiUtils.toString(version),
-                () -> trigger);
+        logger.info("{} from Services version {} @ current {} with trigger {}", () -> isUpgrade ? "Upgrading" : (deserializedVersion == null ? "Starting" : "Restarting"), () -> HapiUtils.toString(deserializedVersion), () -> HapiUtils.toString(version), () -> trigger);
         blockStreamService.resetMigratedLastBlockHash();
         startupNetworks = startupNetworksFactory.apply(configProvider);
         this.initState = state;
-        final var migrationChanges = serviceMigrator.doMigrations(
-                state,
-                servicesRegistry,
-                deserializedVersion,
-                version,
-                // (FUTURE) In principle, the FileService could change the active configuration during a
-                // migration, implying we should pass a config provider; but we don't need this yet
-                configProvider.getConfiguration(),
-                platformConfig,
-                startupNetworks,
-                storeMetricsService,
-                configProvider,
-                trigger);
+        final var migrationChanges = serviceMigrator.doMigrations(state, servicesRegistry, deserializedVersion, version, // (FUTURE) In principle, the FileService could change the active configuration during a
+        // migration, implying we should pass a config provider; but we don't need this yet
+        configProvider.getConfiguration(), platformConfig, startupNetworks, storeMetricsService, configProvider, trigger);
         this.initState = null;
         migrationStateChanges = new ArrayList<>(migrationChanges);
         immediateStateChangeListener.reset(null);
@@ -900,79 +643,29 @@ public final class Hedera
             if (streamMode != RECORDS && blockStreamService.isBsiSchemaOverwriteExecuted()) {
                 markBsiSchemaOverwriteExecuted(state);
             }
-            migrationStateChanges.add(
-                    StateChanges.newBuilder().stateChanges(boundaryStateChangeListener.allStateChanges()));
+            migrationStateChanges.add(StateChanges.newBuilder().stateChanges(boundaryStateChangeListener.allStateChanges()));
             boundaryStateChangeListener.reset();
         }
         logger.info("Migration complete");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void submit(@NonNull final TransactionBody body) {
-        requireNonNull(body);
-        if (daggerApp == null) {
-            throw new IllegalStateException("" + PLATFORM_NOT_ACTIVE);
-        }
-        final var app = daggerApp;
-        final HederaFunctionality function;
-        try {
-            function = functionOf(body);
-        } catch (UnknownHederaFunctionality e) {
-            throw new IllegalArgumentException("" + UNKNOWN);
-        }
-        try {
-            final var config = configProvider.getConfiguration();
-            final var adminConfig = config.getConfigData(NetworkAdminConfig.class);
-            final var allowList = adminConfig.nodeTransactionsAllowList().functionalitySet();
-            if (!allowList.contains(function)) {
-                throw new IllegalArgumentException("" + NOT_SUPPORTED);
-            }
-            final var payload = SignedTransaction.PROTOBUF.toBytes(nodeSignedTxWith(body));
-            // Always use priority=true for node gossip submissions
-            app.submissionManager().submit(body, payload, true);
-            if (quiescenceEnabled && isRelevantTransaction(body)) {
-                app.txPipelineTracker().incrementInFlight();
-            }
-        } catch (PreCheckException e) {
-            final var reason = e.responseCode();
-            if (reason == DUPLICATE_TRANSACTION) {
-                // In this case the client must not retry with the same transaction, but
-                // could retry with a different transaction id if desired.
-                throw new IllegalArgumentException("" + DUPLICATE_TRANSACTION);
-            }
-            throw new IllegalStateException("" + reason);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Signature sign(final byte[] ledgerId) {
-        return platform.sign(ledgerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isAvailable() {
-        if (daggerApp == null) {
-            return false;
-        }
-        final var status = daggerApp.currentPlatformStatus().get();
-        return isGossipAvailableForNodeTransactions(status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static boolean isGossipAvailableForNodeTransactions(@NonNull final PlatformStatus platformStatus) {
-        requireNonNull(platformStatus);
-        return switch (platformStatus) {
-            case ACTIVE, CHECKING, FREEZING -> true;
-            case BEHIND,
-                    CATASTROPHIC_FAILURE,
-                    FREEZE_COMPLETE,
-                    OBSERVING,
-                    RECONNECT_COMPLETE,
-                    REPLAYING_EVENTS,
-                    STARTING_UP -> false;
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1011,110 +704,33 @@ public final class Hedera
     * Other app lifecycle methods
     *
     =================================================================================================================*/
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Called by the platform after <b>ALL</b> initialization to start the gRPC servers and begin operation, or by
-     * the notification listener when it is time to restart the gRPC server after it had been stopped (such as during
-     * reconnect).
-     */
     @Override
     public void run() {
-        logger.info("Starting the Hedera node");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called for an orderly shutdown.
-     */
     public void shutdown() {
-        logger.info("Shutting down Hedera node");
-        shutdownGrpcServer();
-
-        if (daggerApp != null) {
-            final var app = daggerApp;
-            logger.debug("Shutting down the Block Node Connection Manager");
-            app.blockNodeConnectionManager().shutdown();
-
-            logger.debug("Shutting down the state");
-            final var state = app.workingStateAccessor().getState();
-            if (state instanceof VirtualMapStateImpl msr) {
-                msr.close();
-            }
-
-            logger.debug("Shutting down the block manager");
-            app.blockRecordManager().close();
-        }
-
-        platform = null;
-        daggerApp = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Invoked by the platform to handle pre-consensus events. This only happens after {@link #run()} has been called.
-     */
     @Override
-    public void onPreHandle(
-            @NonNull final Event event,
-            @NonNull final State state,
-            @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
-        final var app = requireNonNull(daggerApp);
-        final var readableStoreFactory = new ReadableStoreFactoryImpl(state);
-        // Will be null if the submitting node is no longer in the address book
-        final var creatorInfo = app.networkInfo().nodeInfo(event.getCreatorId().id());
-        final ShortCircuitCallback shortCircuitTxnCallback = (stateSignatureTx, ignored) -> {
-            if (stateSignatureTx != null) {
-                final var scopedTxn =
-                        new ScopedSystemTransaction<>(event.getCreatorId(), event.getBirthRound(), stateSignatureTx);
-                stateSignatureTxnCallback.accept(scopedTxn);
-            }
-        };
-        final var transactions = new ArrayList<Transaction>(1000);
-        event.forEachTransaction(transactions::add);
-        app.preHandleWorkflow()
-                .preHandle(readableStoreFactory, creatorInfo, transactions.stream(), shortCircuitTxnCallback);
-        if (quiescenceEnabled) {
-            app.quiescenceController().onPreHandle(transactions);
-            // If this is a self-created event, decrement in-flight counts by the transactions that landed
-            if (event.getCreatorId().equals(platform.getSelfId())) {
-                app.txPipelineTracker().countLanded(event.transactionIterator());
-            }
-        }
+    public void onPreHandle(@NonNull final Event event, @NonNull final State state, @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNewRecoveredState(@NonNull final State recoveredStateRoot) {
-        // Always close the block manager so replay will end with a complete record file
-        requireNonNull(daggerApp).blockRecordManager().close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Invoked by the platform to handle a round of consensus events.  This only happens after {@link #run()} has been
-     * called.
-     */
     @Override
-    public void onHandleConsensusRound(
-            @NonNull final Round round,
-            @NonNull final State state,
-            @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
-        final var app = requireNonNull(daggerApp);
-        app.workingStateAccessor().setState(state);
-        app.handleWorkflow().handleRound(state, round, stateSignatureTxnCallback);
+    public void onHandleConsensusRound(@NonNull final Round round, @NonNull final State state, @NonNull final Consumer<ScopedSystemTransaction<StateSignatureTransaction>> stateSignatureTxnCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called by the platform after it has made all its changes to this state for the given round.
-     *
-     * @param round the round whose platform state changes are completed
-     * @param state the state after the platform has made all its changes
-     * @return true if a block has closed, signaling a safe time to sign the state without risking loss
-     * of transactions in the event of an incident
-     */
     @Override
     public boolean onSealConsensusRound(@NonNull final Round round, @NonNull final State state) {
-        requireNonNull(state);
-        requireNonNull(round);
-        return onSealConsensusRound.test(round, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*==================================================================================================================
@@ -1122,54 +738,30 @@ public final class Hedera
     * gRPC Server Lifecycle
     *
     =================================================================================================================*/
-
-    /**
-     * Start the gRPC Server if it is not already running.
-     */
     void startGrpcServer() {
-        if (isNotEmbedded()) {
-            final var app = requireNonNull(daggerApp);
-            if (!app.grpcServerManager().isRunning()) {
-                app.grpcServerManager().start();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called to perform orderly shutdown of the gRPC servers.
-     */
     public void shutdownGrpcServer() {
-        if (isNotEmbedded()) {
-            requireNonNull(daggerApp).grpcServerManager().stop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Called to set the starting state hash after genesis or restart.
-     *
-     * @param stateHash the starting state hash
-     */
     public void setInitialStateHash(@NonNull final Hash stateHash) {
-        requireNonNull(stateHash);
-        initialStateHashFuture = completedFuture(stateHash.getBytes());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setTxnOffsetNanos(final int txnOffsetNanos) {
-        this.txnOffsetNanos = txnOffsetNanos;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the startup networks.
-     */
-    public @NonNull StartupNetworks startupNetworks() {
-        return requireNonNull(startupNetworks);
+    @NonNull
+    public StartupNetworks startupNetworks() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the genesis roster, or throws if none is available.
-     */
-    public @NonNull Roster genesisRosterOrThrow() {
-        return rosterFrom(startupNetworks().genesisNetworkOrThrow(configProvider.getConfiguration()));
+    @NonNull
+    public Roster genesisRosterOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*==================================================================================================================
@@ -1178,122 +770,88 @@ public final class Hedera
     *
     =================================================================================================================*/
     public IngestWorkflow ingestWorkflow() {
-        return requireNonNull(daggerApp).ingestWorkflow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public QueryWorkflow queryWorkflow() {
-        return requireNonNull(daggerApp).queryWorkflow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public QueryWorkflow operatorQueryWorkflow() {
-        return requireNonNull(daggerApp).operatorQueryWorkflow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public HandleWorkflow handleWorkflow() {
-        return requireNonNull(daggerApp).handleWorkflow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ConfigProvider configProvider() {
-        return configProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BootstrapConfigProviderImpl bootstrapConfigProvider() {
-        return bootstrapConfigProvider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BlockStreamManager blockStreamManager() {
-        return requireNonNull(daggerApp).blockStreamManager();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ThrottleDefinitions activeThrottleDefinitions() {
-        return requireNonNull(daggerApp).throttleServiceManager().activeThrottleDefinitionsOrThrow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isBlockStreamEnabled() {
-        return streamMode != RECORDS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ImmediateStateChangeListener immediateStateChangeListener() {
-        return immediateStateChangeListener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public BoundaryStateChangeListener boundaryStateChangeListener() {
-        return boundaryStateChangeListener;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean systemEntitiesCreated() {
-        return Optional.ofNullable(requireNonNull(daggerApp).systemEntitiesCreationFlag())
-                .map(AtomicBoolean::get)
-                .orElse(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Supplier<Network> genesisNetworkSupplierOrThrow() {
-        return requireNonNull(genesisNetworkSupplier);
+    @NonNull
+    public Supplier<Network> genesisNetworkSupplierOrThrow() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Bytes encodeSystemTransaction(@NonNull final StateSignatureTransaction stateSignatureTransaction) {
-        final var nodeAccountID = appContext.selfNodeInfoSupplier().get().accountId();
-
-        final var transactionID = TransactionID.newBuilder()
-                .transactionValidStart(Timestamp.DEFAULT)
-                .accountID(nodeAccountID);
-
-        final var transactionBody = TransactionBody.newBuilder()
-                .transactionID(transactionID)
-                .nodeAccountID(nodeAccountID)
-                .transactionValidDuration(Duration.DEFAULT)
-                .stateSignatureTransaction(stateSignatureTransaction);
-
-        final var signedTx = SignedTransaction.newBuilder()
-                .bodyBytes(TransactionBody.PROTOBUF.toBytes(transactionBody.build()))
-                .sigMap(SignatureMap.DEFAULT)
-                .build();
-
-        return SignedTransaction.PROTOBUF.toBytes(signedTx);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void submitStateSignature(@NonNull final StateSignatureTransaction stateSignatureTransaction) {
-        transactionPool.submitPriorityTransaction(encodeSystemTransaction(stateSignatureTransaction));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull List<TimestampedTransaction> getTransactionsForEvent() {
-        return transactionPool.getTransactionsForEvent();
+    @NonNull
+    public List<TimestampedTransaction> getTransactionsForEvent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasBufferedSignatureTransactions() {
-        final var app = requireNonNull(daggerApp);
-        return transactionPool.hasBufferedSignatureTransactions()
-                || !app.blockStreamManager().allBlocksSigned()
-                || !app.blockRecordManager().allBlocksSigned();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull TransactionLimits getTransactionLimits() {
-        return transactionLimits;
+    @NonNull
+    public TransactionLimits getTransactionLimits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public StateLifecycleManager<VirtualMapState, VirtualMap> getStateLifecycleManager() {
-        return stateLifecycleManager;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*==================================================================================================================
@@ -1301,7 +859,6 @@ public final class Hedera
     * Random private helper methods
     *
     =================================================================================================================*/
-
     private void initializeDagger(@NonNull final State state, @NonNull final InitTrigger trigger) {
         final var notifications = platform.getNotificationEngine();
         final var blockStreamEnabled = isBlockStreamEnabled();
@@ -1328,68 +885,20 @@ public final class Hedera
         }
         // For other triggers the initial state hash must have been set already
         requireNonNull(initialStateHashFuture);
-        final long roundNum = trigger == GENESIS
-                ? GENESIS_ROUND
-                : requireNonNull(state.getReadableStates(PlatformStateService.NAME)
-                                .<PlatformState>getSingleton(PLATFORM_STATE_STATE_ID)
-                                .get())
-                        .consensusSnapshotOrThrow()
-                        .round();
+        final long roundNum = trigger == GENESIS ? GENESIS_ROUND : requireNonNull(state.getReadableStates(PlatformStateService.NAME).<PlatformState>getSingleton(PLATFORM_STATE_STATE_ID).get()).consensusSnapshotOrThrow().round();
         final var initialStateHash = new InitialStateHash(initialStateHashFuture, roundNum);
-
         final var rosterStore = new ReadableStoreFactoryImpl(state).readableStore(ReadableRosterStore.class);
-        final var currentRoster =
-                trigger == GENESIS ? genesisRosterOrThrow() : requireNonNull(rosterStore.getActiveRoster());
+        final var currentRoster = trigger == GENESIS ? genesisRosterOrThrow() : requireNonNull(rosterStore.getActiveRoster());
         rsaContext.initialize(currentRoster, nodeId -> {
             final var entry = RosterUtils.getRosterEntryOrNull(currentRoster, nodeId);
             return entry == null ? 0L : entry.weight();
         });
-        final var networkInfo = new StateNetworkInfo(
-                platform.getSelfId().id(),
-                trigger == GENESIS ? null : state,
-                currentRoster,
-                configProvider,
-                () -> requireNonNull(genesisNetworkSupplier).get());
+        final var networkInfo = new StateNetworkInfo(platform.getSelfId().id(), trigger == GENESIS ? null : state, currentRoster, configProvider, () -> requireNonNull(genesisNetworkSupplier).get());
         final var selfNodeAccountIdManager = new SelfNodeAccountIdManagerImpl(configProvider, networkInfo, state);
         final var succinctSignatureDelegate = new TssBlockHashSigner(hintsService, historyService, configProvider);
-        final var blockHashSigner = blockHashSignerFactory.apply(
-                rsaContext, rsaSignings, hintsService.submissions(), succinctSignatureDelegate);
+        final var blockHashSigner = blockHashSignerFactory.apply(rsaContext, rsaSignings, hintsService.submissions(), succinctSignatureDelegate);
         // Fully qualified so as to not confuse javadoc
-        daggerApp = DaggerHederaInjectionComponent.builder()
-                .configProviderImpl(configProvider)
-                .bootstrapConfigProviderImpl(bootstrapConfigProvider)
-                .fileServiceImpl(fileServiceImpl)
-                .contractServiceImpl(contractServiceImpl)
-                .utilServiceImpl(utilServiceImpl)
-                .networkServiceImpl(networkServiceImpl)
-                .tokenServiceImpl(tokenServiceImpl)
-                .consensusServiceImpl(consensusServiceImpl)
-                .scheduleService(scheduleServiceImpl)
-                .addressBookService(addressBookServiceImpl)
-                .initTrigger(trigger)
-                .softwareVersion(version)
-                .self(networkInfo.selfNodeInfo())
-                .platform(platform)
-                .transactionPool(transactionPool)
-                .currentPlatformStatus(new CurrentPlatformStatusImpl(platform))
-                .servicesRegistry(servicesRegistry)
-                .instantSource(appContext.instantSource())
-                .throttleFactory(appContext.throttleFactory())
-                .metrics(metrics)
-                .immediateStateChangeListener(immediateStateChangeListener)
-                .boundaryStateChangeListener(boundaryStateChangeListener)
-                .migrationStateChanges(migrationStateChanges != null ? migrationStateChanges : new ArrayList<>())
-                .initialStateHash(initialStateHash)
-                .networkInfo(networkInfo)
-                .selfNodeAccountIdManager(selfNodeAccountIdManager)
-                .startupNetworks(startupNetworks)
-                .hintsService(hintsService)
-                .historyService(historyService)
-                .blockHashSigner(blockHashSigner)
-                .appContext(appContext)
-                .wrappedRecordBlockHashMigration(wrappedRecordBlockHashMigration)
-                .transactionOffsetNanos(txnOffsetNanos)
-                .build();
+        daggerApp = DaggerHederaInjectionComponent.builder().configProviderImpl(configProvider).bootstrapConfigProviderImpl(bootstrapConfigProvider).fileServiceImpl(fileServiceImpl).contractServiceImpl(contractServiceImpl).utilServiceImpl(utilServiceImpl).networkServiceImpl(networkServiceImpl).tokenServiceImpl(tokenServiceImpl).consensusServiceImpl(consensusServiceImpl).scheduleService(scheduleServiceImpl).addressBookService(addressBookServiceImpl).initTrigger(trigger).softwareVersion(version).self(networkInfo.selfNodeInfo()).platform(platform).transactionPool(transactionPool).currentPlatformStatus(new CurrentPlatformStatusImpl(platform)).servicesRegistry(servicesRegistry).instantSource(appContext.instantSource()).throttleFactory(appContext.throttleFactory()).metrics(metrics).immediateStateChangeListener(immediateStateChangeListener).boundaryStateChangeListener(boundaryStateChangeListener).migrationStateChanges(migrationStateChanges != null ? migrationStateChanges : new ArrayList<>()).initialStateHash(initialStateHash).networkInfo(networkInfo).selfNodeAccountIdManager(selfNodeAccountIdManager).startupNetworks(startupNetworks).hintsService(hintsService).historyService(historyService).blockHashSigner(blockHashSigner).appContext(appContext).wrappedRecordBlockHashMigration(wrappedRecordBlockHashMigration).transactionOffsetNanos(txnOffsetNanos).build();
         // Initialize infrastructure for fees, exchange rates, and throttles from the working state
         daggerApp.initializer().initialize(state, streamMode);
         logConfiguration();
@@ -1398,9 +907,7 @@ public final class Hedera
         notifications.register(AsyncFatalIssListener.class, daggerApp.fatalIssListener());
         if (blockStreamEnabled) {
             notifications.register(StateHashedListener.class, daggerApp.blockStreamManager());
-            final var lastBlockHash = (trigger == GENESIS)
-                    ? HASH_OF_ZERO
-                    : blockStreamService.migratedLastBlockHash().orElse(null);
+            final var lastBlockHash = (trigger == GENESIS) ? HASH_OF_ZERO : blockStreamService.migratedLastBlockHash().orElse(null);
             daggerApp.blockStreamManager().init(state, lastBlockHash);
             migrationStateChanges = null;
         }
@@ -1420,8 +927,7 @@ public final class Hedera
         final var blockServiceState = state.getWritableStates(BlockRecordService.NAME);
         final var blockInfoState = blockServiceState.<BlockInfo>getSingleton(BLOCKS_STATE_ID);
         final var currentBlockInfo = requireNonNull(blockInfoState.get());
-        final var nextBlockInfo =
-                currentBlockInfo.copyBuilder().migrationRecordsStreamed(false).build();
+        final var nextBlockInfo = currentBlockInfo.copyBuilder().migrationRecordsStreamed(false).build();
         blockInfoState.put(nextBlockInfo);
         logger.info("Unmarked post-upgrade work as done");
         ((WritableSingletonStateBase<BlockInfo>) blockInfoState).commit();
@@ -1431,8 +937,7 @@ public final class Hedera
         final var blockServiceState = state.getWritableStates(BlockRecordService.NAME);
         final var blockInfoState = blockServiceState.<BlockInfo>getSingleton(BLOCKS_STATE_ID);
         final var currentBlockInfo = requireNonNull(blockInfoState.get());
-        final var nextBlockInfo =
-                currentBlockInfo.copyBuilder().previewStreamOverwritten(true).build();
+        final var nextBlockInfo = currentBlockInfo.copyBuilder().previewStreamOverwritten(true).build();
         blockInfoState.put(nextBlockInfo);
         ((WritableSingletonStateBase<BlockInfo>) blockInfoState).commit();
         logger.info("Preview block stream's info overwritten for cutover; state is notified");
@@ -1443,42 +948,26 @@ public final class Hedera
         // lead to ISS.
         final var defaultCharset = requireNonNull(daggerApp).nativeCharset().get();
         if (!isUTF8(defaultCharset)) {
-            logger.error(
-                    """
-                            Fatal precondition violation in HederaNode#{}: default charset is {} and not UTF-8
-                            LC_ALL={}
-                            LANG={}
-                            file.encoding={}
-                            """,
-                    nodeId,
-                    defaultCharset,
-                    System.getenv("LC_ALL"),
-                    System.getenv("LANG"),
-                    System.getProperty("file.encoding"));
+            logger.error("""
+                Fatal precondition violation in HederaNode#{}: default charset is {} and not UTF-8
+                LC_ALL={}
+                LANG={}
+                file.encoding={}
+                """, nodeId, defaultCharset, System.getenv("LC_ALL"), System.getenv("LANG"), System.getProperty("file.encoding"));
             System.exit(1);
         }
-
         // Check that the digest factory supports SHA-384.
         if (!sha384DigestIsAvailable()) {
-            logger.error(
-                    "Fatal precondition violation in HederaNode#{}: digest factory does not support SHA-384", nodeId);
+            logger.error("Fatal precondition violation in HederaNode#{}: digest factory does not support SHA-384", nodeId);
             System.exit(1);
         }
-
         final var config = configProvider.getConfiguration();
         if (config.getConfigData(TssConfig.class).wrapsEnabled() && !WRAPSLibraryBridge.isProofSupported()) {
-            final var wrapsArtifactPath = Optional.ofNullable(System.getenv("TSS_LIB_WRAPS_ARTIFACTS_PATH"))
-                    .orElse("");
+            final var wrapsArtifactPath = Optional.ofNullable(System.getenv("TSS_LIB_WRAPS_ARTIFACTS_PATH")).orElse("");
             if (wrapsArtifactPath.isBlank()) {
-                logger.error(
-                        "WRAPS enabled but this node cannot build recursive proofs (TSS_LIB_WRAPS_ARTIFACTS_PATH='{}')",
-                        wrapsArtifactPath);
+                logger.error("WRAPS enabled but this node cannot build recursive proofs (TSS_LIB_WRAPS_ARTIFACTS_PATH='{}')", wrapsArtifactPath);
             } else {
-                logger.error(
-                        "WRAPS enabled but this node cannot build recursive proofs "
-                                + "(TSS_LIB_WRAPS_ARTIFACTS_PATH='{}', contents={})",
-                        wrapsArtifactPath,
-                        wrapsArtifactPathContents(wrapsArtifactPath));
+                logger.error("WRAPS enabled but this node cannot build recursive proofs " + "(TSS_LIB_WRAPS_ARTIFACTS_PATH='{}', contents={})", wrapsArtifactPath, wrapsArtifactPathContents(wrapsArtifactPath));
             }
         }
     }
@@ -1511,9 +1000,7 @@ public final class Hedera
     private boolean sealConsensusRound(@NonNull final Round round, @NonNull final State state) {
         final boolean sealClosedBoundary;
         if (streamMode == RECORDS) {
-            sealClosedBoundary = daggerApp
-                    .blockRecordManager()
-                    .closeCurrentRecordFileIfConsTimeElapsed(state, round.getConsensusTimestamp());
+            sealClosedBoundary = daggerApp.blockRecordManager().closeCurrentRecordFileIfConsTimeElapsed(state, round.getConsensusTimestamp());
         } else {
             daggerApp.nodeRewardManager().updateJudgesOnEndRound(state);
             if (streamMode == BOTH) {
@@ -1540,84 +1027,43 @@ public final class Hedera
 
     private void awaitFreezeRoundBlockProofsAndAcks(@NonNull final Round round) {
         final var config = configProvider.getConfiguration();
-        final var nowFrozenWriteTimeout =
-                config.getConfigData(HederaConfig.class).nowFrozenWriteTimeout();
+        final var nowFrozenWriteTimeout = config.getConfigData(HederaConfig.class).nowFrozenWriteTimeout();
         final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
         try {
-            final var blockStreamFuture =
-                    requireNonNull(daggerApp.blockStreamManager().pendingBlockProofsFuture());
-            final var wrbWritersFuture =
-                    requireNonNull(daggerApp.blockRecordManager().noOpenWrbWritersFuture());
+            final var blockStreamFuture = requireNonNull(daggerApp.blockStreamManager().pendingBlockProofsFuture());
+            final var wrbWritersFuture = requireNonNull(daggerApp.blockRecordManager().noOpenWrbWritersFuture());
             final var signingFuture = CompletableFuture.allOf(blockStreamFuture, wrbWritersFuture);
-            final var freezeStateReadyFuture = waitsForBlockNodeAcknowledgements(blockStreamConfig)
-                    ? signingFuture.thenCompose(ignore -> blockNodeAcknowledgementsFuture(round))
-                    : signingFuture;
-            logger.info(
-                    "Freeze round {} sealed; waiting up to {} for pending block proofs, WRB writers, "
-                            + "and block node acknowledgements if enabled "
-                            + "before returning the freeze state to the platform; "
-                            + "blockStreamFutureDone={}, wrbWritersFutureDone={}, waitForBlockNodeAck={}",
-                    round.getRoundNum(),
-                    nowFrozenWriteTimeout,
-                    blockStreamFuture.isDone(),
-                    wrbWritersFuture.isDone(),
-                    waitsForBlockNodeAcknowledgements(blockStreamConfig));
+            final var freezeStateReadyFuture = waitsForBlockNodeAcknowledgements(blockStreamConfig) ? signingFuture.thenCompose(ignore -> blockNodeAcknowledgementsFuture(round)) : signingFuture;
+            logger.info("Freeze round {} sealed; waiting up to {} for pending block proofs, WRB writers, " + "and block node acknowledgements if enabled " + "before returning the freeze state to the platform; " + "blockStreamFutureDone={}, wrbWritersFutureDone={}, waitForBlockNodeAck={}", round.getRoundNum(), nowFrozenWriteTimeout, blockStreamFuture.isDone(), wrbWritersFuture.isDone(), waitsForBlockNodeAcknowledgements(blockStreamConfig));
             freezeStateReadyFuture.get(nowFrozenWriteTimeout.toNanos(), NANOSECONDS);
         } catch (final TimeoutException e) {
-            logger.warn(
-                    "Timed out waiting for pending block proofs, WRB writers, or block node acknowledgements "
-                            + "after sealing freeze round {}; "
-                            + "returning the freeze state to the platform anyway",
-                    round.getRoundNum());
+            logger.warn("Timed out waiting for pending block proofs, WRB writers, or block node acknowledgements " + "after sealing freeze round {}; " + "returning the freeze state to the platform anyway", round.getRoundNum());
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
-            logger.warn(
-                    "Interrupted while waiting for pending block proofs, WRB writers, or block node acknowledgements "
-                            + "after sealing freeze round {}; "
-                            + "returning the freeze state to the platform anyway",
-                    round.getRoundNum(),
-                    e);
+            logger.warn("Interrupted while waiting for pending block proofs, WRB writers, or block node acknowledgements " + "after sealing freeze round {}; " + "returning the freeze state to the platform anyway", round.getRoundNum(), e);
         } catch (final ExecutionException e) {
-            logger.warn(
-                    "Pending block proof, WRB writer, or block node acknowledgement future completed exceptionally "
-                            + "after sealing freeze round {}; "
-                            + "returning the freeze state to the platform anyway",
-                    round.getRoundNum(),
-                    e.getCause());
+            logger.warn("Pending block proof, WRB writer, or block node acknowledgement future completed exceptionally " + "after sealing freeze round {}; " + "returning the freeze state to the platform anyway", round.getRoundNum(), e.getCause());
         } catch (final RuntimeException e) {
-            logger.warn(
-                    "Unable to get pending block proof, WRB writer, or block node acknowledgement future "
-                            + "after sealing freeze round {}; "
-                            + "returning the freeze state to the platform anyway",
-                    round.getRoundNum(),
-                    e);
+            logger.warn("Unable to get pending block proof, WRB writer, or block node acknowledgement future " + "after sealing freeze round {}; " + "returning the freeze state to the platform anyway", round.getRoundNum(), e);
         }
     }
 
     private boolean waitsForBlockNodeAcknowledgements(@NonNull final BlockStreamConfig blockStreamConfig) {
         requireNonNull(blockStreamConfig);
         final var writerMode = blockStreamConfig.writerMode();
-        return (writerMode == GRPC || writerMode == FILE_AND_GRPC)
-                && daggerApp.blockNodeConnectionManager().hasActiveStreamingConnection();
+        return (writerMode == GRPC || writerMode == FILE_AND_GRPC) && daggerApp.blockNodeConnectionManager().hasActiveStreamingConnection();
     }
 
-    private @NonNull CompletableFuture<Void> blockNodeAcknowledgementsFuture(@NonNull final Round round) {
+    @NonNull
+    private CompletableFuture<Void> blockNodeAcknowledgementsFuture(@NonNull final Round round) {
         requireNonNull(round);
         if (!daggerApp.blockNodeConnectionManager().hasActiveStreamingConnection()) {
-            logger.info(
-                    "Freeze round {} block signing completed; skipping block node acknowledgement wait because "
-                            + "there is no active block node streaming connection",
-                    round.getRoundNum());
+            logger.info("Freeze round {} block signing completed; skipping block node acknowledgement wait because " + "there is no active block node streaming connection", round.getRoundNum());
             return completedFuture(null);
         }
         final var blockBufferService = daggerApp.blockBufferService();
         final var lastProducedBlock = blockBufferService.getLastBlockNumberProduced();
-        logger.info(
-                "Freeze round {} block signing completed; waiting for block node acknowledgement through block {}; "
-                        + "highestAckedBlock={}",
-                round.getRoundNum(),
-                lastProducedBlock,
-                blockBufferService.getHighestAckedBlockNumber());
+        logger.info("Freeze round {} block signing completed; waiting for block node acknowledgement through block {}; " + "highestAckedBlock={}", round.getRoundNum(), lastProducedBlock, blockBufferService.getHighestAckedBlockNumber());
         return requireNonNull(blockBufferService.acknowledgedThroughFuture(lastProducedBlock));
     }
 
@@ -1631,6 +1077,7 @@ public final class Hedera
     }
 
     private class ReadReconnectStartingStateHash implements ReconnectCompleteListener {
+
         private final NotificationEngine notifications;
 
         private ReadReconnectStartingStateHash(@NonNull final NotificationEngine notifications) {
@@ -1639,10 +1086,7 @@ public final class Hedera
 
         @Override
         public void notify(@NonNull final ReconnectCompleteNotification notification) {
-            requireNonNull(notification);
-            requireNonNull(initialStateHashFuture)
-                    .complete(requireNonNull(notification.getState().getHash()).getBytes());
-            notifications.unregister(ReconnectCompleteListener.class, this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -1657,11 +1101,7 @@ public final class Hedera
             // **even if** the hinTS or history feature flags are enabled (at a cutover upgrade)
             return true;
         }
-        return (!tssConfig.hintsEnabled()
-                        || new ReadableHintsStoreImpl(initState.getReadableStates(HintsService.NAME), entityCounters)
-                                .isReadyToAdopt(rosterHash))
-                && (!tssConfig.historyEnabled()
-                        || readableHistoryStore.isReadyToAdopt(rosterHash, tssConfig.wrapsEnabled()));
+        return (!tssConfig.hintsEnabled() || new ReadableHintsStoreImpl(initState.getReadableStates(HintsService.NAME), entityCounters).isReadyToAdopt(rosterHash)) && (!tssConfig.historyEnabled() || readableHistoryStore.isReadyToAdopt(rosterHash, tssConfig.wrapsEnabled()));
     }
 
     private void onAdoptRoster(@NonNull final Roster previousRoster, @NonNull final Roster adoptedRoster) {

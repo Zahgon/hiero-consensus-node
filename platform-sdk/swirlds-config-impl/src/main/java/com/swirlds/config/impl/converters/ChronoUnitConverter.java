@@ -12,17 +12,8 @@ import java.util.Objects;
  */
 public class ChronoUnitConverter implements ConfigConverter<ChronoUnit> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ChronoUnit convert(@NonNull final String value) throws IllegalArgumentException {
-        if (value == null) {
-            throw new NullPointerException("null can not be converted");
-        }
-        return Arrays.stream(ChronoUnit.values())
-                .filter(u -> Objects.equals(u.toString().toLowerCase(), value.toLowerCase()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Can not parse ChronoUnit: " + value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

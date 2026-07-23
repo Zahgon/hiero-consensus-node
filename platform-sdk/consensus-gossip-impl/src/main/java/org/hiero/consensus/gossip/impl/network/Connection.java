@@ -95,12 +95,7 @@ public interface Connection {
      */
     String getDescription();
 
-    /**
-     * Generate a default connection description
-     *
-     * @return the description of the connection
-     */
     default String generateDescription() {
-        return String.format("%s %s %s", getSelfId(), isOutbound() ? "->" : "<-", getOtherId());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

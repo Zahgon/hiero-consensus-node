@@ -8,10 +8,7 @@ package org.hiero.consensus.gui.internal;
  */
 public record BranchedEventMetadata(Integer branchIndex, Long generation) {
 
-    /**
-     * Get the generation of the event linked to this metadata.
-     */
     public Long getGeneration() {
-        return generation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

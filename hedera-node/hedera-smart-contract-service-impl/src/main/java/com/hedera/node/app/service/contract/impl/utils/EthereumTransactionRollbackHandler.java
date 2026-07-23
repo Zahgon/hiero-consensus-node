@@ -18,22 +18,20 @@ import java.util.Map;
 public final class EthereumTransactionRollbackHandler implements HandleException.OnRollback {
 
     private final CallOutcome outcome;
+
     private final List<HederaOperations.GasChargingEvent> gasChargingEvents;
 
-    public EthereumTransactionRollbackHandler(
-            @NonNull CallOutcome outcome, @NonNull List<HederaOperations.GasChargingEvent> gasChargingEvents) {
+    public EthereumTransactionRollbackHandler(@NonNull CallOutcome outcome, @NonNull List<HederaOperations.GasChargingEvent> gasChargingEvents) {
         this.outcome = outcome;
         this.gasChargingEvents = gasChargingEvents;
     }
 
     @Override
     public void replay(@NonNull FeeCharging.Context feeChargingContext, @NonNull HandleContext handleContext) {
-        // Replay fee charges
-        replayGasChargingIn(feeChargingContext, handleContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void replayGasChargingIn(
-            @NonNull final FeeCharging.Context feeChargingContext, HandleContext handleContext) {
+    private void replayGasChargingIn(@NonNull final FeeCharging.Context feeChargingContext, HandleContext handleContext) {
         final var tokenServiceApi = handleContext.storeFactory().serviceApi(TokenServiceApi.class);
         final Map<AccountID, Long> netCharges = new LinkedHashMap<>();
         for (final var event : gasChargingEvents) {

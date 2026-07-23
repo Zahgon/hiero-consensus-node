@@ -4,7 +4,6 @@ package com.hedera.node.app.service.entityid.impl;
 import static com.hedera.node.app.service.entityid.impl.schemas.V0490EntityIdSchema.ENTITY_ID_STATE_ID;
 import static com.hedera.node.app.service.entityid.impl.schemas.V0590EntityIdSchema.ENTITY_COUNTS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.common.EntityNumber;
 import com.hedera.hapi.node.state.entity.EntityCounts;
 import com.hedera.hapi.platform.state.NodeId;
@@ -41,104 +40,79 @@ public class ReadableEntityIdStoreImpl implements ReadableEntityIdStore {
         this.nodeIdState = states.getSingleton(V0730EntityIdSchema.HIGHEST_NODE_ID_STATE_ID);
     }
 
-    /**
-     * Returns the next entity number that will be used.
-     *
-     * @return the next entity number that will be used
-     */
     @Override
     public long peekAtNextNumber() {
-        final var oldEntityNum = entityIdState.get();
-        return oldEntityNum == null ? 1 : oldEntityNum.number() + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long peekAtNextNodeId() {
-        final var current = nodeIdState.get();
-        return current == null ? 0 : current.id() + 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Add all getters for number of entities
     @Override
     public long numAccounts() {
-        return requireNonNull(entityCountsState.get()).numAccounts();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numTokens() {
-        return requireNonNull(entityCountsState.get()).numTokens();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numFiles() {
-        return requireNonNull(entityCountsState.get()).numFiles();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numTopics() {
-        return requireNonNull(entityCountsState.get()).numTopics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numContractBytecodes() {
-        return requireNonNull(entityCountsState.get()).numContractBytecodes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numContractStorageSlots() {
-        return requireNonNull(entityCountsState.get()).numContractStorageSlots();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numNfts() {
-        return requireNonNull(entityCountsState.get()).numNfts();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numTokenRelations() {
-        return requireNonNull(entityCountsState.get()).numTokenRelations();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numAliases() {
-        return requireNonNull(entityCountsState.get()).numAliases();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numSchedules() {
-        return requireNonNull(entityCountsState.get()).numSchedules();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numAirdrops() {
-        return requireNonNull(entityCountsState.get()).numAirdrops();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getCounterFor(final EntityType entityType) {
-        final var entityState = requireNonNull(entityCountsState.get());
-        return switch (entityType) {
-            case ACCOUNT -> entityState.numAccounts();
-            case TOKEN -> entityState.numTokens();
-            case NODE -> entityState.numNodes();
-            case FILE -> entityState.numFiles();
-            case TOPIC -> entityState.numTopics();
-            case CONTRACT_BYTECODE -> entityState.numContractBytecodes();
-            case CONTRACT_STORAGE -> entityState.numContractStorageSlots();
-            case NFT -> entityState.numNfts();
-            case TOKEN_ASSOCIATION -> entityState.numTokenRelations();
-            case ALIAS -> entityState.numAliases();
-            case SCHEDULE -> entityState.numSchedules();
-            case AIRDROP -> entityState.numAirdrops();
-            case STAKING_INFO -> entityState.numStakingInfos();
-            case HOOK -> entityState.numHooks();
-            case EVM_HOOK_STORAGE -> entityState.numEvmHookStorageSlots();
-            case REGISTERED_NODE -> entityState.numRegisteredNodes();
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numNodes() {
-        return requireNonNull(entityCountsState.get()).numNodes();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

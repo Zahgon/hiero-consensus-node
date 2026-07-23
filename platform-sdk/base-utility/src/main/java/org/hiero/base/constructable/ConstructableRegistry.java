@@ -12,7 +12,7 @@ public interface ConstructableRegistry {
     ConstructableRegistry INSTANCE = ConstructableRegistryFactory.createConstructableRegistry();
 
     static ConstructableRegistry getInstance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

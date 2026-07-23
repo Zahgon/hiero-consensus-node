@@ -2,7 +2,6 @@
 package org.hiero.consensus.event.creator.impl.rules;
 
 import static org.hiero.consensus.event.creator.impl.EventCreationStatus.PLATFORM_STATUS;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Objects;
 import org.hiero.consensus.event.creator.impl.EventCreationStatus;
@@ -30,38 +29,23 @@ public class PlatformStatusRule implements EventCreationRule {
         this.signatureTransactionCheck = Objects.requireNonNull(signatureTransactionCheck);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isEventCreationPermitted() {
-        final PlatformStatus currentStatus = this.platformStatus;
-
-        if (currentStatus == PlatformStatus.FREEZING) {
-            return signatureTransactionCheck.hasBufferedSignatureTransactions();
-        }
-
-        return currentStatus == PlatformStatus.ACTIVE || currentStatus == PlatformStatus.CHECKING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setPlatformStatus(final PlatformStatus platformStatus) {
-        this.platformStatus = platformStatus;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void eventWasCreated() {
-        // no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public EventCreationStatus getEventCreationStatus() {
-        return PLATFORM_STATUS;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

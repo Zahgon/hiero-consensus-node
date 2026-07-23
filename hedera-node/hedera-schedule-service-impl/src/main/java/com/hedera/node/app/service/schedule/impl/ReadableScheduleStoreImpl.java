@@ -3,7 +3,6 @@ package com.hedera.node.app.service.schedule.impl;
 
 import static com.hedera.node.app.service.schedule.impl.ScheduleStoreUtility.calculateBytesHash;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ScheduleID;
 import com.hedera.hapi.node.base.TimestampSeconds;
 import com.hedera.hapi.node.state.primitives.ProtoBytes;
@@ -24,18 +23,21 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 /**
  * Provides read-only methods for interacting with the underlying data storage mechanisms for
  * working with Schedules.
- *
  */
 public class ReadableScheduleStoreImpl implements ReadableScheduleStore {
 
-    private static final String NULL_STATE_IN_CONSTRUCTOR_MESSAGE =
-            "Null states instance passed to ReadableScheduleStore constructor, possible state corruption.";
+    private static final String NULL_STATE_IN_CONSTRUCTOR_MESSAGE = "Null states instance passed to ReadableScheduleStore constructor, possible state corruption.";
 
     private final ReadableKVState<ScheduleID, Schedule> schedulesById;
+
     private final ReadableKVState<TimestampSeconds, ScheduledCounts> scheduledCounts;
+
     private final ReadableKVState<TimestampSeconds, ThrottleUsageSnapshots> scheduledUsages;
+
     private final ReadableKVState<ScheduledOrder, ScheduleID> scheduledOrders;
+
     private final ReadableKVState<ProtoBytes, ScheduleID> scheduleIdByStringHash;
+
     private final ReadableEntityCounters entityCounters;
 
     /**
@@ -43,8 +45,7 @@ public class ReadableScheduleStoreImpl implements ReadableScheduleStore {
      *
      * @param states The state to use.
      */
-    public ReadableScheduleStoreImpl(
-            @NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
+    public ReadableScheduleStoreImpl(@NonNull final ReadableStates states, @NonNull final ReadableEntityCounters entityCounters) {
         requireNonNull(states, NULL_STATE_IN_CONSTRUCTOR_MESSAGE);
         this.entityCounters = requireNonNull(entityCounters);
         schedulesById = states.get(V0490ScheduleSchema.SCHEDULES_BY_ID_STATE_ID);
@@ -54,54 +55,43 @@ public class ReadableScheduleStoreImpl implements ReadableScheduleStore {
         scheduleIdByStringHash = states.get(V0570ScheduleSchema.SCHEDULE_ID_BY_EQUALITY_STATE_ID);
     }
 
-    /**
-     * Get a {@link Schedule} referenced by {@link ScheduleID}.
-     * If the schedule ID is null or there is no schedule referenced by that ID, then return null.
-     *
-     * @param id given id for the schedule
-     *
-     * @return The Schedule corresponding to the id provided, or null if there is no such schedule
-     */
     @Override
     @Nullable
     public Schedule get(@Nullable final ScheduleID id) {
-        return (id == null) ? null : schedulesById.get(id);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public ScheduleID getByEquality(@NonNull final Schedule schedule) {
-        requireNonNull(schedule);
-        final var bytesHash = calculateBytesHash(schedule);
-        return scheduleIdByStringHash.get(new ProtoBytes(bytesHash));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public ScheduleID getByOrder(@NonNull final ScheduledOrder scheduledOrder) {
-        requireNonNull(scheduledOrder);
-        return scheduledOrders.get(scheduledOrder);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long numSchedulesInState() {
-        return entityCounters.getCounterFor(EntityType.SCHEDULE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTransactionsScheduledAt(final long consensusSecond) {
-        final var counts = scheduledCounts.get(new TimestampSeconds(consensusSecond));
-        return counts == null ? 0 : counts.numberScheduled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public ScheduledCounts scheduledCountsAt(long consensusSecond) {
-        return scheduledCounts.get(new TimestampSeconds(consensusSecond));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable ThrottleUsageSnapshots usageSnapshotsForScheduled(final long consensusSecond) {
-        return scheduledUsages.get(new TimestampSeconds(consensusSecond));
+    @Nullable
+    public ThrottleUsageSnapshots usageSnapshotsForScheduled(final long consensusSecond) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -28,25 +28,16 @@ import javax.inject.Singleton;
 @Singleton
 public class ScheduleCallTranslator extends AbstractCallTranslator<HssCallAttempt> {
 
-    public static final SystemContractMethod SCHEDULE_CALL = SystemContractMethod.declare(
-                    "scheduleCall(address,uint256,uint256,uint64,bytes)", ReturnTypes.RESPONSE_CODE_ADDRESS)
-            .withCategories(Category.SCHEDULE);
-    public static final SystemContractMethod SCHEDULE_CALL_WITH_PAYER = SystemContractMethod.declare(
-                    "scheduleCallWithPayer(address,address,uint256,uint256,uint64,bytes)",
-                    ReturnTypes.RESPONSE_CODE_ADDRESS)
-            .withCategories(Category.SCHEDULE);
-    public static final SystemContractMethod EXECUTE_CALL_ON_PAYER_SIGNATURE = SystemContractMethod.declare(
-                    "executeCallOnPayerSignature(address,address,uint256,uint256,uint64,bytes)",
-                    ReturnTypes.RESPONSE_CODE_ADDRESS)
-            .withCategories(Category.SCHEDULE);
+    public static final SystemContractMethod SCHEDULE_CALL = SystemContractMethod.declare("scheduleCall(address,uint256,uint256,uint64,bytes)", ReturnTypes.RESPONSE_CODE_ADDRESS).withCategories(Category.SCHEDULE);
+
+    public static final SystemContractMethod SCHEDULE_CALL_WITH_PAYER = SystemContractMethod.declare("scheduleCallWithPayer(address,address,uint256,uint256,uint64,bytes)", ReturnTypes.RESPONSE_CODE_ADDRESS).withCategories(Category.SCHEDULE);
+
+    public static final SystemContractMethod EXECUTE_CALL_ON_PAYER_SIGNATURE = SystemContractMethod.declare("executeCallOnPayerSignature(address,address,uint256,uint256,uint64,bytes)", ReturnTypes.RESPONSE_CODE_ADDRESS).withCategories(Category.SCHEDULE);
 
     private final ScheduleCallDecoder decoder;
 
     @Inject
-    public ScheduleCallTranslator(
-            @NonNull final ScheduleCallDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public ScheduleCallTranslator(@NonNull final ScheduleCallDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HSS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
         registerMethods(SCHEDULE_CALL, SCHEDULE_CALL_WITH_PAYER, EXECUTE_CALL_ON_PAYER_SIGNATURE);
@@ -55,42 +46,15 @@ public class ScheduleCallTranslator extends AbstractCallTranslator<HssCallAttemp
     @Override
     @NonNull
     public Optional<SystemContractMethod> identifyMethod(@NonNull final HssCallAttempt attempt) {
-        if (attempt.configuration().getConfigData(ContractsConfig.class).systemContractScheduleCallEnabled()) {
-            return attempt.isMethod(SCHEDULE_CALL, SCHEDULE_CALL_WITH_PAYER, EXECUTE_CALL_ON_PAYER_SIGNATURE);
-        } else {
-            return Optional.empty();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Call callFrom(@NonNull final HssCallAttempt attempt) {
-        final var keys = attempt.keySetFor();
-        final var body = decoder.decodeScheduleCall(attempt, keys);
-        return new DispatchForResponseCodeHssCall(
-                attempt.enhancement(),
-                attempt.systemContractGasCalculator(),
-                body.scheduleCreateOrThrow().payerAccountIDOrThrow(),
-                body,
-                attempt.defaultVerificationStrategy(),
-                ScheduleCallTranslator::gasRequirement,
-                keys,
-                DispatchForResponseCodeHssCall::scheduleCreateResultEncode);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculates the gas requirement for a {@code SCHEDULE_CREATE} call.
-     *
-     * @param body                        the transaction body
-     * @param systemContractGasCalculator the gas calculator
-     * @param enhancement                 the enhancement
-     * @param payerId                     the payer account ID
-     * @return the gas requirement
-     */
-    public static long gasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.SCHEDULE_CREATE_CONTRACT_CALL, payerId);
+    public static long gasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

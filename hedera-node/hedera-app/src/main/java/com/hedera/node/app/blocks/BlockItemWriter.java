@@ -12,6 +12,7 @@ import java.nio.file.Path;
  * Writes serialized block items to a destination stream.
  */
 public interface BlockItemWriter {
+
     /**
      * Opens a block for writing.
      *
@@ -45,7 +46,6 @@ public interface BlockItemWriter {
     void flushPendingBlock(@NonNull PendingProof pendingProof);
 
     default Path pendingProofPath(@NonNull final Path blockDir, final long blockNumber) {
-        final var baseName = FileBlockItemWriter.longToFileName(blockNumber);
-        return blockDir.resolve(baseName + ".pnd.json");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

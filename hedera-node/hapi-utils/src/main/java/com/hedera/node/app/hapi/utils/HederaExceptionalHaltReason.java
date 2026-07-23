@@ -13,39 +13,44 @@ public class HederaExceptionalHaltReason {
      * (non-deleted) account
      */
     public static final ExceptionalHaltReason INVALID_SOLIDITY_ADDRESS = HederaExceptionalHalt.INVALID_SOLIDITY_ADDRESS;
+
     /**
      * Used when HederaSelfDestructOperation is used and the beneficiary is specified to be the same
      * as the destructed account
      */
     public static final ExceptionalHaltReason SELF_DESTRUCT_TO_SELF = HederaExceptionalHalt.SELF_DESTRUCT_TO_SELF;
+
     /**
      * Used when there is no active signature for a given MerkleAccount that has receiverSigRequired
      * enabled and the account receives HBars
      */
     public static final ExceptionalHaltReason INVALID_SIGNATURE = HederaExceptionalHalt.INVALID_SIGNATURE;
+
     /**
      * Used when the target of a {@code selfdestruct} is a token treasury.
      */
     public static final ExceptionalHaltReason CONTRACT_IS_TREASURY = HederaExceptionalHalt.CONTRACT_IS_TREASURY;
+
     /**
      * Used when the target of a {@code selfdestruct} has positive fungible unit balances.
      */
     public static final ExceptionalHaltReason CONTRACT_STILL_OWNS_NFTS = HederaExceptionalHalt.CONTRACT_STILL_OWNS_NFTS;
+
     /**
      * Used when the target of a {@code selfdestruct} has positive balances.
      */
-    public static final ExceptionalHaltReason TRANSACTION_REQUIRES_ZERO_TOKEN_BALANCES =
-            HederaExceptionalHalt.TRANSACTION_REQUIRES_ZERO_TOKEN_BALANCES;
+    public static final ExceptionalHaltReason TRANSACTION_REQUIRES_ZERO_TOKEN_BALANCES = HederaExceptionalHalt.TRANSACTION_REQUIRES_ZERO_TOKEN_BALANCES;
+
     /**
      * Used when а Hedera precompile input is invalid and cannot be decoded.
      */
-    public static final ExceptionalHaltReason ERROR_DECODING_PRECOMPILE_INPUT =
-            HederaExceptionalHalt.ERROR_DECODING_PRECOMPILE_INPUT;
+    public static final ExceptionalHaltReason ERROR_DECODING_PRECOMPILE_INPUT = HederaExceptionalHalt.ERROR_DECODING_PRECOMPILE_INPUT;
+
     /**
      * Used when a lazy account creation fails and a lazy creation can't be completed.
      */
-    public static final ExceptionalHaltReason FAILURE_DURING_LAZY_ACCOUNT_CREATE =
-            HederaExceptionalHalt.FAILURE_DURING_LAZY_ACCOUNT_CREATION;
+    public static final ExceptionalHaltReason FAILURE_DURING_LAZY_ACCOUNT_CREATE = HederaExceptionalHalt.FAILURE_DURING_LAZY_ACCOUNT_CREATION;
+
     /**
      * Used when there is a EVM call attempt with value, where value is not allowed to be sent.
      */
@@ -54,6 +59,7 @@ public class HederaExceptionalHaltReason {
     public static final ExceptionalHaltReason NOT_SUPPORTED = HederaExceptionalHalt.NOT_SUPPORTED;
 
     enum HederaExceptionalHalt implements ExceptionalHaltReason {
+
         INVALID_SOLIDITY_ADDRESS("Invalid account reference"),
         SELF_DESTRUCT_TO_SELF("Self destruct to the same address"),
         CONTRACT_IS_TREASURY("Token treasuries cannot be deleted"),
@@ -73,7 +79,7 @@ public class HederaExceptionalHaltReason {
 
         @Override
         public String getDescription() {
-            return description;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

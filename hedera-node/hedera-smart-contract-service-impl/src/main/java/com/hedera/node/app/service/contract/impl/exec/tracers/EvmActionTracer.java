@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.ha
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.evm.frame.MessageFrame.State.CODE_EXECUTING;
 import static org.hyperledger.besu.evm.frame.MessageFrame.State.CODE_SUSPENDED;
-
 import com.hedera.hapi.streams.CallOperationType;
 import com.hedera.hapi.streams.ContractAction;
 import com.hedera.hapi.streams.ContractActionType;
@@ -28,6 +27,7 @@ import org.hyperledger.besu.evm.operation.Operation;
  * {@link MessageFrame} state and system configuration.
  */
 public class EvmActionTracer implements ActionSidecarContentTracer {
+
     private static final Logger log = LogManager.getLogger(EvmActionTracer.class);
 
     private final ActionStack actionStack;
@@ -41,18 +41,12 @@ public class EvmActionTracer implements ActionSidecarContentTracer {
 
     @Override
     public void traceOriginAction(@NonNull final MessageFrame frame) {
-        requireNonNull(frame);
-        if (hasActionSidecarsEnabled(frame)) {
-            actionStack.pushActionOfTopLevel(frame);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void sanitizeTracedActions(@NonNull final MessageFrame frame) {
-        requireNonNull(frame);
-        if (hasValidatedActionSidecarsEnabled(frame)) {
-            actionStack.sanitizeFinalActionsAndLogAnomalies(frame, log, Level.WARN);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //  The BESU API design here requires an allocated OperationResult per-
@@ -61,52 +55,24 @@ public class EvmActionTracer implements ActionSidecarContentTracer {
     //  making a wrapper object.  Keeping the old API for running BESU EVM
     //  tests.  Hedera and Bonneville EVMs should not call this.
     @Override
-    public void tracePostExecution(
-            @NonNull final MessageFrame frame, @NonNull final Operation.OperationResult operationResult) {
-        requireNonNull(frame);
-        requireNonNull(operationResult);
-        if (!hasActionSidecarsEnabled(frame)) {
-            return;
-        }
-        final var state = frame.getState();
-        if (state == CODE_SUSPENDED) {
-            actionStack.pushActionOfIntermediate(frame);
-        } else if (state != CODE_EXECUTING) {
-            actionStack.finalizeLastAction(frame, stackValidationChoice(frame));
-        }
+    public void tracePostExecution(@NonNull final MessageFrame frame, @NonNull final Operation.OperationResult operationResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void tracePrecompileResult(@NonNull final MessageFrame frame, @NonNull final ContractActionType type) {
-        requireNonNull(type);
-        requireNonNull(frame);
-        if (hasActionSidecarsEnabled(frame)) {
-            actionStack.finalizeLastStackActionAsPrecompile(frame, type, stackValidationChoice(frame));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull List<ContractAction> contractActions() {
-        return actionStack.asContractActions();
+    @NonNull
+    public List<ContractAction> contractActions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void traceAccountCreationResult(
-            @NonNull final MessageFrame frame, @NonNull final Optional<ExceptionalHaltReason> haltReason) {
-        requireNonNull(frame);
-        requireNonNull(haltReason);
-        // It is important NOT to finalize the last action on the stack unless a halt reason
-        // is present, as otherwise the same action could be finalized twice depending on the
-        // value returned from this tracer's isExtendedTracing()---c.f. the call in Besu's
-        // ContractCreationProcessor given both the deposit fee and passing validation rules.
-        // It is equally important that we DO finalize the last action here when a halt
-        // reason is present, since that means creation failed before executing the frame's
-        // code, and tracePostExecution() will never be called; so this is our only chance
-        // to keep the action stack in sync with the message frame stack.
-        // We skip finalizing for empty action stack, as those produce warnings.
-        if (hasActionSidecarsEnabled(frame) && haltReason.isPresent() && !actionStack.isEmpty()) {
-            actionStack.finalizeLastAction(frame, stackValidationChoice(frame));
-        }
+    public void traceAccountCreationResult(@NonNull final MessageFrame frame, @NonNull final Optional<ExceptionalHaltReason> haltReason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private ActionStack.Validation stackValidationChoice(@NonNull final MessageFrame frame) {
@@ -117,14 +83,16 @@ public class EvmActionTracer implements ActionSidecarContentTracer {
     // Called as a hot call from the Bonneville EVM.
     // Frame is in State CODE_EXECUTING.
     @Override
-    public void tracePerOpcode(MessageFrame frame, long gas, ExceptionalHaltReason halt, Operation op) {}
+    public void tracePerOpcode(MessageFrame frame, long gas, ExceptionalHaltReason halt, Operation op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     // Called as a hot call from the Bonneville EVM.
     // Caller already checked that side-car data is enabled, and that the
     // parent is in State CODE_SUSPENDED.
     @Override
     public void traceSuspended(MessageFrame parent, MessageFrame child, CallOperationType opCall) {
-        actionStack.pushActionOfIntermediate(parent, child, opCall);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Called as a hot call from the Bonneville EVM.
@@ -132,6 +100,6 @@ public class EvmActionTracer implements ActionSidecarContentTracer {
     // child is NOT in State CODE_EXECUTING.
     @Override
     public void traceNotExecuting(MessageFrame child) {
-        actionStack.finalizeLastAction(child, ActionStack.Validation.OFF);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,17 +30,9 @@ public class LegacyFileConfigSource extends AbstractConfigSource {
 
     private final int ordinal;
 
-    /**
-     * Creates an instance that provides the config properties from the legacy {@code settings.txt} file.
-     *
-     * @param settingsPath the path to the settings.txt file
-     * @return config source for the settings.txt file
-     * @throws IOException if settings.txt can not be loaded
-     */
     @NonNull
     public static LegacyFileConfigSource ofSettingsFile(@NonNull final Path settingsPath) throws IOException {
-        return new LegacyFileConfigSource(
-                settingsPath, ConfigSourceOrdinalConstants.LEGACY_PROPERTY_FILE_ORDINAL_FOR_SETTINGS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -62,7 +54,6 @@ public class LegacyFileConfigSource extends AbstractConfigSource {
      */
     public LegacyFileConfigSource(final Path filePath, final int ordinal) throws IOException {
         this.filePath = Objects.requireNonNull(filePath, "filePath must not be null");
-
         this.ordinal = ordinal;
         this.internalProperties = Collections.unmodifiableMap(loadSettings(filePath.toFile()));
     }
@@ -84,33 +75,31 @@ public class LegacyFileConfigSource extends AbstractConfigSource {
         }
         try (Stream<String> stream = Files.lines(settingsFile.toPath())) {
             stream.map(line -> {
-                        final int pos = line.indexOf("#");
-                        if (pos > -1) {
-                            return line.substring(0, pos).trim();
-                        }
-                        return line.trim();
-                    })
-                    .filter(line -> !line.isEmpty())
-                    .filter(line -> splitLine(line).length > 0) // ignore empty lines
-                    .forEach(line -> {
-                        final String[] pars = splitLine(line);
-                        try {
-                            if (pars.length > 1) {
-                                StringBuilder stringBuilder = new StringBuilder();
-                                for (int i = 1; i < pars.length; i++) {
-                                    stringBuilder.append(pars[i].trim());
-                                    if (i != pars.length - 1) {
-                                        stringBuilder.append(",");
-                                    }
-                                }
-                                properties.put(pars[0], stringBuilder.toString());
-                            } else {
-                                properties.put(pars[0], "");
+                final int pos = line.indexOf("#");
+                if (pos > -1) {
+                    return line.substring(0, pos).trim();
+                }
+                return line.trim();
+            }).filter(line -> !line.isEmpty()).filter(// ignore empty lines
+            line -> splitLine(line).length > 0).forEach(line -> {
+                final String[] pars = splitLine(line);
+                try {
+                    if (pars.length > 1) {
+                        StringBuilder stringBuilder = new StringBuilder();
+                        for (int i = 1; i < pars.length; i++) {
+                            stringBuilder.append(pars[i].trim());
+                            if (i != pars.length - 1) {
+                                stringBuilder.append(",");
                             }
-                        } catch (final Exception e) {
-                            throw new IllegalStateException("syntax error in settings file", e);
                         }
-                    });
+                        properties.put(pars[0], stringBuilder.toString());
+                    } else {
+                        properties.put(pars[0], "");
+                    }
+                } catch (final Exception e) {
+                    throw new IllegalStateException("syntax error in settings file", e);
+                }
+            });
         }
         return properties;
     }
@@ -119,27 +108,18 @@ public class LegacyFileConfigSource extends AbstractConfigSource {
         return Arrays.stream(line.split(",")).map(String::trim).toArray(String[]::new);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Map<String, String> getInternalProperties() {
-        return Collections.unmodifiableMap(internalProperties);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getName() {
-        return "Swirlds Legacy Settings loader for " + filePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getOrdinal() {
-        return ordinal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

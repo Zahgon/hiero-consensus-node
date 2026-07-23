@@ -11,11 +11,8 @@ import org.hiero.consensus.metrics.platform.prometheus.PrometheusConfig;
  */
 public class MetricsConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-        return Set.of(MetricsConfig.class, PrometheusConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

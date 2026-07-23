@@ -15,7 +15,6 @@ import static com.hedera.node.app.service.token.impl.util.TokenHandlerHelper.get
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TokenID;
 import com.hedera.hapi.node.base.TokenSupplyType;
@@ -30,6 +29,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 public class ConsensusCustomFeesValidator {
+
     /**
      * Constructs a {@link ConsensusCustomFeesValidator} instance.
      */
@@ -38,54 +38,15 @@ public class ConsensusCustomFeesValidator {
         // Needed for Dagger injection
     }
 
-    /**
-     * Validates custom fees for {@code ConsensusCreateTopic} operation.
-     *
-     * @param accountStore       The account store.
-     * @param tokenRelationStore The token relation store.
-     * @param tokenStore         The token store.
-     * @param customFees         The custom fees to validate.
-     * @param expiryValidator    The expiry validator to use (for fee collector accounts)
-     */
-    public void validate(
-            @NonNull final ReadableAccountStore accountStore,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final ReadableTokenStore tokenStore,
-            @NonNull final List<FixedCustomFee> customFees,
-            @NonNull final ExpiryValidator expiryValidator) {
-        requireNonNull(accountStore);
-        requireNonNull(tokenRelationStore);
-        requireNonNull(tokenStore);
-        requireNonNull(customFees);
-        requireNonNull(expiryValidator);
-
-        for (final var fee : customFees) {
-            // Validate the fee collector account is in a usable state
-            getIfUsableForAliasedId(
-                    fee.feeCollectorAccountIdOrElse(AccountID.DEFAULT),
-                    accountStore,
-                    expiryValidator,
-                    INVALID_CUSTOM_FEE_COLLECTOR);
-
-            final var isSpecified = fee.hasFixedFee();
-            validateTrue(isSpecified, CUSTOM_FEE_NOT_FULLY_SPECIFIED);
-            validateFixedFee(fee, tokenRelationStore, tokenStore);
-        }
+    public void validate(@NonNull final ReadableAccountStore accountStore, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final ReadableTokenStore tokenStore, @NonNull final List<FixedCustomFee> customFees, @NonNull final ExpiryValidator expiryValidator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void validateFixedFee(
-            @NonNull final FixedCustomFee fee,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final ReadableTokenStore tokenStore) {
+    private void validateFixedFee(@NonNull final FixedCustomFee fee, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final ReadableTokenStore tokenStore) {
         final var fixedFee = fee.fixedFeeOrThrow();
         validateTrue(fixedFee.amount() > 0, CUSTOM_FEE_MUST_BE_POSITIVE);
         if (fixedFee.hasDenominatingTokenId()) {
-            validateExplicitTokenDenomination(
-                    fee.feeCollectorAccountId(),
-                    fixedFee.denominatingTokenId(),
-                    fixedFee.amount(),
-                    tokenRelationStore,
-                    tokenStore);
+            validateExplicitTokenDenomination(fee.feeCollectorAccountId(), fixedFee.denominatingTokenId(), fixedFee.amount(), tokenRelationStore, tokenStore);
         }
     }
 
@@ -98,12 +59,7 @@ public class ConsensusCustomFeesValidator {
      * @param tokenRelationStore The token relation store.
      * @param tokenStore The token store.
      */
-    private void validateExplicitTokenDenomination(
-            @NonNull final AccountID feeCollectorNum,
-            @NonNull final TokenID tokenNum,
-            final long feeAmount,
-            @NonNull final ReadableTokenRelationStore tokenRelationStore,
-            @NonNull final ReadableTokenStore tokenStore) {
+    private void validateExplicitTokenDenomination(@NonNull final AccountID feeCollectorNum, @NonNull final TokenID tokenNum, final long feeAmount, @NonNull final ReadableTokenRelationStore tokenRelationStore, @NonNull final ReadableTokenStore tokenStore) {
         final var denomToken = getIfUsable(tokenNum, tokenStore, REQUIRE_NOT_PAUSED, INVALID_TOKEN_ID_IN_CUSTOM_FEES);
         if (denomToken.supplyType().equals(TokenSupplyType.FINITE)) {
             validateFalse(feeAmount > denomToken.maxSupply(), AMOUNT_EXCEEDS_TOKEN_MAX_SUPPLY);

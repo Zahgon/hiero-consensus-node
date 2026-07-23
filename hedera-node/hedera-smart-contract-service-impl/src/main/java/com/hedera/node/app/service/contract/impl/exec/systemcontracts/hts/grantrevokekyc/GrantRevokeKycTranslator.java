@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.grant
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.DispatchForResponseCodeHtsCall.FailureCustomizer.NOOP_CUSTOMIZER;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.service.contract.impl.exec.gas.DispatchType;
@@ -27,18 +26,16 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class GrantRevokeKycTranslator extends AbstractCallTranslator<HtsCallAttempt> {
+
     /**
      * Selector for grantTokenKyc(address,address) method.
      */
-    public static final SystemContractMethod GRANT_KYC = SystemContractMethod.declare(
-                    "grantTokenKyc(address,address)", ReturnTypes.INT_64)
-            .withCategories(Category.KYC);
+    public static final SystemContractMethod GRANT_KYC = SystemContractMethod.declare("grantTokenKyc(address,address)", ReturnTypes.INT_64).withCategories(Category.KYC);
+
     /**
      * Selector for revokeTokenKyc(address,address) method.
      */
-    public static final SystemContractMethod REVOKE_KYC = SystemContractMethod.declare(
-                    "revokeTokenKyc(address,address)", ReturnTypes.INT_64)
-            .withCategories(Category.KYC);
+    public static final SystemContractMethod REVOKE_KYC = SystemContractMethod.declare("revokeTokenKyc(address,address)", ReturnTypes.INT_64).withCategories(Category.KYC);
 
     private final GrantRevokeKycDecoder decoder;
 
@@ -46,64 +43,29 @@ public class GrantRevokeKycTranslator extends AbstractCallTranslator<HtsCallAtte
      * @param decoder the decoder to be used for grand / revoke kyc
      */
     @Inject
-    public GrantRevokeKycTranslator(
-            @NonNull GrantRevokeKycDecoder decoder,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public GrantRevokeKycTranslator(@NonNull GrantRevokeKycDecoder decoder, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
         this.decoder = decoder;
-
         registerMethods(GRANT_KYC, REVOKE_KYC);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return attempt.isMethod(GRANT_KYC, REVOKE_KYC);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Call callFrom(@NonNull HtsCallAttempt attempt) {
-        return new DispatchForResponseCodeHtsCall(
-                attempt,
-                bodyForClassic(attempt),
-                attempt.isSelector(GRANT_KYC)
-                        ? GrantRevokeKycTranslator::grantGasRequirement
-                        : GrantRevokeKycTranslator::revokeGasRequirement,
-                NOOP_CUSTOMIZER);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param body the transaction body to be dispatched
-     * @param systemContractGasCalculator the gas calculator for the system contract
-     * @param enhancement the enhancement to use
-     * @param payerId the payer of the transaction
-     * @return the gas requirement for grant kyc calls to HTS system contract
-     */
-    public static long grantGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.GRANT_KYC, payerId);
+    public static long grantGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param body the transaction body to be dispatched
-     * @param systemContractGasCalculator the gas calculator for the system contract
-     * @param enhancement the enhancement to use
-     * @param payerId the payer of the transaction
-     * @return the gas requirement for revoke kyc calls to HTS system contract
-     */
-    public static long revokeGasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.REVOKE_KYC, payerId);
+    public static long revokeGasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private TransactionBody bodyForClassic(@NonNull final HtsCallAttempt attempt) {

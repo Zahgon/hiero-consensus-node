@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.file;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.Transaction;
 import com.hedera.hapi.node.transaction.Query;
 import com.hedera.hapi.node.transaction.Response;
@@ -18,20 +17,13 @@ import java.util.Set;
  */
 @SuppressWarnings("java:S6548")
 public final class FileServiceDefinition implements RpcServiceDefinition {
+
     /**
      * The singleton instance of the file service definition.
      */
     public static final FileServiceDefinition INSTANCE = new FileServiceDefinition();
 
-    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(
-            new RpcMethodDefinition<>("createFile", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("updateFile", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("deleteFile", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("appendContent", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("getFileContent", Query.class, Response.class),
-            new RpcMethodDefinition<>("getFileInfo", Query.class, Response.class),
-            new RpcMethodDefinition<>("systemDelete", Transaction.class, TransactionResponse.class),
-            new RpcMethodDefinition<>("systemUndelete", Transaction.class, TransactionResponse.class));
+    private static final Set<RpcMethodDefinition<?, ?>> methods = Set.of(new RpcMethodDefinition<>("createFile", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("updateFile", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("deleteFile", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("appendContent", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("getFileContent", Query.class, Response.class), new RpcMethodDefinition<>("getFileInfo", Query.class, Response.class), new RpcMethodDefinition<>("systemDelete", Transaction.class, TransactionResponse.class), new RpcMethodDefinition<>("systemUndelete", Transaction.class, TransactionResponse.class));
 
     private FileServiceDefinition() {
         // Just something to keep the Gradle build believing we have a non-transitive
@@ -42,12 +34,12 @@ public final class FileServiceDefinition implements RpcServiceDefinition {
     @Override
     @NonNull
     public String basePath() {
-        return "proto.FileService";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Set<RpcMethodDefinition<?, ?>> methods() {
-        return methods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

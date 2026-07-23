@@ -21,76 +21,48 @@ import org.hiero.metrics.core.SettableMetric;
 public final class LongAccumulatorGauge extends SettableMetric<LongSupplier, LongAccumulatorGauge.Measurement> {
 
     private final LongBinaryOperator operator;
+
     private final boolean resetOnExport;
 
     private LongAccumulatorGauge(Builder builder) {
         super(builder);
-
         operator = builder.operator;
         resetOnExport = builder.resetOnExport;
     }
 
-    /**
-     * Create a metric key for a {@link LongAccumulatorGauge} with the given name. <br>
-     * Name must match {@value MetricUtils#NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param name the name of the metric
-     * @return the metric key
-     */
     @NonNull
     public static MetricKey<LongAccumulatorGauge> key(@NonNull String name) {
-        return MetricKey.of(name, LongAccumulatorGauge.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongAccumulatorGauge} with the given metric key.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder builder(@NonNull MetricKey<LongAccumulatorGauge> key, @NonNull LongBinaryOperator operator) {
-        return new Builder(key, operator);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongAccumulatorGauge} with the given metric key for accumulating minimum {@code long} value.
-     * Default initial value is set to {@code Long.MAX_VALUE}.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     public static Builder minBuilder(@NonNull MetricKey<LongAccumulatorGauge> key) {
-        return new Builder(key, Long::min).setDefaultInitValue(Long.MAX_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Create a builder for a {@link LongAccumulatorGauge} with the given metric key for accumulating maximum {@code double} value.
-     * Default initial value is set to {@code Long.MIN_VALUE}.
-     *
-     * @param key the metric key
-     * @return the builder
-     */
     @NonNull
     static Builder maxBuilder(@NonNull MetricKey<LongAccumulatorGauge> key) {
-        return new Builder(key, Long::max).setDefaultInitValue(Long.MIN_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Measurement createMeasurement(@NonNull LongSupplier initializer) {
-        return new Measurement(operator, initializer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    protected MeasurementSnapshot createMeasurementSnapshot(
-            @NonNull Measurement measurement, @NonNull LabelValues labelValues) {
-        return new LongMeasurementSnapshot(labelValues, resetOnExport ? measurement::getAndReset : measurement::get);
+    protected MeasurementSnapshot createMeasurementSnapshot(@NonNull Measurement measurement, @NonNull LabelValues labelValues) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void reset(Measurement measurement) {
-        measurement.reset();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -101,6 +73,7 @@ public final class LongAccumulatorGauge extends SettableMetric<LongSupplier, Lon
     public static final class Builder extends SettableMetric.Builder<LongSupplier, Builder, LongAccumulatorGauge> {
 
         private final LongBinaryOperator operator;
+
         private boolean resetOnExport = false;
 
         private Builder(@NonNull MetricKey<LongAccumulatorGauge> key, @NonNull LongBinaryOperator operator) {
@@ -108,37 +81,20 @@ public final class LongAccumulatorGauge extends SettableMetric<LongSupplier, Lon
             this.operator = Objects.requireNonNull(operator, "operator must not be null");
         }
 
-        /**
-         * Configure the gauge to be reset to its initial value after each export.
-         *
-         * @return this builder
-         */
         @NonNull
         public Builder resetOnExport() {
-            this.resetOnExport = true;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Set the initial value for the gauge and any measurement within this metric.
-         *
-         * @param defaultInitValue the initial value for any measurement within this metric
-         * @return this builder
-         */
         @NonNull
         public Builder setDefaultInitValue(long defaultInitValue) {
-            return setDefaultInitializer(MetricUtils.asSupplier(defaultInitValue));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Build the {@link LongAccumulatorGauge} metric.
-         *
-         * @return the built metric
-         */
         @NonNull
         @Override
         protected LongAccumulatorGauge buildMetric() {
-            return new LongAccumulatorGauge(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -153,32 +109,23 @@ public final class LongAccumulatorGauge extends SettableMetric<LongSupplier, Lon
         private Measurement(@NonNull LongBinaryOperator operator, @NonNull LongSupplier initializer) {
             Objects.requireNonNull(operator, "operator must not be null");
             Objects.requireNonNull(initializer, "initializer must not be null");
-
             accumulator = new LongAccumulator(operator, initializer.getAsLong());
         }
 
-        /**
-         * Accumulate the given value using the specified operator.
-         *
-         * @param value the value to accumulate
-         */
         public void accumulate(long value) {
-            accumulator.accumulate(value);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * @return the current accumulated value
-         */
         public long get() {
-            return accumulator.get();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         long getAndReset() {
-            return accumulator.getThenReset();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void reset() {
-            accumulator.reset();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

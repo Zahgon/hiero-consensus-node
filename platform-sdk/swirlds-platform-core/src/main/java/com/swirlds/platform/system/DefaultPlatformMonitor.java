@@ -28,18 +28,35 @@ import org.hiero.consensus.model.status.PlatformStatusAction;
  * The default implementation of the {@link PlatformMonitor}.
  */
 public class DefaultPlatformMonitor implements PlatformMonitor {
-    /** The types of ISSs that should trigger a catastrophic failure */
+
+    /**
+     * The types of ISSs that should trigger a catastrophic failure
+     */
     private static final Set<IssType> CATASTROPHIC_ISS_TYPES = Set.of(IssType.SELF_ISS, IssType.CATASTROPHIC_ISS);
 
-    /** Time source for the platform monitor */
+    /**
+     * Time source for the platform monitor
+     */
     private final Time time;
-    /** The state machine that manages the platform status */
+
+    /**
+     * The state machine that manages the platform status
+     */
     private final StatusStateMachine statusStateMachine;
-    /** Tracks the node's uptime based on consensus events */
+
+    /**
+     * Tracks the node's uptime based on consensus events
+     */
     private final UptimeTracker uptimeTracker;
-    /** Tracks the last QuiescenceCommand submitted to the node */
+
+    /**
+     * Tracks the last QuiescenceCommand submitted to the node
+     */
     private QuiescenceCommand lastQuiescenceCommand;
-    /** Tracks the moment a QuiescenceCommand was submitted to the node */
+
+    /**
+     * Tracks the moment a QuiescenceCommand was submitted to the node
+     */
     private Instant lastQuiescenceCommandTime;
 
     /**
@@ -56,69 +73,35 @@ public class DefaultPlatformMonitor implements PlatformMonitor {
         lastQuiescenceCommandTime = time.now();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public PlatformStatus submitStatusAction(@NonNull final PlatformStatusAction action) {
-        return statusStateMachine.submitStatusAction(action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public PlatformStatus heartbeat(@NonNull final Instant time) {
-        return statusStateMachine.submitStatusAction(new TimeElapsedAction(
-                time,
-                new TimeElapsedAction.QuiescingStatus(
-                        lastQuiescenceCommand == QuiescenceCommand.QUIESCE, lastQuiescenceCommandTime)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public PlatformStatus consensusRound(@NonNull final ConsensusRound round) {
-        final boolean selfEventReachedConsensus = uptimeTracker.trackRound(round);
-        if (!selfEventReachedConsensus) {
-            return null;
-        }
-        // the action receives the wall clock time, NOT the consensus timestamp
-        return statusStateMachine.submitStatusAction(new SelfEventReachedConsensusAction(time.now()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void quiescenceCommand(@NonNull final QuiescenceCommand command) {
-        if (lastQuiescenceCommand != Objects.requireNonNull(command)) {
-            lastQuiescenceCommand = command;
-            lastQuiescenceCommandTime = time.now();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public PlatformStatus stateWrittenToDisk(@NonNull final StateSavingResult result) {
-        return statusStateMachine.submitStatusAction(
-                new StateWrittenToDiskAction(result.round(), result.freezeState()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Nullable
     @Override
     public PlatformStatus issNotification(@NonNull final List<IssNotification> notifications) {
-        if (notifications.stream().map(IssNotification::getIssType).anyMatch(CATASTROPHIC_ISS_TYPES::contains)) {
-            return statusStateMachine.submitStatusAction(new CatastrophicFailureAction());
-        }
-        // don't change status for other types of ISSs
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -4,10 +4,11 @@ package org.hiero.base.crypto;
 import java.security.PublicKey;
 
 public enum KeyType {
-    EC(1, "SunEC"),
-    RSA(2, "BC");
+
+    EC(1, "SunEC"), RSA(2, "BC");
 
     private final int algorithmIdentifier;
+
     private final String provider;
 
     KeyType(int algorithmIdentifier, String provider) {
@@ -16,34 +17,22 @@ public enum KeyType {
     }
 
     String getAlgorithmName() {
-        return name();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getAlgorithmIdentifier() {
-        return algorithmIdentifier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getProvider() {
-        return provider;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static KeyType getKeyType(int algorithmIdentifier) {
-        switch (algorithmIdentifier) {
-            case 1:
-                return EC;
-            case 2:
-                return RSA;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static KeyType getKeyType(PublicKey key) {
-        switch (key.getAlgorithm()) {
-            case "EC":
-                return KeyType.EC;
-            case "RSA":
-                return KeyType.RSA;
-        }
-        throw new IllegalArgumentException(key.getAlgorithm() + " is not a known key type!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -19,10 +19,15 @@ import org.hiero.consensus.model.event.PlatformEvent;
 public class PcesFileIterator implements IOIterator<PlatformEvent> {
 
     private final long lowerBound;
+
     private final SerializableDataInputStream stream;
+
     private boolean hasPartialEvent = false;
+
     private PlatformEvent next;
+
     private boolean streamClosed = false;
+
     private PcesFileVersion fileVersion;
 
     /**
@@ -33,11 +38,8 @@ public class PcesFileIterator implements IOIterator<PlatformEvent> {
      *                       round depending on the {@link PcesFile} type
      */
     public PcesFileIterator(@NonNull final PcesFile fileDescriptor, final long lowerBound) throws IOException {
-
         this.lowerBound = lowerBound;
-        stream = new SerializableDataInputStream(new BufferedInputStream(
-                new FileInputStream(fileDescriptor.getPath().toFile())));
-
+        stream = new SerializableDataInputStream(new BufferedInputStream(new FileInputStream(fileDescriptor.getPath().toFile())));
         try {
             final int fileVersionNumber = stream.readInt();
             fileVersion = PcesFileVersion.fromVersionNumber(fileVersionNumber);
@@ -59,13 +61,11 @@ public class PcesFileIterator implements IOIterator<PlatformEvent> {
                 closeFile();
                 return;
             }
-
             try {
-                final PlatformEvent candidate =
-                        switch (fileVersion) {
-                            case PROTOBUF_EVENTS ->
-                                new PlatformEvent(stream.readPbjRecord(GossipEvent.PROTOBUF), EventOrigin.STORAGE);
-                        };
+                final PlatformEvent candidate = switch(fileVersion) {
+                    case PROTOBUF_EVENTS ->
+                        new PlatformEvent(stream.readPbjRecord(GossipEvent.PROTOBUF), EventOrigin.STORAGE);
+                };
                 if (candidate.getBirthRound() >= lowerBound) {
                     next = candidate;
                 }
@@ -88,36 +88,18 @@ public class PcesFileIterator implements IOIterator<PlatformEvent> {
         streamClosed = true;
     }
 
-    /**
-     * If true then this file contained a partial event. If false then the last event in the file was fully written when
-     * the file was closed.
-     */
     public boolean hasPartialEvent() {
-        return hasPartialEvent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean hasNext() throws IOException {
-        findNext();
-        return next != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public PlatformEvent next() throws IOException {
-        if (!hasNext()) {
-            throw new NoSuchElementException("no files remain in this iterator");
-        }
-        try {
-            return next;
-        } finally {
-            next = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

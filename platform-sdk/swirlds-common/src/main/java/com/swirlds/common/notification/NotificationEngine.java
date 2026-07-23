@@ -13,15 +13,8 @@ import org.hiero.consensus.model.notification.Notification;
  */
 public interface NotificationEngine {
 
-    /**
-     * Build a new notification engine.
-     *
-     * @param threadManager
-     * 		the thread manager for this node
-     * @return a new notification engine
-     */
     static NotificationEngine buildEngine(final ThreadManager threadManager) {
-        return new AsyncNotificationEngine(threadManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -35,31 +28,8 @@ public interface NotificationEngine {
      */
     void shutdown();
 
-    /**
-     * Dispatches a {@link Notification} instance to the listeners of the specified type.
-     *
-     * If the listener class uses {@link DispatchMode#SYNC} then this method will block until all registered listeners
-     * have been notified and the {@link Future} returned by this method will already be complete.
-     *
-     * However, If the listener class uses {@link DispatchMode#ASYNC} then this method will return immediately after the
-     * dispatch request has been given to the dispatcher. Only when the returned {@link Future} is resolved will all the
-     * registered listeners have been notified. Any exceptions thrown during listener notification will be provided by
-     * the {@link NotificationResult#getExceptions()} method.
-     *
-     * @param listenerClass
-     * 		the type of listener to which the given notification should be sent
-     * @param notification
-     * 		the notification to be sent to all registered listeners
-     * @param <L>
-     * 		the type of the {@link Listener} class
-     * @param <N>
-     * 		the type of the {@link Notification} class
-     * @return a {@link Future} that upon resolution provides the status of the dispatch request as {@link
-     *        NotificationResult} instance
-     */
-    default <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(
-            final Class<L> listenerClass, final N notification) {
-        return dispatch(listenerClass, notification, null);
+    default <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(final Class<L> listenerClass, final N notification) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -87,10 +57,7 @@ public interface NotificationEngine {
      * @return a {@link Future} that upon resolution provides the status of the dispatch request as {@link
      *        NotificationResult} instance
      */
-    <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(
-            final Class<L> listenerClass,
-            final N notification,
-            final StandardFuture.CompletionCallback<NotificationResult<N>> notificationsCompletedCallback);
+    <L extends Listener<N>, N extends Notification> Future<NotificationResult<N>> dispatch(final Class<L> listenerClass, final N notification, final StandardFuture.CompletionCallback<NotificationResult<N>> notificationsCompletedCallback);
 
     /**
      * Registers a concrete {@link Listener} implementation with the underlying dispatcher.
@@ -119,7 +86,6 @@ public interface NotificationEngine {
     <L extends Listener<?>> boolean unregister(final Class<L> listenerClass, final L callback);
 
     // FUTURE WORK this method can removed once the notification engine is managed by the PlatformContext
-
     /**
      * <p>
      * Unregister ALL listeners.

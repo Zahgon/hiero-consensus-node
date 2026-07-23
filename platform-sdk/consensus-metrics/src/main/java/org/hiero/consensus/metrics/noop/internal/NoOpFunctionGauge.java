@@ -15,26 +15,20 @@ public class NoOpFunctionGauge<T> extends AbstractNoOpMetric implements Function
 
     private final T value;
 
-    public NoOpFunctionGauge(final @NonNull MetricConfig<?, ?> config, final @NonNull T value) {
+    public NoOpFunctionGauge(@NonNull final MetricConfig<?, ?> config, @NonNull final T value) {
         super(config);
         this.value = value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public T get() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public DataType getDataType() {
-        return DataType.INT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

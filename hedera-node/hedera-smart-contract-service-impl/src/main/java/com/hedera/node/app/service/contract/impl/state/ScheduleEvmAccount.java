@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.state;
 
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractNativeSystemContract.FUNCTION_SELECTOR_LENGTH;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Set;
 import org.apache.tuweni.bytes.Bytes;
@@ -31,44 +30,33 @@ public class ScheduleEvmAccount extends AbstractEvmEntityAccount {
      * Four byte function selectors for the functions that are eligible for proxy redirection
      * in the Hedera Schedule Service system contract
      */
-    private static final Set<Integer> SCHEDULE_PROXY_FUNCTION_SELECTOR = Set.of(
-            // deleteSchedule()
-            0xc61dea85,
-            // signSchedule()
-            0x06d15889,
-            // getScheduledTransactionInfo()
-            0x88af14e3);
+    private static final Set<Integer> SCHEDULE_PROXY_FUNCTION_SELECTOR = Set.of(// deleteSchedule()
+    0xc61dea85, // signSchedule()
+    0x06d15889, // getScheduledTransactionInfo()
+    0x88af14e3);
 
     public ScheduleEvmAccount(@NonNull final Address address, @NonNull final DispatchingEvmFrameState state) {
         super(address, state);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isScheduleTxnFacade() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Bytes getCode() {
-        return state.getScheduleRedirectCode(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
-        // Check to see if the account needs to return the proxy redirect for schedule bytecode
-        final int selector = functionSelector.size() >= FUNCTION_SELECTOR_LENGTH ? functionSelector.getInt(0) : 0;
-
-        if (!SCHEDULE_PROXY_FUNCTION_SELECTOR.contains(selector)) {
-            return codeFactory.createCode(Bytes.EMPTY, false);
-        }
-        return codeFactory.createCode(getCode(), false);
+    @NonNull
+    public Code getEvmCode(@NonNull final Bytes functionSelector, @NonNull final CodeFactory codeFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Hash getCodeHash() {
-        return state.getScheduleRedirectCodeHash(address);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

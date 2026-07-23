@@ -29,45 +29,13 @@ import java.util.Optional;
  *                                      error message is written to the log.
  */
 @ConfigData("gossip")
-public record GossipConfig(
-        @ConfigProperty(defaultValue = Configuration.EMPTY_LIST)
-        List<NetworkEndpoint> interfaceBindings,
+public record GossipConfig(@ConfigProperty(defaultValue = Configuration.EMPTY_LIST) List<NetworkEndpoint> interfaceBindings, @ConfigProperty(defaultValue = Configuration.EMPTY_LIST) List<NetworkEndpoint> endpointOverrides, @ConfigProperty(defaultValue = "5") int connectionServerThreadPriority, @ConfigProperty(defaultValue = "60s") Duration hangingThreadDuration) {
 
-        @ConfigProperty(defaultValue = Configuration.EMPTY_LIST)
-        List<NetworkEndpoint> endpointOverrides,
-
-        @ConfigProperty(defaultValue = "5") int connectionServerThreadPriority,
-        @ConfigProperty(defaultValue = "60s") Duration hangingThreadDuration) {
-
-    /**
-     * Returns the interface binding for the given node ID.
-     * <p>
-     * <b>Note:</b> If there are multiple interface bindings for the same node ID, only the first one will be
-     * returned.
-     * </p>
-     *
-     * @param nodeId the node ID
-     * @return optional of the interface binding, empty if not found
-     */
     public Optional<NetworkEndpoint> getInterfaceBindings(long nodeId) {
-        return interfaceBindings.stream()
-                .filter(binding -> binding.nodeId().equals(nodeId))
-                .findFirst();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the endpoint override for the given node ID.
-     * <p>
-     * <b>Note:</b> If there are multiple endpoint overrides for the same node ID, only the first one will be
-     * returned.
-     * </p>
-     *
-     * @param nodeId the node ID
-     * @return optional of the endpoint override, empty if not found
-     */
     public Optional<NetworkEndpoint> getEndpointOverride(long nodeId) {
-        return endpointOverrides.stream()
-                .filter(binding -> binding.nodeId().equals(nodeId))
-                .findFirst();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

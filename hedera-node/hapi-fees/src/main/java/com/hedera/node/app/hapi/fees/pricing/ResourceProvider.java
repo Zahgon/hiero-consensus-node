@@ -10,44 +10,58 @@ package com.hedera.node.app.hapi.fees.pricing;
  * the node- specific work done in answering a query.)
  */
 public enum ResourceProvider {
-    /** A single node in the network. */
+
+    /**
+     * A single node in the network.
+     */
     NODE {
+
         @Override
         public String jsonKey() {
-            return "nodedata";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int relativeWeight() {
-            return 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    /** The gossip and consensus provisions of the entire network. */
+    }
+    ,
+    /**
+     * The gossip and consensus provisions of the entire network.
+     */
     NETWORK {
+
         @Override
         public String jsonKey() {
-            return "networkdata";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int relativeWeight() {
-            return NETWORK_SIZE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    },
-    /** The provisions of the entire network for a specific service such as HTS. */
+    }
+    ,
+    /**
+     * The provisions of the entire network for a specific service such as HTS.
+     */
     SERVICE {
+
         @Override
         public String jsonKey() {
-            return "servicedata";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int relativeWeight() {
-            return NETWORK_SIZE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-    };
+    }
+    ;
 
     private static final int RELEASE_0160_NETWORK_SIZE = 20;
+
     private static final int NETWORK_SIZE = RELEASE_0160_NETWORK_SIZE;
 
     public abstract int relativeWeight();

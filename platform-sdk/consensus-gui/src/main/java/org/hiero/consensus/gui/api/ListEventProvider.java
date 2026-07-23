@@ -10,7 +10,9 @@ import org.hiero.consensus.model.event.PlatformEvent;
  * Provides events for the GUI by using a list of events
  */
 public class ListEventProvider implements GuiEventProvider {
+
     private final List<PlatformEvent> events;
+
     private int index;
 
     /**
@@ -25,18 +27,13 @@ public class ListEventProvider implements GuiEventProvider {
     }
 
     @Override
-    public @NonNull List<PlatformEvent> provideEvents(final int numberOfEvents) {
-        if (index >= events.size()) {
-            return List.of();
-        }
-        final int toIndex = Math.min(index + numberOfEvents, events.size());
-        final List<PlatformEvent> list = events.subList(index, toIndex);
-        index = toIndex;
-        return list;
+    @NonNull
+    public List<PlatformEvent> provideEvents(final int numberOfEvents) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        index = 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

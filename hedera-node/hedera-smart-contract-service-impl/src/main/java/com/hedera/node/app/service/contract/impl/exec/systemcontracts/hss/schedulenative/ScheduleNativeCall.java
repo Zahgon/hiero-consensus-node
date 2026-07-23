@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.Ful
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call.PricedResult.gasOnly;
 import static com.hedera.node.app.service.contract.impl.exec.utils.FrameUtils.CallType.DIRECT_OR_PROXY_REDIRECT;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.Key;
@@ -34,25 +33,22 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
 public class ScheduleNativeCall extends AbstractCall {
 
     private final ContractID contractID;
+
     private final VerificationStrategy verificationStrategy;
+
     private final AccountID payerID;
+
     private final DispatchGasCalculator dispatchGasCalculator;
+
     private final Set<Key> authorizingKeys;
+
     private final Bytes innerCallData;
+
     private final boolean waitForExpiry;
+
     private final HtsCallFactory htsCallFactory;
 
-    public ScheduleNativeCall(
-            @NonNull final ContractID contractID,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final VerificationStrategy verificationStrategy,
-            @NonNull final AccountID payerID,
-            @NonNull final DispatchGasCalculator dispatchGasCalculator,
-            @NonNull final Set<Key> authorizingKeys,
-            @NonNull final Bytes innerCallData,
-            @NonNull final HtsCallFactory htsCallFactory,
-            final boolean waitForExpiry) {
+    public ScheduleNativeCall(@NonNull final ContractID contractID, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final VerificationStrategy verificationStrategy, @NonNull final AccountID payerID, @NonNull final DispatchGasCalculator dispatchGasCalculator, @NonNull final Set<Key> authorizingKeys, @NonNull final Bytes innerCallData, @NonNull final HtsCallFactory htsCallFactory, final boolean waitForExpiry) {
         super(gasCalculator, enhancement, false);
         this.contractID = requireNonNull(contractID);
         this.verificationStrategy = requireNonNull(verificationStrategy);
@@ -67,35 +63,7 @@ public class ScheduleNativeCall extends AbstractCall {
     @Override
     @NonNull
     public PricedResult execute(@NonNull final MessageFrame frame) {
-        // Create the native call implied by the call data passed to scheduleNative()
-        final var nativeAttempt =
-                htsCallFactory.createCallAttemptFrom(contractID, innerCallData, DIRECT_OR_PROXY_REDIRECT, frame);
-        final var call = requireNonNull(nativeAttempt.asExecutableCall());
-        final var scheduleTransactionBody = call.asSchedulableDispatchIn();
-        final var scheduleCreateTransactionBody = bodyForScheduleCreate(scheduleTransactionBody);
-        final var gasRequirement = dispatchGasCalculator.gasRequirement(
-                scheduleCreateTransactionBody, gasCalculator, enhancement, payerID);
-        final var recordBuilder = systemContractOperations()
-                .dispatch(
-                        scheduleCreateTransactionBody,
-                        verificationStrategy,
-                        payerID,
-                        ContractCallStreamBuilder.class,
-                        authorizingKeys,
-                        UsePresetTxnId.YES);
-
-        final var status = recordBuilder.status();
-        if (status != SUCCESS) {
-            return gasOnly(revertResult(status, gasRequirement), status, isViewCall);
-        } else {
-            return gasOnly(
-                    successResult(
-                            DispatchForResponseCodeHssCall.scheduleCreateResultEncode(recordBuilder),
-                            gasRequirement,
-                            recordBuilder),
-                    status,
-                    isViewCall);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,13 +73,8 @@ public class ScheduleNativeCall extends AbstractCall {
      * @param scheduleTransactionBody schedule transaction body from a call
      * @return transaction body for dispatch
      */
-    private @NonNull TransactionBody bodyForScheduleCreate(final SchedulableTransactionBody scheduleTransactionBody) {
-        return TransactionBody.newBuilder()
-                .transactionID(nativeOperations().getTransactionID())
-                .scheduleCreate(ScheduleCreateTransactionBody.newBuilder()
-                        .scheduledTransactionBody(scheduleTransactionBody)
-                        .payerAccountID(payerID)
-                        .waitForExpiry(waitForExpiry))
-                .build();
+    @NonNull
+    private TransactionBody bodyForScheduleCreate(final SchedulableTransactionBody scheduleTransactionBody) {
+        return TransactionBody.newBuilder().transactionID(nativeOperations().getTransactionID()).scheduleCreate(ScheduleCreateTransactionBody.newBuilder().scheduledTransactionBody(scheduleTransactionBody).payerAccountID(payerID).waitForExpiry(waitForExpiry)).build();
     }
 }

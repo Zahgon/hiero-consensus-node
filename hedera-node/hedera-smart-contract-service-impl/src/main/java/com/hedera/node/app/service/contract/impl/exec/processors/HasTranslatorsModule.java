@@ -25,83 +25,75 @@ import javax.inject.Singleton;
  */
 @Module
 public interface HasTranslatorsModule {
+
     @Provides
     @Singleton
     @Named("HasTranslators")
-    static List<CallTranslator<HasCallAttempt>> provideCallAttemptTranslators(
-            @NonNull @Named("HasTranslators") final Set<CallTranslator<HasCallAttempt>> translators) {
-        return List.copyOf(translators);
+    static List<CallTranslator<HasCallAttempt>> provideCallAttemptTranslators(@NonNull @Named("HasTranslators") final Set<CallTranslator<HasCallAttempt>> translators) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideHbarAllowanceTranslator(
-            @NonNull final HbarAllowanceTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideHbarAllowanceTranslator(@NonNull final HbarAllowanceTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideHbarApproveTranslator(
-            @NonNull final HbarApproveTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideHbarApproveTranslator(@NonNull final HbarApproveTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideEvmAddressAliasTranslator(
-            @NonNull final EvmAddressAliasTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideEvmAddressAliasTranslator(@NonNull final EvmAddressAliasTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideHederaAccountNumAliasTranslator(
-            @NonNull final HederaAccountNumAliasTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideHederaAccountNumAliasTranslator(@NonNull final HederaAccountNumAliasTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideIsValidAliasTranslator(
-            @NonNull final IsValidAliasTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideIsValidAliasTranslator(@NonNull final IsValidAliasTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideIsAuthorizedRawTranslator(
-            @NonNull final IsAuthorizedRawTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideIsAuthorizedRawTranslator(@NonNull final IsAuthorizedRawTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideIsAuthorizedTranslator(
-            @NonNull final IsAuthorizedTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideIsAuthorizedTranslator(@NonNull final IsAuthorizedTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HasTranslators")
-    static CallTranslator<HasCallAttempt> provideSetUnlimitedAutoAssociationsTranslator(
-            @NonNull final SetUnlimitedAutoAssociationsTranslator translator) {
-        return translator;
+    static CallTranslator<HasCallAttempt> provideSetUnlimitedAutoAssociationsTranslator(@NonNull final SetUnlimitedAutoAssociationsTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

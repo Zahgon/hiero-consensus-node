@@ -23,65 +23,59 @@ import javax.inject.Singleton;
  */
 @Module
 public interface HssTranslatorsModule {
+
     @Provides
     @Singleton
     @Named("HssTranslators")
-    static List<CallTranslator<HssCallAttempt>> provideCallAttemptTranslators(
-            @NonNull @Named("HssTranslators") final Set<CallTranslator<HssCallAttempt>> translators) {
-        return List.copyOf(translators);
+    static List<CallTranslator<HssCallAttempt>> provideCallAttemptTranslators(@NonNull @Named("HssTranslators") final Set<CallTranslator<HssCallAttempt>> translators) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideSignScheduleTranslator(
-            @NonNull final SignScheduleTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideSignScheduleTranslator(@NonNull final SignScheduleTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideScheduleNativeTranslator(
-            @NonNull final ScheduleNativeTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideScheduleNativeTranslator(@NonNull final ScheduleNativeTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideGetScheduledInfoTranslator(
-            @NonNull final GetScheduledInfoTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideGetScheduledInfoTranslator(@NonNull final GetScheduledInfoTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideScheduleCallTranslator(
-            @NonNull final ScheduleCallTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideScheduleCallTranslator(@NonNull final ScheduleCallTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideDeleteScheduleTranslator(
-            @NonNull final DeleteScheduleTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideDeleteScheduleTranslator(@NonNull final DeleteScheduleTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     @IntoSet
     @Named("HssTranslators")
-    static CallTranslator<HssCallAttempt> provideHasScheduleCapacityTranslator(
-            @NonNull final HasScheduleCapacityTranslator translator) {
-        return translator;
+    static CallTranslator<HssCallAttempt> provideHasScheduleCapacityTranslator(@NonNull final HasScheduleCapacityTranslator translator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

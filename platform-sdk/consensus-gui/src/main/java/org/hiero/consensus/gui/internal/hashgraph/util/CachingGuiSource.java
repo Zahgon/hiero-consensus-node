@@ -14,12 +14,19 @@ import org.hiero.consensus.model.event.EventConstants;
  * A {@link HashgraphGuiSource} that wraps another source but caches the results until {@link #refresh()} is called
  */
 public class CachingGuiSource implements HashgraphGuiSource {
+
     private final HashgraphGuiSource source;
+
     private List<EventImpl> events = null;
+
     private Roster roster = null;
+
     private final GuiEventStorage eventStorage;
+
     private long maxGeneration = EventConstants.GENERATION_UNDEFINED;
+
     private long startGeneration = EventConstants.FIRST_GENERATION;
+
     private int numGenerations = HashgraphGuiConstants.DEFAULT_GENERATIONS_TO_DISPLAY;
 
     public CachingGuiSource(final HashgraphGuiSource source) {
@@ -29,44 +36,32 @@ public class CachingGuiSource implements HashgraphGuiSource {
 
     @Override
     public long getMaxGeneration() {
-        return maxGeneration;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public List<EventImpl> getEvents(final long startGeneration, final int numGenerations) {
-        this.startGeneration = startGeneration;
-        this.numGenerations = numGenerations;
-        return events;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Roster getRoster() {
-        return roster;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isReady() {
-        return events != null && roster != null && maxGeneration != EventConstants.GENERATION_UNDEFINED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public GuiEventStorage getEventStorage() {
-        return eventStorage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reload the data from the source and cache it
-     */
     public void refresh() {
-        if (source.isReady()) {
-            events = source.getEvents(startGeneration, numGenerations);
-            roster = source.getRoster();
-            maxGeneration = source.getMaxGeneration();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

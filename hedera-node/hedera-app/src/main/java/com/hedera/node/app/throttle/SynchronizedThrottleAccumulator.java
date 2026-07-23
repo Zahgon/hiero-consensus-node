@@ -2,7 +2,6 @@
 package com.hedera.node.app.throttle;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.Query;
@@ -26,76 +25,31 @@ import javax.inject.Singleton;
 public class SynchronizedThrottleAccumulator {
 
     private final InstantSource instantSource;
+
     private final ThrottleAccumulator frontendThrottle;
 
     @NonNull
     private Instant lastDecisionTime = Instant.EPOCH;
 
     @Inject
-    public SynchronizedThrottleAccumulator(
-            @NonNull final InstantSource instantSource,
-            @NonNull @IngestThrottle final ThrottleAccumulator frontendThrottle) {
+    public SynchronizedThrottleAccumulator(@NonNull final InstantSource instantSource, @NonNull @IngestThrottle final ThrottleAccumulator frontendThrottle) {
         this.instantSource = requireNonNull(instantSource);
         this.frontendThrottle = requireNonNull(frontendThrottle, "frontendThrottle must not be null");
     }
 
-    /**
-     * Updates the throttle requirements for the given transaction and returns whether the transaction
-     * should be throttled for the current time(Instant.now).
-     *
-     * @param txnInfo the transaction to update the throttle requirements for
-     * @param state the current state of the node
-     * @param throttleUsages a list to accumulate throttle usages during the decision
-     * @return whether the transaction should be throttled
-     */
-    public synchronized boolean shouldThrottle(
-            @NonNull final TransactionInfo txnInfo,
-            @NonNull final State state,
-            @NonNull final List<ThrottleUsage> throttleUsages) {
-        requireNonNull(txnInfo);
-        requireNonNull(state);
-        requireNonNull(throttleUsages);
-        setDecisionTime(instantSource.instant());
-        return frontendThrottle.checkAndEnforceThrottle(txnInfo, lastDecisionTime, state, throttleUsages, false);
+    public synchronized boolean shouldThrottle(@NonNull final TransactionInfo txnInfo, @NonNull final State state, @NonNull final List<ThrottleUsage> throttleUsages) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Updates the throttle requirements for the given query and returns whether the query should be throttled for the
-     * current time(Instant.now).
-     *
-     * @param queryFunction the functionality of the query
-     * @param query the query to update the throttle requirements for
-     * @param state the current state of the node
-     * @param queryPayerId the payer id of the query
-     * @return whether the query should be throttled
-     */
-    public synchronized boolean shouldThrottle(
-            @NonNull final HederaFunctionality queryFunction,
-            @NonNull final Query query,
-            @NonNull final State state,
-            @Nullable AccountID queryPayerId) {
-        requireNonNull(query);
-        requireNonNull(queryFunction);
-        setDecisionTime(instantSource.instant());
-        return frontendThrottle.checkAndEnforceThrottle(queryFunction, lastDecisionTime, query, state, queryPayerId);
+    public synchronized boolean shouldThrottle(@NonNull final HederaFunctionality queryFunction, @NonNull final Query query, @NonNull final State state, @Nullable AccountID queryPayerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void setDecisionTime(@NonNull final Instant time) {
         lastDecisionTime = time.isBefore(lastDecisionTime) ? lastDecisionTime : time;
     }
 
-    /**
-     * Returns the current utilization percentage of the high-volume throttle for the given functionality.
-     * The utilization is expressed in hundredths of one percent (0 to 10,000), where 10,000 = 100%.
-     *
-     * <p>This is used for HIP-1313 high-volume pricing curve calculation.
-     *
-     * @param function the functionality to get the utilization for
-     * @return the utilization percentage in hundredths of one percent (0 to 10,000),
-     *         or 0 if no high-volume throttle exists for the functionality
-     */
     public synchronized int getHighVolumeThrottleUtilization(@NonNull final HederaFunctionality function) {
-        requireNonNull(function);
-        return frontendThrottle.getHighVolumeThrottleInstantaneousUtilizationBps(function, instantSource.instant());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -8,7 +8,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.com
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.ReturnTypes.encodedRc;
 import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.ReturnTypes.standardized;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.service.contract.impl.exec.gas.SystemContractGasCalculator;
 import com.hedera.node.app.service.contract.impl.exec.scope.HederaNativeOperations;
@@ -26,67 +25,62 @@ import java.nio.ByteBuffer;
  * and {@link SystemContractGasCalculator}.
  */
 public abstract class AbstractCall implements Call {
+
     protected final SystemContractGasCalculator gasCalculator;
+
     protected final HederaWorldUpdater.Enhancement enhancement;
+
     protected final boolean isViewCall;
+
     private SystemContractMethod systemContractMethod;
 
-    protected AbstractCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            final boolean isViewCall) {
+    protected AbstractCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, final boolean isViewCall) {
         this.gasCalculator = requireNonNull(gasCalculator);
         this.enhancement = requireNonNull(enhancement);
         this.isViewCall = isViewCall;
     }
 
     public void setSystemContractMethod(@NonNull final SystemContractMethod systemContractMethod) {
-        this.systemContractMethod = systemContractMethod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SystemContractMethod getSystemContractMethod() {
-        return systemContractMethod;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected HederaOperations operations() {
-        return enhancement.operations();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected HederaNativeOperations nativeOperations() {
-        return enhancement.nativeOperations();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ReadableAccountStore readableAccountStore() {
-        return nativeOperations().readableAccountStore();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected SystemContractOperations systemContractOperations() {
-        return enhancement.systemOperations();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PricedResult completionWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return gasOnly(successResult(encodedRc(standardized(status)), gasRequirement), status, isViewCall);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected PricedResult completionWith(
-            final long gasRequirement,
-            @NonNull final ContractCallStreamBuilder recordBuilder,
-            @NonNull final ByteBuffer output) {
-        requireNonNull(output);
-        requireNonNull(recordBuilder);
-        return gasOnly(successResult(output, gasRequirement, recordBuilder), recordBuilder.status(), isViewCall);
+    protected PricedResult completionWith(final long gasRequirement, @NonNull final ContractCallStreamBuilder recordBuilder, @NonNull final ByteBuffer output) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PricedResult reversionWith(@NonNull final ResponseCodeEnum status, final long gasRequirement) {
-        return gasOnly(revertResult(standardized(status), gasRequirement), status, isViewCall);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected PricedResult reversionWith(
-            final long gasRequirement, @NonNull final ContractCallStreamBuilder recordBuilder) {
-        return gasOnly(revertResult(recordBuilder, gasRequirement), recordBuilder.status(), isViewCall);
+    protected PricedResult reversionWith(final long gasRequirement, @NonNull final ContractCallStreamBuilder recordBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected PricedResult haltWith(final long gasRequirement, @NonNull final ContractCallStreamBuilder recordBuilder) {
-        return gasOnly(haltResult(recordBuilder, gasRequirement), recordBuilder.status(), isViewCall);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

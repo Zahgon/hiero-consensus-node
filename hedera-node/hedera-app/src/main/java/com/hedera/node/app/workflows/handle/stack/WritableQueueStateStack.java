@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.stack;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.spi.WritableQueueState;
 import com.swirlds.state.spi.WritableSingletonState;
 import com.swirlds.state.spi.WritableStates;
@@ -28,6 +27,7 @@ import java.util.function.Predicate;
 public class WritableQueueStateStack<E> implements WritableQueueState<E> {
 
     private final WritableStatesStack writableStatesStack;
+
     private final int stateId;
 
     /**
@@ -52,29 +52,29 @@ public class WritableQueueStateStack<E> implements WritableQueueState<E> {
 
     @Override
     public int getStateId() {
-        return stateId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E peek() {
-        return getCurrent().peek();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Iterator<E> iterator() {
-        return getCurrent().iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void add(@NonNull E element) {
-        getCurrent().add(element);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public E removeIf(@NonNull Predicate<E> predicate) {
-        return getCurrent().removeIf(predicate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

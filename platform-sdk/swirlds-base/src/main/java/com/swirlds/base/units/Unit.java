@@ -19,7 +19,8 @@ public interface Unit<T extends Unit<T>> {
      * @param unit
      * 		the unit of the quantity
      */
-    record SimplifiedQuantity<T extends Unit<T>>(double quantity, Unit<T> unit) {}
+    record SimplifiedQuantity<T extends Unit<T>>(double quantity, Unit<T> unit) {
+    }
 
     /**
      * Simplify a quantity to the most appropriate unit.
@@ -80,30 +81,15 @@ public interface Unit<T extends Unit<T>> {
      */
     String getAbbreviation();
 
-    /**
-     * Build a formatter for this unit.
-     */
     default UnitFormatter buildFormatter() {
-        return new UnitFormatter(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a formatter for this unit.
-     *
-     * @param quantity
-     * 		the quantity of this unit
-     */
     default UnitFormatter buildFormatter(final long quantity) {
-        return new UnitFormatter(quantity, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build a formatter for this unit.
-     *
-     * @param quantity
-     * 		the quantity of this unit
-     */
     default UnitFormatter buildFormatter(final double quantity) {
-        return new UnitFormatter(quantity, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -10,27 +10,22 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class NoOpCounter extends AbstractNoOpMetric implements Counter {
 
-    public NoOpCounter(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpCounter(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void add(final long value) {}
+    public void add(final long value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void increment() {}
+    public void increment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,7 +18,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.TOKEN_SYMBOL_TOO_LONG;
 import static com.hedera.node.app.hapi.utils.keys.KeyUtils.isValid;
 import static com.hedera.node.app.spi.validation.AttributeValidator.isKeyRemoval;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.KeyList;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -36,6 +35,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class TokenAttributesValidator {
+
     /**
      * Default constructor for injection.
      */
@@ -44,33 +44,16 @@ public class TokenAttributesValidator {
         // Dagger
     }
 
-    /**
-     * Validates the token symbol, if it exists and is not empty or not too long.
-     * @param symbol the token symbol to validate
-     * @param tokensConfig the tokens configuration
-     */
     public void validateTokenSymbol(@Nullable final String symbol, @NonNull final TokensConfig tokensConfig) {
-        tokenStringCheck(symbol, tokensConfig.maxSymbolUtf8Bytes(), MISSING_TOKEN_SYMBOL, TOKEN_SYMBOL_TOO_LONG);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates the token name, if it is exists and is not empty or not too long.
-     * @param name the token name to validate
-     * @param tokensConfig the tokens configuration
-     */
     public void validateTokenName(@Nullable final String name, @NonNull final TokensConfig tokensConfig) {
-        tokenStringCheck(name, tokensConfig.maxTokenNameUtf8Bytes(), MISSING_TOKEN_NAME, TOKEN_NAME_TOO_LONG);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates the token metadata, if it exists and is not too long.
-     * @param metadata the token metadata to validate
-     * @param tokensConfig the tokens configuration
-     */
     public void validateTokenMetadata(@NonNull final Bytes metadata, @NonNull final TokensConfig tokensConfig) {
-        if (metadata.length() > 0) {
-            validateTrue(metadata.length() <= tokensConfig.tokensMaxMetadataBytes(), METADATA_TOO_LONG);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -81,11 +64,7 @@ public class TokenAttributesValidator {
      * @param onMissing the response code to use if the token name or symbol is null or empty
      * @param onTooLong the response code to use if the token name or symbol is too long
      */
-    private void tokenStringCheck(
-            @Nullable final String s,
-            final int maxLen,
-            @NonNull final ResponseCodeEnum onMissing,
-            @NonNull final ResponseCodeEnum onTooLong) {
+    private void tokenStringCheck(@Nullable final String s, final int maxLen, @NonNull final ResponseCodeEnum onMissing, @NonNull final ResponseCodeEnum onTooLong) {
         validateTrue(s != null, onMissing);
         final int numUtf8Bytes = s.getBytes(StandardCharsets.UTF_8).length;
         validateTrue(numUtf8Bytes != 0, onMissing);
@@ -93,68 +72,7 @@ public class TokenAttributesValidator {
         validateTrue(!s.contains("\u0000"), INVALID_ZERO_BYTE_IN_STRING);
     }
 
-    /**
-     * Validates the token keys, if it is exists and is not empty or not too long.
-     * For token admin key, allows empty {@link KeyList} to be set. It is used for removing keys.
-     * This method is both used in TokenCreate and TokenUpdate.
-     *
-     * @param hasAdminKey whether the token has an admin key
-     * @param adminKey the token admin key to validate
-     * @param hasKycKey whether the token has a KYC key
-     * @param kycKey the token KYC key to validate
-     * @param hasWipeKey whether the token has a wipe key
-     * @param wipeKey the token wipe key to validate
-     * @param hasSupplyKey whether the token has a supply key
-     * @param supplyKey the token supply key to validate
-     * @param hasFreezeKey whether the token has a freeze key
-     * @param freezeKey the token freeze key to validate
-     * @param hasFeeScheduleKey whether the token has a fee schedule key
-     * @param feeScheduleKey the token fee schedule key to validate
-     * @param hasPauseKey whether the token has a pause key
-     * @param pauseKey the token pause key to validate
-     * @param hasMetadataKey whether the token has a metadata key
-     * @param metadataKey the token metadata key to validate
-     */
-    public void validateTokenKeys(
-            final boolean hasAdminKey,
-            @Nullable final Key adminKey,
-            final boolean hasKycKey,
-            @Nullable final Key kycKey,
-            final boolean hasWipeKey,
-            @Nullable final Key wipeKey,
-            final boolean hasSupplyKey,
-            @Nullable final Key supplyKey,
-            final boolean hasFreezeKey,
-            @Nullable final Key freezeKey,
-            final boolean hasFeeScheduleKey,
-            @Nullable final Key feeScheduleKey,
-            final boolean hasPauseKey,
-            @Nullable final Key pauseKey,
-            final boolean hasMetadataKey,
-            @Nullable final Key metadataKey) {
-        if (hasAdminKey && !isKeyRemoval(adminKey)) {
-            validateTrue(isValid(adminKey), INVALID_ADMIN_KEY);
-        }
-        if (hasKycKey && !isKeyRemoval(kycKey)) {
-            validateTrue(isValid(kycKey), INVALID_KYC_KEY);
-        }
-        if (hasWipeKey && !isKeyRemoval(wipeKey)) {
-            validateTrue(isValid(wipeKey), INVALID_WIPE_KEY);
-        }
-        if (hasSupplyKey && !isKeyRemoval(supplyKey)) {
-            validateTrue(isValid(supplyKey), INVALID_SUPPLY_KEY);
-        }
-        if (hasFreezeKey && !isKeyRemoval(freezeKey)) {
-            validateTrue(isValid(freezeKey), INVALID_FREEZE_KEY);
-        }
-        if (hasFeeScheduleKey && !isKeyRemoval(feeScheduleKey)) {
-            validateTrue(isValid(feeScheduleKey), INVALID_CUSTOM_FEE_SCHEDULE_KEY);
-        }
-        if (hasPauseKey && !isKeyRemoval(pauseKey)) {
-            validateTrue(isValid(pauseKey), INVALID_PAUSE_KEY);
-        }
-        if (hasMetadataKey && !isKeyRemoval(metadataKey)) {
-            validateTrue(isValid(metadataKey), INVALID_METADATA_KEY);
-        }
+    public void validateTokenKeys(final boolean hasAdminKey, @Nullable final Key adminKey, final boolean hasKycKey, @Nullable final Key kycKey, final boolean hasWipeKey, @Nullable final Key wipeKey, final boolean hasSupplyKey, @Nullable final Key supplyKey, final boolean hasFreezeKey, @Nullable final Key freezeKey, final boolean hasFeeScheduleKey, @Nullable final Key feeScheduleKey, final boolean hasPauseKey, @Nullable final Key pauseKey, final boolean hasMetadataKey, @Nullable final Key metadataKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

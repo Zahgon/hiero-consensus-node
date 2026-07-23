@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle;
 
 import static com.hedera.node.app.info.DiskStartupNetworks.tryToExport;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.node.app.hints.HintsService;
 import com.hedera.node.app.hints.handlers.HintsHandlers;
@@ -44,167 +43,78 @@ import javax.inject.Singleton;
 
 @Module
 public interface HandleWorkflowModule {
+
     @Provides
     @Singleton
     static EntityIdFactory provideEntityIdFactory(@NonNull final AppContext appContext) {
-        return appContext.idFactory();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static Supplier<ContractHandlers> provideContractHandlers(@NonNull final ContractServiceImpl contractService) {
-        return contractService::handlers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static ScheduleHandlers provideScheduleHandlers(@NonNull final ScheduleServiceImpl scheduleService) {
-        return scheduleService.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static UtilHandlers provideUtilHandlers(@NonNull final UtilServiceImpl utilService) {
-        return utilService.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static HintsHandlers provideHintsHandlers(@NonNull final HintsService hintsService) {
-        return hintsService.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static HistoryHandlers provideHistoryHandlers(@NonNull final HistoryService historyService) {
-        return historyService.handlers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static EthereumTransactionHandler provideEthereumTransactionHandler(
-            @NonNull final ContractServiceImpl contractService) {
-        return contractService.handlers().ethereumTransactionHandler();
+    static EthereumTransactionHandler provideEthereumTransactionHandler(@NonNull final ContractServiceImpl contractService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static BiConsumer<Roster, Path> provideRosterExportHelper() {
-        return (roster, path) -> {
-            final var network = Network.newBuilder()
-                    .nodeMetadata(roster.rosterEntries().stream()
-                            .map(entry -> new NodeMetadata(entry, null))
-                            .toList())
-                    .build();
-            tryToExport(network, path);
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Runnable NO_OP = () -> {};
+    Runnable NO_OP = () -> {
+    };
 
     @Provides
-    static Supplier<AutoCloseableWrapper<State>> provideStateSupplier(
-            @NonNull final WorkingStateAccessor workingStateAccessor) {
-        return () -> new AutoCloseableWrapper<>(workingStateAccessor.getState(), NO_OP);
+    static Supplier<AutoCloseableWrapper<State>> provideStateSupplier(@NonNull final WorkingStateAccessor workingStateAccessor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Named("CacheWarmer")
     static Executor provideCacheWarmerExecutor(@NonNull final ConfigProvider configProvider) {
-        final var config = configProvider.getConfiguration();
-        final int parallelism = config.getConfigData(CacheConfig.class).warmThreads();
-        return new ForkJoinPool(parallelism);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Named("FreezeService")
     static Executor provideFreezeServiceExecutor() {
-        return new ForkJoinPool(
-                1, ForkJoinPool.defaultForkJoinWorkerThreadFactory, Thread.getDefaultUncaughtExceptionHandler(), true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static TransactionHandlers provideTransactionHandlers(
-            @NonNull final NetworkAdminHandlers networkAdminHandlers,
-            @NonNull final ConsensusHandlers consensusHandlers,
-            @NonNull final FileHandlers fileHandlers,
-            @NonNull final Supplier<ContractHandlers> contractHandlers,
-            @NonNull final ScheduleHandlers scheduleHandlers,
-            @NonNull final TokenHandlers tokenHandlers,
-            @NonNull final UtilHandlers utilHandlers,
-            @NonNull final AddressBookHandlers addressBookHandlers,
-            @NonNull final HintsHandlers hintsHandlers,
-            @NonNull final HistoryHandlers historyHandlers,
-            @NonNull final MigrationRootHashVoteHandler migrationRootHashVoteHandler) {
-        return new TransactionHandlers(
-                consensusHandlers.consensusCreateTopicHandler(),
-                consensusHandlers.consensusUpdateTopicHandler(),
-                consensusHandlers.consensusDeleteTopicHandler(),
-                consensusHandlers.consensusSubmitMessageHandler(),
-                contractHandlers.get().contractCreateHandler(),
-                contractHandlers.get().contractUpdateHandler(),
-                contractHandlers.get().contractCallHandler(),
-                contractHandlers.get().contractDeleteHandler(),
-                contractHandlers.get().contractSystemDeleteHandler(),
-                contractHandlers.get().contractSystemUndeleteHandler(),
-                contractHandlers.get().ethereumTransactionHandler(),
-                contractHandlers.get().hookStoreHandler(),
-                contractHandlers.get().hookDispatchHandler(),
-                tokenHandlers.cryptoCreateHandler(),
-                tokenHandlers.cryptoUpdateHandler(),
-                tokenHandlers.cryptoTransferHandler(),
-                tokenHandlers.cryptoDeleteHandler(),
-                tokenHandlers.cryptoApproveAllowanceHandler(),
-                tokenHandlers.cryptoDeleteAllowanceHandler(),
-                tokenHandlers.cryptoAddLiveHashHandler(),
-                tokenHandlers.cryptoDeleteLiveHashHandler(),
-                fileHandlers.fileCreateHandler(),
-                fileHandlers.fileUpdateHandler(),
-                fileHandlers.fileDeleteHandler(),
-                fileHandlers.fileAppendHandler(),
-                fileHandlers.fileSystemDeleteHandler(),
-                fileHandlers.fileSystemUndeleteHandler(),
-                networkAdminHandlers.freezeHandler(),
-                networkAdminHandlers.networkUncheckedSubmitHandler(),
-                scheduleHandlers.scheduleCreateHandler(),
-                scheduleHandlers.scheduleSignHandler(),
-                scheduleHandlers.scheduleDeleteHandler(),
-                tokenHandlers.tokenCreateHandler(),
-                tokenHandlers.tokenUpdateHandler(),
-                tokenHandlers.tokenMintHandler(),
-                tokenHandlers.tokenBurnHandler(),
-                tokenHandlers.tokenDeleteHandler(),
-                tokenHandlers.tokenAccountWipeHandler(),
-                tokenHandlers.tokenFreezeAccountHandler(),
-                tokenHandlers.tokenUnfreezeAccountHandler(),
-                tokenHandlers.tokenGrantKycToAccountHandler(),
-                tokenHandlers.tokenRevokeKycFromAccountHandler(),
-                tokenHandlers.tokenAssociateToAccountHandler(),
-                tokenHandlers.tokenDissociateFromAccountHandler(),
-                tokenHandlers.tokenFeeScheduleUpdateHandler(),
-                tokenHandlers.tokenPauseHandler(),
-                tokenHandlers.tokenUnpauseHandler(),
-                tokenHandlers.tokenUpdateNftsHandler(),
-                tokenHandlers.tokenRejectHandler(),
-                tokenHandlers.tokenAirdropsHandler(),
-                tokenHandlers.tokenCancelAirdropHandler(),
-                addressBookHandlers.nodeCreateHandler(),
-                addressBookHandlers.nodeUpdateHandler(),
-                addressBookHandlers.nodeDeleteHandler(),
-                addressBookHandlers.registeredNodeCreateHandler(),
-                addressBookHandlers.registeredNodeUpdateHandler(),
-                addressBookHandlers.registeredNodeDeleteHandler(),
-                tokenHandlers.tokenClaimAirdropHandler(),
-                hintsHandlers.keyPublicationHandler(),
-                hintsHandlers.preprocessingVoteHandler(),
-                hintsHandlers.partialSignatureHandler(),
-                utilHandlers.prngHandler(),
-                utilHandlers.atomicBatchHandler(),
-                historyHandlers.historyProofKeyPublicationHandler(),
-                historyHandlers.historyProofSignatureHandler(),
-                historyHandlers.historyProofVoteHandler(),
-                hintsHandlers.crsPublicationHandler(),
-                migrationRootHashVoteHandler);
+    static TransactionHandlers provideTransactionHandlers(@NonNull final NetworkAdminHandlers networkAdminHandlers, @NonNull final ConsensusHandlers consensusHandlers, @NonNull final FileHandlers fileHandlers, @NonNull final Supplier<ContractHandlers> contractHandlers, @NonNull final ScheduleHandlers scheduleHandlers, @NonNull final TokenHandlers tokenHandlers, @NonNull final UtilHandlers utilHandlers, @NonNull final AddressBookHandlers addressBookHandlers, @NonNull final HintsHandlers hintsHandlers, @NonNull final HistoryHandlers historyHandlers, @NonNull final MigrationRootHashVoteHandler migrationRootHashVoteHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

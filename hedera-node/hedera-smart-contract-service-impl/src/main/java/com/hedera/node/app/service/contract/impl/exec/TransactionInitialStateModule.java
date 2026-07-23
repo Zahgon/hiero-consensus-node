@@ -13,24 +13,25 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 @Module
 public interface TransactionInitialStateModule {
+
     @Provides
     @InitialState
     @TransactionScope
     static ReadableFileStore provideInitialFileStore(@NonNull final HandleContext context) {
-        return context.storeFactory().readableStore(ReadableFileStore.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @InitialState
     @TransactionScope
     static ReadableAccountStore provideInitialAccountStore(@NonNull final HandleContext context) {
-        return context.storeFactory().readableStore(ReadableAccountStore.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @InitialState
     @TransactionScope
     static TokenServiceApi provideInitialTokenServiceApi(@NonNull final HandleContext context) {
-        return context.storeFactory().serviceApi(TokenServiceApi.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

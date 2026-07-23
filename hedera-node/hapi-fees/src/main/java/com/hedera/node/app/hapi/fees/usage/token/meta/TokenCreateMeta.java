@@ -7,13 +7,21 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class TokenCreateMeta {
+
     private final int baseSize;
+
     private final long lifeTime;
+
     private final int customFeeScheduleSize;
+
     private final int fungibleNumTransfers;
+
     private final int nftsTransfers;
+
     private final int numTokens;
+
     private final long networkRecordRb;
+
     private final SubType subType;
 
     private TokenCreateMeta(final Builder builder) {
@@ -28,45 +36,53 @@ public class TokenCreateMeta {
     }
 
     public int getBaseSize() {
-        return baseSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getCustomFeeScheduleSize() {
-        return customFeeScheduleSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getLifeTime() {
-        return lifeTime;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNftsTransfers() {
-        return nftsTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getFungibleNumTransfers() {
-        return fungibleNumTransfers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumTokens() {
-        return numTokens;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getNetworkRecordRb() {
-        return networkRecordRb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SubType getSubType() {
-        return subType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class Builder {
+
         private int baseSize;
+
         private long lifeTime;
+
         private int customFeeScheduleSize;
+
         private int fungibleNumTransfers;
+
         private int nftsTransfers;
+
         private int numTokens;
+
         private long networkRecordRb;
+
         private SubType subType;
 
         public Builder() {
@@ -74,71 +90,54 @@ public class TokenCreateMeta {
         }
 
         public Builder baseSize(final int baseSize) {
-            this.baseSize = baseSize;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder lifeTime(final long lifeTime) {
-            this.lifeTime = lifeTime;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder customFeeScheleSize(final int feeScheduleSize) {
-            this.customFeeScheduleSize = feeScheduleSize;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder fungibleNumTransfers(final int fungibleNumTransfers) {
-            this.fungibleNumTransfers = fungibleNumTransfers;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder nftsTranfers(final int nftsTransfers) {
-            this.nftsTransfers = nftsTransfers;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder numTokens(final int numTokens) {
-            this.numTokens = numTokens;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder networkRecordRb(final int networkRecordRb) {
-            this.networkRecordRb = networkRecordRb;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public Builder subType(final SubType subType) {
-            this.subType = subType;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public TokenCreateMeta build() {
-            return new TokenCreateMeta(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("baseSize", baseSize)
-                .add("lifeTime", lifeTime)
-                .add("customFeeScheduleSize", customFeeScheduleSize)
-                .add("fungibleNumTransfers", fungibleNumTransfers)
-                .add("numTokens", numTokens)
-                .add("networkRecordRb", networkRecordRb)
-                .add("nftsTransfers", nftsTransfers)
-                .add("subType", subType)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

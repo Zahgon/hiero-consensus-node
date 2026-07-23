@@ -11,21 +11,19 @@ import javax.inject.Singleton;
 
 @Singleton
 public class Version046FeatureFlags extends Version034FeatureFlags {
+
     @Inject
     public Version046FeatureFlags() {
         // Dagger2
     }
 
     @Override
-    public boolean isAllowCallsToNonContractAccountsEnabled(
-            @NonNull ContractsConfig config, @Nullable Long possiblyGrandFatheredEntityNum) {
-        final var grandfathered = possiblyGrandFatheredEntityNum != null
-                && config.evmNonExtantContractsFail().contains(possiblyGrandFatheredEntityNum);
-        return config.evmAllowCallsToNonContractAccounts() && !grandfathered;
+    public boolean isAllowCallsToNonContractAccountsEnabled(@NonNull ContractsConfig config, @Nullable Long possiblyGrandFatheredEntityNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isChargeGasOnPreEvmException(@NonNull Configuration config) {
-        return config.getConfigData(ContractsConfig.class).chargeGasOnEvmHandleException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -20,38 +20,14 @@ public class DigestProvider extends CachingOperationProvider<Message, Void, byte
         super();
     }
 
-    /**
-     * Computes the result of the cryptographic transformation using the provided message. This
-     * implementation defaults to an SHA-384 message digest and is provided for convenience.
-     *
-     * @param msg
-     * 		the message for which to compute a message digest
-     * @return true if the provided signature is valid; false otherwise
-     * @throws NoSuchAlgorithmException
-     * 		if an implementation of the required algorithm cannot be located or loaded
-     */
-    protected @NonNull byte[] compute(@NonNull final byte[] msg) throws NoSuchAlgorithmException {
-        return compute(msg, DigestType.SHA_384);
+    @NonNull
+    protected byte[] compute(@NonNull final byte[] msg) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the result of the cryptographic transformation using the provided message.
-     *
-     * @param msg
-     * 		the message for which to compute a message digest
-     * @param algorithmType
-     * 		the required algorithm to be used when computing the message digest
-     * @return the message digest as an array of the raw bytes
-     * @throws NoSuchAlgorithmException
-     * 		if an implementation of the required algorithm cannot be located or loaded
-     */
-    protected @NonNull byte[] compute(@NonNull final byte[] msg, @NonNull final DigestType algorithmType)
-            throws NoSuchAlgorithmException {
-        if (msg == null) {
-            throw new IllegalArgumentException("msg");
-        }
-
-        return compute(msg, 0, msg.length, algorithmType);
+    @NonNull
+    protected byte[] compute(@NonNull final byte[] msg, @NonNull final DigestType algorithmType) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -70,32 +46,22 @@ public class DigestProvider extends CachingOperationProvider<Message, Void, byte
      * @throws NoSuchAlgorithmException
      * 		if an implementation of the required algorithm cannot be located or loaded
      */
-    private @NonNull byte[] compute(
-            @NonNull final byte[] msg, final int offset, final int length, @NonNull final DigestType algorithmType)
-            throws NoSuchAlgorithmException {
+    @NonNull
+    private byte[] compute(@NonNull final byte[] msg, final int offset, final int length, @NonNull final DigestType algorithmType) throws NoSuchAlgorithmException {
         final MessageDigest algorithm = loadAlgorithm(algorithmType);
         return compute(algorithm, msg, offset, length);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull MessageDigest handleAlgorithmRequired(@NonNull final DigestType algorithmType)
-            throws NoSuchAlgorithmException {
-        return MessageDigest.getInstance(algorithmType.algorithmName());
+    @NonNull
+    protected MessageDigest handleAlgorithmRequired(@NonNull final DigestType algorithmType) throws NoSuchAlgorithmException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected @NonNull byte[] handleItem(
-            @NonNull final MessageDigest algorithm,
-            @NonNull final DigestType algorithmType,
-            @NonNull final Message item,
-            @NonNull final Void optionalData) {
-        return compute(algorithm, item.getPayloadDirect(), item.getOffset(), item.getLength());
+    @NonNull
+    protected byte[] handleItem(@NonNull final MessageDigest algorithm, @NonNull final DigestType algorithmType, @NonNull final Message item, @NonNull final Void optionalData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,11 +78,10 @@ public class DigestProvider extends CachingOperationProvider<Message, Void, byte
      * 		the total number of bytes to read
      * @return the message digest as an array of the raw bytes
      */
-    private @NonNull byte[] compute(
-            @NonNull final MessageDigest algorithm, @NonNull final byte[] msg, final int offset, final int length) {
+    @NonNull
+    private byte[] compute(@NonNull final MessageDigest algorithm, @NonNull final byte[] msg, final int offset, final int length) {
         algorithm.reset();
         algorithm.update(msg, offset, length);
-
         return algorithm.digest();
     }
 }

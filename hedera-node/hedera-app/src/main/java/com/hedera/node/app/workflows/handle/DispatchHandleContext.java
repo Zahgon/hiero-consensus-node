@@ -9,7 +9,6 @@ import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategor
 import static com.hedera.node.app.workflows.handle.stack.SavepointStackImpl.castBuilder;
 import static java.util.Collections.emptyMap;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -82,33 +81,61 @@ import java.util.function.ObjLongConsumer;
  * The {@link HandleContext} implementation.
  */
 public class DispatchHandleContext implements HandleContext, FeeContext, FeeCharging.Context {
+
     private final Instant consensusNow;
+
     private final NodeInfo creatorInfo;
+
     private final TransactionInfo txnInfo;
+
     private final Configuration config;
+
     private final Authorizer authorizer;
+
     private final BlockRecordInfo blockRecordInfo;
+
     private final ResourcePriceCalculator resourcePriceCalculator;
+
     private final FeeManager feeManager;
+
     private final FeeCharging feeCharging;
+
     private final StoreFactoryImpl storeFactory;
+
     private final AccountID payerId;
+
     private final AppKeyVerifier verifier;
+
     private final HederaFunctionality topLevelFunction;
+
     private final Key payerKey;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final SavepointStackImpl stack;
+
     private final EntityNumGenerator entityNumGenerator;
+
     private final AttributeValidator attributeValidator;
+
     private final ExpiryValidator expiryValidator;
+
     private final TransactionDispatcher dispatcher;
+
     private final NetworkInfo networkInfo;
+
     private final ChildDispatchFactory childDispatchFactory;
+
     private final DispatchProcessor dispatchProcessor;
+
     private final ThrottleAdviser throttleAdviser;
+
     private final FeeAccumulator feeAccumulator;
+
     private final DispatchMetadata dispatchMetaData;
+
     private final TransactionChecker transactionChecker;
+
     private final TransactionCategory transactionCategory;
 
     @Nullable
@@ -122,35 +149,7 @@ public class DispatchHandleContext implements HandleContext, FeeContext, FeeChar
     @Nullable
     private final PreHandleWorkflow preHandleWorkflow;
 
-    public DispatchHandleContext(
-            @NonNull final Instant consensusNow,
-            @NonNull final NodeInfo creatorInfo,
-            @NonNull final TransactionInfo transactionInfo,
-            @NonNull final Configuration config,
-            @NonNull final Authorizer authorizer,
-            @NonNull final BlockRecordInfo blockRecordInfo,
-            @NonNull final ResourcePriceCalculator resourcePriceCalculator,
-            @NonNull final FeeManager feeManager,
-            @NonNull final FeeCharging feeCharging,
-            @NonNull final StoreFactoryImpl storeFactory,
-            @NonNull final AccountID payerId,
-            @NonNull final AppKeyVerifier verifier,
-            @NonNull final HederaFunctionality topLevelFunction,
-            @NonNull final Key payerKey,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final SavepointStackImpl stack,
-            @NonNull final EntityNumGenerator entityNumGenerator,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final ChildDispatchFactory childDispatchLogic,
-            @NonNull final DispatchProcessor dispatchProcessor,
-            @NonNull final ThrottleAdviser throttleAdviser,
-            @NonNull final FeeAccumulator feeAccumulator,
-            @NonNull final DispatchMetadata handleMetaData,
-            @NonNull final TransactionChecker transactionChecker,
-            @Nullable final List<PreHandleResult> preHandleResults,
-            @Nullable final PreHandleWorkflow preHandleWorkflow,
-            @NonNull final TransactionCategory transactionCategory) {
+    public DispatchHandleContext(@NonNull final Instant consensusNow, @NonNull final NodeInfo creatorInfo, @NonNull final TransactionInfo transactionInfo, @NonNull final Configuration config, @NonNull final Authorizer authorizer, @NonNull final BlockRecordInfo blockRecordInfo, @NonNull final ResourcePriceCalculator resourcePriceCalculator, @NonNull final FeeManager feeManager, @NonNull final FeeCharging feeCharging, @NonNull final StoreFactoryImpl storeFactory, @NonNull final AccountID payerId, @NonNull final AppKeyVerifier verifier, @NonNull final HederaFunctionality topLevelFunction, @NonNull final Key payerKey, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final SavepointStackImpl stack, @NonNull final EntityNumGenerator entityNumGenerator, @NonNull final TransactionDispatcher dispatcher, @NonNull final NetworkInfo networkInfo, @NonNull final ChildDispatchFactory childDispatchLogic, @NonNull final DispatchProcessor dispatchProcessor, @NonNull final ThrottleAdviser throttleAdviser, @NonNull final FeeAccumulator feeAccumulator, @NonNull final DispatchMetadata handleMetaData, @NonNull final TransactionChecker transactionChecker, @Nullable final List<PreHandleResult> preHandleResults, @Nullable final PreHandleWorkflow preHandleWorkflow, @NonNull final TransactionCategory transactionCategory) {
         this.consensusNow = requireNonNull(consensusNow);
         this.creatorInfo = requireNonNull(creatorInfo);
         this.txnInfo = requireNonNull(transactionInfo);
@@ -186,261 +185,173 @@ public class DispatchHandleContext implements HandleContext, FeeContext, FeeChar
     @NonNull
     @Override
     public Instant consensusNow() {
-        return consensusNow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public TransactionBody body() {
-        return txnInfo.txBody();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public AccountID payer() {
-        return payerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean tryToCharge(@NonNull final AccountID accountId, final long amount) {
-        requireNonNull(accountId);
-        if (amount < 0) {
-            throw new IllegalArgumentException("Cannot charge negative amount " + amount);
-        }
-        if (feeCharging.bypassForExtraHandlerCharges()) {
-            return feeAccumulator.chargeFee(accountId, amount, null).networkFee() == amount;
-        } else {
-            return feeCharging
-                            .charge(
-                                    accountId,
-                                    this,
-                                    ValidationResult.newSuccess(creatorInfo.accountId()),
-                                    new Fees(0, 0, amount))
-                            .totalFee()
-                    == amount;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refundBestEffort(@NonNull final AccountID accountId, final long amount) {
-        requireNonNull(accountId);
-        if (amount < 0) {
-            throw new IllegalArgumentException("Cannot refund negative amount " + amount);
-        }
-        if (feeCharging.bypassForExtraHandlerCharges()) {
-            feeAccumulator.refundFee(accountId, amount);
-        } else {
-            feeCharging.refund(accountId, this, new Fees(0, amount, 0));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refundServiceFee(@NonNull final AccountID accountId, final long amount) {
-        requireNonNull(accountId);
-        if (amount < 0) {
-            throw new IllegalArgumentException("Cannot refund negative amount " + amount);
-        }
-        feeCharging.refund(accountId, this, new Fees(0, 0, amount));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Configuration configuration() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
     @Override
     public Authorizer authorizer() {
-        return authorizer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnSignatures() {
-        return verifier.numSignaturesVerified();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnBytes() {
-        // serialized signed transaction is null for system transaction dispatches
-        return (int)
-                (txnInfo.serializedSignedTx() != null
-                        ? txnInfo.serializedSignedTx().length()
-                        : 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees dispatchComputeFees(
-            @NonNull final TransactionBody childTxBody, @NonNull final AccountID syntheticPayerId) {
-        requireNonNull(childTxBody);
-        requireNonNull(syntheticPayerId);
-        return dispatchComputeFees(childTxBody, syntheticPayerId, ComputeDispatchFeesAsTopLevel.NO);
+    public Fees dispatchComputeFees(@NonNull final TransactionBody childTxBody, @NonNull final AccountID syntheticPayerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ExchangeRate activeRate() {
-        return feeManager.getExchangeRateManager().activeRate(consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getGasPriceInTinycents() {
-        return feeManager.getGasPriceInTinyCents(consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HederaFunctionality functionality() {
-        return topLevelFunction;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public BlockRecordInfo blockRecordInfo() {
-        return blockRecordInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ResourcePriceCalculator resourcePriceCalculator() {
-        return resourcePriceCalculator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     private FeeCalculator createFeeCalculator(@NonNull final SubType subType) {
-        return feeManager.createFeeCalculator(
-                ensureTxnId(txnInfo.txBody()),
-                payerKey,
-                txnInfo.functionality(),
-                numTxnSignatures(),
-                SignatureMap.PROTOBUF.measureRecord(txnInfo.signatureMap()),
-                consensusNow,
-                subType,
-                false,
-                storeFactory.asReadOnly());
+        return feeManager.createFeeCalculator(ensureTxnId(txnInfo.txBody()), payerKey, txnInfo.functionality(), numTxnSignatures(), SignatureMap.PROTOBUF.measureRecord(txnInfo.signatureMap()), consensusNow, subType, false, storeFactory.asReadOnly());
     }
 
     @Override
     public SimpleFeeCalculator getSimpleFeeCalculator() {
-        return feeManager.getSimpleFeeCalculator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculatorFactory feeCalculatorFactory() {
-        return this::createFeeCalculator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ExchangeRateInfo exchangeRateInfo() {
-        return exchangeRateManager.exchangeRateInfo(stack);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public EntityNumGenerator entityNumGenerator() {
-        return entityNumGenerator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public AttributeValidator attributeValidator() {
-        return attributeValidator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ExpiryValidator expiryValidator() {
-        return expiryValidator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
-    public TransactionKeys allKeysForTransaction(
-            @NonNull final TransactionBody nestedTxn, @NonNull final AccountID payerForNested)
-            throws PreCheckException {
-        final var nestedPureChecksContext = new PureChecksContextImpl(nestedTxn, dispatcher);
-        dispatcher.dispatchPureChecks(nestedPureChecksContext);
-        final var nestedContext = new PreHandleContextImpl(
-                storeFactory.asReadOnly(),
-                nestedTxn,
-                payerForNested,
-                configuration(),
-                dispatcher,
-                transactionChecker,
-                creatorInfo);
-        try {
-            dispatcher.dispatchPreHandle(nestedContext);
-        } catch (final PreCheckException ignored) {
-            // We must ignore/translate the exception here, as this is key gathering, not transaction validation.
-            throw new PreCheckException(UNRESOLVABLE_REQUIRED_SIGNERS);
-        }
-        return nestedContext;
+    public TransactionKeys allKeysForTransaction(@NonNull final TransactionBody nestedTxn, @NonNull final AccountID payerForNested) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public KeyVerifier keyVerifier() {
-        return verifier;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SystemPrivilege hasPrivilegedAuthorization() {
-        return authorizer.hasPrivilegedAuthorization(payerId, txnInfo.functionality(), txnInfo.txBody());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ReadableStoreFactory readableStoreFactory() {
-        return storeFactory.asReadOnly();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public <T> T readableStore(@NonNull final Class<T> storeInterface) {
-        requireNonNull(storeInterface, "storeInterface must not be null");
-        return storeFactory.readableStore(storeInterface);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public StoreFactory storeFactory() {
-        return storeFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public NetworkInfo networkInfo() {
-        return networkInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees dispatchComputeFees(
-            @NonNull final TransactionBody txBody,
-            @NonNull final AccountID syntheticPayerId,
-            @NonNull final ComputeDispatchFeesAsTopLevel computeDispatchFeesAsTopLevel) {
-        final var bodyToDispatch = ensureTxnId(txBody);
-        var function = HederaFunctionality.NONE;
-        try {
-            function = functionOf(txBody);
-            // If the payer is authorized to waive fees, then we can skip the fee calculation.
-            if (authorizer.hasWaivedFees(syntheticPayerId, function, bodyToDispatch)) {
-                return Fees.FREE;
-            }
-        } catch (UnknownHederaFunctionality ex) {
-            throw new HandleException(ResponseCodeEnum.INVALID_TRANSACTION_BODY);
-        }
-        final var signatureMapSize = SignatureMap.PROTOBUF.measureRecord(txnInfo.signatureMap());
-        return dispatcher.dispatchComputeFees(new ChildFeeContext(
-                feeManager,
-                this,
-                bodyToDispatch,
-                syntheticPayerId,
-                computeDispatchFeesAsTopLevel == ComputeDispatchFeesAsTopLevel.NO,
-                authorizer,
-                storeFactory.asReadOnly(),
-                consensusNow,
-                shouldChargeForSigVerification(txBody) ? verifier : null,
-                shouldChargeForSigVerification(txBody) ? signatureMapSize : 0,
-                function));
+    public Fees dispatchComputeFees(@NonNull final TransactionBody txBody, @NonNull final AccountID syntheticPayerId, @NonNull final ComputeDispatchFeesAsTopLevel computeDispatchFeesAsTopLevel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean shouldChargeForSigVerification(@NonNull final TransactionBody txBody) {
@@ -452,144 +363,86 @@ public class DispatchHandleContext implements HandleContext, FeeContext, FeeChar
     }
 
     @NonNull
-    private TransactionBody ensureTxnId(final @NonNull TransactionBody txBody) {
+    private TransactionBody ensureTxnId(@NonNull final TransactionBody txBody) {
         if (!txBody.hasTransactionID()) {
             // Legacy mono fee calculators frequently estimate an entity's lifetime using the epoch second of the
             // transaction id/ valid start as the current consensus time; ensure those will behave sensibly here
-            return txBody.copyBuilder()
-                    .transactionID(TransactionID.newBuilder()
-                            .accountID(payerId)
-                            .transactionValidStart(Timestamp.newBuilder()
-                                    .seconds(consensusNow().getEpochSecond())
-                                    .nanos(consensusNow().getNano())))
-                    .build();
+            return txBody.copyBuilder().transactionID(TransactionID.newBuilder().accountID(payerId).transactionValidStart(Timestamp.newBuilder().seconds(consensusNow().getEpochSecond()).nanos(consensusNow().getNano()))).build();
         }
         return txBody;
     }
 
     @Override
     public <T extends StreamBuilder> T dispatch(@NonNull final DispatchOptions<T> options) {
-        requireNonNull(options);
-        PreHandleResult childPreHandleResult = null;
-        // Compute pre-handle results for the inner transactions and pass them to the child dispatch.
-        if (options.category() == BATCH_INNER) {
-            // Get precomputed maybeReusablePreHandleResult if available, otherwise null
-            PreHandleResult maybeReusablePreHandleResult =
-                    (preHandleResults != null && !preHandleResults.isEmpty()) ? preHandleResults.removeFirst() : null;
-            // Signature verification will be performed only if the maybeReusablePreHandleResult is null
-            // or there are updates to the keys.
-            final var batchInnerTxnBytes = options.dispatchMetadata()
-                    .getMetadata(INNER_TRANSACTION_BYTES, Bytes.class)
-                    .orElseThrow();
-            childPreHandleResult = requireNonNull(preHandleWorkflow)
-                    .preHandleTransaction(
-                            creatorInfo,
-                            storeFactory.asReadOnly(),
-                            storeFactory.readableStore(ReadableAccountStore.class),
-                            batchInnerTxnBytes,
-                            maybeReusablePreHandleResult,
-                            (s, b) -> {},
-                            InnerTransaction.YES);
-        }
-
-        final var childDispatch = childDispatchFactory.createChildDispatch(
-                config,
-                stack,
-                storeFactory.asReadOnly(),
-                creatorInfo,
-                topLevelFunction,
-                throttleAdviser,
-                consensusNow,
-                blockRecordInfo,
-                options,
-                childPreHandleResult);
-        dispatchProcessor.processDispatch(childDispatch);
-        // This can be non-empty for SCHEDULED dispatches, if rewards are paid for the triggered transaction
-        final var paidStakingRewards = childDispatch.streamBuilder().getPaidStakingRewards();
-        if (!paidStakingRewards.isEmpty()) {
-            if (dispatchPaidRewards == null) {
-                dispatchPaidRewards = new LinkedHashMap<>();
-            }
-            paidStakingRewards.forEach(aa -> dispatchPaidRewards.put(aa.accountIDOrThrow(), aa.amount()));
-        }
-        return castBuilder(childDispatch.streamBuilder(), options.streamBuilderType());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public SavepointStack savepointStack() {
-        return stack;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public ThrottleAdviser throttleAdviser() {
-        return throttleAdviser;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Map<AccountID, Long> dispatchPaidRewards() {
-        return dispatchPaidRewards == null ? emptyMap() : dispatchPaidRewards;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public NodeInfo creatorInfo() {
-        return creatorInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public DispatchMetadata dispatchMetadata() {
-        return dispatchMetaData;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID payerId() {
-        return payerId;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AccountID nodeAccountId() {
-        return creatorInfo.accountId();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees charge(
-            @NonNull final AccountID payerId, @NonNull final Fees fees, @Nullable final ObjLongConsumer<AccountID> cb) {
-        return feeAccumulator.chargeFee(payerId, fees.totalFee(), cb);
+    public Fees charge(@NonNull final AccountID payerId, @NonNull final Fees fees, @Nullable final ObjLongConsumer<AccountID> cb) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refund(@NonNull final AccountID receiverId, @NonNull final Fees fees) {
-        feeAccumulator.refundFee(receiverId, fees.totalFee());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees charge(
-            @NonNull final AccountID payerId,
-            @NonNull final Fees fees,
-            @NonNull final AccountID nodeAccountId,
-            @Nullable final ObjLongConsumer<AccountID> cb) {
-        return feeAccumulator.chargeFees(payerId, nodeAccountId, fees, cb);
+    public Fees charge(@NonNull final AccountID payerId, @NonNull final Fees fees, @NonNull final AccountID nodeAccountId, @Nullable final ObjLongConsumer<AccountID> cb) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void refund(
-            @NonNull final AccountID payerId, @NonNull final Fees fees, @NonNull final AccountID nodeAccountId) {
-        feeAccumulator.refundFees(payerId, fees, nodeAccountId);
+    public void refund(@NonNull final AccountID payerId, @NonNull final Fees fees, @NonNull final AccountID nodeAccountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionCategory category() {
-        // When the DispatchHandleContext is used as a fee charging context, always report
-        // CHILD category to stay backward compatible with the calls made to FeeAccumulator
-        // when it was invoked directly
-        return CHILD;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getHighVolumeThrottleUtilization(@NonNull HederaFunctionality functionality) {
-        return throttleAdviser.highVolumeThrottleUtilization(functionality);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

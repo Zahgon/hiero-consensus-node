@@ -11,7 +11,10 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * @param <V> The value of the state
  */
 public class WrappedReadableKVState<K, V> extends ReadableKVStateBase<K, V> {
-    /** The {@link ReadableKVState} to delegate to for all read operations on cache miss */
+
+    /**
+     * The {@link ReadableKVState} to delegate to for all read operations on cache miss
+     */
     private final ReadableKVState<K, V> delegate;
 
     /**
@@ -27,13 +30,14 @@ public class WrappedReadableKVState<K, V> extends ReadableKVStateBase<K, V> {
         this.delegate = delegate;
     }
 
-    /** {@inheritDoc} */
     @Override
     protected V readFromDataSource(@NonNull K key) {
-        return delegate.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Deprecated
     public long size() {

@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.exec;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.*;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.TransactionID;
@@ -43,9 +42,13 @@ import javax.inject.Inject;
  */
 @TransactionScope
 public class ContextTransactionProcessor implements Callable<CallOutcome> {
+
     private final HandleContext context;
+
     private final ContractsConfig contractsConfig;
+
     private final Configuration configuration;
+
     private final HederaEvmContext hederaEvmContext;
 
     @Nullable
@@ -55,10 +58,15 @@ public class ContextTransactionProcessor implements Callable<CallOutcome> {
     private final Supplier<List<ActionSidecarContentTracer>> addOnTracers;
 
     private final TransactionProcessor processor;
+
     private final EvmActionTracer evmActionTracer;
+
     private final RootProxyWorldUpdater rootProxyWorldUpdater;
+
     private final HevmTransactionFactory hevmTransactionFactory;
+
     private final CustomGasCharging gasCharging;
+
     private final ContractMetrics contractMetrics;
 
     /**
@@ -75,19 +83,7 @@ public class ContextTransactionProcessor implements Callable<CallOutcome> {
      * @param customGasCharging the Hedera gas charging logic
      */
     @Inject
-    public ContextTransactionProcessor(
-            @Nullable final HydratedEthTxData hydratedEthTxData,
-            @NonNull final HandleContext context,
-            @NonNull final ContractsConfig contractsConfig,
-            @NonNull final Configuration configuration,
-            @NonNull final HederaEvmContext hederaEvmContext,
-            @Nullable Supplier<List<ActionSidecarContentTracer>> addOnTracers,
-            @NonNull final EvmActionTracer evmActionTracer,
-            @NonNull final RootProxyWorldUpdater worldUpdater,
-            @NonNull final HevmTransactionFactory hevmTransactionFactory,
-            @NonNull final TransactionProcessor processor,
-            @NonNull final CustomGasCharging customGasCharging,
-            @NonNull final ContractMetrics contractMetrics) {
+    public ContextTransactionProcessor(@Nullable final HydratedEthTxData hydratedEthTxData, @NonNull final HandleContext context, @NonNull final ContractsConfig contractsConfig, @NonNull final Configuration configuration, @NonNull final HederaEvmContext hederaEvmContext, @Nullable Supplier<List<ActionSidecarContentTracer>> addOnTracers, @NonNull final EvmActionTracer evmActionTracer, @NonNull final RootProxyWorldUpdater worldUpdater, @NonNull final HevmTransactionFactory hevmTransactionFactory, @NonNull final TransactionProcessor processor, @NonNull final CustomGasCharging customGasCharging, @NonNull final ContractMetrics contractMetrics) {
         this.context = requireNonNull(context);
         this.hydratedEthTxData = hydratedEthTxData;
         this.addOnTracers = addOnTracers;
@@ -104,159 +100,11 @@ public class ContextTransactionProcessor implements Callable<CallOutcome> {
 
     @Override
     public CallOutcome call() {
-        // ONLY USED FOR METRICS: Measure the actual execution time.
-        final var startTimeNanos = System.nanoTime();
-
-        // Ensure that if this is an EthereumTransaction, we have a valid EthTxData
-        assertEthTxDataValidIfApplicable();
-
-        // Try to translate the HAPI operation to a Hedera EVM transaction, throw HandleException on failure
-        // if an exception occurs during a ContractCall, charge fees to the sender and return a CallOutcome reflecting
-        // the error.
-        final var hevmTransaction = safeCreateHevmTransaction();
-        if (hevmTransaction.isException()) {
-            CallOutcome outcome;
-            if (hevmTransaction.hookDispatch() != null) {
-                final var result = HederaEvmTransactionResult.fromAborted(
-                        hevmTransaction.senderId(),
-                        hevmTransaction.contractId(),
-                        requireNonNull(hevmTransaction.exception()).getStatus());
-                final var hookId = hevmTransaction.maybeHookId();
-                outcome = CallOutcome.fromResultsWithoutSidecars(
-                        result.asProtoResultOf(null, rootProxyWorldUpdater, null),
-                        result.asEvmTxResultOf(null, rootProxyWorldUpdater, null, hookId),
-                        null,
-                        null,
-                        null,
-                        result);
-            } else {
-                outcome = maybeChargeFeesAndReturnOutcome(
-                        hevmTransaction,
-                        context.body()
-                                .transactionIDOrElse(TransactionID.DEFAULT)
-                                .accountIDOrElse(AccountID.DEFAULT),
-                        rootProxyWorldUpdater.getHederaAccount(hevmTransaction.senderId()),
-                        contractsConfig.chargeGasOnEvmHandleException());
-            }
-
-            final var elapsedNanos = System.nanoTime() - startTimeNanos;
-            recordProcessedTransactionToMetrics(hevmTransaction, outcome, elapsedNanos, 0L);
-
-            return outcome;
-        }
-
-        final ThrottleAdviser throttleAdviser =
-                rootProxyWorldUpdater.enhancement().operations().getThrottleAdviser();
-        final var opsDurationThrottleEnabled =
-                contractsConfig.throttleThrottleByOpsDuration() && throttleAdviser != null;
-        final var shouldApplyOpsDurationThrottle = opsDurationThrottleEnabled
-                && !context.body().transactionIDOrElse(TransactionID.DEFAULT).scheduled();
-
-        final OpsDurationCounter opsDurationCounter;
-        if (shouldApplyOpsDurationThrottle) {
-            final boolean hasAnyCapacityLeft = throttleAdviser.availableOpsDurationCapacity() > 0;
-            if (!hasAnyCapacityLeft) {
-                contractMetrics.opsDurationMetrics().recordTransactionThrottledByOpsDuration();
-                final var outcome = maybeChargeFeesAndReturnOutcome(
-                        hevmTransaction.withException(new ResourceExhaustedException(CONSENSUS_GAS_EXHAUSTED)),
-                        context.body().transactionIDOrThrow().accountIDOrThrow(),
-                        rootProxyWorldUpdater.getHederaAccount(hevmTransaction.senderId()),
-                        true);
-
-                final var elapsedNanos = System.nanoTime() - startTimeNanos;
-                recordProcessedTransactionToMetrics(hevmTransaction, outcome, elapsedNanos, 0L);
-
-                return outcome;
-            }
-
-            final var opsDurationSchedule =
-                    OpsDurationSchedule.fromConfig(configuration.getConfigData(OpsDurationConfig.class));
-
-            opsDurationCounter = OpsDurationCounter.withSchedule(opsDurationSchedule);
-        } else {
-            opsDurationCounter = OpsDurationCounter.disabled();
-        }
-
-        // Process the transaction and return its outcome
-        try {
-            final var tracer = addOnTracers != null
-                    ? new AddOnEvmActionTracer(evmActionTracer, addOnTracers.get())
-                    : evmActionTracer;
-            var result = processor.processTransaction(
-                    hevmTransaction,
-                    rootProxyWorldUpdater,
-                    hederaEvmContext,
-                    tracer,
-                    configuration,
-                    opsDurationCounter);
-
-            if (hydratedEthTxData != null) {
-                final var sender = requireNonNull(rootProxyWorldUpdater.getHederaAccount(hevmTransaction.senderId()));
-                result = result.withSignerNonce(sender.getNonce());
-            }
-
-            // For mono-service fidelity, externalize an initcode-only sidecar when a top-level creation fails
-            if (!result.isSuccess() && hevmTransaction.needsInitcodeExternalizedOnFailure()) {
-                // (FUTURE) Remove after switching to block stream
-                final var contractBytecode = ContractBytecode.newBuilder()
-                        .initcode(hevmTransaction.payload())
-                        .build();
-                requireNonNull(hederaEvmContext.streamBuilder()).addContractBytecode(contractBytecode, false);
-            }
-
-            final var hookId = hevmTransaction.maybeHookId();
-            final var callData = (hydratedEthTxData != null && hydratedEthTxData.ethTxData() != null)
-                    ? Bytes.wrap(hydratedEthTxData.ethTxData().callData())
-                    : null;
-            final var outcome = CallOutcome.fromResultsWithMaybeSidecars(
-                    result.asProtoResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, callData),
-                    result.asEvmTxResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, callData, hookId),
-                    result.isSuccess() ? rootProxyWorldUpdater.getUpdatedContractNonces() : null,
-                    result.isSuccess() ? rootProxyWorldUpdater.getCreatedContractIds() : null,
-                    result.isSuccess() ? result.evmAddressIfCreatedIn(rootProxyWorldUpdater) : null,
-                    result);
-
-            // Update the ops duration throttle
-            if (shouldApplyOpsDurationThrottle) {
-                throttleAdviser.consumeOpsDurationThrottleCapacity(opsDurationCounter.opsDurationUnitsConsumed());
-            }
-
-            final var elapsedNanos = System.nanoTime() - startTimeNanos;
-            recordProcessedTransactionToMetrics(
-                    hevmTransaction, outcome, elapsedNanos, opsDurationCounter.opsDurationUnitsConsumed());
-
-            return outcome;
-        } catch (HandleException e) {
-            final var sender = rootProxyWorldUpdater.getHederaAccount(hevmTransaction.senderId());
-            final var senderId = sender != null ? sender.hederaId() : hevmTransaction.senderId();
-
-            final var outcome = maybeChargeFeesAndReturnOutcome(
-                    hevmTransaction.withException(e),
-                    senderId,
-                    sender,
-                    hevmTransaction.isContractCall() && contractsConfig.chargeGasOnEvmHandleException());
-
-            // Update the ops duration throttle
-            if (shouldApplyOpsDurationThrottle) {
-                throttleAdviser.consumeOpsDurationThrottleCapacity(opsDurationCounter.opsDurationUnitsConsumed());
-            }
-
-            final var elapsedNanos = System.nanoTime() - startTimeNanos;
-            recordProcessedTransactionToMetrics(
-                    hevmTransaction, outcome, elapsedNanos, opsDurationCounter.opsDurationUnitsConsumed());
-
-            return outcome;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void recordProcessedTransactionToMetrics(
-            HederaEvmTransaction hevmTxn, CallOutcome outcome, long elapsedNanos, long opsDurationUnitsConsumed) {
-        contractMetrics.recordProcessedTransaction(new ContractMetrics.TransactionProcessingSummary(
-                elapsedNanos,
-                opsDurationUnitsConsumed,
-                outcome.result().gasUsed(),
-                hevmTxn.hasOfferedGasPrice() ? OptionalLong.of(hevmTxn.offeredGasPrice()) : OptionalLong.empty(),
-                outcome.isSuccess()));
+    private void recordProcessedTransactionToMetrics(HederaEvmTransaction hevmTxn, CallOutcome outcome, long elapsedNanos, long opsDurationUnitsConsumed) {
+        contractMetrics.recordProcessedTransaction(new ContractMetrics.TransactionProcessingSummary(elapsedNanos, opsDurationUnitsConsumed, outcome.result().gasUsed(), hevmTxn.hasOfferedGasPrice() ? OptionalLong.of(hevmTxn.offeredGasPrice()) : OptionalLong.empty(), outcome.isSuccess()));
     }
 
     private HederaEvmTransaction safeCreateHevmTransaction() {
@@ -270,47 +118,29 @@ public class ContextTransactionProcessor implements Callable<CallOutcome> {
     }
 
     private void validatePayloadLength(HederaEvmTransaction hevmTransaction) {
-        final var maxJumboEthereumCallDataSize =
-                configuration.getConfigData(JumboTransactionsConfig.class).ethereumMaxCallDataSize();
-
+        final var maxJumboEthereumCallDataSize = configuration.getConfigData(JumboTransactionsConfig.class).ethereumMaxCallDataSize();
         if (hevmTransaction.payload().length() > maxJumboEthereumCallDataSize) {
             throw new HandleException(TRANSACTION_OVERSIZE);
         }
     }
 
-    private CallOutcome maybeChargeFeesAndReturnOutcome(
-            @NonNull final HederaEvmTransaction hevmTransaction,
-            @NonNull final AccountID senderId,
-            @Nullable final HederaEvmAccount sender,
-            final boolean chargeGas) {
+    private CallOutcome maybeChargeFeesAndReturnOutcome(@NonNull final HederaEvmTransaction hevmTransaction, @NonNull final AccountID senderId, @Nullable final HederaEvmAccount sender, final boolean chargeGas) {
         final var status = requireNonNull(hevmTransaction.exception()).getStatus();
         if (chargeGas) {
-            gasCharging.chargeGasForAbortedTransaction(
-                    senderId, hederaEvmContext, rootProxyWorldUpdater, hevmTransaction);
+            gasCharging.chargeGasForAbortedTransaction(senderId, hederaEvmContext, rootProxyWorldUpdater, hevmTransaction);
         }
-
         rootProxyWorldUpdater.commit();
         ContractID recipientId = null;
         if (!INVALID_CONTRACT_ID.equals(status)) {
             recipientId = hevmTransaction.contractId();
         }
-
         var result = HederaEvmTransactionResult.fromAborted(senderId, recipientId, status);
-
         if (context.body().hasEthereumTransaction() && sender != null) {
             result = result.withSignerNonce(sender.getNonce());
         }
         final var hookId = hevmTransaction.maybeHookId();
-        final var ethCallData = (hydratedEthTxData != null && hydratedEthTxData.ethTxData() != null)
-                ? Bytes.wrap(hydratedEthTxData.ethTxData().callData())
-                : null;
-        return CallOutcome.fromResultsWithoutSidecars(
-                result.asProtoResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, ethCallData),
-                result.asEvmTxResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, ethCallData, hookId),
-                null,
-                null,
-                null,
-                result);
+        final var ethCallData = (hydratedEthTxData != null && hydratedEthTxData.ethTxData() != null) ? Bytes.wrap(hydratedEthTxData.ethTxData().callData()) : null;
+        return CallOutcome.fromResultsWithoutSidecars(result.asProtoResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, ethCallData), result.asEvmTxResultOf(ethTxDataIfApplicable(), rootProxyWorldUpdater, ethCallData, hookId), null, null, null, result);
     }
 
     private void assertEthTxDataValidIfApplicable() {
@@ -319,7 +149,8 @@ public class ContextTransactionProcessor implements Callable<CallOutcome> {
         }
     }
 
-    private @Nullable EthTxData ethTxDataIfApplicable() {
+    @Nullable
+    private EthTxData ethTxDataIfApplicable() {
         return hydratedEthTxData == null ? null : hydratedEthTxData.ethTxData();
     }
 }

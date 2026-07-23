@@ -15,33 +15,18 @@ import org.hiero.consensus.model.node.NodeId;
  */
 public final class ConstructableRegistration {
 
-    private ConstructableRegistration() {}
+    private ConstructableRegistration() {
+    }
 
-    /**
-     * Registers {@link Hash}, {@link SerializablePublicKey}, {@link CesEvent}, and {@link NodeId}.
-     */
     public static void registerCoreConstructables() throws ConstructableRegistryException {
-        final ConstructableRegistry registry = ConstructableRegistry.getInstance();
-        registry.registerConstructable(new ClassConstructorPair(Hash.class, Hash::new));
-        registry.registerConstructable(
-                new ClassConstructorPair(SerializablePublicKey.class, SerializablePublicKey::new));
-        registry.registerConstructable(new ClassConstructorPair(CesEvent.class, CesEvent::new));
-        registry.registerConstructable(new ClassConstructorPair(NodeId.class, NodeId::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Registers {@link SerializableLong}.
-     */
     public static void registerSyncConstructables() throws ConstructableRegistryException {
-        final ConstructableRegistry registry = ConstructableRegistry.getInstance();
-        registry.registerConstructable(new ClassConstructorPair(SerializableLong.class, SerializableLong::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Registers all 9 common constructables (core + sync).
-     */
     public static void registerAllConstructables() throws ConstructableRegistryException {
-        registerCoreConstructables();
-        registerSyncConstructables();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,62 +6,69 @@ package org.hiero.consensus.event.stream;
  * Its constructor is private. Users need to use the singleton to denote this type
  */
 public final class EventStreamType implements StreamType {
+
     /**
      * description of the streamType, used for logging
      */
     public static final String EVENT_DESCRIPTION = "events";
+
     /**
      * file name extension
      */
     public static final String EVENT_EXTENSION = "evts";
+
     /**
      * file name extension of signature file
      */
     public static final String EVENT_SIG_EXTENSION = "evts_sig";
+
     /**
      * a singleton denotes EventStreamType
      */
     private static final EventStreamType INSTANCE = new EventStreamType();
+
     /**
      * Header which is written in the beginning of a stream file, before writing the Object Stream Version.
      * the int in fileHeader denotes version 5
      */
-    private static final int[] EVENT_FILE_HEADER = new int[] {5};
+    private static final int[] EVENT_FILE_HEADER = new int[] { 5 };
+
     /**
      * Header which is written in the beginning of a stream signature file, before writing the Object Stream Signature
      * Version.
      * the byte in sigFileHeader denotes version 5
      */
-    private static final byte[] EVENT_SIG_FILE_HEADER = new byte[] {5};
+    private static final byte[] EVENT_SIG_FILE_HEADER = new byte[] { 5 };
 
-    private EventStreamType() {}
+    private EventStreamType() {
+    }
 
     public static EventStreamType getInstance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getDescription() {
-        return EVENT_DESCRIPTION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getExtension() {
-        return EVENT_EXTENSION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getSigExtension() {
-        return EVENT_SIG_EXTENSION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int[] getFileHeader() {
-        return EVENT_FILE_HEADER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] getSigFileHeader() {
-        return EVENT_SIG_FILE_HEADER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

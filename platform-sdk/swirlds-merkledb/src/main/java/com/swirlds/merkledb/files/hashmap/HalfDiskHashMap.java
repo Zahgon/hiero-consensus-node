@@ -4,7 +4,6 @@ package com.swirlds.merkledb.files.hashmap;
 import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.MERKLE_DB;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.pbj.runtime.io.buffer.BufferedData;
 import com.hedera.pbj.runtime.io.buffer.Bytes;
 import com.swirlds.config.api.Configuration;
@@ -58,12 +57,21 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
     private static final Logger logger = LogManager.getLogger(HalfDiskHashMap.class);
 
-    /** The version number for format of current data files */
+    /**
+     * The version number for format of current data files
+     */
     private static final int METADATA_FILE_FORMAT_VERSION = 1;
-    /** Metadata file name suffix with extension. */
+
+    /**
+     * Metadata file name suffix with extension.
+     */
     private static final String METADATA_FILENAME_SUFFIX = "_metadata.hdhm";
-    /** Bucket index file name suffix with extension */
+
+    /**
+     * Bucket index file name suffix with extension
+     */
     private static final String BUCKET_INDEX_FILENAME_SUFFIX = "_bucket_index.ll";
+
     /**
      * A marker to indicate that a value should be deleted from the map, or that there is
      * no old value to compare against in putIfEqual/deleteIfEqual
@@ -83,7 +91,9 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
      */
     static final int PERCENT_START_RESIZE = 70;
 
-    /** Platform configuration */
+    /**
+     * Platform configuration
+     */
     @NonNull
     private final Configuration config;
 
@@ -92,7 +102,10 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
      * bucket
      */
     private final LongList bucketIndexToBucketLocation;
-    /** DataFileCollection manages the files storing the buckets on disk */
+
+    /**
+     * DataFileCollection manages the files storing the buckets on disk
+     */
     private final DataFileCollection fileCollection;
 
     /**
@@ -103,23 +116,31 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
     private final AtomicInteger bucketMaskBits = new AtomicInteger(0);
 
-    /** The name to use for the files prefix on disk */
+    /**
+     * The name to use for the files prefix on disk
+     */
     private final String storeName;
 
-    /** Bucket pool used by this HDHM */
+    /**
+     * Bucket pool used by this HDHM
+     */
     private final ReusableBucketPool bucketPool;
-    /** Store for session data during a writing transaction */
+
+    /**
+     * Store for session data during a writing transaction
+     */
     private IntObjectHashMap<List<BucketMutation>> oneTransactionsData = null;
 
     // Fields related to flushes
-
     /**
      * The thread that called startWriting. We use it to check that other writing calls are done on
      * same thread
      */
     private Thread writingThread;
 
-    /** Fork-join pool for HDHM.endWriting() */
+    /**
+     * Fork-join pool for HDHM.endWriting()
+     */
     private static volatile ForkJoinPool flushingPool = null;
 
     /**
@@ -130,7 +151,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
      * </br>
      * FUTURE WORK: it can be moved to MerkleDb.
      */
-    private static ForkJoinPool getFlushingPool(final @NonNull Configuration config) {
+    private static ForkJoinPool getFlushingPool(@NonNull final Configuration config) {
         requireNonNull(config);
         ForkJoinPool pool = flushingPool;
         if (pool == null) {
@@ -168,15 +189,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
      *                                       index and vice versa.
      * @throws IOException If there was a problem creating or opening a set of data files.
      */
-    public HalfDiskHashMap(
-            final @NonNull Configuration configuration,
-            final @NonNull FileSystemManager fileSystemManager,
-            final long initialCapacity,
-            final Path storeDir,
-            final String storeName,
-            final String legacyStoreName,
-            final boolean preferDiskBasedIndex)
-            throws IOException {
+    public HalfDiskHashMap(@NonNull final Configuration configuration, @NonNull final FileSystemManager fileSystemManager, final long initialCapacity, final Path storeDir, final String storeName, final String legacyStoreName, final boolean preferDiskBasedIndex) throws IOException {
         this.config = requireNonNull(configuration);
         final MerkleDbConfig merkleDbConfig = this.config.getConfigData(MerkleDbConfig.class);
         this.goodAverageBucketEntryCount = merkleDbConfig.goodAverageBucketEntryCount();
@@ -186,8 +199,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
         // PERCENT_START_RESIZE percent of goodAverageBucketEntryCount. Set index capacity to
         // max number of keys / goodAverageBucketEntryCount / percent, rounded up to the nearest
         // power of two, since the number of buckets is always a power of two
-        final long bucketIndexCapacity =
-                calculateBucketIndexCapacity(merkleDbConfig.maxNumOfKeys(), goodAverageBucketEntryCount);
+        final long bucketIndexCapacity = calculateBucketIndexCapacity(merkleDbConfig.maxNumOfKeys(), goodAverageBucketEntryCount);
         this.storeName = storeName;
         Path indexFile = storeDir.resolve(storeName + BUCKET_INDEX_FILENAME_SUFFIX);
         // create bucket pool
@@ -207,39 +219,27 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
                 try (DataInputStream metaIn = new DataInputStream(Files.newInputStream(metaDataFile))) {
                     final int fileVersion = metaIn.readInt();
                     if (fileVersion != METADATA_FILE_FORMAT_VERSION) {
-                        throw new IOException("Tried to read a file with incompatible file format version ["
-                                + fileVersion
-                                + "], expected ["
-                                + METADATA_FILE_FORMAT_VERSION
-                                + "].");
+                        throw new IOException("Tried to read a file with incompatible file format version [" + fileVersion + "], expected [" + METADATA_FILE_FORMAT_VERSION + "].");
                     }
-                    metaIn.readInt(); // backwards compatibility, was: minimumBuckets
+                    // backwards compatibility, was: minimumBuckets
+                    metaIn.readInt();
                     setNumberOfBuckets(metaIn.readInt());
                 }
                 if (loadedLegacyMetadata) {
                     Files.delete(metaDataFile);
                 }
             } else {
-                logger.error(
-                        EXCEPTION.getMarker(),
-                        "Loading existing set of data files but no metadata file was found in [{}]",
-                        storeDir.toAbsolutePath());
-                throw new IOException("Can not load an existing HalfDiskHashMap from ["
-                        + storeDir.toAbsolutePath()
-                        + "] because metadata file is missing");
+                logger.error(EXCEPTION.getMarker(), "Loading existing set of data files but no metadata file was found in [{}]", storeDir.toAbsolutePath());
+                throw new IOException("Can not load an existing HalfDiskHashMap from [" + storeDir.toAbsolutePath() + "] because metadata file is missing");
             }
             // load or rebuild index
             final boolean forceIndexRebuilding = merkleDbConfig.indexRebuildingEnforced();
             if (Files.exists(indexFile) && !forceIndexRebuilding) {
-                bucketIndexToBucketLocation = preferDiskBasedIndex
-                        ? new LongListDisk(indexFile, bucketIndexCapacity, configuration, fileSystemManager)
-                        : new LongListSegment(indexFile, bucketIndexCapacity, configuration);
+                bucketIndexToBucketLocation = preferDiskBasedIndex ? new LongListDisk(indexFile, bucketIndexCapacity, configuration, fileSystemManager) : new LongListSegment(indexFile, bucketIndexCapacity, configuration);
                 loadedDataCallback = null;
             } else {
                 // create new index and setup call back to rebuild
-                bucketIndexToBucketLocation = preferDiskBasedIndex
-                        ? new LongListDisk(bucketIndexCapacity, configuration, fileSystemManager)
-                        : new LongListSegment(bucketIndexCapacity, configuration);
+                bucketIndexToBucketLocation = preferDiskBasedIndex ? new LongListDisk(bucketIndexCapacity, configuration, fileSystemManager) : new LongListSegment(bucketIndexCapacity, configuration);
                 loadedDataCallback = (dataLocation, bucketData) -> {
                     final Bucket bucket = bucketPool.getBucket();
                     bucket.readFrom(bucketData);
@@ -254,199 +254,57 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
             // numOfBuckets is the nearest power of two greater than minimumBuckets with a min of 2
             setNumberOfBuckets(Math.max(Integer.highestOneBit(minimumBuckets) * 2, 2));
             // create new index
-            bucketIndexToBucketLocation = preferDiskBasedIndex
-                    ? new LongListDisk(bucketIndexCapacity, configuration, fileSystemManager)
-                    : new LongListSegment(bucketIndexCapacity, configuration);
+            bucketIndexToBucketLocation = preferDiskBasedIndex ? new LongListDisk(bucketIndexCapacity, configuration, fileSystemManager) : new LongListSegment(bucketIndexCapacity, configuration);
             // we are new, so no need for a loadedDataCallback
             loadedDataCallback = null;
             // write metadata
             writeMetadata(storeDir);
-            logger.info(
-                    MERKLE_DB.getMarker(),
-                    "HalfDiskHashMap [{}] created with minimumBuckets={} and numOfBuckets={}",
-                    storeName,
-                    minimumBuckets,
-                    numOfBuckets);
+            logger.info(MERKLE_DB.getMarker(), "HalfDiskHashMap [{}] created with minimumBuckets={} and numOfBuckets={}", storeName, minimumBuckets, numOfBuckets);
         }
         bucketIndexToBucketLocation.updateValidRange(0, numOfBuckets.get() - 1);
         // create file collection
-        fileCollection = new DataFileCollection(
-                // Need: propagate MerkleDb merkleDbConfig from the database
-                merkleDbConfig, storeDir, storeName, legacyStoreName, loadedDataCallback);
+        fileCollection = new DataFileCollection(// Need: propagate MerkleDb merkleDbConfig from the database
+        merkleDbConfig, storeDir, storeName, legacyStoreName, loadedDataCallback);
         fileCollection.updateValidKeyRange(0, numOfBuckets.get() - 1);
     }
 
     private void writeMetadata(final Path dir) throws IOException {
-        try (DataOutputStream metaOut =
-                new DataOutputStream(Files.newOutputStream(dir.resolve(storeName + METADATA_FILENAME_SUFFIX)))) {
+        try (DataOutputStream metaOut = new DataOutputStream(Files.newOutputStream(dir.resolve(storeName + METADATA_FILENAME_SUFFIX)))) {
             metaOut.writeInt(METADATA_FILE_FORMAT_VERSION);
-            metaOut.writeInt(0); // backwards compatibility, was: minimumBuckets
+            // backwards compatibility, was: minimumBuckets
+            metaOut.writeInt(0);
             metaOut.writeInt(numOfBuckets.get());
             metaOut.flush();
         }
     }
 
-    /**
-     * Removes all stale and unknown keys from this HalfDiskHashMap using leaf information from the
-     * provided store. This method iterates over all key to path entries in this map, gets the paths,
-     * loads leaf records by the paths, and compares to the original keys. If the key from the entry
-     * doesn't match the key from the leaf record, the entry is deleted from this map. If the key
-     * from the entry is outside the given path range, the entry is deleted, too.
-     *
-     * @param firstLeafPath The first leaf path
-     * @param lastLeafPath The last leaf path
-     * @param store Path to KV store to check the keys
-     * @throws IOException If an I/O error occurs
-     */
-    public void repair(final long firstLeafPath, final long lastLeafPath, final MemoryIndexDiskKeyValueStore store)
-            throws IOException {
-        logger.info(
-                MERKLE_DB.getMarker(),
-                "Rebuilding HDHM {}, leaf path range [{},{}]",
-                storeName,
-                firstLeafPath,
-                lastLeafPath);
-        // If no stale bucket entries are found, no need to create a new bucket data file
-        final AtomicBoolean newDataFile = new AtomicBoolean(false);
-        final AtomicLong liveEntries = new AtomicLong(0);
-        final int bucketCount = numOfBuckets.get();
-        final int bucketMask = (1 << bucketMaskBits.get()) - 1;
-        final LongList bucketIndex = bucketIndexToBucketLocation;
-        for (int i = 0; i < bucketCount; i++) {
-            final long bucketId = i;
-            final long bucketDataLocation = bucketIndex.get(bucketId);
-            if (bucketDataLocation <= 0) {
-                continue;
-            }
-            final BufferedData bucketData = fileCollection.readDataItemUsingIndex(bucketIndex, bucketId);
-            if (bucketData == null) {
-                logger.warn("Delete bucket (not found): {}, dataLocation={}", bucketId, bucketDataLocation);
-                bucketIndex.remove(bucketId);
-                continue;
-            }
-            try (ParsedBucket bucket = new ParsedBucket()) {
-                bucket.readFrom(bucketData);
-                final long loadedBucketId = bucket.getBucketIndex();
-                // Check bucket index. It should match bucketId, unless it's an old bucket created before
-                // HDHM was resized
-                if ((loadedBucketId & bucketId) != loadedBucketId) {
-                    logger.warn(MERKLE_DB.getMarker(), "Delete bucket (stale): {}", bucketId);
-                    bucketIndex.remove(bucketId);
-                    continue;
-                }
-                bucket.forEachEntry(entry -> {
-                    final Bytes keyBytes = entry.getKeyBytes();
-                    final long path = entry.getValue();
-                    final int hashCode = entry.getHashCode();
-                    try {
-                        boolean removeKey = true;
-                        if ((path < firstLeafPath) || (path > lastLeafPath)) {
-                            logger.warn(
-                                    MERKLE_DB.getMarker(), "Delete key (path range): key={}, path={}", keyBytes, path);
-                        } else if ((hashCode & loadedBucketId) != loadedBucketId) {
-                            logger.warn(
-                                    MERKLE_DB.getMarker(), "Delete key (hash code): key={}, path={}", keyBytes, path);
-                        } else {
-                            final BufferedData recordBytes = store.get(path);
-                            if (recordBytes == null) {
-                                throw new IOException("Record not found in pathToKeyValue store, path=" + path);
-                            }
-                            final VirtualLeafBytes<?> record = VirtualLeafBytes.parseFrom(recordBytes);
-                            if (!record.keyBytes().equals(keyBytes)) {
-                                logger.warn(
-                                        MERKLE_DB.getMarker(),
-                                        "Delete key (stale): path={}, expected={}, actual={}",
-                                        path,
-                                        record.keyBytes(),
-                                        keyBytes);
-                            } else {
-                                removeKey = false;
-                            }
-                        }
-                        if (removeKey) {
-                            if (newDataFile.compareAndSet(false, true)) {
-                                startWriting();
-                            }
-                            delete(keyBytes);
-                        } else if ((hashCode & bucketMask) == bucketId) {
-                            liveEntries.incrementAndGet();
-                        }
-                    } catch (final Exception e) {
-                        logger.error(
-                                MERKLE_DB.getMarker(),
-                                "Exception while processing bucket entry, bucket={}, key={} path={}",
-                                bucketId,
-                                keyBytes,
-                                path,
-                                e);
-                    }
-                });
-            }
-        }
-        // If a new data file is created, call endWriting()
-        if (newDataFile.get()) {
-            endWriting();
-        }
-        final long expectedEntries = lastLeafPath - firstLeafPath + 1;
-        if (liveEntries.get() != expectedEntries) {
-            throw new IOException(
-                    "HDHM repair failed, expected keys = " + expectedEntries + ", actual = " + liveEntries.get());
-        }
+    public void repair(final long firstLeafPath, final long lastLeafPath, final MemoryIndexDiskKeyValueStore store) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     public void snapshot(final Path snapshotDirectory) throws IOException {
-        // create snapshot directory if needed
-        Files.createDirectories(snapshotDirectory);
-        // write index to file
-        bucketIndexToBucketLocation.writeToFile(snapshotDirectory.resolve(storeName + BUCKET_INDEX_FILENAME_SUFFIX));
-        // snapshot files
-        fileCollection.snapshot(snapshotDirectory);
-        // write metadata
-        writeMetadata(snapshotDirectory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getOffHeapConsumption() {
-        return bucketIndexToBucketLocation.getOffHeapConsumption();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LongSummaryStatistics getFilesSizeStatistics() {
-        return fileCollection.getFilesSizeStatistics();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Close this HalfDiskHashMap's data files. Once closed this HalfDiskHashMap can not be reused.
-     * You should make sure you call close before system exit otherwise any files being written
-     * might not be in a good state.
-     *
-     * @throws IOException If there was a problem closing the data files.
-     */
     @Override
     public void close() throws IOException {
-        // Close the files first, then the index. If done in a different order, there may be
-        // file operations still running, but the index is already closed
-        fileCollection.close();
-        bucketIndexToBucketLocation.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // Writing API - Single thead safe
-
-    /**
-     * Start a writing session to the map. Each new writing session results in a new data file on
-     * disk, so you should ideally batch up map writes.
-     */
     public void startWriting() {
-        oneTransactionsData = new IntObjectHashMap<>();
-        writingThread = Thread.currentThread();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private List<BucketMutation> findBucketForUpdate(final Bytes keyBytes, final int keyHashCode) {
@@ -454,8 +312,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
             throw new IllegalArgumentException("Can not write a null key");
         }
         if (oneTransactionsData == null) {
-            throw new IllegalStateException(
-                    "Trying to write to a HalfDiskHashMap when you have not called startWriting().");
+            throw new IllegalStateException("Trying to write to a HalfDiskHashMap when you have not called startWriting().");
         }
         if (Thread.currentThread() != writingThread) {
             throw new IllegalStateException("Tried to write with different thread to startWriting()");
@@ -468,101 +325,25 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
         return oneTransactionsData.getIfAbsentPut(bucketIndex, () -> new ArrayList<>(2));
     }
 
-    /**
-     * Put a key/value during the current writing session. The value will not be retrievable until
-     * it is committed in the {@link #endWriting()} call.
-     *
-     * <p>For any given key, this method may be called only once in a single writing session.
-     *
-     * @param keyBytes the key to store the value for
-     * @param value the value to store for given key
-     */
     public void put(final Bytes keyBytes, final long value) {
-        put(keyBytes, keyBytes.hashCode(), value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void put(final Bytes keyBytes, final int keyHashCode, final long value) {
-        final List<BucketMutation> bucketMutations = findBucketForUpdate(keyBytes, keyHashCode);
-        bucketMutations.add(new BucketMutation(keyBytes, keyHashCode, value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete a key entry from the map.
-     *
-     * <p>For any given key, this method may be called only once in a single writing session.
-     *
-     * @param keyBytes The key to delete entry for
-     */
     public void delete(final Bytes keyBytes) {
-        put(keyBytes, keyBytes.hashCode(), INVALID_VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Delete a key entry from the map, if the current value is equal to the given {@code oldValue}.
-     * If {@code oldValue} is {@link #INVALID_VALUE}, no current value check is performed, and this
-     * method is identical to {@link #delete(Bytes)}.
-     *
-     * <p>For any given key, this method may be called only once in a single writing session.
-     *
-     * @param keyBytes the key to delete the entry for
-     * @param oldValue the value to check the current value against, or {@link #INVALID_VALUE}
-     *                 if no current value check is needed
-     */
     public void deleteIfEqual(final Bytes keyBytes, final long oldValue) {
-        final int keyHashCode = keyBytes.hashCode();
-        final List<BucketMutation> bucketMutations = findBucketForUpdate(keyBytes, keyHashCode);
-        bucketMutations.add(new BucketMutation(keyBytes, keyHashCode, oldValue, INVALID_VALUE));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * End current writing session, committing all puts to data store.
-     *
-     * @return Data file reader for the file written
-     * @throws IOException If there was a problem committing data to store
-     */
     @Nullable
     public DataFileReader endWriting() throws IOException {
-        if (Thread.currentThread() != writingThread) {
-            throw new IllegalStateException("Tried calling endWriting with different thread to startWriting()");
-        }
-        final int size = oneTransactionsData.size();
-        if (logger.isDebugEnabled(MERKLE_DB.getMarker())) {
-            logger.debug(
-                    MERKLE_DB.getMarker(),
-                    "Finishing writing to {}, num of changed bins = {}, num of changed keys = {}",
-                    storeName,
-                    size,
-                    oneTransactionsData.stream().mapToLong(List::size).sum());
-        }
-        final DataFileReader dataFileReader;
-        try {
-            if (size > 0) {
-                fileCollection.startWriting();
-                final ForkJoinPool pool = getFlushingPool(config);
-                final AbstractTask notifyTask = new NotifyTask(pool, size);
-                final SubmitBucketTask submitTask = new SubmitBucketTask(pool, notifyTask);
-                submitTask.send();
-                notifyTask.join();
-                // close files session
-                dataFileReader = fileCollection.endWriting();
-                logger.info(
-                        MERKLE_DB.getMarker(),
-                        "Finished writing to {}, newFile={}, numOfFiles={}, minimumValidKey={}, maximumValidKey={}",
-                        storeName,
-                        dataFileReader.getIndex(),
-                        fileCollection.getNumOfFiles(),
-                        0,
-                        numOfBuckets.get() - 1);
-            } else {
-                dataFileReader = null;
-            }
-        } catch (final Exception z) {
-            throw new RuntimeException("Exception in HDHM.endWriting()", z);
-        } finally {
-            writingThread = null;
-            oneTransactionsData = null;
-        }
-        return dataFileReader;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -580,19 +361,12 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
         @Override
         protected boolean onExecute() {
-            for (final IntObjectPair<List<BucketMutation>> pair : oneTransactionsData.keyValuesView()) {
-                final int bucketIndex = pair.getOne();
-                final List<BucketMutation> mutations = pair.getTwo();
-                final BucketTask bucketTask = new BucketTask(getPool(), bucketIndex, mutations, notifyTask);
-                bucketTask.send();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onException(final Throwable t) {
-            logger.error(MERKLE_DB.getMarker(), "Failed to submit bucket tasks", t);
-            notifyTask.completeExceptionally(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -612,11 +386,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
         /// A task to notify, when bucket processing is complete
         private final AbstractTask notifyTask;
 
-        BucketTask(
-                final ForkJoinPool pool,
-                final int bucketIndex,
-                final List<BucketMutation> keyUpdates,
-                final AbstractTask notifyTask) {
+        BucketTask(final ForkJoinPool pool, final int bucketIndex, final List<BucketMutation> keyUpdates, final AbstractTask notifyTask) {
             super(pool, 1);
             this.bucketIndex = bucketIndex;
             this.keyUpdates = keyUpdates;
@@ -625,69 +395,12 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
         @Override
         protected boolean onExecute() throws IOException {
-            final BufferedData bucketData =
-                    fileCollection.readDataItemUsingIndex(bucketIndexToBucketLocation, bucketIndex);
-            try (final Bucket bucket = bucketPool.getBucket()) {
-                if (bucketData == null) {
-                    // An empty bucket
-                    bucket.setBucketIndex(bucketIndex);
-                    // Add all entries
-                    assert keyUpdates != null;
-                    for (int i = 0; i < keyUpdates.size(); i++) {
-                        final BucketMutation m = keyUpdates.get(i);
-                        assert m.oldValue() == INVALID_VALUE;
-                        if (m.value() != INVALID_VALUE) {
-                            bucket.addValue(m.keyBytes(), m.keyHashCode(), m.value());
-                        }
-                    }
-                } else {
-                    // Read from bytes
-                    bucket.readFrom(bucketData);
-                    if ((bucket.getBucketIndex() & bucketIndex) != bucket.getBucketIndex()) {
-                        logger.error(
-                                MERKLE_DB.getMarker(),
-                                "Bucket index integrity check " + bucketIndex + " != " + bucket.getBucketIndex());
-                        /*
-                           This is a workaround for issue https://github.com/hiero-ledger/hiero-consensus-node/pull/18250,
-                           which caused possible corruption in snapshots.
-                           If the snapshot is corrupted, the code may read a bucket from the file, and the bucket index
-                           may be different from the expected one. In this case, we clear the bucket (as it contains garbage
-                           anyway) and set the correct index.
-                        */
-                        bucket.clear();
-                    }
-                    // Apply all updates
-                    boolean bucketChanged = false;
-                    for (int i = 0; i < keyUpdates.size(); i++) {
-                        final BucketMutation m = keyUpdates.get(i);
-                        if (bucket.putValue(m.keyBytes(), m.keyHashCode(), m.oldValue(), m.value())) {
-                            bucketChanged = true;
-                        }
-                    }
-                    // Sanitize the bucket only if there have been any updates to it
-                    if (bucketChanged) {
-                        // Clear old bucket entries with wrong hash codes
-                        bucket.sanitize(bucketIndex, bucketMaskBits.get());
-                    }
-                }
-                if (bucket.isEmpty()) {
-                    // bucket is missing or empty, remove it from the index
-                    bucketIndexToBucketLocation.remove(bucketIndex);
-                } else {
-                    // save bucket
-                    final long bucketLocation = fileCollection.storeDataItem(bucket::writeTo, bucket.sizeInBytes());
-                    // update bucketIndexToBucketLocation
-                    bucketIndexToBucketLocation.put(bucketIndex, bucketLocation);
-                }
-                notifyTask.send();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         protected void onException(final Throwable t) {
-            logger.error(MERKLE_DB.getMarker(), "Failed to process bucket " + bucketIndex, t);
-            notifyTask.completeExceptionally(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -705,37 +418,18 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
         @Override
         protected boolean onExecute() {
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     // =================================================================================================================
     // Reading API - Multi thead safe
-
-    /**
-     * Get a value from this map
-     *
-     * @param keyBytes the key to get value for
-     * @param notFoundValue the value to return if the key was not found
-     * @return the value retrieved from the map or {notFoundValue} if no value was stored for the
-     *     given key
-     * @throws IOException If there was a problem reading from the map
-     */
     public long get(final Bytes keyBytes, final long notFoundValue) throws IOException {
-        return get(keyBytes, keyBytes.hashCode(), notFoundValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long get(final Bytes keyBytes, final int keyHashCode, final long notFoundValue) throws IOException {
-        if (keyBytes == null) {
-            throw new IllegalArgumentException("Can not get a null key");
-        }
-        final int bucketIndex = computeBucketIndex(keyHashCode);
-        try (Bucket bucket = readBucket(bucketIndex)) {
-            if (bucket != null) {
-                return bucket.findValue(keyHashCode, keyBytes, notFoundValue);
-            }
-        }
-        return notFoundValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Bucket readBucket(final int bucketIndex) throws IOException {
@@ -749,78 +443,30 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
     }
 
     // -- Resize --
-
-    /**
-     * Check if this map should be resized, given the new virtual map size.
-     *
-     * @param firstLeafPath The first leaf virtual path
-     * @param lastLeafPath The last leaf virtual path
-     * @return true if the new map size exceeds 70% of the current number of buckets times {@link #goodAverageBucketEntryCount}
-     */
     public boolean isResizeNeeded(final long firstLeafPath, final long lastLeafPath) {
-        final long currentSize = lastLeafPath - firstLeafPath + 1;
-        return !(currentSize <= (long) numOfBuckets.get() * goodAverageBucketEntryCount * PERCENT_START_RESIZE / 100);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this map should be resized, given the new virtual map size. If the new map size
-     * exceeds 70% of the current number of buckets times {@link #goodAverageBucketEntryCount},
-     * the map is resized by doubling the number of buckets.
-     *
-     * @param firstLeafPath The first leaf virtual path
-     * @param lastLeafPath The last leaf virtual path
-     */
     public void resizeIfNeeded(final long firstLeafPath, final long lastLeafPath) {
-        if (!isResizeNeeded(firstLeafPath, lastLeafPath)) {
-            return;
-        }
-
-        final int oldSize = numOfBuckets.get();
-        final int newSize = oldSize * 2;
-        if (newSize > bucketIndexToBucketLocation.capacity()) {
-            logger.warn(MERKLE_DB.getMarker(), "Bucket index capacity is reached, HDHM is not resized");
-            return;
-        }
-        logger.info(MERKLE_DB.getMarker(), "Resize HDHM {} to {} buckets", storeName, newSize);
-
-        bucketIndexToBucketLocation.updateValidRange(0, newSize - 1);
-        // This straightforward loop works fast enough for now. If in the future it needs to be
-        // even faster, let's consider copying index batches and/or parallel index updates
-        for (int i = 0; i < oldSize; i++) {
-            final long value = bucketIndexToBucketLocation.get(i);
-            if (value != DataFileCommon.NON_EXISTENT_DATA_LOCATION) {
-                bucketIndexToBucketLocation.put(i + oldSize, value);
-            }
-        }
-        fileCollection.updateValidKeyRange(0, newSize - 1);
-
-        setNumberOfBuckets(newSize);
-        logger.info(MERKLE_DB.getMarker(), "Resize HDHM {} to {} buckets done", storeName, newSize);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // Debugging Print API
-
-    /** Debug dump stats for this map */
     public void printStats() {
-        logger.info(MERKLE_DB.getMarker(), """
-                        HalfDiskHashMap Stats {
-                        	numOfBuckets = {}
-                        	goodAverageBucketEntryCount = {}
-                        }""", numOfBuckets, goodAverageBucketEntryCount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public DataFileCollection getFileCollection() {
-        return fileCollection;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public LongList getBucketIndexToBucketLocation() {
-        return bucketIndexToBucketLocation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // =================================================================================================================
     // Private API
-
     private long calculateBucketIndexCapacity(final long maxNumOfKeys, final int goodAverageBucketEntryCount) {
         // When the number of buckets reaches PERCENT_START_RESIZE percent, HDHM is doubled. We
         // need the last resize to cover all keys, i.e. be greater than maxNumOfKeys
@@ -839,7 +485,7 @@ public class HalfDiskHashMap implements AutoCloseable, Snapshotable, FileStatist
 
     // For testing purposes
     int getNumOfBuckets() {
-        return numOfBuckets.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -10,12 +10,21 @@ import org.hyperledger.besu.evm.tracing.OperationTracer;
 
 // spotless:off
 public class PublicContractCreationProcessor extends ContractCreationProcessor implements PublicMessageProcessor {
-    public PublicContractCreationProcessor( HEVM evm, boolean requireCodeDepositToSucceed, List<ContractValidationRule> contractValidationRules, long initialContractNonce) {
+
+    public PublicContractCreationProcessor(HEVM evm, boolean requireCodeDepositToSucceed, List<ContractValidationRule> contractValidationRules, long initialContractNonce) {
         super(evm, requireCodeDepositToSucceed, contractValidationRules, initialContractNonce);
     }
 
-    public void start      (MessageFrame f, OperationTracer t) { super.start      (f, t); }
-    public void codeSuccess(MessageFrame f, OperationTracer t) { super.codeSuccess(f, t); }
-    public void revert     (MessageFrame f)                    { super.revert     (f   ); }
+    public void start(MessageFrame f, OperationTracer t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void codeSuccess(MessageFrame f, OperationTracer t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void revert(MessageFrame f) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
 // spotless:on

@@ -30,113 +30,59 @@ import javax.inject.Singleton;
 
 @Module
 public interface BlockStreamModule {
+
     @Provides
     @Singleton
-    static BlockBufferService provideBlockBufferService(
-            @NonNull final ConfigProvider configProvider, @NonNull final BlockStreamMetrics blockStreamMetrics) {
-        return new BlockBufferService(configProvider, blockStreamMetrics);
+    static BlockBufferService provideBlockBufferService(@NonNull final ConfigProvider configProvider, @NonNull final BlockStreamMetrics blockStreamMetrics) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static BlockNodeConfigService provideBlockNodeConfigService(@NonNull final ConfigProvider configProvider) {
-        return new BlockNodeConfigService(configProvider);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static BlockNodeConnectionManager provideBlockNodeConnectionManager(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final BlockBufferService blockBufferService,
-            @NonNull final BlockStreamMetrics blockStreamMetrics,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull @Named("bn-blockingio-exec") final Supplier<ExecutorService> blockingIoExecutorSupplier,
-            @NonNull final BlockNodeConfigService blockNodeConfigService) {
-        final BlockNodeConnectionManager manager = new BlockNodeConnectionManager(
-                configProvider,
-                blockBufferService,
-                blockStreamMetrics,
-                networkInfo,
-                blockingIoExecutorSupplier,
-                blockNodeConfigService);
-        manager.start();
-        return manager;
+    static BlockNodeConnectionManager provideBlockNodeConnectionManager(@NonNull final ConfigProvider configProvider, @NonNull final BlockBufferService blockBufferService, @NonNull final BlockStreamMetrics blockStreamMetrics, @NonNull final NetworkInfo networkInfo, @NonNull @Named("bn-blockingio-exec") final Supplier<ExecutorService> blockingIoExecutorSupplier, @NonNull final BlockNodeConfigService blockNodeConfigService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Named("bn-blockingio-exec")
     static Supplier<ExecutorService> provideBlockingIoExecutorSupplier() {
-        return Executors::newVirtualThreadPerTaskExecutor;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static BlockStreamMetrics provideBlockStreamMetrics(@NonNull final Metrics metrics) {
-        return new BlockStreamMetrics(metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
     static BlockStreamManager provideBlockStreamManager(@NonNull final BlockStreamManagerImpl impl) {
-        return impl;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static Supplier<BlockItemWriter> bindBlockItemWriterSupplier(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager,
-            @NonNull final FileSystem fileSystem,
-            @NonNull final BlockBufferService blockBufferService) {
-        final var config = configProvider.getConfiguration();
-        final var blockStreamConfig = config.getConfigData(BlockStreamConfig.class);
-
-        return switch (blockStreamConfig.writerMode()) {
-            case FILE -> () -> new FileBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem);
-            case GRPC ->
-                () -> new GrpcBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem, blockBufferService);
-            case FILE_AND_GRPC ->
-                () -> new FileAndGrpcBlockItemWriter(
-                        configProvider, selfNodeAccountIdManager, fileSystem, blockBufferService);
-        };
+    static Supplier<BlockItemWriter> bindBlockItemWriterSupplier(@NonNull final ConfigProvider configProvider, @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager, @NonNull final FileSystem fileSystem, @NonNull final BlockBufferService blockBufferService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Provides a dedicated supplier of {@link GrpcBlockItemWriter} instances for the wrapped record block
-     * (WRB) path used by {@code BlockRecordManagerImpl}. Unlike {@link #bindBlockItemWriterSupplier}, this
-     * supplier always returns a gRPC-capable writer regardless of {@code blockStream.writerMode}, since the
-     * WRB path must reach {@link BlockBufferService} even when the writer mode is {@code FILE}.
-     */
     @Provides
     @Singleton
     @Named("wrb")
-    static Supplier<BlockItemWriter> bindWrbBlockItemWriterSupplier(
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager,
-            @NonNull final FileSystem fileSystem,
-            @NonNull final BlockBufferService blockBufferService) {
-        return () -> new GrpcBlockItemWriter(configProvider, selfNodeAccountIdManager, fileSystem, blockBufferService);
+    static Supplier<BlockItemWriter> bindWrbBlockItemWriterSupplier(@NonNull final ConfigProvider configProvider, @NonNull final SelfNodeAccountIdManager selfNodeAccountIdManager, @NonNull final FileSystem fileSystem, @NonNull final BlockBufferService blockBufferService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Provides
     @Singleton
-    static BlockStreamManager.Lifecycle provideBlockStreamManagerLifecycle(
-            @NonNull final NodeRewardManager nodeRewardManager,
-            @NonNull final BoundaryStateChangeListener listener,
-            @NonNull final NodeFeeManager nodeFeeManager) {
-        return new BlockStreamManager.Lifecycle() {
-            @Override
-            public void onOpenBlock(@NonNull final State state) {
-                nodeFeeManager.onOpenBlock(state);
-                listener.resetCollectedNodeFees();
-                nodeRewardManager.onOpenBlock(state);
-            }
-
-            @Override
-            public void onCloseBlock(@NonNull final State state) {
-                nodeFeeManager.onCloseBlock(state);
-                nodeRewardManager.onCloseBlock(state, listener.nodeFeesCollected());
-            }
-        };
+    static BlockStreamManager.Lifecycle provideBlockStreamManagerLifecycle(@NonNull final NodeRewardManager nodeRewardManager, @NonNull final BoundaryStateChangeListener listener, @NonNull final NodeFeeManager nodeFeeManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

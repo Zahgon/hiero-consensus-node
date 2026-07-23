@@ -7,6 +7,7 @@ import org.hiero.base.UniqueId;
  * The status of the Platform
  */
 public enum PlatformStatus implements UniqueId {
+
     /**
      * The platform is starting up.
      */
@@ -70,6 +71,6 @@ public enum PlatformStatus implements UniqueId {
 
     @Override
     public int getId() {
-        return id;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

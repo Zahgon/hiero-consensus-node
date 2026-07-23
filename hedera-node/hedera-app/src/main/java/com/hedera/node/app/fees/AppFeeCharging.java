@@ -14,7 +14,6 @@ import static com.hedera.node.app.workflows.handle.dispatch.ValidationResult.new
 import static com.hedera.node.app.workflows.handle.dispatch.ValidationResult.newPayerError;
 import static com.hedera.node.app.workflows.handle.dispatch.ValidationResult.newSuccess;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.state.token.Account;
@@ -36,6 +35,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class AppFeeCharging implements FeeCharging {
+
     private final SolvencyPreCheck solvencyPreCheck;
 
     @Inject
@@ -44,72 +44,17 @@ public class AppFeeCharging implements FeeCharging {
     }
 
     @Override
-    public ValidationResult validate(
-            @NonNull final Account payer,
-            @NonNull final AccountID creatorId,
-            @NonNull final Fees fees,
-            @NonNull final TransactionBody body,
-            final boolean isDuplicate,
-            @NonNull final HederaFunctionality function,
-            @NonNull final HandleContext.TransactionCategory category) {
-        requireNonNull(payer);
-        requireNonNull(creatorId);
-        requireNonNull(fees);
-        requireNonNull(body);
-        requireNonNull(function);
-        requireNonNull(category);
-        try {
-            solvencyPreCheck.checkSolvency(
-                    body,
-                    payer.accountIdOrThrow(),
-                    function,
-                    payer,
-                    isDuplicate ? fees.withoutServiceComponent() : fees,
-                    NOT_INGEST,
-                    (category == USER || category == SCHEDULED || category == NODE)
-                            ? CHECK_OFFERED_FEE
-                            : SKIP_OFFERED_FEE_CHECK);
-        } catch (final InsufficientServiceFeeException e) {
-            return newPayerError(creatorId, payer, e.responseCode(), UNABLE_TO_PAY_SERVICE_FEE, isDuplicate);
-        } catch (final InsufficientNonFeeDebitsException e) {
-            return newPayerError(creatorId, payer, e.responseCode(), CAN_PAY_SERVICE_FEE, isDuplicate);
-        } catch (final PreCheckException e) {
-            // Includes InsufficientNetworkFeeException
-            return newCreatorError(creatorId, e.responseCode());
-        }
-        return newSuccess(creatorId, payer);
+    public ValidationResult validate(@NonNull final Account payer, @NonNull final AccountID creatorId, @NonNull final Fees fees, @NonNull final TransactionBody body, final boolean isDuplicate, @NonNull final HederaFunctionality function, @NonNull final HandleContext.TransactionCategory category) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Fees charge(
-            @NonNull final AccountID payerId,
-            @NonNull final Context ctx,
-            @NonNull final Validation validation,
-            @NonNull final Fees fees) {
-        requireNonNull(payerId);
-        requireNonNull(ctx);
-        requireNonNull(validation);
-        requireNonNull(fees);
-        if (!(validation instanceof ValidationResult result)) {
-            throw new IllegalArgumentException("App charging strategy cannot use validation of type "
-                    + validation.getClass().getName());
-        }
-        final boolean shouldWaiveServiceFee =
-                result.serviceFeeStatus() == UNABLE_TO_PAY_SERVICE_FEE || result.duplicateStatus() == DUPLICATE;
-        final var feesToCharge = shouldWaiveServiceFee ? fees.withoutServiceComponent() : fees;
-        return switch (ctx.category()) {
-            case USER, NODE -> ctx.charge(payerId, feesToCharge, ctx.nodeAccountId(), null);
-            default -> ctx.charge(payerId, feesToCharge, null);
-        };
+    public Fees charge(@NonNull final AccountID payerId, @NonNull final Context ctx, @NonNull final Validation validation, @NonNull final Fees fees) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void refund(@NonNull final AccountID payerId, @NonNull final Context ctx, @NonNull final Fees fees) {
-        requireNonNull(ctx);
-        requireNonNull(fees);
-        switch (ctx.category()) {
-            case USER, NODE -> ctx.refund(payerId, fees, ctx.nodeAccountId());
-            default -> ctx.refund(payerId, fees);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

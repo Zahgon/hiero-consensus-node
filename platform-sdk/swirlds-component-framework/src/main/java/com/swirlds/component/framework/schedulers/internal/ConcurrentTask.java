@@ -16,9 +16,13 @@ import org.hiero.base.concurrent.AbstractTask;
 class ConcurrentTask extends AbstractTask {
 
     private final Consumer<Object> handler;
+
     private final Object data;
+
     private final ObjectCounter offRamp;
+
     private final UncaughtExceptionHandler uncaughtExceptionHandler;
+
     private final AtomicLong inflightCount;
 
     /**
@@ -32,13 +36,7 @@ class ConcurrentTask extends AbstractTask {
      * @param data                     the data to be passed to the consumer for this task
      * @param inflightCount            if non-null, tracks the number of tasks currently being executed
      */
-    ConcurrentTask(
-            @NonNull final ForkJoinPool pool,
-            @NonNull final ObjectCounter offRamp,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            @NonNull final Consumer<Object> handler,
-            @Nullable final Object data,
-            @Nullable final AtomicLong inflightCount) {
+    ConcurrentTask(@NonNull final ForkJoinPool pool, @NonNull final ObjectCounter offRamp, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, @NonNull final Consumer<Object> handler, @Nullable final Object data, @Nullable final AtomicLong inflightCount) {
         super(pool, 0);
         this.handler = handler;
         this.data = data;
@@ -47,30 +45,13 @@ class ConcurrentTask extends AbstractTask {
         this.inflightCount = inflightCount;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected boolean onExecute() {
-        if (inflightCount != null) {
-            inflightCount.incrementAndGet();
-        }
-        try {
-            handler.accept(data);
-            return true;
-        } finally {
-            if (inflightCount != null) {
-                inflightCount.decrementAndGet();
-            }
-            offRamp.offRamp();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onException(final Throwable t) {
-        uncaughtExceptionHandler.uncaughtException(Thread.currentThread(), t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

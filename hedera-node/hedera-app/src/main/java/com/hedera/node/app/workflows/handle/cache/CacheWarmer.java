@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.handle.cache;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.TransactionID;
 import com.hedera.hapi.node.transaction.TransactionBody;
@@ -37,44 +36,20 @@ import org.hiero.consensus.model.transaction.Transaction;
 public class CacheWarmer {
 
     private final TransactionChecker checker;
+
     private final TransactionDispatcher dispatcher;
+
     private final Executor executor;
 
     @Inject
-    public CacheWarmer(
-            @NonNull final TransactionChecker checker,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull @Named("CacheWarmer") final Executor executor) {
+    public CacheWarmer(@NonNull final TransactionChecker checker, @NonNull final TransactionDispatcher dispatcher, @NonNull @Named("CacheWarmer") final Executor executor) {
         this.checker = requireNonNull(checker, "checker must not be null");
         this.dispatcher = requireNonNull(dispatcher, "dispatcher must not be null");
         this.executor = requireNonNull(executor, "executor must not be null");
     }
 
-    /**
-     * Warms up the cache for the given round.
-     *
-     * @param state the current state
-     * @param round the current round
-     */
     public void warm(@NonNull final State state, @NonNull final Round round) {
-        executor.execute(() -> {
-            final ReadableStoreFactory storeFactory = new ReadableStoreFactoryImpl(state);
-            final ReadableAccountStore accountStore = storeFactory.readableStore(ReadableAccountStore.class);
-            for (final ConsensusEvent event : round) {
-                event.forEachTransaction(platformTransaction -> executor.execute(() -> {
-                    final TransactionBody txBody = extractTransactionBody(platformTransaction);
-                    if (txBody != null) {
-                        final AccountID payerID = txBody.transactionIDOrElse(TransactionID.DEFAULT)
-                                .accountID();
-                        if (payerID != null) {
-                            accountStore.warm(payerID);
-                        }
-                        final var context = new WarmupContextImpl(txBody, storeFactory);
-                        dispatcher.dispatchWarmup(context);
-                    }
-                }));
-            }
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
@@ -84,7 +59,6 @@ public class CacheWarmer {
         if (metadata instanceof PreHandleResult result) {
             return result.txInfo() == null ? null : result.txInfo().txBody();
         }
-
         // If not we parse it here using existing code. This is not ideal but should be rare.
         // We can potentially optimize this by limiting the code to the bare minimum needed
         // or keeping the result for later.
@@ -115,8 +89,7 @@ public class CacheWarmer {
          * @param txBody the {@link TransactionInfo} of the transaction
          * @param storeFactory the {@link ReadableStoreFactory} to create stores
          */
-        public WarmupContextImpl(
-                @NonNull final TransactionBody txBody, @NonNull final ReadableStoreFactory storeFactory) {
+        public WarmupContextImpl(@NonNull final TransactionBody txBody, @NonNull final ReadableStoreFactory storeFactory) {
             this.txBody = txBody;
             this.storeFactory = storeFactory;
         }
@@ -124,13 +97,13 @@ public class CacheWarmer {
         @NonNull
         @Override
         public TransactionBody body() {
-            return txBody;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @NonNull
         @Override
         public <C> C createStore(@NonNull final Class<C> storeInterface) {
-            return storeFactory.readableStore(storeInterface);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

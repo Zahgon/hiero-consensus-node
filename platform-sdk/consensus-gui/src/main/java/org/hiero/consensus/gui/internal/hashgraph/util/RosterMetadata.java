@@ -11,11 +11,20 @@ import org.hiero.consensus.roster.RosterUtils;
  * Metadata that is calculated based on a {@link Roster} that is used to aid in drawing a hashgraph
  */
 public class RosterMetadata {
-    /** the roster that this metadata is based on */
+
+    /**
+     * the roster that this metadata is based on
+     */
     private final Roster roster;
-    /** the number of members in the roster */
+
+    /**
+     * the number of members in the roster
+     */
     private final int numMembers;
-    /** the labels of all the members */
+
+    /**
+     * the labels of all the members
+     */
     private final String[] memberLabels;
 
     public RosterMetadata(@NonNull final Roster roster) {
@@ -24,41 +33,23 @@ public class RosterMetadata {
         numMembers = m;
         memberLabels = new String[m];
         for (int i = 0; i < m; i++) {
-            memberLabels[i] = "ID:%d W:%d"
-                    .formatted(
-                            roster.rosterEntries().get(i).nodeId(),
-                            roster.rosterEntries().get(i).weight());
+            memberLabels[i] = "ID:%d W:%d".formatted(roster.rosterEntries().get(i).nodeId(), roster.rosterEntries().get(i).weight());
         }
     }
 
-    /**
-     * @return the total number of memebers
-     */
     public int getNumMembers() {
-        return numMembers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return the number of columns to draw
-     */
     public int getNumColumns() {
-        return numMembers;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * find the column for e
-     */
     public int mems2col(@NonNull final EventImpl e) {
-        Objects.requireNonNull(e, "e must not be null");
-        return RosterUtils.getIndex(roster, e.getCreatorId().id());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param i
-     * 		member index
-     * @return the label of the member with the provided index
-     */
     public String getLabel(final int i) {
-        return memberLabels[i];
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

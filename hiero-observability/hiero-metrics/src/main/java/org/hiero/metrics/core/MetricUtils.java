@@ -14,104 +14,56 @@ import java.util.regex.Pattern;
  */
 public final class MetricUtils {
 
-    /** Regex for validating metric name, unit and label names. */
+    /**
+     * Regex for validating metric name, unit and label names.
+     */
     public static final String NAME_UNIT_LABEL_REGEX = "^[a-zA-Z][a-zA-Z0-9_]*$";
 
     private static final Pattern NAME_UNIT_LABEL_PATTERN = Pattern.compile(NAME_UNIT_LABEL_REGEX);
 
     public static final DoubleSupplier DOUBLE_ZERO_INIT = () -> 0.0;
+
     public static final LongSupplier LONG_ZERO_INIT = () -> 0L;
 
-    private MetricUtils() {}
+    private MetricUtils() {
+    }
 
-    /**
-     * Validates that the provided metric name adheres to the required character set. <br>
-     * Pattern to validate is: {@value #NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param metricName the metric name to validate
-     * @throws NullPointerException if metric name is {@code null}
-     * @throws IllegalArgumentException if metric name is blank or contains invalid characters
-     */
     public static String validateMetricNameCharacters(String metricName) {
-        return validateNameCharacters(NAME_UNIT_LABEL_PATTERN, metricName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates that the provided unit name adheres to the required character set. <br>
-     * Pattern to validate is: {@value #NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param unitName the unit name to validate
-     * @throws NullPointerException if unit name is {@code null}
-     * @throws IllegalArgumentException if unit name is blank or contains invalid characters
-     */
     public static String validateUnitNameCharacters(String unitName) {
-        return validateNameCharacters(NAME_UNIT_LABEL_PATTERN, unitName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates that the provided label name adheres to the required character set. <br>
-     * Pattern to validate is: {@value #NAME_UNIT_LABEL_REGEX}.
-     *
-     * @param labelName the label name to validate
-     * @throws NullPointerException if label name is {@code null}
-     * @throws IllegalArgumentException if label name is blank or contains invalid characters
-     */
     public static String validateLabelNameCharacters(String labelName) {
-        return validateNameCharacters(NAME_UNIT_LABEL_PATTERN, labelName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String validateNameCharacters(Pattern pattern, String name) {
         MetricUtils.throwArgBlank(name, "name");
         if (!pattern.matcher(name).matches()) {
-            throw new IllegalArgumentException(
-                    "Name contains illegal character: " + name + ". Required pattern is " + pattern.pattern());
+            throw new IllegalArgumentException("Name contains illegal character: " + name + ". Required pattern is " + pattern.pattern());
         }
         return name;
     }
 
-    /**
-     * Loads implementations of the specified class using Java's ServiceLoader mechanism.
-     *
-     * @param serviceType   the class of the implementations to load
-     * @param <T>           the type of the implementation
-     * @return a list of loaded implementations
-     */
     public static <T> List<T> load(Class<T> serviceType) {
-        ServiceLoader<T> serviceLoader = ServiceLoader.load(serviceType);
-        return serviceLoader.stream().map(ServiceLoader.Provider::get).toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Validates that provided argument is not null or blank.
-     *
-     * @param argument     the argument checked
-     * @param argumentName the name of the argument
-     * @throws NullPointerException of passed argument is {@code null}
-     * @throws IllegalArgumentException of passed argument is blank using {@link String#isBlank()}
-     */
     @NonNull
-    public static String throwArgBlank(@NonNull final String argument, @NonNull final String argumentName)
-            throws NullPointerException, IllegalArgumentException {
-        Objects.requireNonNull(argument, argumentName + " cannot be null");
-        if (argument.isBlank()) {
-            throw new IllegalArgumentException(argumentName + " cannot be blank");
-        }
-        return argument;
+    public static String throwArgBlank(@NonNull final String argument, @NonNull final String argumentName) throws NullPointerException, IllegalArgumentException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return {@link LongSupplier} that always returns the provided value.
-     */
     @NonNull
     public static LongSupplier asSupplier(long value) {
-        return value == 0L ? LONG_ZERO_INIT : () -> value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return {@link DoubleSupplier} that always returns the provided value.
-     */
     @NonNull
     public static DoubleSupplier asSupplier(double value) {
-        return value == 0.0 ? DOUBLE_ZERO_INIT : () -> value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

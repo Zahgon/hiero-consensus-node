@@ -5,7 +5,6 @@ import static com.hedera.node.app.service.entityid.impl.schemas.V0490EntityIdSch
 import static com.hedera.node.app.service.entityid.impl.schemas.V0590EntityIdSchema.ENTITY_COUNTS_STATE_ID;
 import static com.hedera.node.app.service.entityid.impl.schemas.V0730EntityIdSchema.HIGHEST_NODE_ID_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.common.EntityNumber;
 import com.hedera.hapi.node.state.entity.EntityCounts;
 import com.hedera.hapi.platform.state.NodeId;
@@ -26,6 +25,7 @@ public class WritableEntityIdStoreImpl extends ReadableEntityIdStoreImpl impleme
     private final WritableSingletonState<EntityNumber> entityIdState;
 
     private final WritableSingletonState<EntityCounts> entityCountsState;
+
     private final WritableSingletonState<NodeId> nodeIdState;
 
     /**
@@ -43,61 +43,31 @@ public class WritableEntityIdStoreImpl extends ReadableEntityIdStoreImpl impleme
 
     @Override
     public long incrementEntityNumAndGet() {
-        final var newEntityNum = peekAtNextNumber();
-        entityIdState.put(new EntityNumber(newEntityNum));
-        return newEntityNum;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long incrementHighestNodeIdAndGet() {
-        final var next = peekAtNextNodeId();
-        nodeIdState.put(new NodeId(next));
-        return next;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void incrementEntityTypeCount(final EntityType entityType) {
-        adjustEntityCount(entityType, 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void adjustEntityCount(final EntityType entityType, final long delta) {
-        final var entityCounts = requireNonNull(entityCountsState.get());
-        final var newEntityCounts = entityCounts.copyBuilder();
-        switch (entityType) {
-            case ACCOUNT -> newEntityCounts.numAccounts(entityCounts.numAccounts() + delta);
-            case ALIAS -> newEntityCounts.numAliases(entityCounts.numAliases() + delta);
-            case TOKEN -> newEntityCounts.numTokens(entityCounts.numTokens() + delta);
-            case TOKEN_ASSOCIATION -> newEntityCounts.numTokenRelations(entityCounts.numTokenRelations() + delta);
-            case TOPIC -> newEntityCounts.numTopics(entityCounts.numTopics() + delta);
-            case FILE -> newEntityCounts.numFiles(entityCounts.numFiles() + delta);
-            case CONTRACT_BYTECODE -> newEntityCounts.numContractBytecodes(entityCounts.numContractBytecodes() + delta);
-            case CONTRACT_STORAGE ->
-                newEntityCounts.numContractStorageSlots(entityCounts.numContractStorageSlots() + delta);
-            case NFT -> newEntityCounts.numNfts(entityCounts.numNfts() + delta);
-            case SCHEDULE -> newEntityCounts.numSchedules(entityCounts.numSchedules() + delta);
-            case AIRDROP -> newEntityCounts.numAirdrops(entityCounts.numAirdrops() + delta);
-            case NODE -> newEntityCounts.numNodes(entityCounts.numNodes() + delta);
-            case STAKING_INFO -> newEntityCounts.numStakingInfos(entityCounts.numStakingInfos() + delta);
-            case HOOK -> newEntityCounts.numHooks(entityCounts.numHooks() + delta);
-            case EVM_HOOK_STORAGE ->
-                newEntityCounts.numEvmHookStorageSlots(entityCounts.numEvmHookStorageSlots() + delta);
-            case REGISTERED_NODE -> newEntityCounts.numRegisteredNodes(entityCounts.numRegisteredNodes() + delta);
-        }
-        entityCountsState.put(newEntityCounts.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void decrementEntityTypeCounter(final EntityType entityType) {
-        adjustEntityCount(entityType, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void updateHighestNodeIdIfLarger(final long nodeId) {
-        final var current = nodeIdState.get();
-        final long currentHighest = current == null ? -1 : current.id();
-        if (nodeId > currentHighest) {
-            nodeIdState.put(new NodeId(nodeId));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

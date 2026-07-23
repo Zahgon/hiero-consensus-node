@@ -6,7 +6,6 @@ import static com.hedera.services.bdd.spec.transactions.TxnVerbs.nodeCreate;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.keyFromFile;
 import static com.hedera.services.bdd.spec.utilops.UtilVerbs.noOp;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ServiceEndpoint;
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
@@ -24,11 +23,15 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class CreateNodeSuite extends HapiSuite {
+
     private static final Logger log = LogManager.getLogger(CreateNodeSuite.class);
 
     private final ConfigManager configManager;
+
     private final long accountId;
+
     private final String description;
+
     private final String adminKeyLoc;
 
     @Nullable
@@ -37,9 +40,13 @@ public class CreateNodeSuite extends HapiSuite {
     private final boolean declineRewards;
 
     private final List<ServiceEndpoint> gossipEndpoints;
+
     private final List<ServiceEndpoint> serviceEndpoints;
+
     private final byte[] gossipCaCertificate;
+
     private final byte[] grpcCertificateHash;
+
     private final ServiceEndpoint grpcProxyEndpoint;
 
     @Nullable
@@ -48,19 +55,7 @@ public class CreateNodeSuite extends HapiSuite {
     @Nullable
     private Long createdId;
 
-    public CreateNodeSuite(
-            @NonNull final ConfigManager configManager,
-            final long accountId,
-            @NonNull final String description,
-            @NonNull final List<ServiceEndpoint> gossipEndpoints,
-            @NonNull final List<ServiceEndpoint> serviceEndpoints,
-            @NonNull final byte[] gossipCaCertificate,
-            @NonNull final byte[] grpcCertificateHash,
-            @NonNull final String adminKeyLoc,
-            @Nullable final String feeAccountKeyLoc,
-            final boolean declineRewards,
-            @Nullable final ServiceEndpoint grpcProxyEndpoint,
-            @Nullable final List<Long> associatedRegisteredNode) {
+    public CreateNodeSuite(@NonNull final ConfigManager configManager, final long accountId, @NonNull final String description, @NonNull final List<ServiceEndpoint> gossipEndpoints, @NonNull final List<ServiceEndpoint> serviceEndpoints, @NonNull final byte[] gossipCaCertificate, @NonNull final byte[] grpcCertificateHash, @NonNull final String adminKeyLoc, @Nullable final String feeAccountKeyLoc, final boolean declineRewards, @Nullable final ServiceEndpoint grpcProxyEndpoint, @Nullable final List<Long> associatedRegisteredNode) {
         this.configManager = requireNonNull(configManager);
         this.accountId = accountId;
         this.description = requireNonNull(description);
@@ -76,58 +71,28 @@ public class CreateNodeSuite extends HapiSuite {
     }
 
     public long createdIdOrThrow() {
-        return requireNonNull(createdId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(createNode());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> createNode() {
-        final var adminKey = "adminKey";
-        final var feeAccountKey = "feeAccountKey";
-
-        HapiNodeCreate nodeCreate = nodeCreate("node", accountId)
-                .signedBy(availableSigners())
-                .description(description)
-                .gossipEndpoint(fromPbj(gossipEndpoints))
-                .serviceEndpoint(fromPbj(serviceEndpoints))
-                .gossipCaCertificate(gossipCaCertificate)
-                .grpcCertificateHash(grpcCertificateHash)
-                .adminKey(adminKey)
-                .declineReward(declineRewards)
-                .advertisingCreation()
-                .exposingCreatedIdTo(createdId -> this.createdId = createdId);
-
-        if (grpcProxyEndpoint != null) {
-            nodeCreate = nodeCreate.grpcWebProxyEndpoint(fromPbj(grpcProxyEndpoint));
-        }
-        if (associatedRegisteredNode != null) {
-            nodeCreate = nodeCreate.associatedRegisteredNode(associatedRegisteredNode);
-        }
-
-        final var spec =
-                new HapiSpec("CreateNode", new MapPropertySource(configManager.asSpecConfig()), new SpecOperation[] {
-                    keyFromFile(adminKey, adminKeyLoc).yahcliLogged(),
-                    feeAccountKeyLoc == null
-                            ? noOp()
-                            : keyFromFile(feeAccountKey, feeAccountKeyLoc).yahcliLogged(),
-                    nodeCreate
-                });
-        return HapiSpecUtils.targeted(spec, configManager);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String[] availableSigners() {
         if (feeAccountKeyLoc == null) {
-            return new String[] {DEFAULT_PAYER, "adminKey"};
+            return new String[] { DEFAULT_PAYER, "adminKey" };
         } else {
-            return new String[] {DEFAULT_PAYER, "adminKey", "feeAccountKey"};
+            return new String[] { DEFAULT_PAYER, "adminKey", "feeAccountKey" };
         }
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

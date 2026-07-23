@@ -66,15 +66,8 @@ public interface ReadableAccountStore {
      */
     boolean contains(@NonNull AccountID accountID);
 
-    /**
-     * Returns true if the given account ID exists in state, or if the given account ID is an alias that exists in
-     * state.
-     *
-     * @param accountID the ID to check
-     * @return true if the account exists in state
-     */
     default boolean isMissing(@NonNull final AccountID accountID) {
-        return getAliasedAccountById(accountID) == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,30 +77,9 @@ public interface ReadableAccountStore {
      */
     long getNumberOfAccounts();
 
-    /**
-     * Fetches an {@link Account} object from state with the given {@link ContractID}. If the contract account could not
-     * be fetched because the given contract doesn't exist, returns {@code null}.
-     *
-     * @param contractID given contract id
-     * @return {@link Account} object if successfully fetched or {@code null} if the contract account doesn't exist
-     */
     @Nullable
     default Account getContractById(@NonNull final ContractID contractID) {
-        // ContractID and AccountID are the same thing, really, and contracts are accounts. So we convert
-        // from the contract ID to an account ID and reuse the existing method (no need for something else).
-        // If we look up the account based on the ID successfully, but it isn't a smart contract account, then
-        // we return null (we didn't find a contract with that ID).
-        final var builder =
-                AccountID.newBuilder().shardNum(contractID.shardNum()).realmNum(contractID.realmNum());
-
-        if (contractID.hasEvmAddress()) {
-            builder.alias(contractID.evmAddressOrThrow());
-        } else {
-            builder.accountNum(contractID.contractNumOrElse(0L));
-        }
-
-        final var account = getAliasedAccountById(builder.build());
-        return account == null || !account.smartContract() ? null : account;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -117,12 +89,7 @@ public interface ReadableAccountStore {
      */
     long sizeOfAccountState();
 
-    /**
-     * Warms the system by preloading an account into memory
-     *
-     * <p>The default implementation is empty because preloading data into memory is only used for some implementations.
-     *
-     * @param accountID the account id
-     */
-    default void warm(@NonNull final AccountID accountID) {}
+    default void warm(@NonNull final AccountID accountID) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

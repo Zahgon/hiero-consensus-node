@@ -99,92 +99,57 @@ public class MutableLogEvent implements LogEvent {
      * Creates a new mutable log event that is filled with dummy values.
      */
     public MutableLogEvent() {
-        update(
-                INITIAL_LEVEL,
-                INITIAL_LOGGER_NAME,
-                INITIAL_THREAD_NAME,
-                INITIAL_INSTANT,
-                INITIAL_MESSAGE,
-                INITIAL_THROWABLE,
-                INITIAL_MARKER,
-                INITIAL_CONTEXT);
+        update(INITIAL_LEVEL, INITIAL_LOGGER_NAME, INITIAL_THREAD_NAME, INITIAL_INSTANT, INITIAL_MESSAGE, INITIAL_THROWABLE, INITIAL_MARKER, INITIAL_CONTEXT);
     }
 
-    /**
-     * Updates the log event with the given values.
-     *
-     * @param level      The log level
-     * @param loggerName The name of the logger
-     * @param threadName The name of the thread
-     * @param timestamp  The timestamp of the log event
-     * @param message    The log message (this is not a String since the message can be parameterized)
-     * @param throwable  The throwable
-     * @param marker     The marker
-     * @param context    The context
-     */
-    public void update(
-            @NonNull final Level level,
-            @NonNull final String loggerName,
-            @NonNull final String threadName,
-            final long timestamp,
-            @NonNull final LogMessage message,
-            @Nullable final Throwable throwable,
-            @Nullable final Marker marker,
-            @NonNull final Map<String, String> context) {
-        this.level = level;
-        this.loggerName = loggerName;
-        this.threadName = threadName;
-        this.timestamp = timestamp;
-        this.message = message;
-        this.throwable = throwable;
-        this.marker = marker;
-        this.context = Collections.unmodifiableMap(context);
+    public void update(@NonNull final Level level, @NonNull final String loggerName, @NonNull final String threadName, final long timestamp, @NonNull final LogMessage message, @Nullable final Throwable throwable, @Nullable final Marker marker, @NonNull final Map<String, String> context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Level level() {
-        return level;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public String loggerName() {
-        return loggerName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public String threadName() {
-        return threadName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long timestamp() {
-        return timestamp;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public LogMessage message() {
-        return message;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Throwable throwable() {
-        return throwable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @Nullable
     public Marker marker() {
-        return marker;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Map<String, String> context() {
-        return context;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

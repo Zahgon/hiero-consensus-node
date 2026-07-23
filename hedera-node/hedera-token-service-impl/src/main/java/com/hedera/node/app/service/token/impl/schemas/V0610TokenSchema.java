@@ -4,7 +4,6 @@ package com.hedera.node.app.service.token.impl.schemas;
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.hedera.node.app.service.token.impl.handlers.TokenClaimAirdropHandler.asAccountAmount;
 import static com.swirlds.state.lifecycle.StateMetadata.computeLabel;
-
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.SemanticVersion;
@@ -26,11 +25,12 @@ import java.util.Set;
 public class V0610TokenSchema extends Schema<SemanticVersion> {
 
     public static final String NODE_REWARDS_KEY = "NODE_REWARDS";
+
     public static final int NODE_REWARDS_STATE_ID = SingletonType.TOKENSERVICE_I_NODE_REWARDS.protoOrdinal();
+
     public static final String NODE_REWARDS_STATE_LABEL = computeLabel(TokenService.NAME, NODE_REWARDS_KEY);
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(61).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(61).patch(0).build();
 
     public V0610TokenSchema() {
         super(VERSION, SEMANTIC_VERSION_COMPARATOR);
@@ -40,26 +40,11 @@ public class V0610TokenSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(StateDefinition.singleton(NODE_REWARDS_STATE_ID, NODE_REWARDS_KEY, NodeRewards.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Dispatches synthetic node rewards using pre-calculated reward amounts.
-     *
-     * @param systemContext The system context.
-     * @param rewardAmounts The pre-calculated node reward amounts.
-     */
-    public static void dispatchSynthNodeRewards(
-            @NonNull final SystemContext systemContext, @NonNull final NodeRewardAmounts rewardAmounts) {
-        final var transferList = rewardAmounts.toTransferList();
-        if (transferList.accountAmounts().isEmpty()) {
-            return;
-        }
-        systemContext.dispatchAdmin(b -> b.memo("Synthetic node rewards")
-                .cryptoTransfer(CryptoTransferTransactionBody.newBuilder()
-                        .transfers(transferList)
-                        .build())
-                .build());
+    public static void dispatchSynthNodeRewards(@NonNull final SystemContext systemContext, @NonNull final NodeRewardAmounts rewardAmounts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -72,11 +57,7 @@ public class V0610TokenSchema extends Schema<SemanticVersion> {
      * @param activeNodeCredit     The credit per active node.
      */
     @Deprecated(forRemoval = true)
-    public static void dispatchSynthNodeRewards(
-            @NonNull final SystemContext systemContext,
-            @NonNull final NodeRewardGroups nodeGroups,
-            @NonNull final AccountID payerId,
-            final long activeNodeCredit) {
+    public static void dispatchSynthNodeRewards(@NonNull final SystemContext systemContext, @NonNull final NodeRewardGroups nodeGroups, @NonNull final AccountID payerId, final long activeNodeCredit) {
         dispatchSynthNodeRewards(systemContext, nodeGroups, payerId, activeNodeCredit, 0L);
     }
 
@@ -91,19 +72,13 @@ public class V0610TokenSchema extends Schema<SemanticVersion> {
      * @param inactiveNodeCredit   The credit for inactive nodes, which will be the minimum node reward.
      */
     @Deprecated(forRemoval = true)
-    public static void dispatchSynthNodeRewards(
-            @NonNull final SystemContext systemContext,
-            @NonNull final NodeRewardGroups nodeGroups,
-            @NonNull final AccountID payerId,
-            final long activeNodeCredit,
-            final long inactiveNodeCredit) {
+    public static void dispatchSynthNodeRewards(@NonNull final SystemContext systemContext, @NonNull final NodeRewardGroups nodeGroups, @NonNull final AccountID payerId, final long activeNodeCredit, final long inactiveNodeCredit) {
         final var activeNodeAccountIds = nodeGroups.activeNodeAccountIds();
         final var inactiveNodeAccountIds = nodeGroups.inactiveNodeAccountIds();
         if (activeNodeCredit <= 0L && inactiveNodeCredit <= 0L) {
             return;
         }
-        final long payerDebit = -((activeNodeCredit * activeNodeAccountIds.size())
-                + (inactiveNodeCredit * inactiveNodeAccountIds.size()));
+        final long payerDebit = -((activeNodeCredit * activeNodeAccountIds.size()) + (inactiveNodeCredit * inactiveNodeAccountIds.size()));
         final var amounts = new ArrayList<AccountAmount>();
         if (activeNodeCredit > 0L) {
             amounts.addAll(accountAmountsFrom(activeNodeAccountIds, activeNodeCredit));
@@ -112,13 +87,7 @@ public class V0610TokenSchema extends Schema<SemanticVersion> {
             amounts.addAll(accountAmountsFrom(inactiveNodeAccountIds, inactiveNodeCredit));
         }
         amounts.add(asAccountAmount(payerId, payerDebit));
-
-        systemContext.dispatchAdmin(b -> b.memo("Synthetic node rewards")
-                .cryptoTransfer(CryptoTransferTransactionBody.newBuilder()
-                        .transfers(TransferList.newBuilder()
-                                .accountAmounts(amounts)
-                                .build()))
-                .build());
+        systemContext.dispatchAdmin(b -> b.memo("Synthetic node rewards").cryptoTransfer(CryptoTransferTransactionBody.newBuilder().transfers(TransferList.newBuilder().accountAmounts(amounts).build())).build());
     }
 
     /**
@@ -128,10 +97,7 @@ public class V0610TokenSchema extends Schema<SemanticVersion> {
      * @param amount         The amount.
      * @return The list of {@link AccountAmount}.
      */
-    private static List<AccountAmount> accountAmountsFrom(
-            @NonNull final List<AccountID> nodeAccountIds, final long amount) {
-        return nodeAccountIds.stream()
-                .map(nodeAccountId -> asAccountAmount(nodeAccountId, amount))
-                .toList();
+    private static List<AccountAmount> accountAmountsFrom(@NonNull final List<AccountID> nodeAccountIds, final long amount) {
+        return nodeAccountIds.stream().map(nodeAccountId -> asAccountAmount(nodeAccountId, amount)).toList();
     }
 }

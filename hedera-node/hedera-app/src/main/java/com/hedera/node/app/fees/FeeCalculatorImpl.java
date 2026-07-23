@@ -8,7 +8,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_QUERY_HEADER;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_QUERY_RES_HEADER;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_TX_ID_SIZE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.FeeData;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -47,13 +46,25 @@ import org.hiero.hapi.support.fees.FeeSchedule;
  * and conversion" model.
  */
 public class FeeCalculatorImpl implements FeeCalculator {
-    /** From 'hapi-fees', accumulates the usage (rbt, sbt, etc.) for the transaction. */
+
+    /**
+     * From 'hapi-fees', accumulates the usage (rbt, sbt, etc.) for the transaction.
+     */
     private final UsageAccumulator usage;
-    /** The current Google Protobuf representation of the fee data. */
+
+    /**
+     * The current Google Protobuf representation of the fee data.
+     */
     private final com.hederahashgraph.api.proto.java.FeeData feeData;
-    /** The current Google Protobuf representation of the current exchange rate */
+
+    /**
+     * The current Google Protobuf representation of the current exchange rate
+     */
     private final com.hederahashgraph.api.proto.java.ExchangeRate currentRate;
-    /** The basic info from parsing the transaction */
+
+    /**
+     * The basic info from parsing the transaction
+     */
     private final SigUsage sigUsage;
 
     private final CongestionMultipliers congestionMultipliers;
@@ -61,6 +72,7 @@ public class FeeCalculatorImpl implements FeeCalculator {
     private final ReadableStoreFactory storeFactory;
 
     private final TransactionInfo txInfo;
+
     private final FeeSchedule simpleFeesSchedule;
 
     /**
@@ -82,17 +94,7 @@ public class FeeCalculatorImpl implements FeeCalculator {
      * @param isInternalDispatch Whether this is an internal child dispatch transaction
      * @param simpleFeesSchedule The current simple fees schedule.
      */
-    public FeeCalculatorImpl(
-            @NonNull TransactionBody txBody,
-            @NonNull Key payerKey,
-            final int numVerifications,
-            final int signatureMapSize,
-            @NonNull final FeeData feeData,
-            @NonNull final ExchangeRate currentRate,
-            final boolean isInternalDispatch,
-            final CongestionMultipliers congestionMultipliers,
-            final ReadableStoreFactory storeFactory,
-            @NonNull final FeeSchedule simpleFeesSchedule) {
+    public FeeCalculatorImpl(@NonNull TransactionBody txBody, @NonNull Key payerKey, final int numVerifications, final int signatureMapSize, @NonNull final FeeData feeData, @NonNull final ExchangeRate currentRate, final boolean isInternalDispatch, final CongestionMultipliers congestionMultipliers, final ReadableStoreFactory storeFactory, @NonNull final FeeSchedule simpleFeesSchedule) {
         //  Perform basic validations, and convert the PBJ objects to Google protobuf objects for `hapi-fees`.
         requireNonNull(txBody);
         requireNonNull(payerKey);
@@ -102,48 +104,29 @@ public class FeeCalculatorImpl implements FeeCalculator {
         if (numVerifications < 0) {
             throw new IllegalArgumentException("numVerifications must be >= 0");
         }
-
         // Create the "SigUsage" object, used by the "hapi-fees" module.
         sigUsage = new SigUsage(numVerifications, signatureMapSize, countOfCryptographicKeys(payerKey));
-
         // Create the "BaseTransactionMeta" object, used by the "hapi-fees" module. This object is not entirely
         // modularity friendly, because it wants to know the number of transfers in a crypto transfer, which is
         // not something we really should know about here. But, since we're going to replace the fee system later
         // with a simpler model, for now, we'll go ahead and check the transaction body type here.
-        final var baseMeta = new BaseTransactionMeta(
-                // For some reason in mono-service while auto-creating we don't consider memo bytes for fees
-                isInternalDispatch
-                        ? 0
-                        : txBody.memo().getBytes(StandardCharsets.UTF_8).length, // Has to be a faster way...
-                txBody.data().kind() == TransactionBody.DataOneOfType.CRYPTO_TRANSFER
-                        ? ((CryptoTransferTransactionBody) txBody.data().as())
-                                .transfersOrElse(TransferList.DEFAULT)
-                                .accountAmounts()
-                                .size()
-                        : 0);
-
+        final var baseMeta = new BaseTransactionMeta(// For some reason in mono-service while auto-creating we don't consider memo bytes for fees
+        isInternalDispatch ? 0 : // Has to be a faster way...
+        txBody.memo().getBytes(StandardCharsets.UTF_8).length, txBody.data().kind() == TransactionBody.DataOneOfType.CRYPTO_TRANSFER ? ((CryptoTransferTransactionBody) txBody.data().as()).transfersOrElse(TransferList.DEFAULT).accountAmounts().size() : 0);
         // Create the "UsageAccumulator" object, which we wil use in all the different builder methods of this
         // class to record usage (bpt, rbs, sbs, etc.) for the transaction.
         this.usage = UsageAccumulator.fromGrpc(this.feeData);
         usage.resetForTransaction(baseMeta, sigUsage);
-
         this.congestionMultipliers = congestionMultipliers;
         this.storeFactory = storeFactory;
         try {
-            this.txInfo = new TransactionInfo(
-                    SignedTransaction.DEFAULT, txBody, SignatureMap.DEFAULT, Bytes.EMPTY, functionOf(txBody), null);
+            this.txInfo = new TransactionInfo(SignedTransaction.DEFAULT, txBody, SignatureMap.DEFAULT, Bytes.EMPTY, functionOf(txBody), null);
         } catch (UnknownHederaFunctionality e) {
             throw new IllegalStateException("Invalid transaction body " + txBody, e);
         }
     }
 
-    public FeeCalculatorImpl(
-            @Nullable final FeeData feeData,
-            @NonNull final ExchangeRate currentRate,
-            final CongestionMultipliers congestionMultipliers,
-            final ReadableStoreFactory storeFactory,
-            final HederaFunctionality functionality,
-            @NonNull final FeeSchedule simpleFeesSchedule) {
+    public FeeCalculatorImpl(@Nullable final FeeData feeData, @NonNull final ExchangeRate currentRate, final CongestionMultipliers congestionMultipliers, final ReadableStoreFactory storeFactory, final HederaFunctionality functionality, @NonNull final FeeSchedule simpleFeesSchedule) {
         if (feeData == null) {
             this.feeData = null;
             this.usage = null;
@@ -157,107 +140,71 @@ public class FeeCalculatorImpl implements FeeCalculator {
         this.simpleFeesSchedule = simpleFeesSchedule;
         this.currentRate = fromPbj(currentRate);
         this.sigUsage = new SigUsage(0, 0, 0);
-
         this.congestionMultipliers = congestionMultipliers;
         this.storeFactory = storeFactory;
-
         // used only for access query functionality (in congestionMultipliers)
-        this.txInfo = new TransactionInfo(
-                SignedTransaction.DEFAULT,
-                TransactionBody.newBuilder()
-                        .transactionID(TransactionID.newBuilder()
-                                .accountID(AccountID.DEFAULT)
-                                .build())
-                        .build(),
-                SignatureMap.DEFAULT,
-                Bytes.EMPTY,
-                functionality,
-                null);
+        this.txInfo = new TransactionInfo(SignedTransaction.DEFAULT, TransactionBody.newBuilder().transactionID(TransactionID.newBuilder().accountID(AccountID.DEFAULT).build()).build(), SignatureMap.DEFAULT, Bytes.EMPTY, functionality, null);
     }
 
     @Override
     @NonNull
     public FeeCalculator withResourceUsagePercent(double percent) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public FeeCalculator addBytesPerTransaction(long bytes) {
-        failIfLegacyOnly();
-        usage.addBpt(bytes);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addNetworkRamByteSeconds(long amount) {
-        failIfLegacyOnly();
-        usage.addNetworkRbs(amount);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public FeeCalculator addRamByteSeconds(long amount) {
-        failIfLegacyOnly();
-        usage.addRbs(amount);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addStorageBytesSeconds(long seconds) {
-        failIfLegacyOnly();
-        usage.addSbs(seconds);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public FeeCalculator addVerificationsPerTransaction(long amount) {
-        failIfLegacyOnly();
-        usage.addVpt(amount);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public FeeCalculator addGas(final long amount) {
-        failIfLegacyOnly();
-        usage.addGas(amount);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     public FeeCalculator resetUsage() {
-        if (usage != null) {
-            usage.reset();
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees legacyCalculate(@NonNull Function<SigValueObj, com.hederahashgraph.api.proto.java.FeeData> callback) {
-        final var sigValueObject = new SigValueObj(sigUsage.numSigs(), sigUsage.numPayerKeys(), sigUsage.sigsSize());
-        final var matrix = callback.apply(sigValueObject);
-        final var feeObject = FeeBuilder.getFeeObject(feeData, matrix, currentRate, 1);
-        return new Fees(feeObject.nodeFee(), feeObject.networkFee(), feeObject.serviceFee());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public Fees calculate() {
-        failIfLegacyOnly();
-        // Use the "hapi-fees" module to calculate the fees, and convert to one of our "Fees" objects.
-        final var overflowCalc = new OverflowCheckingCalc();
-
-        final var feeObject = overflowCalc.fees(
-                usage, feeData, currentRate, congestionMultipliers.maxCurrentMultiplier(txInfo, storeFactory));
-        return new Fees(feeObject.nodeFee(), feeObject.networkFee(), feeObject.serviceFee());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getCongestionMultiplier() {
-        return congestionMultipliers.maxCurrentMultiplier(txInfo, storeFactory);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void failIfLegacyOnly() {
@@ -269,6 +216,6 @@ public class FeeCalculatorImpl implements FeeCalculator {
     @Override
     @NonNull
     public FeeSchedule getSimpleFeesSchedule() {
-        return this.simpleFeesSchedule;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

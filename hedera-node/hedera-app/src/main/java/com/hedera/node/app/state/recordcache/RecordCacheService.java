@@ -13,19 +13,19 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  */
 public class RecordCacheService implements Service {
 
-    /** The record cache service name */
+    /**
+     * The record cache service name
+     */
     public static final String NAME = "RecordCache";
 
-    /** {@inheritDoc} */
     @NonNull
     @Override
     public String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        registry.register(new V0490RecordCacheSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

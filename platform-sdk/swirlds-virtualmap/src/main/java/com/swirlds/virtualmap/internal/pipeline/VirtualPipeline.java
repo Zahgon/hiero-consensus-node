@@ -5,7 +5,6 @@ import static com.swirlds.logging.legacy.LogMarker.EXCEPTION;
 import static com.swirlds.logging.legacy.LogMarker.VIRTUAL_MERKLE_STATS;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.hiero.consensus.concurrent.manager.AdHocThreadManager.getStaticThreadManager;
-
 import com.swirlds.base.function.CheckedSupplier;
 import com.swirlds.metrics.api.Metrics;
 import com.swirlds.virtualmap.config.VirtualMapConfig;
@@ -96,6 +95,7 @@ import org.hiero.consensus.concurrent.framework.config.ThreadConfiguration;
 public class VirtualPipeline {
 
     private static final String PIPELINE_COMPONENT = "virtual-pipeline";
+
     private static final String PIPELINE_THREAD_NAME = "lifecycle";
 
     private static final Logger logger = LogManager.getLogger(VirtualPipeline.class);
@@ -155,25 +155,13 @@ public class VirtualPipeline {
         this.config = Objects.requireNonNull(config);
         copies = new PipelineList<>();
         unhashedCopies = new ConcurrentLinkedDeque<>();
-
         alive = true;
-        executorService = Executors.newSingleThreadExecutor(new ThreadConfiguration(getStaticThreadManager())
-                .setComponent(PIPELINE_COMPONENT)
-                .setThreadName(PIPELINE_THREAD_NAME)
-                .setExceptionHandler((t, ex) -> logger.error(EXCEPTION.getMarker(), "Uncaught exception ", ex))
-                .buildFactory());
-
+        executorService = Executors.newSingleThreadExecutor(new ThreadConfiguration(getStaticThreadManager()).setComponent(PIPELINE_COMPONENT).setThreadName(PIPELINE_THREAD_NAME).setExceptionHandler((t, ex) -> logger.error(EXCEPTION.getMarker(), "Uncaught exception ", ex)).buildFactory());
         statistics = new VirtualMapStatistics(label);
     }
 
-    /**
-     * Register all statistics with an object that manages statistics.
-     *
-     * @param metrics
-     * 		reference to the metrics system
-     */
     public void registerMetrics(final Metrics metrics) {
-        statistics.registerMetrics(metrics);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -197,7 +185,6 @@ public class VirtualPipeline {
         if (sleepTimeMillis <= 0) {
             return;
         }
-
         try {
             final long sleepStartTime = System.currentTimeMillis();
             long timeSleptSoFar;
@@ -213,7 +200,6 @@ public class VirtualPipeline {
                     break;
                 }
             } while (timeSleptSoFar < sleepTimeMillis);
-
             // Record actual sleep time
             logger.warn(VIRTUAL_MERKLE_STATS.getMarker(), "Total size backpressure: {} ms", timeSleptSoFar);
             statistics.recordFamilySizeBackpressureMs((int) timeSleptSoFar);
@@ -223,135 +209,27 @@ public class VirtualPipeline {
     }
 
     long calculateFamilySizeBackpressurePause() {
-        final long sizeThreshold = config.getFamilyThrottleThreshold();
-        if (sizeThreshold <= 0) {
-            return 0;
-        }
-        final long totalSize = currentTotalSize();
-        final double ratio = (double) totalSize / sizeThreshold;
-        final int over100percentExcess = (int) Math.round((ratio - 1.0) * 100);
-        if (over100percentExcess <= 0) {
-            return 0;
-        }
-        return (long) over100percentExcess * over100percentExcess;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Register a fast copy of the map.
-     *
-     * @param copy
-     * 		a mutable copy of the map
-     * @throws NullPointerException
-     * 		if the copy is null
-     */
     public void registerCopy(final VirtualRoot copy) {
-        Objects.requireNonNull(copy);
-
-        if (copy.isImmutable()) {
-            throw new IllegalStateException("Only mutable copies may be registered");
-        }
-
-        logger.debug(VIRTUAL_MERKLE_STATS.getMarker(), "Register copy {}", copy.getFastCopyVersion());
-
-        undestroyedCopies.getAndIncrement();
-        copies.add(copy);
-        if (!copy.isHashed()) {
-            assert !unhashedCopies.contains(copy);
-            unhashedCopies.add(copy);
-        }
-        mostRecentCopy.set(copy);
-
-        statistics.setPipelineSize(copies.getSize());
-
-        applyFamilySizeBackpressure();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Waits for any pending flushes or merges to complete, and then terminates the pipeline. No
-     * further operations will occur.
-     */
     public synchronized void terminate() {
-        // If we've already shutdown, we can just return. This method is synchronized, and
-        // by the time we return this from this method, we will be terminated. So subsequent
-        // calls (even races) will see alive as false by that point.
-        if (!alive) {
-            return;
-        }
-
-        pausePipelineAndExecute("terminate", () -> {
-            shutdown(false);
-            return null;
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Destroy a copy of the map. The pipeline may still perform operations on the copy
-     * at a later time (i.e. merge and flush), and so this method only gives the guarantee
-     * that the resources held by the copy will be eventually destroyed.
-     */
     public synchronized void destroyCopy(final VirtualRoot copy) {
-        if (!alive) {
-            // Copy destroyed after the pipeline was manually shut down.
-            return;
-        }
-
-        logger.debug(VIRTUAL_MERKLE_STATS.getMarker(), "Destroy copy {}", copy.getFastCopyVersion());
-
-        final int remainingCopies = undestroyedCopies.decrementAndGet();
-        if (remainingCopies < 0) {
-            throw new IllegalStateException("copies destroyed too many times");
-        } else if (remainingCopies == 0) {
-            // Let pipeline shutdown gracefully, e.g. complete any flushes in progress
-            shutdownAfterFinalWork();
-        } else {
-            scheduleWork();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Ensure that a given copy is hashed. Will not re-hash if map is already hashed.
-     * Will cause older copies of the map to be hashed if they have not yet been hashed.
-     *
-     * @param copy
-     * 		a copy of the map that needs to be hashed
-     */
     public void hashCopy(final VirtualRoot copy) {
-        validatePipelineRegistration(copy);
-
-        for (; ; ) {
-            final VirtualRoot unhashedCopy = unhashedCopies.peekFirst();
-            if (unhashedCopy == null) {
-                break;
-            }
-            synchronized (unhashedCopy) {
-                if (copy.isHashed()) {
-                    return;
-                }
-                // If two threads are in hashCopy() in parallel, for the same copy or different ones,
-                // the chances are they can peek the same unhashedCopy from unhashedCopies. When it
-                // happens, one thread will wait until the other thread is hashing. The copy is
-                // removed from unhashedCopies, but the first thread has already grabbed the reference
-                // outside of the synchronized block. When it finally enters the block, unhashedCopy
-                // is already hashed by the other thread
-                if (!unhashedCopy.isHashed()) {
-                    unhashedCopy.computeHash();
-                }
-                assert unhashedCopy.isHashed();
-                unhashedCopies.remove(unhashedCopy);
-            }
-        }
-        if (!copy.isHashed()) {
-            throw new IllegalStateException("failed to hash copy");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public <T, E extends Exception> T pausePipelineAndRun(final String label, final CheckedSupplier<T, E> action)
-            throws E {
-        final T ret = pausePipelineAndExecute(label, action);
-        if (alive) {
-            scheduleWork();
-        }
-        return ret;
+    public <T, E extends Exception> T pausePipelineAndRun(final String label, final CheckedSupplier<T, E> action) throws E {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -364,27 +242,16 @@ public class VirtualPipeline {
         }
     }
 
-    /**
-     * Wait until the pipeline thread has finished and then return.
-     *
-     * @param timeout
-     * 		the magnitude of the timeout
-     * @param unit
-     * 		the unit for timeout
-     * @return true if the executor service terminated, false if it has not yet terminated when the timeout expired
-     * @throws InterruptedException
-     * 		if calling thread is interrupted
-     */
     public boolean awaitTermination(final long timeout, final TimeUnit unit) throws InterruptedException {
-        return executorService.awaitTermination(timeout, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Check if this copy should be flushed.
      */
     private boolean shouldBeFlushed(final VirtualRoot copy) {
-        return copy.shouldBeFlushed() // either explicitly marked to flush or based on its size
-                && copy.isDestroyed();
+        return // either explicitly marked to flush or based on its size
+        copy.shouldBeFlushed() && copy.isDestroyed();
     }
 
     /**
@@ -426,11 +293,11 @@ public class VirtualPipeline {
     private boolean canBeMerged(final PipelineListNode<VirtualRoot> mergeCandidate) {
         final VirtualRoot copy = mergeCandidate.getValue();
         final PipelineListNode<VirtualRoot> mergeTarget = mergeCandidate.getNext();
-
-        return !copy.shouldBeFlushed() // shouldn't be flushed
-                && copy.isDestroyed() // copy must be destroyed
-                && mergeTarget != null // target must exist
-                && mergeTarget.getValue().isImmutable(); // target must be immutable
+        return // shouldn't be flushed
+        !copy.shouldBeFlushed() && // copy must be destroyed
+        copy.isDestroyed() && // target must exist
+        mergeTarget != null && // target must be immutable
+        mergeTarget.getValue().isImmutable();
     }
 
     /**
@@ -442,20 +309,16 @@ public class VirtualPipeline {
      */
     private void merge(final PipelineListNode<VirtualRoot> node) {
         final VirtualRoot copy = node.getValue();
-
         if (copy.isMerged()) {
             throw new IllegalStateException("copy is already merged");
         }
-
         if (!copy.isHashed()) {
             hashCopy(copy);
         }
-
         final VirtualRoot next = node.getNext().getValue();
         if (!next.isHashed()) {
             hashCopy(next);
         }
-
         copy.merge();
     }
 
@@ -494,7 +357,8 @@ public class VirtualPipeline {
         workScheduled.set(false);
         try {
             hashFlushMerge();
-        } catch (final Throwable e) { // NOSONAR: Must cleanup and log if an error occurred since this is on a thread.
+        } catch (final Throwable e) {
+            // NOSONAR: Must cleanup and log if an error occurred since this is on a thread.
             logger.error(EXCEPTION.getMarker(), "exception on virtual pipeline thread", e);
             shutdown(true);
         }
@@ -534,7 +398,8 @@ public class VirtualPipeline {
             executorService.submit(() -> {
                 try {
                     hashFlushMerge();
-                } catch (final Throwable e) { // NOSONAR: Must log since this is on the lifecycle thread.
+                } catch (final Throwable e) {
+                    // NOSONAR: Must log since this is on the lifecycle thread.
                     logger.error(EXCEPTION.getMarker(), "exception during final virtual pipeline work", e);
                 } finally {
                     fireOnShutdown(false);
@@ -544,54 +409,12 @@ public class VirtualPipeline {
         }
     }
 
-    /**
-     * Waits for any pending flushes or merges to complete and then pauses the pipeline while the
-     * given supplier provides a value, and then resumes pipeline operation. Fatal errors happen
-     * if the background thread is interrupted.
-     *
-     * @param label
-     * 		A log/error friendly label to describe the runnable
-     * @param supplier
-     * 		The supplier. Cannot be null.
-     */
-    <V, E extends Exception> V pausePipelineAndExecute(final String label, final CheckedSupplier<V, E> supplier)
-            throws E {
-        Objects.requireNonNull(supplier);
-        final CountDownLatch waitForBackgroundThreadToStart = new CountDownLatch(1);
-        final CountDownLatch waitForRunnableToFinish = new CountDownLatch(1);
-        executorService.execute(() -> {
-            waitForBackgroundThreadToStart.countDown();
-
-            try {
-                waitForRunnableToFinish.await();
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                throw new RuntimeException(
-                        "Fatal error: interrupted while waiting for runnable " + label + " to finish");
-            }
-        });
-
-        try {
-            waitForBackgroundThreadToStart.await();
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("Fatal error: failed to start " + label);
-        }
-
-        try {
-            return supplier.get();
-        } finally {
-            waitForRunnableToFinish.countDown();
-        }
+    <V, E extends Exception> V pausePipelineAndExecute(final String label, final CheckedSupplier<V, E> supplier) throws E {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets whether this pipeline has been terminated.
-     *
-     * @return True if this pipeline has been terminated.
-     */
     public boolean isTerminated() {
-        return !alive;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -611,36 +434,7 @@ public class VirtualPipeline {
         return value ? "TRUE" : "FALSE";
     }
 
-    /**
-     * This method dumps data about the current state of the pipeline to the log. Useful in emergencies
-     * when debugging pipeline failures.
-     */
     public void logDebugInfo() {
-
-        final StringBuilder sb = new StringBuilder();
-
-        sb.append("Virtual pipeline dump, ");
-
-        sb.append("  size = ").append(copies.getSize()).append("\n");
-        sb.append("Copies listed oldest to newest:\n");
-
-        PipelineListNode<VirtualRoot> next = copies.getFirst();
-        int index = 0;
-        while (next != null) {
-            final VirtualRoot copy = next.getValue();
-
-            sb.append(index);
-            sb.append(", flushed = ").append(uppercaseBoolean(copy.isFlushed()));
-            sb.append(", flushed = ").append(uppercaseBoolean(copy.isMerged()));
-            sb.append(", destroyed = ").append(uppercaseBoolean(copy.isDestroyed()));
-            sb.append(", hashed = ").append(uppercaseBoolean(copy.isHashed()));
-            sb.append("\n");
-
-            index++;
-            next = next.getNext();
-        }
-
-        sb.append("There is no problem if this has happened during a freeze.\n");
-        logger.info(VIRTUAL_MERKLE_STATS.getMarker(), "{}", sb);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

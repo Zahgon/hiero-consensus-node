@@ -16,6 +16,7 @@ import org.hiero.base.crypto.CryptographyException;
  * JCA-based implementation of {@link BytesSigner}.
  */
 public class JcaSigner implements BytesSigner {
+
     private final Signature signature;
 
     /**
@@ -25,8 +26,7 @@ public class JcaSigner implements BytesSigner {
      * @param algorithm  the signature algorithm
      * @param provider   the security provider
      */
-    public JcaSigner(
-            @NonNull final PrivateKey privateKey, @NonNull final String algorithm, @NonNull final String provider) {
+    public JcaSigner(@NonNull final PrivateKey privateKey, @NonNull final String algorithm, @NonNull final String provider) {
         try {
             this.signature = Signature.getInstance(algorithm, provider);
             signature.initSign(privateKey);
@@ -36,12 +36,8 @@ public class JcaSigner implements BytesSigner {
     }
 
     @Override
-    public @NonNull Bytes sign(@NonNull final Bytes data) {
-        try {
-            data.updateSignature(signature);
-            return Bytes.wrap(signature.sign());
-        } catch (final SignatureException e) {
-            throw new CryptographyException(e);
-        }
+    @NonNull
+    public Bytes sign(@NonNull final Bytes data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

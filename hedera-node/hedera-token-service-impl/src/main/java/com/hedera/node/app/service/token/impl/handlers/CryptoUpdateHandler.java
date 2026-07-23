@@ -33,7 +33,6 @@ import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateFalsePreCheck;
 import static com.hedera.node.app.spi.workflows.PreCheckException.validateTruePreCheck;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.HookEntityId;
@@ -77,6 +76,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoUpdateHandler extends BaseCryptoHandler implements TransactionHandler {
+
     private final CryptoSignatureWaivers waivers;
 
     /**
@@ -91,89 +91,17 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
 
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var op = txn.cryptoUpdateAccountOrThrow();
-        // HIP-1340 isn't supported yet
-        validateTruePreCheck(op.delegationAddress().length() == 0, NOT_SUPPORTED);
-        validateTruePreCheck(op.hasAccountIDToUpdate(), ACCOUNT_ID_DOES_NOT_EXIST);
-        validateFalsePreCheck(
-                op.hasProxyAccountID() && !op.proxyAccountID().equals(AccountID.DEFAULT),
-                PROXY_ACCOUNT_ID_FIELD_IS_DEPRECATED);
-        validateHookDuplicates(op.hookCreationDetails());
-        if (!op.hookIdsToDelete().isEmpty()) {
-            final var distinctHookIds = op.hookIdsToDelete().stream().distinct().count();
-            validateTruePreCheck(distinctHookIds == op.hookIdsToDelete().size(), HOOK_ID_REPEATED_IN_CREATION_DETAILS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        requireNonNull(waivers);
-        final var txn = context.body();
-
-        final var payer = context.payer();
-        final var op = txn.cryptoUpdateAccountOrThrow();
-
-        // update account must exist. Validated in pureChecks
-        final var updateAccountId = op.accountIDToUpdateOrThrow();
-
-        // 1. When updating the treasury account 0.0.2 key, the target account must also sign the transaction
-        // 2. When updating treasury account 0.0.2, even if system admin is the payer for the transaction,
-        // the target account must sign the transaction
-        // 3. If the payer for the transaction is 0.0.2 or system admin, then no signatures are needed for the update
-        final var targetAccountKeyMustSign = !waivers.isTargetAccountSignatureWaived(txn, payer);
-
-        // 4. Including above 3 conditions, if the target account is 0.0.2, new key must sign the transaction
-        final var newAccountKeyMustSign = !waivers.isNewKeySignatureWaived(txn, payer);
-        if (targetAccountKeyMustSign) {
-            context.requireKeyOrThrow(updateAccountId, INVALID_ACCOUNT_ID);
-        }
-        if (newAccountKeyMustSign && op.hasKey()) {
-            context.requireKeyOrThrow(op.key(), INVALID_ADMIN_KEY);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called during the handle workflow. It executes the actual transaction.
-     *
-     * @param context the {@link HandleContext} which collects all information
-     * @throws HandleException if any of the checks fail
-     * @throws NullPointerException if any of the arguments are null
-     */
     @Override
     public void handle(@NonNull final HandleContext context) {
-        final var txn = requireNonNull(context).body();
-        final var op = txn.cryptoUpdateAccountOrThrow();
-        final var target = op.accountIDToUpdateOrThrow();
-
-        // validate update account exists
-        final var accountStore = context.storeFactory().writableStore(WritableAccountStore.class);
-        final var targetAccount =
-                TokenHandlerHelper.getIfUsable(target, accountStore, context.expiryValidator(), INVALID_ACCOUNT_ID);
-        context.attributeValidator().validateMemo(op.memo());
-
-        // Customize the account based on fields set in transaction body
-        final var builder = updateBuilder(op, targetAccount);
-
-        // validate all checks that involve config and state
-        validateSemantics(context, targetAccount, op, builder, accountStore);
-
-        // If an account is detached and expired, validateSemantics would have thrown an exception
-        // To reach here, this update transaction has extended the expiration of the account.
-        // So, we need to set the expiredAndPendingRemoval flag to false
-        if (targetAccount.expiredAndPendingRemoval()) {
-            builder.expiredAndPendingRemoval(false);
-        }
-        // Update hooks if any
-        updateHooks(context, targetAccount, op, builder);
-
-        // Add account to the modifications in state
-        accountStore.put(builder.build());
-        context.savepointStack()
-                .getBaseBuilder(CryptoUpdateStreamBuilder.class)
-                .accountID(targetAccount.accountIdOrThrow());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -185,21 +113,14 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @param op the crypto update transaction body
      * @param builder the account builder to update firstHookId and numberHooksInUse
      */
-    private void updateHooks(
-            final @NonNull HandleContext context,
-            final Account targetAccount,
-            final CryptoUpdateTransactionBody op,
-            final Account.Builder builder) {
-        final var hookEntityId = HookEntityId.newBuilder()
-                .accountId(op.accountIDToUpdateOrThrow())
-                .build();
+    private void updateHooks(@NonNull final HandleContext context, final Account targetAccount, final CryptoUpdateTransactionBody op, final Account.Builder builder) {
+        final var hookEntityId = HookEntityId.newBuilder().accountId(op.accountIDToUpdateOrThrow()).build();
         var headAfterDeletes = targetAccount.numberHooksInUse() > 0 ? targetAccount.firstHookId() : null;
         if (!op.hookIdsToDelete().isEmpty()) {
             headAfterDeletes = dispatchHookDeletions(context, op.hookIdsToDelete(), headAfterDeletes, hookEntityId);
         }
         if (!op.hookCreationDetails().isEmpty()) {
-            final var updatedSlots =
-                    dispatchHookCreations(context, op.hookCreationDetails(), headAfterDeletes, hookEntityId);
+            final var updatedSlots = dispatchHookCreations(context, op.hookCreationDetails(), headAfterDeletes, hookEntityId);
             builder.numberEvmHookStorageSlots(targetAccount.numberEvmHookStorageSlots() + updatedSlots);
         }
         // If there are creations, the updated account's first hook id is the first creation no matter what deletions
@@ -217,8 +138,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @param op Crypto update transaction body
      * @return builder
      */
-    private Account.Builder updateBuilder(
-            @NonNull final CryptoUpdateTransactionBody op, @NonNull final Account currentAccount) {
+    private Account.Builder updateBuilder(@NonNull final CryptoUpdateTransactionBody op, @NonNull final Account currentAccount) {
         final var builder = currentAccount.copyBuilder();
         if (op.hasKey()) {
             /* Note that {@code this.validateSemantics} will have rejected any txn with an invalid key. */
@@ -263,9 +183,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
         }
         if (!op.hookCreationDetails().isEmpty() || !op.hookIdsToDelete().isEmpty()) {
             final var currentHooks = currentAccount.numberHooksInUse();
-            builder.numberHooksInUse(currentHooks
-                    - op.hookIdsToDelete().size()
-                    + op.hookCreationDetails().size());
+            builder.numberHooksInUse(currentHooks - op.hookIdsToDelete().size() + op.hookCreationDetails().size());
         }
         return builder;
     }
@@ -280,58 +198,33 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @param builder account update builder
      * @param accountStore account store
      */
-    private void validateSemantics(
-            @NonNull final HandleContext context,
-            @NonNull final Account updateAccount,
-            @NonNull final CryptoUpdateTransactionBody op,
-            @NonNull Account.Builder builder,
-            @NonNull final ReadableAccountStore accountStore) {
+    private void validateSemantics(@NonNull final HandleContext context, @NonNull final Account updateAccount, @NonNull final CryptoUpdateTransactionBody op, @NonNull Account.Builder builder, @NonNull final ReadableAccountStore accountStore) {
         final var expiryValidator = context.expiryValidator();
         final var builderAccount = builder.build();
         validateFields(op, context, accountStore);
-
         validateTrue(!updateAccount.smartContract(), INVALID_ACCOUNT_ID);
-
         // get needed configs for validation
         final var tokensConfig = context.configuration().getConfigData(TokensConfig.class);
         final var ledgerConfig = context.configuration().getConfigData(LedgerConfig.class);
         final var entitiesConfig = context.configuration().getConfigData(EntitiesConfig.class);
-
         // validate expiry metadata
-        final var currentMetadata = new ExpiryMeta(
-                updateAccount.expirationSecond(), updateAccount.autoRenewSeconds(), updateAccount.autoRenewAccountId());
-        final var updateMeta = new ExpiryMeta(
-                op.hasExpirationTime() ? op.expirationTime().seconds() : NA,
-                op.hasAutoRenewPeriod() ? op.autoRenewPeriod().seconds() : NA,
-                null);
+        final var currentMetadata = new ExpiryMeta(updateAccount.expirationSecond(), updateAccount.autoRenewSeconds(), updateAccount.autoRenewAccountId());
+        final var updateMeta = new ExpiryMeta(op.hasExpirationTime() ? op.expirationTime().seconds() : NA, op.hasAutoRenewPeriod() ? op.autoRenewPeriod().seconds() : NA, null);
         context.expiryValidator().resolveUpdateAttempt(currentMetadata, updateMeta);
-
         // If an account is detached and pending removal, it cannot be updated
         // It can only be updated to extend expiration time
-        if (expiryValidator.isDetached(
-                EntityType.ACCOUNT, updateAccount.expiredAndPendingRemoval(), updateAccount.tinybarBalance())) {
+        if (expiryValidator.isDetached(EntityType.ACCOUNT, updateAccount.expiredAndPendingRemoval(), updateAccount.tinybarBalance())) {
             validateTrue(builderAccount.expirationSecond() != 0, ACCOUNT_EXPIRED_AND_PENDING_REMOVAL);
         }
-
         // validate auto associations
         if (op.hasMaxAutomaticTokenAssociations()) {
             final long newMax = builderAccount.maxAutoAssociations();
             // first validate if the associations are limited and the new max is within
-            validateFalse(
-                    entitiesConfig.limitTokenAssociations() && newMax > tokensConfig.maxPerAccount(),
-                    REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
-            validateFalse(
-                    newMax < -1 && entitiesConfig.unlimitedAutoAssociationsEnabled()
-                            || newMax < 0 && !entitiesConfig.unlimitedAutoAssociationsEnabled(),
-                    INVALID_MAX_AUTO_ASSOCIATIONS);
-            validateFalse(
-                    newMax < updateAccount.usedAutoAssociations() && newMax != -1,
-                    EXISTING_AUTOMATIC_ASSOCIATIONS_EXCEED_GIVEN_LIMIT);
-            validateFalse(
-                    newMax > ledgerConfig.maxAutoAssociations(),
-                    REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
+            validateFalse(entitiesConfig.limitTokenAssociations() && newMax > tokensConfig.maxPerAccount(), REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
+            validateFalse(newMax < -1 && entitiesConfig.unlimitedAutoAssociationsEnabled() || newMax < 0 && !entitiesConfig.unlimitedAutoAssociationsEnabled(), INVALID_MAX_AUTO_ASSOCIATIONS);
+            validateFalse(newMax < updateAccount.usedAutoAssociations() && newMax != -1, EXISTING_AUTOMATIC_ASSOCIATIONS_EXCEED_GIVEN_LIMIT);
+            validateFalse(newMax > ledgerConfig.maxAutoAssociations(), REQUESTED_NUM_AUTOMATIC_ASSOCIATIONS_EXCEEDS_ASSOCIATION_LIMIT);
         }
-
         // validate if account is not deleted
         validateFalse(updateAccount.deleted(), ACCOUNT_DELETED);
     }
@@ -343,10 +236,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @param context handle context
      * @param accountStore account store
      */
-    private void validateFields(
-            @NonNull final CryptoUpdateTransactionBody op,
-            @NonNull final HandleContext context,
-            @NonNull final ReadableAccountStore accountStore) {
+    private void validateFields(@NonNull final CryptoUpdateTransactionBody op, @NonNull final HandleContext context, @NonNull final ReadableAccountStore accountStore) {
         if (op.hasMemo()) {
             context.attributeValidator().validateMemo(op.memo());
         }
@@ -354,40 +244,16 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
         if (op.hasKey() && !isImmutableKey(op.key())) {
             context.attributeValidator().validateKey(op.key());
         }
-
         if (op.hasAutoRenewPeriod()) {
-            context.attributeValidator()
-                    .validateAutoRenewPeriod(op.autoRenewPeriod().seconds());
+            context.attributeValidator().validateAutoRenewPeriod(op.autoRenewPeriod().seconds());
         }
-
-        StakingValidator.validateStakedIdForUpdate(
-                op.hasDeclineReward(),
-                op.stakedId().kind().name(),
-                op.stakedAccountId(),
-                op.stakedNodeId(),
-                accountStore,
-                context.networkInfo());
+        StakingValidator.validateStakedIdForUpdate(op.hasDeclineReward(), op.stakedId().kind().name(), op.stakedAccountId(), op.stakedNodeId(), accountStore, context.networkInfo());
     }
 
-    /**
-     * This method calculates the fees for the CryptoUpdate transaction.
-     * Currently, it just duplicates all the logic from mono-service
-     *
-     * @param feeContext the {@link FeeContext} with all information needed for the calculation
-     * @return the calculated fees
-     */
     @NonNull
     @Override
     public Fees calculateFees(@NonNull final FeeContext feeContext) {
-        // Variable bytes plus two additional longs for balance and auto-renew period; plus a boolean for receiver sig
-        // required.
-        final var body = feeContext.body();
-        final var accountStore = feeContext.readableStore(ReadableAccountStore.class);
-        return cryptoUpdateFees(
-                body,
-                feeContext.feeCalculatorFactory().feeCalculator(SubType.DEFAULT),
-                accountStore,
-                feeContext.configuration());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -399,13 +265,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @return the calculated base size
      */
     private static long baseSizeOf(final CryptoUpdateTransactionBody txBody, final long keySize) {
-        return BASIC_ENTITY_ID_SIZE
-                + txBody.memoOrElse("").getBytes(StandardCharsets.UTF_8).length
-                + (txBody.hasExpirationTime() ? LONG_SIZE : 0L)
-                + (txBody.hasAutoRenewPeriod() ? LONG_SIZE : 0L)
-                + (txBody.hasProxyAccountID() ? BASIC_ENTITY_ID_SIZE : 0L)
-                + (txBody.hasMaxAutomaticTokenAssociations() ? INT_SIZE : 0L)
-                + keySize;
+        return BASIC_ENTITY_ID_SIZE + txBody.memoOrElse("").getBytes(StandardCharsets.UTF_8).length + (txBody.hasExpirationTime() ? LONG_SIZE : 0L) + (txBody.hasAutoRenewPeriod() ? LONG_SIZE : 0L) + (txBody.hasProxyAccountID() ? BASIC_ENTITY_ID_SIZE : 0L) + (txBody.hasMaxAutomaticTokenAssociations() ? INT_SIZE : 0L) + keySize;
     }
 
     /**
@@ -420,9 +280,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
         if (account == null) {
             return fixedBytes;
         }
-        return fixedBytes
-                + currentNonBaseBytes(account)
-                + (account.numberAssociations() * CRYPTO_ENTITY_SIZES.bytesInTokenAssocRepr());
+        return fixedBytes + currentNonBaseBytes(account) + (account.numberAssociations() * CRYPTO_ENTITY_SIZES.bytesInTokenAssocRepr());
     }
 
     /**
@@ -434,13 +292,8 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      */
     private static int currentNonBaseBytes(final Account account) {
         // TODO: should this part be a new utility method so we don't repeat it over and over?
-        final var accountMemoSize = (account == null || account.memo() == null)
-                ? 0
-                : account.memo().getBytes(StandardCharsets.UTF_8).length;
-
-        return accountMemoSize
-                + getAccountKeyStorageSize(CommonPbjConverters.fromPbj(account.keyOrElse(Key.DEFAULT)))
-                + (account.maxAutoAssociations() == 0 ? 0 : INT_SIZE);
+        final var accountMemoSize = (account == null || account.memo() == null) ? 0 : account.memo().getBytes(StandardCharsets.UTF_8).length;
+        return accountMemoSize + getAccountKeyStorageSize(CommonPbjConverters.fromPbj(account.keyOrElse(Key.DEFAULT))) + (account.maxAutoAssociations() == 0 ? 0 : INT_SIZE);
     }
 
     /**
@@ -453,11 +306,7 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
      * @param configuration the {@link Configuration}
      * @return the calculated fees
      */
-    private Fees cryptoUpdateFees(
-            final TransactionBody body,
-            final FeeCalculator feeCalculator,
-            final ReadableAccountStore accountStore,
-            final Configuration configuration) {
+    private Fees cryptoUpdateFees(final TransactionBody body, final FeeCalculator feeCalculator, final ReadableAccountStore accountStore, final Configuration configuration) {
         final var op = body.cryptoUpdateAccountOrThrow();
         // When dispatching transaction body for hollow account we don't have update account set
         final var account = accountStore.getAccountById(op.accountIDToUpdateOrElse(AccountID.DEFAULT));
@@ -465,50 +314,26 @@ public class CryptoUpdateHandler extends BaseCryptoHandler implements Transactio
         final var entityConfig = configuration.getConfigData(EntitiesConfig.class);
         final var unlimitedAutoAssoc = entityConfig.unlimitedAutoAssociationsEnabled();
         final var explicitAutoAssocSlotLifetime = autoRenewconfig.expireAccounts() ? 0L : THREE_MONTHS_IN_SECONDS;
-
         final var keySize = op.hasKey() ? getAccountKeyStorageSize(CommonPbjConverters.fromPbj(op.keyOrThrow())) : 0L;
         final var baseSize = baseSizeOf(op, keySize);
         final var newMemoSize = op.memoOrElse("").getBytes(StandardCharsets.UTF_8).length;
-
-        final var accountMemoSize = (account == null || account.memo() == null)
-                ? 0L
-                : account.memo().getBytes(StandardCharsets.UTF_8).length;
-        final long newVariableBytes = (newMemoSize != 0L ? newMemoSize : accountMemoSize)
-                + (keySize == 0L && account != null
-                        ? getAccountKeyStorageSize(CommonPbjConverters.fromPbj(account.keyOrElse(Key.DEFAULT)))
-                        : keySize);
-
-        final long tokenRelBytes =
-                (account == null ? 0 : account.numberAssociations()) * CRYPTO_ENTITY_SIZES.bytesInTokenAssocRepr();
+        final var accountMemoSize = (account == null || account.memo() == null) ? 0L : account.memo().getBytes(StandardCharsets.UTF_8).length;
+        final long newVariableBytes = (newMemoSize != 0L ? newMemoSize : accountMemoSize) + (keySize == 0L && account != null ? getAccountKeyStorageSize(CommonPbjConverters.fromPbj(account.keyOrElse(Key.DEFAULT))) : keySize);
+        final long tokenRelBytes = (account == null ? 0 : account.numberAssociations()) * CRYPTO_ENTITY_SIZES.bytesInTokenAssocRepr();
         final long sharedFixedBytes = CRYPTO_ENTITY_SIZES.fixedBytesInAccountRepr() + tokenRelBytes;
-        final var effectiveNow =
-                body.transactionIDOrThrow().transactionValidStartOrThrow().seconds();
-        final long newLifetime = ESTIMATOR_UTILS.relativeLifetime(
-                effectiveNow, op.expirationTimeOrElse(Timestamp.DEFAULT).seconds());
-        final long oldLifetime =
-                ESTIMATOR_UTILS.relativeLifetime(effectiveNow, (account == null ? 0 : account.expirationSecond()));
-        final long rbsDelta = ESTIMATOR_UTILS.changeInBsUsage(
-                cryptoAutoRenewRb(account), oldLifetime, sharedFixedBytes + newVariableBytes, newLifetime);
-
+        final var effectiveNow = body.transactionIDOrThrow().transactionValidStartOrThrow().seconds();
+        final long newLifetime = ESTIMATOR_UTILS.relativeLifetime(effectiveNow, op.expirationTimeOrElse(Timestamp.DEFAULT).seconds());
+        final long oldLifetime = ESTIMATOR_UTILS.relativeLifetime(effectiveNow, (account == null ? 0 : account.expirationSecond()));
+        final long rbsDelta = ESTIMATOR_UTILS.changeInBsUsage(cryptoAutoRenewRb(account), oldLifetime, sharedFixedBytes + newVariableBytes, newLifetime);
         final var oldSlotsUsage = (account == null ? 0 : account.maxAutoAssociations()) * UPDATE_SLOT_MULTIPLIER;
-        final var newSlotsUsage = op.hasMaxAutomaticTokenAssociations() && !unlimitedAutoAssoc
-                ? op.maxAutomaticTokenAssociations().longValue() * UPDATE_SLOT_MULTIPLIER
-                : oldSlotsUsage;
+        final var newSlotsUsage = op.hasMaxAutomaticTokenAssociations() && !unlimitedAutoAssoc ? op.maxAutomaticTokenAssociations().longValue() * UPDATE_SLOT_MULTIPLIER : oldSlotsUsage;
         // If given an explicit auto-assoc slot lifetime, we use it as a lower bound for both old and new lifetimes
-        final long slotRbsDelta = ESTIMATOR_UTILS.changeInBsUsage(
-                oldSlotsUsage,
-                Math.max(explicitAutoAssocSlotLifetime, oldLifetime),
-                newSlotsUsage,
-                Math.max(explicitAutoAssocSlotLifetime, newLifetime));
-        final var fees = feeCalculator
-                .addBytesPerTransaction(baseSize)
-                .addRamByteSeconds(rbsDelta > 0 ? rbsDelta : 0)
-                .addRamByteSeconds(slotRbsDelta > 0 ? slotRbsDelta : 0);
+        final long slotRbsDelta = ESTIMATOR_UTILS.changeInBsUsage(oldSlotsUsage, Math.max(explicitAutoAssocSlotLifetime, oldLifetime), newSlotsUsage, Math.max(explicitAutoAssocSlotLifetime, newLifetime));
+        final var fees = feeCalculator.addBytesPerTransaction(baseSize).addRamByteSeconds(rbsDelta > 0 ? rbsDelta : 0).addRamByteSeconds(slotRbsDelta > 0 ? slotRbsDelta : 0);
         if (!op.hookCreationDetails().isEmpty() || !op.hookIdsToDelete().isEmpty()) {
             // Using SBS here because this part us not used in other calculations. It is a per hour cost
             // so we convert to per second by multiplying by 1/3600. This will be changed with simple fees.
-            fees.addStorageBytesSeconds(
-                    (op.hookCreationDetails().size() + op.hookIdsToDelete().size()) * HOUR_TO_SECOND_MULTIPLIER);
+            fees.addStorageBytesSeconds((op.hookCreationDetails().size() + op.hookIdsToDelete().size()) * HOUR_TO_SECOND_MULTIPLIER);
         }
         return fees.calculate();
     }

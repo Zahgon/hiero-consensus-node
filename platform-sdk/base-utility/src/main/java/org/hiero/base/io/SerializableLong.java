@@ -34,114 +34,64 @@ public class SerializableLong implements Comparable<SerializableLong>, FastCopya
     /**
      * Create a new SerializableLong with a value of 0.
      */
-    public SerializableLong() {}
+    public SerializableLong() {
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @SuppressWarnings("unchecked")
     @Override
     public SerializableLong copy() {
-        return new SerializableLong(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(final SerializableLong that) {
-        return Long.compare(this.value, that.value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the value.
-     *
-     * @return the value
-     */
     public long getValue() {
-        return this.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Increment the value and return the result.
-     *
-     * @return the resulting value
-     */
     public long getAndIncrement() {
-        return value++;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decrement the value and return it.
-     *
-     * @return the resulting value
-     */
     public long getAndDecrement() {
-        return value--;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void serialize(SerializableDataOutputStream out) throws IOException {
-        out.writeLong(this.value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deserialize(SerializableDataInputStream in, int version) throws IOException {
-        this.value = in.readLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getClassId() {
-        return CLASS_ID;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getVersion() {
-        return ClassVersion.ORIGINAL;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-
-        if (!(o instanceof SerializableLong)) {
-            return false;
-        }
-
-        final SerializableLong that = (SerializableLong) o;
-        return value == that.value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return Long.toString(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.state;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.state.State;
 import com.swirlds.state.spi.ReadableStates;
 import com.swirlds.state.spi.WritableStates;
@@ -19,6 +18,7 @@ import org.hiero.base.crypto.Hashable;
 public class WrappedState implements State, Hashable {
 
     private final State delegate;
+
     private final Map<String, WrappedWritableStates> writableStatesMap = new HashMap<>();
 
     /**
@@ -31,63 +31,28 @@ public class WrappedState implements State, Hashable {
         this.delegate = requireNonNull(delegate, "delegate must not be null");
     }
 
-    /**
-     * Returns {@code true} if the state of this {@link WrappedState} has been modified.
-     *
-     * @return {@code true}, if the state has been modified; otherwise {@code false}
-     */
     public boolean isModified() {
-        for (final var writableStates : writableStatesMap.values()) {
-            if (writableStates.isModified()) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * The {@link ReadableStates} instances returned from this method are based on the {@link WritableStates} instances
-     * for the same service name. This means that any modifications to the {@link WritableStates} will be reflected
-     * in the {@link ReadableStates} instances returned from this method.
-     * <p>
-     * Unlike other {@link State} implementations, the returned {@link ReadableStates} of this implementation
-     * must only be used in the handle workflow.
-     */
     @Override
     @NonNull
     public ReadableStates getReadableStates(@NonNull String serviceName) {
-        return new ReadonlyStatesWrapper(getWritableStates(serviceName));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * This method guarantees that the same {@link WritableStates} instance is returned for the same {@code serviceName}
-     * to ensure all modifications to a {@link WritableStates} are kept together.
-     */
     @Override
     @NonNull
     public WritableStates getWritableStates(@NonNull String serviceName) {
-        return writableStatesMap.computeIfAbsent(
-                serviceName, s -> new WrappedWritableStates(delegate.getWritableStates(s)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Writes all modifications to the underlying {@link State}.
-     */
     public void commit() {
-        for (final var writableStates : writableStatesMap.values()) {
-            writableStates.commit();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHash(Hash hash) {
-        delegate.setHash(hash);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

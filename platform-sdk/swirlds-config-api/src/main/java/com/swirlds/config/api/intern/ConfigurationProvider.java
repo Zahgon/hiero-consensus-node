@@ -14,6 +14,7 @@ import java.util.ServiceLoader;
 public final class ConfigurationProvider {
 
     private static final class InstanceHolder {
+
         private static final ConfigurationProvider INSTANCE = new ConfigurationProvider();
     }
 
@@ -25,8 +26,7 @@ public final class ConfigurationProvider {
 
     @NonNull
     private static ConfigurationBuilderFactory loadImplementation(@NonNull final ClassLoader classloader) {
-        final ServiceLoader<ConfigurationBuilderFactory> serviceLoader =
-                ServiceLoader.load(ConfigurationBuilderFactory.class, classloader);
+        final ServiceLoader<ConfigurationBuilderFactory> serviceLoader = ServiceLoader.load(ConfigurationBuilderFactory.class, classloader);
         final Iterator<ConfigurationBuilderFactory> iterator = serviceLoader.iterator();
         if (iterator.hasNext()) {
             return iterator.next();
@@ -34,22 +34,11 @@ public final class ConfigurationProvider {
         throw new IllegalStateException("No ConfigurationBuilderFactory implementation found!");
     }
 
-    /**
-     * This method is the facade against an implementation of the config API. The method returns a new {@link
-     * ConfigurationBuilder} instance that is created by a concrete implementation.
-     *
-     * @return a new {@link ConfigurationBuilder} instance
-     */
     public ConfigurationBuilder createBuilder() {
-        return factory.create();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Access to this class that is defined by a singleton.
-     *
-     * @return the singleton instance of this class
-     */
     public static ConfigurationProvider getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

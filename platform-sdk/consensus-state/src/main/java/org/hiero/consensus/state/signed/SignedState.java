@@ -11,7 +11,6 @@ import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
 import static org.hiero.consensus.state.signed.SignedStateHistory.SignedStateAction.CREATION;
 import static org.hiero.consensus.state.signed.SignedStateHistory.SignedStateAction.RELEASE;
 import static org.hiero.consensus.state.signed.SignedStateHistory.SignedStateAction.RESERVE;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.swirlds.base.time.Time;
@@ -123,8 +122,7 @@ public class SignedState {
     /**
      * Keeps track of reservations on this object.
      */
-    private final ReferenceCounter reservations =
-            new ReferenceCounter(this::markEligibleForDeletion, this::onReferenceCountException);
+    private final ReferenceCounter reservations = new ReferenceCounter(this::markEligibleForDeletion, this::onReferenceCountException);
 
     /**
      * The signature verifier used to verify signatures.
@@ -161,18 +159,10 @@ public class SignedState {
      * @param pcesRound                true if this round reached consensus during the replaying of the preconsensus
      *                                 event stream
      */
-    public SignedState(
-            @NonNull final Configuration configuration,
-            @NonNull final SignatureVerifier signatureVerifier,
-            @NonNull final VirtualMapState state,
-            @NonNull final String reason,
-            final boolean freezeState,
-            final boolean deleteOnBackgroundThread,
-            final boolean pcesRound) {
+    public SignedState(@NonNull final Configuration configuration, @NonNull final SignatureVerifier signatureVerifier, @NonNull final VirtualMapState state, @NonNull final String reason, final boolean freezeState, final boolean deleteOnBackgroundThread, final boolean pcesRound) {
         this.signatureVerifier = requireNonNull(signatureVerifier);
         this.state = requireNonNull(state);
         state.getRoot().reserve();
-
         final StateConfig stateConfig = configuration.getConfigData(StateConfig.class);
         if (stateConfig.stateHistoryEnabled()) {
             history = new SignedStateHistory(Time.getCurrent(), getRound(), stateConfig.debugStackTracesEnabled());
@@ -180,146 +170,63 @@ public class SignedState {
         } else {
             history = null;
         }
-
         registryRecord = RuntimeObjectRegistry.createRecord(getClass(), history);
         sigSet = new SigSet();
-
         this.freezeState = freezeState;
         this.deleteOnBackgroundThread = deleteOnBackgroundThread;
         this.pcesRound = pcesRound;
     }
 
-    /**
-     * The round of the state.
-     *
-     * @return the round number
-     */
     public long getRound() {
-        return roundOf(state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this state is the genesis state.
-     *
-     * @return true if this is the genesis state
-     */
     public boolean isGenesisState() {
-        return isGenesisStateOf(state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the set of signatures collected so far for the hash of this SignedState. This includes the signature by
-     * self.
-     *
-     * @return the set of signatures
-     */
-    public @NonNull SigSet getSigSet() {
-        return sigSet;
+    @NonNull
+    public SigSet getSigSet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Attach signatures to this state.
-     *
-     * @param sigSet the signatures to be attached to this signed state
-     */
     public void setSigSet(@NonNull final SigSet sigSet) {
-        this.sigSet = requireNonNull(sigSet);
-        signingWeight = 0;
-        if (!isGenesisState()) {
-            // Only non-genesis states will have signing weight
-            final Map<Long, RosterEntry> entries = RosterUtils.toMap(getRoster());
-
-            for (final NodeId signingNode : sigSet) {
-                final RosterEntry entry = entries.get(signingNode.id());
-                if (entry != null) {
-                    signingWeight += entry.weight();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the roster for this signed state.
-     *
-     * @return the roster
-     */
-    public @NonNull Roster getRoster() {
-        /*
-        Ideally the roster would be captured in the constructor but due to the mutable underlying state, the roster
-        can change from underneath us. Therefore, the roster must be regenerated on each access.
-         */
-        final Roster roster = RosterRetriever.retrieveActive(state, getRound());
-        return requireNonNull(roster, "Roster stored in signed state is null (this should never happen)");
+    @NonNull
+    public Roster getRoster() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the root of the state. This object should not be held beyond the scope of this SignedState or else there is
-     * risk that the state may be deleted unexpectedly.
-     *
-     * @return the state contained in the signed state
-     */
-    public @NonNull VirtualMapState getState() {
-        return state;
+    @NonNull
+    public VirtualMapState getState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return is this the last state saved before the freeze period
-     */
     public boolean isFreezeState() {
-        return freezeState;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if ths round reached consensus during the replaying of the preconsensus event stream.
-     *
-     * @return true if this round reached consensus during the replaying of the preconsensus event stream
-     */
     public boolean isPcesRound() {
-        return pcesRound;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Reserves the SignedState for use.  While reserved, this SignedState will not be deleted.
-     *
-     * @param reason a short description of why this SignedState is being reserved. Each location where a SignedState is
-     *               reserved should attempt to use a unique reason, as this makes debugging reservation bugs easier.
-     * @return a wrapper that holds the state and the reservation
-     */
-    public @NonNull ReservedSignedState reserve(@NonNull final String reason) {
-        return ReservedSignedState.createAndReserve(this, reason);
+    @NonNull
+    public ReservedSignedState reserve(@NonNull final String reason) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Increment reservation count.
-     */
     void incrementReservationCount(@NonNull final String reason, final long reservationId) {
-        if (history != null) {
-            history.recordAction(RESERVE, getReservationCount(), reason, reservationId);
-        }
-        reservations.reserve();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Try to increment the reservation count.
-     */
     boolean tryIncrementReservationCount(@NonNull final String reason, final long reservationId) {
-        if (!reservations.tryReserve()) {
-            return false;
-        }
-        if (history != null) {
-            history.recordAction(RESERVE, getReservationCount(), reason, reservationId);
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decrement reservation count.
-     */
     void decrementReservationCount(@NonNull final String reason, final long reservationId) {
-        if (history != null) {
-            history.recordAction(RELEASE, getReservationCount(), reason, reservationId);
-        }
-        reservations.release();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -333,13 +240,8 @@ public class SignedState {
         }
     }
 
-    /**
-     * Check if this state should be deleted on the background thread.
-     *
-     * @return true if this state should be deleted on the background thread
-     */
     boolean shouldDeleteOnBackgroundThread() {
-        return deleteOnBackgroundThread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -347,184 +249,78 @@ public class SignedState {
      */
     private void onReferenceCountException() {
         if (history != null) {
-            logger.error(
-                    EXCEPTION.getMarker(), "SignedState reference count error detected, dumping history.\n{}", history);
+            logger.error(EXCEPTION.getMarker(), "SignedState reference count error detected, dumping history.\n{}", history);
         }
     }
 
-    /**
-     * Check if this state is eligible for deletion. Once a state becomes eligible for deletion, this method will return
-     * true even after the state has been deleted.
-     *
-     * @return true if this state is eligible for deletion
-     */
     boolean isEligibleForDeletion() {
-        return eligibleForDeletion.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * <p>
-     * Perform deletion on this signed state.
-     * </p>
-     *
-     * <p>
-     * Under normal operation, this method will only be called on the single-threaded background deletion handler.
-     * However, if the queue fills up then a different thread may attempt to simultaneously call this method. Because of
-     * that, this method must be synchronized.
-     * </p>
-     */
     synchronized void delete() {
-        if (reservations.isDestroyed()) {
-            if (!deleted) {
-                try {
-                    deleted = true;
-
-                    if (history != null) {
-                        history.recordAction(SignedStateAction.DESTROY, getReservationCount(), null, null);
-                    }
-                    registryRecord.release();
-                    state.release();
-                } catch (final Throwable ex) {
-                    logger.error(EXCEPTION.getMarker(), "exception while attempting to delete signed state", ex);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of reservations.
-     */
     public synchronized int getReservationCount() {
-        return reservations.getReservationCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(final Object other) {
-        if (this == other) {
-            return true;
-        }
-        if (other == null || getClass() != other.getClass()) {
-            return false;
-        }
-        final SignedState that = (SignedState) other;
-        return Objects.equals(sigSet, that.sigSet) && Objects.equals(state, that.state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
-        return Objects.hash(sigSet, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        // `state.getHash()` would start hashing if the state is not hashed already,
-        // we'd like to avoid that, so let's make sure that we don't do that
-        final String hashString = state.isHashed() ? state.getHash().toString() : "not hashed";
-        return "SS(round: %d, sigs: %d/%s, hash: %s)"
-                .formatted(getRound(), signingWeight, RosterUtils.computeTotalWeight(getRoster()), hashString);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the consensus timestamp for this signed state
-     *
-     * @return the consensus timestamp for this signed state.
-     */
-    public @NonNull Instant getConsensusTimestamp() {
-        return consensusTimestampOf(state);
+    @NonNull
+    public Instant getConsensusTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * The wall clock time when this SignedState object was instantiated.
-     */
-    public @NonNull Instant getCreationTimestamp() {
-        return creationTimestamp;
+    @NonNull
+    public Instant getCreationTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this is a state that needs to be eventually written to disk.
-     *
-     * @return true if this state eventually needs to be written to disk
-     */
     public boolean isStateToSave() {
-        return stateToDiskReason != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Mark this state as one that needs to be eventually written to disk.
-     *
-     * @param reason the reason why this state needs to be written to disk
-     */
     public void markAsStateToSave(@NonNull final StateToDiskReason reason) {
-        stateToDiskReason = reason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the reason why this state needs to be eventually written to disk, or null if it doesn't need to be
-     *
-     * @return the reason why this state needs to be written to disk, or null if this state does not need to be written
-     */
     @Nullable
     public StateToDiskReason getStateToDiskReason() {
-        return stateToDiskReason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Checks whether this state has been saved to disk.
-     * <p>
-     * The return value of this method applies only to states saved in the normal course of operation, NOT states that
-     * have been dumped to disk out of band.
-     * <p>
-     * This method isn't threadsafe, and should only be called from the thread that is writing the state to disk.
-     *
-     * @return true if this state has been saved to disk, false otherwise
-     */
     public boolean hasStateBeenSavedToDisk() {
-        return hasBeenSavedToDisk;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Indicate that this state has been saved to disk.
-     * <p>
-     * This method shouldn't be called when dumping state to disk out of band.
-     * <p>
-     * This method isn't threadsafe, and should only be called from the thread that is writing the state to disk.
-     */
     public void stateSavedToDisk() {
-        hasBeenSavedToDisk = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the total signing weight collected so far.
-     *
-     * @return total weight of members whose signatures have been collected
-     */
     public long getSigningWeight() {
-        return signingWeight;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if this object contains a complete set of signatures with respect to an address book.
-     *
-     * @return does this contain signatures from members with greater than 2/3 of the total weight?
-     */
     public boolean isComplete() {
-        return signedBy(SUPER_MAJORITY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return true if the state has enough signatures so that it can be trusted to be valid
-     */
     public boolean isVerifiable() {
-        return signedBy(MAJORITY);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -537,58 +333,12 @@ public class SignedState {
         return requireNonNull(threshold).isSatisfiedBy(signingWeight, RosterUtils.computeTotalWeight(getRoster()));
     }
 
-    /**
-     * Throw an exception if this state has not been signed by the majority. This method does not validate signatures,
-     * call {@link #pruneInvalidSignatures()} to guarantee that only valid signatures are considered.
-     *
-     * @throws SignedStateInvalidException if this has not been signed by the majority
-     */
     public void throwIfNotVerifiable() {
-        if (!isVerifiable()) {
-            throw new SignedStateInvalidException(
-                    "Signed state lacks sufficient valid signatures. This state has " + sigSet.size()
-                            + " valid signatures representing " + signingWeight + "/"
-                            + RosterUtils.computeTotalWeight(getRoster()) + " weight");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Add a signature to the sigset if the signature is valid.
-     *
-     * @param nodeId    the ID of the signing node
-     * @param signature the signature to add
-     * @return true if the signed state is now complete as a result of the signature being added, false if the signed
-     * state is either not complete or was previously complete prior to this signature
-     */
     public boolean addSignature(@NonNull final NodeId nodeId, @NonNull final Signature signature) {
-        requireNonNull(nodeId, "nodeId");
-        requireNonNull(signature, "signature");
-
-        if (isComplete()) {
-            // No need to add more signatures
-            return false;
-        }
-
-        final RosterEntry rosterEntry = RosterUtils.getRosterEntryOrNull(getRoster(), nodeId.id());
-
-        if (rosterEntry == null) {
-            // we ignore signatures from nodes no longer in the roster
-            return false;
-        }
-
-        if (!isSignatureValid(rosterEntry, signature)) {
-            return false;
-        }
-
-        if (sigSet.hasSignature(nodeId)) {
-            // we already have this signature
-            return false;
-        }
-
-        sigSet.addSignature(nodeId, signature);
-        signingWeight += rosterEntry.weight();
-
-        return isComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -604,72 +354,29 @@ public class SignedState {
             // Signing node is not in the roster.
             return false;
         }
-
         if (rosterEntry.weight() == 0) {
             // Signing node has no weight.
             return false;
         }
-
         final X509Certificate cert = RosterUtils.fetchGossipCaCertificate(rosterEntry);
-
         if (cert == null) {
             // If the address does not have a valid public key, the signature is invalid.
             // https://github.com/hashgraph/hedera-services/issues/16648
             return false;
         }
-
         return signatureVerifier.verifySignature(state.getHash().getBytes(), signature.getBytes(), cert.getPublicKey());
     }
 
-    /**
-     * Remove all invalid signatures from a signed state. Uses the address book in the state when judging the validity
-     * of signatures.
-     */
     public void pruneInvalidSignatures() {
-        pruneInvalidSignatures(getRoster());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Remove all invalid signatures from a signed state.
-     *
-     * @param trustedRoster use this roster to determine signature validity instead of using the roster from the signed
-     *                      state. (Useful if validating signed states from untrusted sources.)
-     */
     public void pruneInvalidSignatures(@NonNull final Roster trustedRoster) {
-        requireNonNull(trustedRoster);
-
-        final Map<Long, RosterEntry> entriesByNodeId = RosterUtils.toMap(trustedRoster);
-        final List<NodeId> signaturesToRemove = new ArrayList<>();
-
-        for (final NodeId nodeId : sigSet) {
-            final RosterEntry entry = entriesByNodeId.get(nodeId.id());
-            if (!isSignatureValid(entry, sigSet.getSignature(nodeId))) {
-                signaturesToRemove.add(nodeId);
-            }
-        }
-
-        for (final NodeId nodeId : signaturesToRemove) {
-            sigSet.removeSignature(nodeId);
-        }
-
-        // Recalculate signing weight. We should do this even if we don't remove signatures.
-        signingWeight = 0;
-
-        for (final NodeId nodeId : sigSet) {
-            final RosterEntry entry = entriesByNodeId.get(nodeId.id());
-            if (entry != null) {
-                signingWeight += entry.weight();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the reservation history for this object (if configured to gather history)
-     *
-     * @return the reservation history
-     */
     @Nullable
     public SignedStateHistory getHistory() {
-        return history;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

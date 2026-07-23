@@ -8,7 +8,10 @@ import java.util.List;
  * Provides information about peers we tried to reconnect with
  */
 public class ReconnectPeerInfoPayload extends AbstractLogPayload {
-    /** A list of peers we tried to reconnect with */
+
+    /**
+     * A list of peers we tried to reconnect with
+     */
     private final List<PeerInfo> peerInfo;
 
     public ReconnectPeerInfoPayload() {
@@ -17,15 +20,17 @@ public class ReconnectPeerInfoPayload extends AbstractLogPayload {
     }
 
     public void addPeerInfo(final long peerId, final String info) {
-        peerInfo.add(new PeerInfo(peerId, info));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public List<PeerInfo> getPeerInfo() {
-        return peerInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static class PeerInfo {
+
         private final long node;
+
         private final String message;
 
         public PeerInfo(long node, String message) {
@@ -34,11 +39,11 @@ public class ReconnectPeerInfoPayload extends AbstractLogPayload {
         }
 
         public long getNode() {
-            return node;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public String getMessage() {
-            return message;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

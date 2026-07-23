@@ -39,14 +39,8 @@ import java.util.Objects;
  */
 public record StateValue<V>(int stateId, @NonNull V value) {
 
-    /**
-     * Given state value bytes, extract state ID from them. Value bytes must be in
-     * com.hedera.hapi.platform.state.StateValue format that it is a domain value wrapped into a
-     * OneOf field.
-     */
     public static int extractStateIdFromStateValueOneOf(@NonNull final Bytes stateValue) {
-        Objects.requireNonNull(stateValue, "Null state value");
-        return ProtoParserTools.readNextFieldNumber(stateValue.toReadableSequentialData());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -69,139 +63,45 @@ public record StateValue<V>(int stateId, @NonNull V value) {
             this.valueCodec = Objects.requireNonNull(valueCodec);
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public StateValue<V> getDefaultInstance() {
-            return new StateValue<>(stateId, valueCodec.getDefaultInstance());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public int measureRecord(@NonNull final StateValue<V> value) {
-            int size = 0;
-            // Tag
-            final int stateId = value.stateId();
-            size += ProtoWriterTools.sizeOfVarInt32((stateId << ProtoParserTools.TAG_FIELD_OFFSET)
-                    | ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal());
-            // Size
-            final int valueSize = valueCodec.measureRecord(value.value());
-            size += ProtoWriterTools.sizeOfVarInt32(valueSize);
-            if (valueSize > 0) {
-                size += valueSize;
-            }
-            return size;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
-        public void write(@NonNull final StateValue<V> value, @NonNull final WritableSequentialData out)
-                throws IOException {
-            // Write tag
-            final int stateId = value.stateId();
-            out.writeVarInt(
-                    (stateId << ProtoParserTools.TAG_FIELD_OFFSET) | ProtoConstants.WIRE_TYPE_DELIMITED.ordinal(),
-                    false);
-            // Write size
-            final int valueSize = valueCodec.measureRecord(value.value());
-            out.writeVarInt(valueSize, false);
-            // Write value
-            if (valueSize > 0) {
-                valueCodec.write(value.value(), out);
-            }
+        public void write(@NonNull final StateValue<V> value, @NonNull final WritableSequentialData out) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
-        public StateValue<V> parse(
-                @NonNull final ReadableSequentialData in,
-                final boolean strictMode,
-                final boolean parseUnknownFields,
-                final int maxDepth,
-                final int maxSize)
-                throws ParseException {
-            final int tag = in.readVarInt(false);
-            final int fieldNum = tag >> ProtoParserTools.TAG_FIELD_OFFSET;
-            if (fieldNum != stateId) {
-                throw new ParseException("State ID num mismatch: expected=" + stateId + ", actual=" + fieldNum);
-            }
-            final int wireType = tag & ProtoConstants.TAG_WIRE_TYPE_MASK;
-            if (wireType != ProtoConstants.WIRE_TYPE_DELIMITED.ordinal()) {
-                throw new ParseException("State ID wire type mismatch: expected="
-                        + ProtoConstants.WIRE_TYPE_DELIMITED.ordinal() + ", actual=" + wireType);
-            }
-            final int size = in.readVarInt(false);
-            final V value;
-            if (size == 0) {
-                value = valueCodec.getDefaultInstance();
-            } else {
-                final long limit = in.limit();
-                in.limit(in.position() + size);
-                value = valueCodec.parse(in, strictMode, parseUnknownFields, maxDepth, maxSize);
-                in.limit(limit);
-            }
-            return new StateValue<>(stateId, value);
+        public StateValue<V> parse(@NonNull final ReadableSequentialData in, final boolean strictMode, final boolean parseUnknownFields, final int maxDepth, final int maxSize) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
-        public boolean fastEquals(@NonNull StateValue<V> value, @NonNull ReadableSequentialData in)
-                throws ParseException {
-            final int tag = in.readVarInt(false);
-            final int fieldNum = tag >> ProtoParserTools.TAG_FIELD_OFFSET;
-            if (fieldNum != stateId) {
-                return false;
-            }
-            final int wireType = tag & ProtoConstants.TAG_WIRE_TYPE_MASK;
-            if (wireType != ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal()) {
-                return false;
-            }
-            final int size = in.readVarInt(false);
-            final boolean equals;
-            if (size == 0) {
-                equals = value.equals(valueCodec.getDefaultInstance());
-            } else {
-                final long limit = in.limit();
-                in.limit(in.position() + size);
-                equals = value.equals(valueCodec.parse(in));
-                in.limit(limit);
-            }
-            return equals;
+        public boolean fastEquals(@NonNull StateValue<V> value, @NonNull ReadableSequentialData in) throws ParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public int measure(@NonNull final ReadableSequentialData in) throws ParseException {
-            // This implementation can be optimized a bit to avoid V parsing
-            final var start = in.position();
-            parse(in);
-            final var end = in.position();
-            return (int) (end - start);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(stateId, valueCodec);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean equals(Object obj) {
-            if (!(obj instanceof StateValueCodec<?> that)) {
-                return false;
-            }
-            return Objects.equals(this.stateId, that.stateId) && Objects.equals(this.valueCodec, that.valueCodec);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

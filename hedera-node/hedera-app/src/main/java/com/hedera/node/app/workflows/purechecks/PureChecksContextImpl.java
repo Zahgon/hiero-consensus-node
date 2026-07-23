@@ -2,7 +2,6 @@
 package com.hedera.node.app.workflows.purechecks;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.workflows.PreCheckException;
 import com.hedera.node.app.spi.workflows.PureChecksContext;
@@ -13,6 +12,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Implementation of {@link PureChecksContext}.
  */
 public class PureChecksContextImpl implements PureChecksContext {
+
     /**
      * The transaction body.
      */
@@ -24,8 +24,7 @@ public class PureChecksContextImpl implements PureChecksContext {
      * Create a new instance of {@link PureChecksContextImpl}.
      * @throws PreCheckException if the payer account does not exist
      */
-    public PureChecksContextImpl(@NonNull final TransactionBody txn, @NonNull final TransactionDispatcher dispatcher)
-            throws PreCheckException {
+    public PureChecksContextImpl(@NonNull final TransactionBody txn, @NonNull final TransactionDispatcher dispatcher) throws PreCheckException {
         this.txn = requireNonNull(txn, "txn must not be null!");
         this.dispatcher = requireNonNull(dispatcher, "dispatcher must not be null!");
     }
@@ -33,12 +32,11 @@ public class PureChecksContextImpl implements PureChecksContext {
     @NonNull
     @Override
     public TransactionBody body() {
-        return txn;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void dispatchPureChecks(@NonNull TransactionBody body) throws PreCheckException {
-        final var pureChecksContext = new PureChecksContextImpl(body, dispatcher);
-        dispatcher.dispatchPureChecks(pureChecksContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

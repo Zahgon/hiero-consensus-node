@@ -13,6 +13,7 @@ import org.hiero.consensus.state.signed.ReservedSignedState;
  */
 @SchedulerLabel("LatestImmutableStateNexus")
 public interface SignedStateNexus extends Clearable {
+
     /**
      * Returns the current signed state and reserves it. If the current signed state is null, or cannot be reserved,
      * then null is returned.
@@ -38,11 +39,8 @@ public interface SignedStateNexus extends Clearable {
      */
     long getRound();
 
-    /**
-     * Same as {@link #setState(ReservedSignedState)} with a null argument
-     */
     @Override
     default void clear() {
-        setState(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

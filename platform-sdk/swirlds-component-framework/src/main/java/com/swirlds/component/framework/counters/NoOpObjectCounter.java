@@ -8,57 +8,43 @@ public class NoOpObjectCounter extends ObjectCounter {
 
     private static final NoOpObjectCounter INSTANCE = new NoOpObjectCounter();
 
-    /**
-     * Get the singleton instance.
-     *
-     * @return the singleton instance
-     */
     public static NoOpObjectCounter getInstance() {
-        return INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Constructor.
      */
-    private NoOpObjectCounter() {}
+    private NoOpObjectCounter() {
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void onRamp(final long delta) {}
+    public void onRamp(final long delta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean attemptOnRamp(final long delta) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void forceOnRamp(final long delta) {}
+    public void forceOnRamp(final long delta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void offRamp(final long delta) {}
+    public void offRamp(final long delta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getCount() {
-        return COUNT_UNDEFINED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void waitUntilEmpty() {}
+    public void waitUntilEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

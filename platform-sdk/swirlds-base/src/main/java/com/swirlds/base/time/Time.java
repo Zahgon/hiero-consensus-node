@@ -36,18 +36,13 @@ public interface Time extends InstantSource {
     @NonNull
     Instant now();
 
-    /**
-     * Returns a {@link Time} instance.
-     *
-     * @return a {@link Time} instance
-     */
     @NonNull
     static Time getCurrent() {
-        return OSTime.getInstance();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     default Instant instant() {
-        return now();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

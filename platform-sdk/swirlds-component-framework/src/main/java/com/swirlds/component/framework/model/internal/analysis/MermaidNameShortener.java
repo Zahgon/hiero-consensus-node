@@ -12,15 +12,9 @@ public class MermaidNameShortener {
 
     private final Map<String, String> vertexNameMap = new HashMap<>();
 
-    /**
-     * Get the name that should be used for a vertex with the given base name.
-     *
-     * @param baseName the base name of the vertex
-     * @return the name that should be used for a vertex with the given base name
-     */
     @NonNull
     public String getShortVertexName(@NonNull final String baseName) {
-        return vertexNameMap.computeIfAbsent(baseName, this::generateShortVertexName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

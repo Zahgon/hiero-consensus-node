@@ -27,65 +27,32 @@ public class RehashValidator implements Validator {
     public static final String REHASH_GROUP = "rehash";
 
     private RecordAccessor records;
+
     private long firstLeafPath;
+
     private long lastLeafPath;
+
     private Hash originalHash;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getGroup() {
-        return REHASH_GROUP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public String getName() {
-        // Intentionally same as group, as its the most appropriate name for this validator
-        return REHASH_GROUP;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void initialize(@NonNull final VirtualMapState state) {
-        final VirtualMap vm = state.getRoot();
-        this.originalHash = StateUtils.getOriginalStateHash();
-        this.records = vm.getRecords();
-
-        final VirtualMapMetadata metadata = vm.getMetadata();
-        this.firstLeafPath = metadata.getFirstLeafPath();
-        this.lastLeafPath = metadata.getLastLeafPath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void validate() {
-        logger.debug("Doing full rehash for the path range: {} - {} in the VirtualMap", firstLeafPath, lastLeafPath);
-
-        final long startTime = System.currentTimeMillis();
-        final RehashTaskExecutor executor = new RehashTaskExecutor(records, firstLeafPath, lastLeafPath);
-        final Hash computedHash;
-
-        try {
-            computedHash = executor.execute();
-        } catch (final Exception e) {
-            throw new ValidationException(REHASH_GROUP, "Unexpected exception: " + e.getMessage(), e);
-        }
-
-        if (!java.util.Objects.equals(originalHash, computedHash)) {
-            throw new ValidationException(
-                    getName(), String.format("Expected <%s> but was <%s>", originalHash, computedHash));
-        }
-
-        logger.debug("It took {} ms to rehash the state", System.currentTimeMillis() - startTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

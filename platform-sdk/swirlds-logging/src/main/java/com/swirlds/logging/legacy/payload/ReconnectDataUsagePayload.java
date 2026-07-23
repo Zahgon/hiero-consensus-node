@@ -8,7 +8,8 @@ public class ReconnectDataUsagePayload extends AbstractLogPayload {
 
     private double dataMegabytes;
 
-    public ReconnectDataUsagePayload() {}
+    public ReconnectDataUsagePayload() {
+    }
 
     /**
      * @param message
@@ -22,10 +23,10 @@ public class ReconnectDataUsagePayload extends AbstractLogPayload {
     }
 
     public double getDataMegabytes() {
-        return dataMegabytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDataMegabytes(double dataMegabytes) {
-        this.dataMegabytes = dataMegabytes;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

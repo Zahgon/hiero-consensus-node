@@ -10,38 +10,28 @@ import org.hiero.consensus.metrics.RunningAverageMetric;
  */
 public class NoOpRunningAverageMetric extends AbstractNoOpMetric implements RunningAverageMetric {
 
-    public NoOpRunningAverageMetric(final @NonNull MetricConfig<?, ?> config) {
+    public NoOpRunningAverageMetric(@NonNull final MetricConfig<?, ?> config) {
         super(config);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public Double get(@NonNull final ValueType valueType) {
-        return 0.0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getHalfLife() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void update(final double value) {}
+    public void update(final double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double get() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

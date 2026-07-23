@@ -2,7 +2,6 @@
 package org.hiero.consensus.platformstate;
 
 import static java.util.Objects.requireNonNull;
-
 import com.swirlds.config.api.Configuration;
 import com.swirlds.state.State;
 import com.swirlds.state.lifecycle.Schema;
@@ -18,6 +17,7 @@ import java.util.List;
  * to implement accessors to the platform state.
  */
 public class PlatformStateService implements Service {
+
     public static final int PLATFORM_MIGRATION_ORDER = 0;
 
     /**
@@ -29,23 +29,22 @@ public class PlatformStateService implements Service {
 
     @Override
     public int migrationOrder() {
-        return PLATFORM_MIGRATION_ORDER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        requireNonNull(registry);
-        SCHEMAS.forEach(registry::register);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean doGenesisSetup(@NonNull WritableStates writableStates, @NonNull Configuration configuration) {
-        throw new UnsupportedOperationException("Genesis platform state must be initialized BEFORE the first round");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

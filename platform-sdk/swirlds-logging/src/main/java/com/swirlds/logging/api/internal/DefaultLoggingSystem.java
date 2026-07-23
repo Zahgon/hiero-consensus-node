@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * tests or benchmarks.
  */
 public class DefaultLoggingSystem {
+
     private static final String ENV_PROPERTY_LOG_PATH = "LOG_CONFIG_PATH";
 
     /**
@@ -69,28 +70,11 @@ public class DefaultLoggingSystem {
             this.internalLoggingSystem = new LoggingSystem(configuration);
             this.internalLoggingSystem.installHandlers();
             this.internalLoggingSystem.installProviders();
-
-            EmergencyLoggerImpl.getInstance().publishLoggedEvents().stream()
-                    .map(event -> this.internalLoggingSystem
-                            .getLogEventFactory()
-                            .createLogEvent(
-                                    event.level(),
-                                    "EMERGENCY-LOGGER-QUEUE",
-                                    event.threadName(),
-                                    event.timestamp(),
-                                    event.message(),
-                                    event.throwable(),
-                                    event.marker(),
-                                    event.context()))
-                    .forEach(internalLoggingSystem::accept);
+            EmergencyLoggerImpl.getInstance().publishLoggedEvents().stream().map(event -> this.internalLoggingSystem.getLogEventFactory().createLogEvent(event.level(), "EMERGENCY-LOGGER-QUEUE", event.threadName(), event.timestamp(), event.message(), event.throwable(), event.marker(), event.context())).forEach(internalLoggingSystem::accept);
             initialized.set(true);
-
             final InternalLoggingConfig loggingConfig = configuration.getConfigData(InternalLoggingConfig.class);
-            final long millis = Optional.ofNullable(loggingConfig.reloadConfigPeriod())
-                    .orElse(Duration.ofSeconds(10))
-                    .toMillis();
-            BaseExecutorFactory.getInstance()
-                    .scheduleAtFixedRate(this::updateConfiguration, 0, millis, TimeUnit.MILLISECONDS);
+            final long millis = Optional.ofNullable(loggingConfig.reloadConfigPeriod()).orElse(Duration.ofSeconds(10)).toMillis();
+            BaseExecutorFactory.getInstance().scheduleAtFixedRate(this::updateConfiguration, 0, millis, TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             EMERGENCY_LOGGER.log(Level.ERROR, "Unable to initialize logging system", e);
             throw e;
@@ -105,76 +89,38 @@ public class DefaultLoggingSystem {
     @NonNull
     private static Configuration createConfiguration() {
         final String logConfigPath = System.getenv(ENV_PROPERTY_LOG_PATH);
-        final Path configFilePath =
-                Optional.ofNullable(logConfigPath).map(Path::of).orElseGet(() -> Path.of("log.properties"));
+        final Path configFilePath = Optional.ofNullable(logConfigPath).map(Path::of).orElseGet(() -> Path.of("log.properties"));
         try {
             if (!FileSystemUtils.waitForPathPresence(configFilePath)) {
                 throw new FileNotFoundException("File not found: " + configFilePath);
             }
-
             final ConfigSource configSource = new PropertyFileConfigSource(configFilePath);
-            return ConfigurationBuilder.create()
-                    .withSource(configSource)
-                    .withConfigDataType(InternalLoggingConfig.class)
-                    .withConverter(new MarkerStateConverter())
-                    .withConverter(new ConfigLevelConverter())
-                    .build();
+            return ConfigurationBuilder.create().withSource(configSource).withConfigDataType(InternalLoggingConfig.class).withConverter(new MarkerStateConverter()).withConverter(new ConfigLevelConverter()).build();
         } catch (IOException e) {
-            EMERGENCY_LOGGER.log(
-                    Level.WARN,
-                    "Unable to load logging configuration from path: '%s'. Using default configuration."
-                            .formatted(configFilePath));
-            return ConfigurationBuilder.create()
-                    .withConfigDataType(InternalLoggingConfig.class)
-                    .build();
+            EMERGENCY_LOGGER.log(Level.WARN, "Unable to load logging configuration from path: '%s'. Using default configuration.".formatted(configFilePath));
+            return ConfigurationBuilder.create().withConfigDataType(InternalLoggingConfig.class).build();
         }
     }
 
-    /**
-     * Returns the singleton instance.
-     *
-     * @return The singleton instance.
-     */
     @NonNull
     public static DefaultLoggingSystem getInstance() {
-        return InstanceHolder.INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the logger with the given name.
-     *
-     * @param loggerName The logger name.
-     * @return The logger.
-     */
     @NonNull
     public Logger getLogger(@NonNull final String loggerName) {
-        return internalLoggingSystem.getLogger(loggerName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Adds the given log handler to the logging system.
-     *
-     * @param logHandler The log handler.
-     */
     public void addHandler(@NonNull final LogHandler logHandler) {
-        internalLoggingSystem.addHandler(logHandler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes the given log handler from the logging system.
-     *
-     * @param logHandler
-     */
     public void removeHandler(@NonNull final LogHandler logHandler) {
-        internalLoggingSystem.removeHandler(logHandler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if the logging system has been initialized.
-     *
-     * @return True if the logging system has been initialized.
-     */
     public boolean isInitialized() {
-        return initialized.get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

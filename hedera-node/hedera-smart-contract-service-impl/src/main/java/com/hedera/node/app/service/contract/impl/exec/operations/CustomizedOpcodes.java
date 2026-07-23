@@ -58,11 +58,8 @@ public enum CustomizedOpcodes {
         this.opcode = opcode;
     }
 
-    /**
-     * @return the opcode
-     */
     public int opcode() {
-        return opcode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private final int opcode;

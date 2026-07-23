@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.isassociated;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.metrics.ContractMetrics;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.AbstractCallTranslator;
 import com.hedera.node.app.service.contract.impl.exec.systemcontracts.common.Call;
@@ -19,39 +18,30 @@ import javax.inject.Singleton;
 
 @Singleton
 public class IsAssociatedTranslator extends AbstractCallTranslator<HtsCallAttempt> {
-    /** Selector for isAssociated() method. */
-    public static final SystemContractMethod IS_ASSOCIATED = SystemContractMethod.declare(
-                    "isAssociated()", ReturnTypes.BOOL)
-            .withModifier(Modifier.VIEW)
-            .withCategories(Category.TOKEN_QUERY, Category.ASSOCIATION);
+
+    /**
+     * Selector for isAssociated() method.
+     */
+    public static final SystemContractMethod IS_ASSOCIATED = SystemContractMethod.declare("isAssociated()", ReturnTypes.BOOL).withModifier(Modifier.VIEW).withCategories(Category.TOKEN_QUERY, Category.ASSOCIATION);
 
     /**
      * Default constructor for injection.
      */
     @Inject
-    public IsAssociatedTranslator(
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public IsAssociatedTranslator(@NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger2
         super(SystemContractMethod.SystemContract.HTS, systemContractMethodRegistry, contractMetrics);
-
         registerMethods(IS_ASSOCIATED);
     }
 
     @Override
-    public @NonNull Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        if (!attempt.isRedirect()) return Optional.empty();
-        return attempt.isMethod(IS_ASSOCIATED);
+    @NonNull
+    public Optional<SystemContractMethod> identifyMethod(@NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final Call callFrom(@NonNull final HtsCallAttempt attempt) {
-        requireNonNull(attempt);
-        return new IsAssociatedCall(
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.senderId(),
-                attempt.redirectToken());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

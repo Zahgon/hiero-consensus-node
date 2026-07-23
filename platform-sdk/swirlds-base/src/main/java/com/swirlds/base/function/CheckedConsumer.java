@@ -23,17 +23,8 @@ public interface CheckedConsumer<T, E extends Exception> {
      */
     void accept(@Nullable T value) throws E;
 
-    /**
-     * Convert a {@link Consumer} to a {@link CheckedConsumer}.
-     *
-     * @param consumer the consumer
-     * @param <T>      the type accepted by the consumer
-     * @param <E>      the type thrown by the consumer
-     * @return the {@link CheckedConsumer}
-     */
     @NonNull
     static <T, E extends Exception> CheckedConsumer<T, E> of(@NonNull final Consumer<T> consumer) {
-        Objects.requireNonNull(consumer, "consumer must not be null");
-        return consumer::accept;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

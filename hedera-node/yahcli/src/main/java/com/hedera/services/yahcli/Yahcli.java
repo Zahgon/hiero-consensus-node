@@ -27,142 +27,97 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Spec;
 
-@Command(
-        name = "yahcli",
-        subcommands = {
-            HelpCommand.class,
-            KeysCommand.class,
-            AccountsCommand.class,
-            ScheduleCommand.class,
-            SysFilesCommand.class,
-            FeesCommand.class,
-            FreezeAbortCommand.class,
-            FreezeOnlyCommand.class,
-            PrepareUpgradeCommand.class,
-            FreezeUpgradeCommand.class,
-            TelemetryUpgradeCommand.class,
-            VersionInfoCommand.class,
-            SetupStakeCommand.class,
-            NodesCommand.class,
-            RegisteredNodesCommand.class,
-            IvyCommand.class,
-        },
-        description = "Performs DevOps-type actions against a Hedera Services network")
+@Command(name = "yahcli", subcommands = { HelpCommand.class, KeysCommand.class, AccountsCommand.class, ScheduleCommand.class, SysFilesCommand.class, FeesCommand.class, FreezeAbortCommand.class, FreezeOnlyCommand.class, PrepareUpgradeCommand.class, FreezeUpgradeCommand.class, TelemetryUpgradeCommand.class, VersionInfoCommand.class, SetupStakeCommand.class, NodesCommand.class, RegisteredNodesCommand.class, IvyCommand.class }, description = "Performs DevOps-type actions against a Hedera Services network")
 public class Yahcli implements Callable<Integer> {
+
     public static final long NO_FIXED_FEE = Long.MIN_VALUE;
+
     public static final String DEFAULT_LOG_LEVEL = "WARN";
 
     @Spec
     CommandSpec spec;
 
-    @Option(
-            names = {"-f", "--fixed-fee"},
-            paramLabel = "fee",
-            defaultValue = "" + NO_FIXED_FEE)
+    @Option(names = { "-f", "--fixed-fee" }, paramLabel = "fee", defaultValue = "" + NO_FIXED_FEE)
     Long fixedFee;
 
-    @Option(
-            names = {"-n", "--network"},
-            paramLabel = "network")
+    @Option(names = { "-n", "--network" }, paramLabel = "network")
     String net;
 
-    @Option(
-            names = {"-a", "--node-account"},
-            paramLabel = "node account")
+    @Option(names = { "-a", "--node-account" }, paramLabel = "node account")
     String nodeAccount;
 
-    @Option(
-            names = {"-i", "--node-ip"},
-            paramLabel = "node IPv4 address")
+    @Option(names = { "-i", "--node-ip" }, paramLabel = "node IPv4 address")
     String nodeIpv4Addr;
 
-    @Option(
-            names = {"-p", "--payer"},
-            paramLabel = "payer")
+    @Option(names = { "-p", "--payer" }, paramLabel = "payer")
     String payer;
 
-    @Option(
-            names = {"-s", "--schedule"},
-            paramLabel = "schedule",
-            description = "true if the transaction should be scheduled, false otherwise")
+    @Option(names = { "-s", "--schedule" }, paramLabel = "schedule", description = "true if the transaction should be scheduled, false otherwise")
     boolean schedule;
 
-    @Option(
-            names = {"-c", "--config"},
-            paramLabel = "config YAML",
-            defaultValue = "config.yml")
+    @Option(names = { "-c", "--config" }, paramLabel = "config YAML", defaultValue = "config.yml")
     String configLoc;
 
-    @Option(
-            names = {"-w", "--working-dir"},
-            paramLabel = "working directory",
-            defaultValue = ".")
+    @Option(names = { "-w", "--working-dir" }, paramLabel = "working directory", defaultValue = ".")
     String workingDir;
 
-    @Option(
-            names = {"-o", "--output-file"},
-            paramLabel = "output file for messages")
+    @Option(names = { "-o", "--output-file" }, paramLabel = "output file for messages")
     String outputFile;
 
-    @Option(
-            names = {"-v", "--verbose"},
-            paramLabel = "log level",
-            description = "one of : WARN, INFO and DEBUG",
-            defaultValue = DEFAULT_LOG_LEVEL)
+    @Option(names = { "-v", "--verbose" }, paramLabel = "log level", description = "one of : WARN, INFO and DEBUG", defaultValue = DEFAULT_LOG_LEVEL)
     String loglevel;
 
     @Override
     public Integer call() throws Exception {
-        throw new ParameterException(spec.commandLine(), "Please specify a subcommand!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void main(String... args) {
-        int rc = new CommandLine(new Yahcli()).execute(args);
-        System.exit(rc);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNet() {
-        return net;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getPayer() {
-        return payer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isScheduled() {
-        return schedule;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getConfigLoc() {
-        return configLoc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getWorkingDir() {
-        return workingDir;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @Nullable String getOutputFile() {
-        return outputFile;
+    @Nullable
+    public String getOutputFile() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CommandSpec getSpec() {
-        return spec;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Long getFixedFee() {
-        return fixedFee;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNodeAccount() {
-        return nodeAccount;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Level getLogLevel() {
-        Level level = Level.getLevel(loglevel);
-        return level == null ? Level.WARN : level;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getNodeIpv4Addr() {
-        return nodeIpv4Addr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

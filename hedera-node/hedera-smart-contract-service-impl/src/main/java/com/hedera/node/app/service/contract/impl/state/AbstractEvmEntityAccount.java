@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl.state;
 
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.numberOfLongZero;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -13,8 +12,11 @@ import org.hyperledger.besu.datatypes.Address;
 import org.hyperledger.besu.datatypes.Wei;
 
 public abstract class AbstractEvmEntityAccount extends AbstractMutableEvmAccount {
+
     public static final long ENTITY_PROXY_ACCOUNT_NONCE = -1;
+
     protected final Address address;
+
     protected final DispatchingEvmFrameState state;
 
     protected AbstractEvmEntityAccount(@NonNull final Address address, @NonNull final DispatchingEvmFrameState state) {
@@ -24,98 +26,89 @@ public abstract class AbstractEvmEntityAccount extends AbstractMutableEvmAccount
 
     @Override
     public Address getAddress() {
-        return address;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getNonce() {
-        return ENTITY_PROXY_ACCOUNT_NONCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Wei getBalance() {
-        return Wei.ZERO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull UInt256 getStorageValue(@NonNull final UInt256 key) {
-        return UInt256.ZERO;
+    @NonNull
+    public UInt256 getStorageValue(@NonNull final UInt256 key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public UInt256 getOriginalStorageValue(@NonNull final UInt256 key) {
-        return UInt256.ZERO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Since an entity is not actually a native Hedera account, always throws {@link UnsupportedOperationException}.
-     */
     @Override
     public com.hedera.hapi.node.state.token.Account toNativeAccount() {
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isTokenFacade() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isScheduleTxnFacade() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void becomeImmutable() {
-        throw new UnsupportedOperationException("Not Implemented Yet");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setNonce(final long value) {
-        throw new UnsupportedOperationException("setNonce");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setCode(@NonNull final Bytes code) {
-        throw new UnsupportedOperationException("setCode");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void setStorageValue(@NonNull final UInt256 key, @NonNull final UInt256 value) {
-        throw new UnsupportedOperationException("setStorageValue");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isRegularAccount() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull AccountID hederaId() {
-        throw new IllegalStateException("Entity facade has no usable Hedera id");
+    @NonNull
+    public AccountID hederaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull ContractID hederaContractId() {
-        return state.entityIdFactory().newContractId(numberOfLongZero(address));
+    @NonNull
+    public ContractID hederaContractId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isStorageEmpty() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

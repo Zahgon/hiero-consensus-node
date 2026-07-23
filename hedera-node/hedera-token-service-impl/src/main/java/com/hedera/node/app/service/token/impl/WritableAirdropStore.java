@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl;
 
 import static com.hedera.node.app.service.token.impl.schemas.V0530TokenSchema.AIRDROPS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.PendingAirdropId;
 import com.hedera.hapi.node.state.token.AccountPendingAirdrop;
 import com.hedera.node.app.hapi.utils.EntityType;
@@ -33,49 +32,25 @@ public class WritableAirdropStore extends ReadableAirdropStoreImpl {
      *
      * @param states The state to use.
      */
-    public WritableAirdropStore(
-            @NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
+    public WritableAirdropStore(@NonNull final WritableStates states, @NonNull final WritableEntityCounters entityCounters) {
         super(states, entityCounters);
         airdropState = states.get(AIRDROPS_STATE_ID);
         this.entityCounters = entityCounters;
     }
 
-    /**
-     * Persists a new {@link PendingAirdropId} with given {@link AccountPendingAirdrop} into the state.
-     * This always replaces the existing value.
-     *
-     * @param airdropId    - the airdropId to be persisted.
-     * @param accountAirdrop - the account airdrop mapping for the given airdropId to be persisted.
-     */
     public void put(@NonNull final PendingAirdropId airdropId, @NonNull final AccountPendingAirdrop accountAirdrop) {
-        requireNonNull(airdropId);
-        requireNonNull(accountAirdrop);
-        airdropState.put(airdropId, accountAirdrop);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Persists a new {@link PendingAirdropId} with given {@link AccountPendingAirdrop} into the state.
-     * It also increments the entity counts for {@link EntityType#AIRDROP}.
-     * @param airdropId the airdropId to be persisted
-     * @param accountAirdrop the account airdrop mapping for the given airdropId to be persisted
-     */
-    public void putAndIncrementCount(
-            @NonNull final PendingAirdropId airdropId, @NonNull final AccountPendingAirdrop accountAirdrop) {
-        put(airdropId, accountAirdrop);
-        entityCounters.incrementEntityTypeCount(EntityType.AIRDROP);
+    public void putAndIncrementCount(@NonNull final PendingAirdropId airdropId, @NonNull final AccountPendingAirdrop accountAirdrop) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Removes a {@link PendingAirdropId} from the state.
-     *
-     * @param airdropId the {@code PendingAirdropId} to be removed
-     */
     public void remove(@NonNull final PendingAirdropId airdropId) {
-        airdropState.remove(requireNonNull(airdropId));
-        entityCounters.decrementEntityTypeCounter(EntityType.AIRDROP);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean contains(final PendingAirdropId pendingId) {
-        return airdropState.contains(pendingId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

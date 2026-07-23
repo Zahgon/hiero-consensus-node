@@ -11,6 +11,7 @@ import javax.inject.Singleton;
 
 @Module
 public interface HederaStateInjectionModule {
+
     @Binds
     RecordCache provideRecordCache(RecordCacheImpl cache);
 
@@ -23,6 +24,6 @@ public interface HederaStateInjectionModule {
     @Provides
     @Singleton
     static WorkingStateAccessor provideWorkingStateAccessor() {
-        return new WorkingStateAccessor();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

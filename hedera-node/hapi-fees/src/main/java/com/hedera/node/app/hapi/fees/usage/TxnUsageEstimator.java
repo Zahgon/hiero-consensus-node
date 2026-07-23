@@ -2,22 +2,30 @@
 package com.hedera.node.app.hapi.fees.usage;
 
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.HRS_DIVISOR;
-
 import com.hederahashgraph.api.proto.java.FeeData;
 import com.hederahashgraph.api.proto.java.SubType;
 import com.hederahashgraph.api.proto.java.TransactionBody;
 
 public class TxnUsageEstimator {
+
     private final SigUsage sigUsage;
+
     private final TransactionBody txn;
+
     private final EstimatorUtils utils;
 
     private long bpt;
+
     private long vpt;
+
     private long rbs;
+
     private long sbs;
+
     private long gas;
+
     private long tv;
+
     private long networkRbs;
 
     public TxnUsageEstimator(SigUsage sigUsage, TransactionBody txn, EstimatorUtils utils) {
@@ -27,64 +35,50 @@ public class TxnUsageEstimator {
     }
 
     public FeeData get() {
-        return get(SubType.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FeeData get(SubType subType) {
-        var usage = utils.baseEstimate(txn, sigUsage);
-        customize(usage);
-        return utils.withDefaultTxnPartitioning(
-                usage.build(), subType, utils.nonDegenerateDiv(networkRbs, HRS_DIVISOR), sigUsage.numPayerKeys());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void customize(UsageEstimate usage) {
         var baseUsage = usage.base();
-        baseUsage
-                .setBpt(baseUsage.getBpt() + bpt)
-                .setVpt(baseUsage.getVpt() + vpt)
-                .setGas(baseUsage.getGas() + gas)
-                .setTv(baseUsage.getTv() + tv);
+        baseUsage.setBpt(baseUsage.getBpt() + bpt).setVpt(baseUsage.getVpt() + vpt).setGas(baseUsage.getGas() + gas).setTv(baseUsage.getTv() + tv);
         usage.addRbs(rbs);
         usage.addSbs(sbs);
         this.networkRbs += utils.baseNetworkRbs();
     }
 
     public TxnUsageEstimator addBpt(long bpt) {
-        this.bpt += bpt;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addVpt(long vpt) {
-        this.vpt += vpt;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addRbs(long rbs) {
-        this.rbs += rbs;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addSbs(long sbs) {
-        this.sbs += sbs;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addGas(long gas) {
-        this.gas += gas;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addTv(long tv) {
-        this.tv += tv;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public TxnUsageEstimator addNetworkRbs(long networkRbs) {
-        this.networkRbs += networkRbs;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public SigUsage getSigUsage() {
-        return sigUsage;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

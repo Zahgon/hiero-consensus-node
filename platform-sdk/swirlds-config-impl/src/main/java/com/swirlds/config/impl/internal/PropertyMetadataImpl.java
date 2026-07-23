@@ -14,31 +14,30 @@ import com.swirlds.config.api.validation.PropertyMetadata;
  * @param converter the converter for the property
  * @param <T>       the type
  */
-public record PropertyMetadataImpl<T>(
-        String name, String value, Class<T> valueType, boolean present, ConfigConverter<T> converter)
-        implements PropertyMetadata<T> {
+public record PropertyMetadataImpl<T>(String name, String value, Class<T> valueType, boolean present, ConfigConverter<T> converter) implements PropertyMetadata<T> {
+
     @Override
     public String getRawValue() {
-        return value();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Class<T> getValueType() {
-        return valueType();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ConfigConverter<T> getConverter() {
-        return converter();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean exists() {
-        return present();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getName() {
-        return name();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

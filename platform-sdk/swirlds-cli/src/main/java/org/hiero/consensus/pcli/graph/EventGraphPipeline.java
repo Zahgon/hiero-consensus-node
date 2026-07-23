@@ -59,9 +59,13 @@ import org.hiero.consensus.model.event.PlatformEvent;
 public class EventGraphPipeline {
 
     private final EventGraphSource source;
+
     private final EventFilter filter;
+
     private final EventMapper mapper;
+
     private final EventSink eventSink;
+
     private final BatchEventSink batchEventSink;
 
     /**
@@ -73,12 +77,7 @@ public class EventGraphPipeline {
      * @param eventSink      receives each event individually as it is processed; if null, per-event delivery is skipped
      * @param batchEventSink receives all output events after processing completes; if null, batch delivery is skipped
      */
-    public EventGraphPipeline(
-            @NonNull final EventGraphSource source,
-            @Nullable final EventFilter filter,
-            @Nullable final EventMapper mapper,
-            @Nullable final EventSink eventSink,
-            @Nullable final BatchEventSink batchEventSink) {
+    public EventGraphPipeline(@NonNull final EventGraphSource source, @Nullable final EventFilter filter, @Nullable final EventMapper mapper, @Nullable final EventSink eventSink, @Nullable final BatchEventSink batchEventSink) {
         this.source = Objects.requireNonNull(source);
         this.filter = filter;
         this.mapper = mapper;
@@ -86,33 +85,8 @@ public class EventGraphPipeline {
         this.batchEventSink = batchEventSink;
     }
 
-    /**
-     * Processes events from the source, applies filtering and mapping, then delivers the results.
-     * If no filter is set, all events are kept. If no mapper is set, events pass through unchanged.
-     * If an {@link EventSink} is set, each event is delivered individually as it is processed.
-     * If a {@link BatchEventSink} is set, all events are collected and delivered as a batch after processing completes.
-     * Note: When only using EventSink (no BatchEventSink), events are NOT collected in memory for efficiency.
-     */
     public void process() {
-        // Only collect events in memory if we have a batch sink
-        final List<PlatformEvent> outputEvents = batchEventSink != null ? new ArrayList<>() : null;
-
-        while (source.hasNext()) {
-            final PlatformEvent event = source.next();
-            if (filter != null && !filter.filter(event)) {
-                continue;
-            }
-            final PlatformEvent outputEvent = mapper != null ? mapper.map(event) : event;
-            if (eventSink != null) {
-                eventSink.accept(outputEvent);
-            }
-            if (outputEvents != null) {
-                outputEvents.add(outputEvent);
-            }
-        }
-        if (batchEventSink != null) {
-            batchEventSink.accept(outputEvents);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -121,6 +95,7 @@ public class EventGraphPipeline {
      * events for which it returns {@code false} are excluded.
      */
     public interface EventFilter extends Predicate<PlatformEvent> {
+
         /**
          * Determines whether the given event should be included.
          *
@@ -131,7 +106,7 @@ public class EventGraphPipeline {
 
         @Override
         default boolean test(@NonNull PlatformEvent event) {
-            return filter(event);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -139,6 +114,7 @@ public class EventGraphPipeline {
      * A mapper that transforms a {@link PlatformEvent} into a new {@link PlatformEvent}.
      */
     public interface EventMapper extends Function<PlatformEvent, PlatformEvent> {
+
         /**
          * Transforms the given event.
          *
@@ -150,7 +126,7 @@ public class EventGraphPipeline {
 
         @Override
         default PlatformEvent apply(@NonNull PlatformEvent event) {
-            return map(event);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -159,11 +135,13 @@ public class EventGraphPipeline {
      * This allows for streaming processing where events are handled one at a time
      * rather than waiting for the entire batch to complete.
      */
-    public interface EventSink extends Consumer<PlatformEvent> {}
+    public interface EventSink extends Consumer<PlatformEvent> {
+    }
 
     /**
      * A consumer that receives all output events from the pipeline as a batch after processing completes.
      * Implementations decide what to do with the events (e.g., write to storage, collect in memory).
      */
-    public interface BatchEventSink extends Consumer<List<PlatformEvent>> {}
+    public interface BatchEventSink extends Consumer<List<PlatformEvent>> {
+    }
 }

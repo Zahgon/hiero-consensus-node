@@ -17,38 +17,11 @@ import org.hiero.consensus.model.hashgraph.EventWindow;
  */
 public record SyncData(EventWindow eventWindow, List<Hash> tipHashes, boolean dontReceiveEvents) {
 
-    /**
-     * Convert protobuf communication version of class to internal one
-     *
-     * @param syncData    protobuf object
-     * @return internal class
-     */
     public static SyncData fromProtobuf(@NonNull final GossipSyncData syncData) {
-        final var gossipWindow = syncData.window();
-
-        final var eventWindow = new EventWindow(
-                gossipWindow.latestConsensusRound(),
-                gossipWindow.latestConsensusRound() + 1,
-                gossipWindow.ancientThreshold(),
-                gossipWindow.expiredThreshold());
-        final var tips =
-                syncData.tips().stream().map(it -> new Hash(it.toByteArray())).collect(Collectors.toList());
-        return new SyncData(eventWindow, tips, syncData.skipSendingEvents());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert internal version of class to protobuf communication one
-     * @return protobuf version of internal data
-     */
     public GossipSyncData toProtobuf() {
-        final GossipSyncData.Builder builder = GossipSyncData.newBuilder();
-        builder.window(GossipEventWindow.newBuilder()
-                .ancientThreshold(eventWindow.ancientThreshold())
-                .expiredThreshold(eventWindow.expiredThreshold())
-                .latestConsensusRound(eventWindow.latestConsensusRound())
-                .build());
-        builder.tips(tipHashes.stream().map(Hash::getBytes).collect(Collectors.toList()));
-        builder.skipSendingEvents(dontReceiveEvents);
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

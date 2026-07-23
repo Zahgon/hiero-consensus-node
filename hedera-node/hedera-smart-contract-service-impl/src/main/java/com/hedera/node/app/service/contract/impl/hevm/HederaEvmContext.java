@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.hevm;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.node.app.service.contract.impl.exec.gas.SystemContractGasCalculator;
 import com.hedera.node.app.service.contract.impl.exec.gas.TinybarValues;
 import com.hedera.node.app.service.contract.impl.exec.utils.PendingCreationMetadataRef;
@@ -11,14 +10,8 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import org.hyperledger.besu.evm.frame.BlockValues;
 
-public record HederaEvmContext(
-        long gasPrice, // weibar
-        boolean staticCall,
-        @NonNull HederaEvmBlocks blocks,
-        @NonNull TinybarValues tinybarValues,
-        @NonNull SystemContractGasCalculator systemContractGasCalculator,
-        @Nullable ContractOperationStreamBuilder streamBuilder,
-        @Nullable PendingCreationMetadataRef pendingCreationRecordBuilderReference) {
+public record HederaEvmContext(// weibar
+long gasPrice, boolean staticCall, @NonNull HederaEvmBlocks blocks, @NonNull TinybarValues tinybarValues, @NonNull SystemContractGasCalculator systemContractGasCalculator, @Nullable ContractOperationStreamBuilder streamBuilder, @Nullable PendingCreationMetadataRef pendingCreationRecordBuilderReference) {
 
     public HederaEvmContext {
         requireNonNull(blocks);
@@ -33,14 +26,14 @@ public record HederaEvmContext(
     }
 
     public BlockValues blockValuesOf(final long gasLimit) {
-        return blocks.blockValuesOf(gasLimit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isNoopGasContext() {
-        return staticCall || gasPrice == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isTransaction() {
-        return streamBuilder != null && pendingCreationRecordBuilderReference != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

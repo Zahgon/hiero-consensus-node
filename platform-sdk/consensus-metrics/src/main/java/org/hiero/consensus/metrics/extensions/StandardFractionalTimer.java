@@ -26,6 +26,7 @@ import org.hiero.consensus.metrics.FunctionGauge;
  * </p>
  */
 public class StandardFractionalTimer implements FractionalTimer {
+
     private static final Logger logger = LogManager.getLogger(StandardFractionalTimer.class);
 
     /**
@@ -77,74 +78,43 @@ public class StandardFractionalTimer implements FractionalTimer {
         this.time = new IntegerEpochTime(time);
         this.accumulator = new AtomicLong(ByteUtils.combineInts(this.time.getMicroTime(), INITIAL_STATUS));
         this.errorLogger = new RateLimitedLogger(logger, time, LOG_PERIOD);
-
         activationUpdate = (currentState, now) -> statusUpdate(currentState, true, now);
         deactivationUpdate = (currentState, now) -> statusUpdate(currentState, false, now);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void registerMetric(
-            @NonNull final Metrics metrics,
-            @NonNull final String category,
-            @NonNull final String name,
-            @NonNull final String description) {
-        metrics.getOrCreate(new FunctionGauge.Config<>(category, name, Double.class, this::getAndReset)
-                .withDescription(description)
-                .withUnit("fraction")
-                .withFormat(FloatFormats.FORMAT_1_3));
+    public void registerMetric(@NonNull final Metrics metrics, @NonNull final String category, @NonNull final String name, @NonNull final String description) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void activate(final long now) {
-        accumulator.accumulateAndGet(now, activationUpdate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void activate() {
-        this.activate(time.getMicroTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deactivate(final long now) {
-        accumulator.accumulateAndGet(now, deactivationUpdate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deactivate() {
-        this.deactivate(time.getMicroTime());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getActiveFraction() {
-        final long pair = accumulator.get();
-        return activeFraction(ByteUtils.extractLeftInt(pair), ByteUtils.extractRightInt(pair));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public double getAndReset() {
-        final long pair = accumulator.getAndUpdate(this::reset);
-        return activeFraction(ByteUtils.extractLeftInt(pair), ByteUtils.extractRightInt(pair));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -196,7 +166,6 @@ public class StandardFractionalTimer implements FractionalTimer {
      * @return the new value that will be stored in the atomic long.
      */
     private long statusUpdate(final long currentState, final boolean isBecomingActive, final long now) {
-
         // the epoch time when the last reset occurred
         final int measurementStart = ByteUtils.extractLeftInt(currentState);
         // The current status is represented by the (+ -) sign. The number represents the time spent in the
@@ -204,21 +173,13 @@ public class StandardFractionalTimer implements FractionalTimer {
         // taken. If the time spent active is X, and the measurement time is Y, then inactive time is Y-X. Since zero
         // is neither positive nor negative, the values are offset by 1
         final int currentStatus = ByteUtils.extractRightInt(currentState);
-
         // In order to fit the time into 4 bytes, we need to truncate the time to the lower 31 bits.
         // This causes the timer to become inaccurate after 34 minutes, but that is not a problem,
         // since this utility is intended to be used to measure time over much shorter intervals.
         final int truncatedTime = (int) now;
-
         if ((isBecomingActive && !isInactive(currentStatus)) || (!isBecomingActive && isInactive(currentStatus))) {
             // this means that the metric has not been updated correctly, we will not change the value
-            errorLogger.error(
-                    LogMarker.EXCEPTION.getMarker(),
-                    "FractionalTimer has been updated incorrectly. "
-                            + "Current status: {}, is becoming active: {}, stack trace: \n{}",
-                    currentStatus,
-                    isBecomingActive,
-                    StackTrace.getStackTrace().toString());
+            errorLogger.error(LogMarker.EXCEPTION.getMarker(), "FractionalTimer has been updated incorrectly. " + "Current status: {}, is becoming active: {}, stack trace: \n{}", currentStatus, isBecomingActive, StackTrace.getStackTrace().toString());
             return currentState;
         }
         // the time elapsed since the last reset

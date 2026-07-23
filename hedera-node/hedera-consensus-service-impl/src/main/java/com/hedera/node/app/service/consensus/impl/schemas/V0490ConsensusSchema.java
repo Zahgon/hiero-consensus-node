@@ -3,7 +3,6 @@ package com.hedera.node.app.service.consensus.impl.schemas;
 
 import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.swirlds.state.lifecycle.StateMetadata.computeLabel;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.base.TopicID;
 import com.hedera.hapi.node.state.consensus.Topic;
@@ -22,18 +21,25 @@ import java.util.Set;
  */
 public class V0490ConsensusSchema extends Schema<SemanticVersion> {
 
-    /** Topics state ID */
+    /**
+     * Topics state ID
+     */
     public static final int TOPICS_STATE_ID = StateKey.KeyOneOfType.CONSENSUSSERVICE_I_TOPICS.protoOrdinal();
-    /** Topics state key */
+
+    /**
+     * Topics state key
+     */
     public static final String TOPICS_KEY = "TOPICS";
-    /** Topics state label */
+
+    /**
+     * Topics state label
+     */
     public static final String TOPICS_STATE_LABEL = computeLabel(ConsensusService.NAME, TOPICS_KEY);
 
     /**
      * The version of the schema.
      */
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(49).patch(0).build();
 
     private static final long MAX_TOPICS = 1_000_000L;
 
@@ -47,6 +53,6 @@ public class V0490ConsensusSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(StateDefinition.keyValue(TOPICS_STATE_ID, TOPICS_KEY, TopicID.PROTOBUF, Topic.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

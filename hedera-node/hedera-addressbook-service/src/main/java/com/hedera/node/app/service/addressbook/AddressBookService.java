@@ -19,30 +19,22 @@ public interface AddressBookService extends RpcService {
     @NonNull
     @Override
     default String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     default Set<RpcServiceDefinition> rpcDefinitions() {
-        return Set.of(AddressBookServiceDefinition.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the concrete implementation instance of the service.
-     *
-     * @return the implementation instance
-     */
     @NonNull
     static AddressBookService getInstance() {
-        return ServiceFactory.loadService(AddressBookService.class, ServiceLoader.load(AddressBookService.class));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * A sort value for the service, make sure this service migrate is after TokenService and FileService migrate.
-     */
     @Override
     default int migrationOrder() {
-        return 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

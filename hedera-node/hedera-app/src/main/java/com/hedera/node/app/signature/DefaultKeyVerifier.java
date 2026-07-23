@@ -5,7 +5,6 @@ import static com.hedera.node.app.signature.impl.SignatureVerificationImpl.faile
 import static com.hedera.node.app.signature.impl.SignatureVerificationImpl.passedVerification;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.CompletableFuture.completedFuture;
-
 import com.hedera.hapi.node.base.Key;
 import com.hedera.hapi.node.base.KeyList;
 import com.hedera.node.app.hapi.utils.keys.KeyComparator;
@@ -34,10 +33,13 @@ import org.apache.logging.log4j.Logger;
  * Base implementation of {@link AppKeyVerifier}
  */
 public class DefaultKeyVerifier implements AppKeyVerifier {
+
     private static final Logger logger = LogManager.getLogger(DefaultKeyVerifier.class);
 
     private static final Comparator<Key> KEY_COMPARATOR = new KeyComparator();
+
     private final long timeout;
+
     private final Map<Key, SignatureVerificationFuture> keyVerifications;
 
     /**
@@ -46,8 +48,7 @@ public class DefaultKeyVerifier implements AppKeyVerifier {
      * @param config configuration for the node
      * @param keyVerifications A {@link Map} with all data to verify signatures
      */
-    public DefaultKeyVerifier(
-            @NonNull final HederaConfig config, @NonNull final Map<Key, SignatureVerificationFuture> keyVerifications) {
+    public DefaultKeyVerifier(@NonNull final HederaConfig config, @NonNull final Map<Key, SignatureVerificationFuture> keyVerifications) {
         this.timeout = requireNonNull(config, "config must not be null").workflowVerificationTimeoutMS();
         this.keyVerifications = requireNonNull(keyVerifications, "keyVerifications must not be null");
     }
@@ -55,81 +56,29 @@ public class DefaultKeyVerifier implements AppKeyVerifier {
     @Override
     @NonNull
     public SignatureVerification verificationFor(@NonNull final Key key) {
-        requireNonNull(key, "key must not be null");
-        // FUTURE: Cache the results of this method, if it is usually called several times
-        return resolveFuture(verificationFutureFor(key), () -> failedVerification(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
-    public SignatureVerification verificationFor(
-            @NonNull final Key key, @NonNull final VerificationAssistant callback) {
-        requireNonNull(key, "key must not be null");
-        requireNonNull(callback, "callback must not be null");
-
-        return switch (key.key().kind()) {
-            case ED25519, ECDSA_SECP256K1 -> {
-                final var result = resolveFuture(keyVerifications.get(key), () -> failedVerification(key));
-                yield callback.test(key, result) ? passedVerification(key) : failedVerification(key);
-            }
-            case KEY_LIST -> {
-                final var keys = key.keyListOrThrow().keys();
-                var failed = keys.isEmpty();
-                for (final var childKey : keys) {
-                    failed |= verificationFor(childKey, callback).failed();
-                }
-                yield failed ? failedVerification(key) : passedVerification(key);
-            }
-            case THRESHOLD_KEY -> {
-                final var thresholdKey = key.thresholdKeyOrThrow();
-                final var keyList = thresholdKey.keysOrElse(KeyList.DEFAULT);
-                final var keys = keyList.keys();
-                final var threshold = thresholdKey.threshold();
-                final var clampedThreshold = Math.max(1, Math.min(threshold, keys.size()));
-                var passed = 0;
-                for (final var childKey : keys) {
-                    if (verificationFor(childKey, callback).passed()) {
-                        passed++;
-                    }
-                }
-                yield passed >= clampedThreshold ? passedVerification(key) : failedVerification(key);
-            }
-            case CONTRACT_ID, DELEGATABLE_CONTRACT_ID, ECDSA_384, RSA_3072, UNSET -> {
-                final var failure = failedVerification(key);
-                yield callback.test(key, failure) ? passedVerification(key) : failure;
-            }
-        };
+    public SignatureVerification verificationFor(@NonNull final Key key, @NonNull final VerificationAssistant callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @NonNull
     public SignatureVerification verificationFor(@NonNull final Bytes evmAlias) {
-        requireNonNull(evmAlias, "evmAlias must not be null");
-        // FUTURE: Cache the results of this method, if it is usually called several times
-        if (evmAlias.length() == 20) {
-            for (final var result : keyVerifications.values()) {
-                final var account = result.evmAlias();
-                if (account != null && evmAlias.matchesPrefix(account)) {
-                    return resolveFuture(result, () -> failedVerification(evmAlias));
-                }
-            }
-        }
-        return failedVerification(evmAlias);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numSignaturesVerified() {
-        return keyVerifications.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SortedSet<Key> authorizingSimpleKeys() {
-        return keyVerifications.entrySet().stream()
-                .map(entry -> new AbstractMap.SimpleImmutableEntry<>(
-                        entry.getKey(), resolveFuture(entry.getValue(), () -> failedVerification(entry.getKey()))))
-                .filter(e -> e.getValue().passed())
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toCollection(() -> new TreeSet<>(KEY_COMPARATOR)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -151,23 +100,26 @@ public class DefaultKeyVerifier implements AppKeyVerifier {
      */
     @NonNull
     private Future<SignatureVerification> verificationFutureFor(@NonNull final Key key) {
-        return switch (key.key().kind()) {
-            case ED25519, ECDSA_SECP256K1 -> {
-                final var result = keyVerifications.get(key);
-                yield result == null ? completedFuture(failedVerification(key)) : result;
-            }
-            case KEY_LIST -> {
-                final var keys = key.keyListOrThrow().keys();
-                yield verificationFutureFor(key, keys, 0);
-            }
-            case THRESHOLD_KEY -> {
-                final var thresholdKey = key.thresholdKeyOrThrow();
-                final var keyList = thresholdKey.keysOrElse(KeyList.DEFAULT);
-                final var keys = keyList.keys();
-                final var threshold = thresholdKey.threshold();
-                final var clampedThreshold = Math.max(1, Math.min(threshold, keys.size()));
-                yield verificationFutureFor(key, keys, keys.size() - clampedThreshold);
-            }
+        return switch(key.key().kind()) {
+            case ED25519, ECDSA_SECP256K1 ->
+                {
+                    final var result = keyVerifications.get(key);
+                    yield result == null ? completedFuture(failedVerification(key)) : result;
+                }
+            case KEY_LIST ->
+                {
+                    final var keys = key.keyListOrThrow().keys();
+                    yield verificationFutureFor(key, keys, 0);
+                }
+            case THRESHOLD_KEY ->
+                {
+                    final var thresholdKey = key.thresholdKeyOrThrow();
+                    final var keyList = thresholdKey.keysOrElse(KeyList.DEFAULT);
+                    final var keys = keyList.keys();
+                    final var threshold = thresholdKey.threshold();
+                    final var clampedThreshold = Math.max(1, Math.min(threshold, keys.size()));
+                    yield verificationFutureFor(key, keys, keys.size() - clampedThreshold);
+                }
             case CONTRACT_ID, DELEGATABLE_CONTRACT_ID, ECDSA_384, RSA_3072, UNSET ->
                 completedFuture(failedVerification(key));
         };
@@ -183,19 +135,17 @@ public class DefaultKeyVerifier implements AppKeyVerifier {
      * @return A {@link Future<SignatureVerification>}
      */
     @NonNull
-    private Future<SignatureVerification> verificationFutureFor(
-            @NonNull final Key key, @NonNull final List<Key> keys, final int numCanFail) {
+    private Future<SignatureVerification> verificationFutureFor(@NonNull final Key key, @NonNull final List<Key> keys, final int numCanFail) {
         // If there are no keys, then we always fail. There must be at least one key in a key list or threshold key
         // for it to be a valid key and to pass any form of verification.
-        if (keys.isEmpty() || numCanFail < 0) return completedFuture(failedVerification(key));
+        if (keys.isEmpty() || numCanFail < 0)
+            return completedFuture(failedVerification(key));
         final var futures = keys.stream().map(this::verificationFutureFor).toList();
         return new CompoundSignatureVerificationFuture(key, null, futures, numCanFail);
     }
 
     @NonNull
-    private SignatureVerification resolveFuture(
-            @Nullable final Future<SignatureVerification> future,
-            @NonNull final Supplier<SignatureVerification> fallback) {
+    private SignatureVerification resolveFuture(@Nullable final Future<SignatureVerification> future, @NonNull final Supplier<SignatureVerification> fallback) {
         if (future == null) {
             return fallback.get();
         }

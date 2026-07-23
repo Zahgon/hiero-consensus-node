@@ -2,7 +2,6 @@
 package com.hedera.services.yahcli.config;
 
 import static com.hedera.services.bdd.spec.utilops.inventory.AccessoryUtils.keyFileAt;
-
 import com.hedera.node.app.config.ConfigProviderBase;
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.fees.FeesAndRatesProvider;
@@ -40,70 +39,26 @@ import java.util.List;
 import java.util.Optional;
 
 public class ConfigUtils {
+
     private ConfigUtils() {
         throw new UnsupportedOperationException("Utility Class");
     }
 
     public static Optional<File> keyFileFor(String keysLoc, String typedNum) {
-        return keyFileAt(keysLoc + File.separator + typedNum);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static File uncheckedKeyFileFor(String keysLoc, String typedNum) {
-        final var fileLoc = keysLoc + File.separator + typedNum;
-        final var file = keyFileAt(fileLoc);
-        if (file.isEmpty()) {
-            throw new IllegalArgumentException("No such key file " + fileLoc);
-        } else {
-            return file.get();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void ensureDir(String loc) {
-        File f = new File(loc);
-        if (!f.exists()) {
-            if (!f.mkdirs()) {
-                throw new IllegalStateException("Failed to create directory: " + f.getAbsolutePath());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static ConfigManager configFrom(Yahcli yahcli) throws IOException {
-        System.out.println("Log level is " + yahcli.getLogLevel());
-        AccessoryUtils.setLogLevels(yahcli.getLogLevel(), YAHCLI_LOGGING_CLASSES);
-        var config = ConfigManager.from(yahcli);
-        config.assertNoMissingDefaults();
-        config.output().printGlobalInfo(config);
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static List<Class<?>> YAHCLI_LOGGING_CLASSES = List.of(
-            BalanceSuite.class,
-            RekeySuite.class,
-            SysFileUploadSuite.class,
-            SysFileDownloadSuite.class,
-            FreezeHelperSuite.class,
-            UpgradeHelperSuite.class,
-            CostOfEveryThingSuite.class,
-            MapPropertySource.class,
-            HapiClients.class,
-            FeesAndRatesProvider.class,
-            HapiQueryOp.class,
-            HapiTxnOp.class,
-            HapiGetFileContents.class,
-            HapiSpec.class,
-            VersionInfoSpec.class,
-            SendSuite.class,
-            ScheduleSuite.class,
-            CreateSuite.class,
-            SpecialFileHashSuite.class,
-            StakeSuite.class,
-            StakeSetupSuite.class,
-            CustomSpecAssert.class,
-            ConfigProviderBase.class,
-            CreateNodeSuite.class,
-            UpdateNodeSuite.class,
-            DeleteNodeSuite.class,
-            CreateRegisteredNodeSuite.class,
-            UpdateRegisteredNodeSuite.class,
-            DeleteRegisteredNodeSuite.class);
+    public static List<Class<?>> YAHCLI_LOGGING_CLASSES = List.of(BalanceSuite.class, RekeySuite.class, SysFileUploadSuite.class, SysFileDownloadSuite.class, FreezeHelperSuite.class, UpgradeHelperSuite.class, CostOfEveryThingSuite.class, MapPropertySource.class, HapiClients.class, FeesAndRatesProvider.class, HapiQueryOp.class, HapiTxnOp.class, HapiGetFileContents.class, HapiSpec.class, VersionInfoSpec.class, SendSuite.class, ScheduleSuite.class, CreateSuite.class, SpecialFileHashSuite.class, StakeSuite.class, StakeSetupSuite.class, CustomSpecAssert.class, ConfigProviderBase.class, CreateNodeSuite.class, UpdateNodeSuite.class, DeleteNodeSuite.class, CreateRegisteredNodeSuite.class, UpdateRegisteredNodeSuite.class, DeleteRegisteredNodeSuite.class);
 }

@@ -3,7 +3,6 @@ package org.hiero.base.crypto.engine;
 
 import static com.swirlds.logging.legacy.LogMarker.TESTING_EXCEPTIONS;
 import static org.hiero.base.utility.CommonUtils.hex;
-
 import com.goterl.lazysodium.LazySodiumJava;
 import com.goterl.lazysodium.SodiumJava;
 import com.goterl.lazysodium.interfaces.Sign;
@@ -16,8 +15,7 @@ import org.hiero.base.crypto.TransactionSignature;
  * Implementation of an Ed25519 signature verification provider. This implementation only supports
  * Ed25519 signatures and depends on LazySodium (libSodium) for all operations.
  */
-public class Ed25519VerificationProvider
-        extends OperationProvider<TransactionSignature, Void, Boolean, Sign.Native, SignatureType> {
+public class Ed25519VerificationProvider extends OperationProvider<TransactionSignature, Void, Boolean, Sign.Native, SignatureType> {
 
     private static final Logger logger = LogManager.getLogger(Ed25519VerificationProvider.class);
 
@@ -39,64 +37,22 @@ public class Ed25519VerificationProvider
         super();
     }
 
-    /**
-     * Computes the result of the cryptographic transformation using the provided item and algorithm. This
-     * implementation defaults to an Ed25519 signature and is provided for convenience.
-     *
-     * @param message
-     * 		the original message that was signed
-     * @param signature
-     * 		the signature to be verified
-     * @param publicKey
-     * 		the public key used to verify the signature
-     * @return true if the provided signature is valid; false otherwise
-     */
     protected boolean compute(final byte[] message, final byte[] signature, final byte[] publicKey) {
-        return compute(message, signature, publicKey, SignatureType.ED25519);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Computes the result of the cryptographic transformation using the provided item and algorithm.
-     *
-     * @param algorithmType
-     * 		the type of algorithm to be used when performing the transformation
-     * @param message
-     * 		the original message that was signed
-     * @param signature
-     * 		the signature to be verified
-     * @param publicKey
-     * 		the public key used to verify the signature
-     * @return true if the provided signature is valid; false otherwise
-     */
-    protected boolean compute(
-            final byte[] message, final byte[] signature, final byte[] publicKey, final SignatureType algorithmType) {
-        final Sign.Native loadedAlgorithm = loadAlgorithm(algorithmType);
-        return compute(loadedAlgorithm, algorithmType, message, signature, publicKey);
+    protected boolean compute(final byte[] message, final byte[] signature, final byte[] publicKey, final SignatureType algorithmType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Sign.Native loadAlgorithm(final SignatureType algorithmType) {
-        return algorithm;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    protected Boolean handleItem(
-            final Sign.Native algorithm,
-            final SignatureType algorithmType,
-            final TransactionSignature sig,
-            final Void optionalData) {
-        return compute(
-                algorithm,
-                algorithmType,
-                sig.getMessage().toByteArray(),
-                sig.getSignature().toByteArray(),
-                sig.getPublicKey().toByteArray());
+    protected Boolean handleItem(final Sign.Native algorithm, final SignatureType algorithmType, final TransactionSignature sig, final Void optionalData) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -114,24 +70,11 @@ public class Ed25519VerificationProvider
      * 		the public key used to verify the signature
      * @return true if the provided signature is valid; false otherwise
      */
-    private boolean compute(
-            final Sign.Native algorithm,
-            final SignatureType algorithmType,
-            final byte[] message,
-            final byte[] signature,
-            final byte[] publicKey) {
+    private boolean compute(final Sign.Native algorithm, final SignatureType algorithmType, final byte[] message, final byte[] signature, final byte[] publicKey) {
         final boolean isValid = algorithm.cryptoSignVerifyDetached(signature, message, message.length, publicKey);
-
         if (!isValid && logger.isDebugEnabled()) {
-            logger.debug(
-                    TESTING_EXCEPTIONS.getMarker(),
-                    "Adv Crypto Subsystem: Signature Verification Failure for signature type {} [ publicKey = {}, "
-                            + "signature = {} ]",
-                    algorithmType,
-                    hex(publicKey),
-                    hex(signature));
+            logger.debug(TESTING_EXCEPTIONS.getMarker(), "Adv Crypto Subsystem: Signature Verification Failure for signature type {} [ publicKey = {}, " + "signature = {} ]", algorithmType, hex(publicKey), hex(signature));
         }
-
         return isValid;
     }
 }

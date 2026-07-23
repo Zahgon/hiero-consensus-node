@@ -2,7 +2,6 @@
 package org.hiero.consensus.hashgraph.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.platform.state.ConsensusSnapshot;
 import com.swirlds.base.time.Time;
@@ -40,137 +39,59 @@ public class DefaultHashgraphModule implements HashgraphModule {
     @Nullable
     private OutputWire<PlatformEvent> staleEventOutputWire;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void initialize(
-            @NonNull final WiringModel model,
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final Roster roster,
-            @NonNull final NodeId selfId,
-            @NonNull final FreezePeriodChecker freezeChecker,
-            @Nullable final EventPipelineTracker pipelineTracker,
-            final long transactionOffsetNanos) {
-
-        //noinspection VariableNotUsedInsideIf
-        if (consensusEngineWiring != null) {
-            throw new IllegalStateException("Already initialized");
-        }
-
-        final HashgraphWiringConfig wiringConfig = configuration.getConfigData(HashgraphWiringConfig.class);
-
-        this.consensusEngineWiring =
-                new ComponentWiring<>(model, ConsensusEngine.class, wiringConfig.consensusEngine());
-
-        this.consensusRoundOutputWire = consensusEngineWiring
-                .getOutputWire()
-                .buildTransformer("consensusRounds", "consensusEngineOutput", ConsensusEngineOutput::consensusRounds)
-                .buildSplitter("ConsensusRoundsSplitter", "consensus rounds");
-        this.preconsensusEventOutputWire = consensusEngineWiring
-                .getOutputWire()
-                .buildTransformer(
-                        "PreConsensusEvents", "consensusEngineOutput", ConsensusEngineOutput::preConsensusEvents)
-                .buildSplitter("PreConsensusEventsSplitter", "preconsensus events");
-        this.staleEventOutputWire = consensusEngineWiring
-                .getOutputWire()
-                .buildTransformer("staleEvents", "consensusEngineOutput", ConsensusEngineOutput::staleEvents)
-                .buildSplitter("staleEventsSplitter", "stale events");
-
-        // Force not soldered wires to be built
-        consensusEngineWiring.getInputWire(ConsensusEngine::outOfBandSnapshotUpdate);
-
-        // Create and bind components
-        final ConsensusEngine consensusEngine = new DefaultConsensusEngine(
-                configuration, metrics, time, roster, selfId, freezeChecker, transactionOffsetNanos);
-        consensusEngineWiring.bind(consensusEngine);
-
-        if (pipelineTracker != null) {
-            pipelineTracker.registerMetric("consensus");
-            consensusRoundOutputWire.solderForMonitoring(
-                    consensusRound -> pipelineTracker.recordEvents("consensus", consensusRound.getConsensusEvents()));
-        }
+    public void initialize(@NonNull final WiringModel model, @NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final Roster roster, @NonNull final NodeId selfId, @NonNull final FreezePeriodChecker freezeChecker, @Nullable final EventPipelineTracker pipelineTracker, final long transactionOffsetNanos) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public InputWire<PlatformEvent> eventInputWire() {
-        return requireNonNull(consensusEngineWiring, "Not initialized").getInputWire(ConsensusEngine::addEvent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<ConsensusRound> consensusRoundOutputWire() {
-        return requireNonNull(consensusRoundOutputWire, "Not initialized");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<PlatformEvent> preconsensusEventOutputWire() {
-        return requireNonNull(preconsensusEventOutputWire, "Not initialized");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public OutputWire<PlatformEvent> staleEventOutputWire() {
-        return requireNonNull(staleEventOutputWire, "Not initialized");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public InputWire<PlatformStatus> platformStatusInputWire() {
-        return requireNonNull(consensusEngineWiring, "Not initialized")
-                .getInputWire(ConsensusEngine::updatePlatformStatus);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     public InputWire<ConsensusSnapshot> consensusSnapshotInputWire() {
-        return requireNonNull(consensusEngineWiring, "Not initialized")
-                .getInputWire(ConsensusEngine::outOfBandSnapshotUpdate);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void startSquelching() {
-        requireNonNull(consensusEngineWiring, "Not initialized").startSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stopSquelching() {
-        requireNonNull(consensusEngineWiring, "Not initialized").stopSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void flush() {
-        requireNonNull(consensusEngineWiring, "Not initialized").flush();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.consensus.impl.calculator;
 
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.fees.ServiceFeeCalculator;
@@ -15,18 +14,12 @@ import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 public class ConsensusDeleteTopicFeeCalculator implements ServiceFeeCalculator {
 
     @Override
-    public void accumulateServiceFee(
-            @NonNull TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull FeeResult feeResult,
-            @NonNull FeeSchedule feeSchedule) {
-        final ServiceFeeDefinition serviceDef =
-                lookupServiceFee(feeSchedule, HederaFunctionality.CONSENSUS_DELETE_TOPIC);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
+    public void accumulateServiceFee(@NonNull TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull FeeResult feeResult, @NonNull FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.CONSENSUS_DELETE_TOPIC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

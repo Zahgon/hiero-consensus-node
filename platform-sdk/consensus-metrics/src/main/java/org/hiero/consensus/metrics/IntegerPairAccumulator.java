@@ -2,7 +2,6 @@
 package org.hiero.consensus.metrics;
 
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import com.swirlds.metrics.api.Metric;
 import com.swirlds.metrics.api.MetricType;
@@ -35,29 +34,19 @@ public interface IntegerPairAccumulator<T> extends Metric {
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.ACCUMULATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default T get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -99,15 +88,23 @@ public interface IntegerPairAccumulator<T> extends Metric {
      */
     final class Config<T> extends PlatformMetricConfig<IntegerPairAccumulator<T>, Config<T>> {
 
-        private final @NonNull Class<T> type;
+        @NonNull
+        private final Class<T> type;
 
-        private final @NonNull BiFunction<Integer, Integer, T> resultFunction;
+        @NonNull
+        private final BiFunction<Integer, Integer, T> resultFunction;
 
-        private final @NonNull IntBinaryOperator leftAccumulator;
-        private final @NonNull IntBinaryOperator rightAccumulator;
+        @NonNull
+        private final IntBinaryOperator leftAccumulator;
 
-        private final @NonNull IntSupplier leftInitializer;
-        private final @NonNull IntSupplier rightInitializer;
+        @NonNull
+        private final IntBinaryOperator rightAccumulator;
+
+        @NonNull
+        private final IntSupplier leftInitializer;
+
+        @NonNull
+        private final IntSupplier rightInitializer;
 
         private static final IntSupplier DEFAULT_INITIALIZER = () -> 0;
 
@@ -122,12 +119,7 @@ public interface IntegerPairAccumulator<T> extends Metric {
          * @param resultFunction the function that is used to calculate the {@code IntegerAccumulator}'s value.
          * @throws IllegalArgumentException if one of the parameters is {@code null} or consists only of whitespaces
          */
-        public Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final Class<T> type,
-                @NonNull final BiFunction<Integer, Integer, T> resultFunction) {
-
+        public Config(@NonNull final String category, @NonNull final String name, @NonNull final Class<T> type, @NonNull final BiFunction<Integer, Integer, T> resultFunction) {
             super(category, name, "%s");
             this.type = Objects.requireNonNull(type, "type must not be null");
             this.resultFunction = Objects.requireNonNull(resultFunction, "resultFunction must not be null");
@@ -156,19 +148,7 @@ public interface IntegerPairAccumulator<T> extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final Class<T> type,
-                @NonNull final BiFunction<Integer, Integer, T> resultFunction,
-                @NonNull final IntBinaryOperator leftAccumulator,
-                @NonNull final IntBinaryOperator rightAccumulator,
-                @NonNull final IntSupplier leftInitializer,
-                @NonNull final IntSupplier rightInitializer) {
-
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final Class<T> type, @NonNull final BiFunction<Integer, Integer, T> resultFunction, @NonNull final IntBinaryOperator leftAccumulator, @NonNull final IntBinaryOperator rightAccumulator, @NonNull final IntSupplier leftInitializer, @NonNull final IntSupplier rightInitializer) {
             super(category, name, description, unit, format);
             this.type = Objects.requireNonNull(type, "type");
             this.resultFunction = Objects.requireNonNull(resultFunction, "resultFunction must not be null");
@@ -178,292 +158,99 @@ public interface IntegerPairAccumulator<T> extends Metric {
             this.rightInitializer = Objects.requireNonNull(rightInitializer, "rightInitializer must not be null");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerPairAccumulator.Config<T> withDescription(@NonNull final String description) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public IntegerPairAccumulator.Config<T> withUnit(@NonNull final String unit) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws NullPointerException     if one of the parameters is {@code null}
-         * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
-         *
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withFormat(@NonNull final String format) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the type of the returned values
-         *
-         * @return the type of the returned values
-         */
         @NonNull
         public Class<T> getType() {
-            return type;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code resultFunction}
-         *
-         * @return the {@code resultFunction}
-         */
         @NonNull
         public BiFunction<Integer, Integer, T> getResultFunction() {
-            return resultFunction;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code leftAccumulator}
-         *
-         * @return the {@code leftAccumulator}
-         */
         @NonNull
         public IntBinaryOperator getLeftAccumulator() {
-            return leftAccumulator;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the left accumulator.
-         *
-         * @param leftAccumulator the left accumulator
-         * @return a new configuration-object with updated {@code leftAccumulator}
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withLeftAccumulator(@NonNull final IntBinaryOperator leftAccumulator) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    leftAccumulator,
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code rightAccumulator}
-         *
-         * @return the {@code rightAccumulator}
-         */
         @NonNull
         public IntBinaryOperator getRightAccumulator() {
-            return rightAccumulator;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the right accumulator.
-         *
-         * @param rightAccumulator the right accumulator value
-         * @return a new configuration-object with updated {@code rightAccumulator}
-         */
         @NonNull
-        public IntegerPairAccumulator.Config<T> withRightAccumulator(
-                @NonNull final IntBinaryOperator rightAccumulator) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    rightAccumulator,
-                    getLeftInitializer(),
-                    getRightInitializer());
+        public IntegerPairAccumulator.Config<T> withRightAccumulator(@NonNull final IntBinaryOperator rightAccumulator) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code leftInitializer}
-         *
-         * @return the {@code leftInitializer}
-         */
         @NonNull
         public IntSupplier getLeftInitializer() {
-            return leftInitializer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the left initializer.
-         *
-         * @param leftInitializer the left initializer
-         * @return a new configuration-object with updated {@code leftInitializer}
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withLeftInitializer(@NonNull final IntSupplier leftInitializer) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    leftInitializer,
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter for a constant left initial value
-         *
-         * @param leftInitialValue the left initial value
-         * @return a new configuration-object with updated {@code leftInitializer}
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withLeftInitialValue(final int leftInitialValue) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    leftInitialValue == 0 ? DEFAULT_INITIALIZER : () -> leftInitialValue,
-                    getRightInitializer());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code rightInitializer}
-         *
-         * @return the {@code rightInitializer}
-         */
         @NonNull
         public IntSupplier getRightInitializer() {
-            return rightInitializer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the right initializer.
-         *
-         * @param rightInitializer the right initializer value
-         * @return a new configuration-object with updated {@code rightInitializer}
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withRightInitializer(@NonNull final IntSupplier rightInitializer) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    rightInitializer);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter for a constant right initial value
-         *
-         * @param rightInitialValue the right initial value
-         * @return a new configuration-object with updated {@code rightInitializer}
-         */
         @NonNull
         public IntegerPairAccumulator.Config<T> withRightInitialValue(final int rightInitialValue) {
-            return new IntegerPairAccumulator.Config<>(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getType(),
-                    getResultFunction(),
-                    getLeftAccumulator(),
-                    getRightAccumulator(),
-                    getLeftInitializer(),
-                    rightInitialValue == 0 ? DEFAULT_INITIALIZER : () -> rightInitialValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @SuppressWarnings("unchecked")
         @Override
         public Class<IntegerPairAccumulator<T>> getResultClass() {
-            return (Class<IntegerPairAccumulator<T>>) (Class<?>) IntegerPairAccumulator.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public IntegerPairAccumulator<T> create(@NonNull final PlatformMetricsFactory factory) {
-            return factory.createIntegerPairAccumulator(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("type", type.getName())
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

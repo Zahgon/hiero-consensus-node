@@ -17,7 +17,6 @@ import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategor
 import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategory.NODE;
 import static com.hedera.node.app.workflows.handle.HandleWorkflow.ALERT_MESSAGE;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.node.app.fees.AppFeeCharging;
@@ -60,38 +59,38 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class DispatchProcessor {
+
     private static final Logger logger = LogManager.getLogger(DispatchProcessor.class);
 
     // Functions that are only usable as child dispatches from handlers
     private static final Set<HederaFunctionality> HANDLER_STEP_FUNCTIONS = EnumSet.of(HOOK_DISPATCH);
 
     private final Authorizer authorizer;
+
     private final DispatchValidator validator;
+
     private final RecordFinalizer recordFinalizer;
+
     private final SystemFileUpdates systemFileUpdates;
+
     private final PlatformStateUpdates platformStateUpdates;
+
     private final DispatchUsageManager dispatchUsageManager;
+
     private final ExchangeRateManager exchangeRateManager;
+
     private final TransactionDispatcher dispatcher;
+
     private final EthereumTransactionHandler ethereumTransactionHandler;
+
     private final NetworkInfo networkInfo;
+
     private final OpWorkflowMetrics workflowMetrics;
+
     private final AppFeeCharging appFeeCharging;
 
     @Inject
-    public DispatchProcessor(
-            @NonNull final Authorizer authorizer,
-            @NonNull final DispatchValidator validator,
-            @NonNull final RecordFinalizer recordFinalizer,
-            @NonNull final SystemFileUpdates systemFileUpdates,
-            @NonNull final PlatformStateUpdates platformStateUpdates,
-            @NonNull final DispatchUsageManager dispatchUsageManager,
-            @NonNull final ExchangeRateManager exchangeRateManager,
-            @NonNull final TransactionDispatcher dispatcher,
-            @NonNull final EthereumTransactionHandler ethereumTransactionHandler,
-            @NonNull final NetworkInfo networkInfo,
-            @NonNull final OpWorkflowMetrics workflowMetrics,
-            @NonNull final AppFeeCharging appFeeCharging) {
+    public DispatchProcessor(@NonNull final Authorizer authorizer, @NonNull final DispatchValidator validator, @NonNull final RecordFinalizer recordFinalizer, @NonNull final SystemFileUpdates systemFileUpdates, @NonNull final PlatformStateUpdates platformStateUpdates, @NonNull final DispatchUsageManager dispatchUsageManager, @NonNull final ExchangeRateManager exchangeRateManager, @NonNull final TransactionDispatcher dispatcher, @NonNull final EthereumTransactionHandler ethereumTransactionHandler, @NonNull final NetworkInfo networkInfo, @NonNull final OpWorkflowMetrics workflowMetrics, @NonNull final AppFeeCharging appFeeCharging) {
         this.authorizer = requireNonNull(authorizer);
         this.validator = requireNonNull(validator);
         this.recordFinalizer = requireNonNull(recordFinalizer);
@@ -106,42 +105,12 @@ public class DispatchProcessor {
         this.appFeeCharging = requireNonNull(appFeeCharging);
     }
 
-    /**
-     * This method is responsible for charging the fees and tries to execute the
-     * business logic for the given dispatch, guaranteeing that the changes committed
-     * to its stack are exactly reflected in its recordBuilder. At the end, it will
-     * finalize the record and commit the stack.
-     *
-     * @param dispatch the dispatch to be processed
-     */
     public void processDispatch(@NonNull final Dispatch dispatch) {
-        processDispatch(dispatch, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is responsible for charging the fees and tries to execute the
-     * business logic for the given dispatch, guaranteeing that the changes committed
-     * to its stack are exactly reflected in its recordBuilder. At the end, it will
-     * finalize the record and commit the stack.
-     *
-     * @param dispatch the dispatch to be processed
-     * @param hollowAccountCompletionsDetails optional hollow-account setup dispatches to replay after rollback
-     */
-    public void processDispatch(
-            @NonNull final Dispatch dispatch, @Nullable final Details hollowAccountCompletionsDetails) {
-        requireNonNull(dispatch);
-        final var validation = validator.validateFeeChargingScenario(dispatch);
-        if (!validation.creatorDidDueDiligence()) {
-            chargeCreator(dispatch, validation);
-        } else {
-            final var fees = chargePayer(dispatch, validation, false);
-            if (!alreadyFailed(dispatch, validation)) {
-                tryHandle(dispatch, validation, fees, hollowAccountCompletionsDetails);
-            }
-        }
-        dispatchUsageManager.finalizeAndSaveUsage(dispatch);
-        recordFinalizer.finalizeRecord(dispatch);
-        dispatch.stack().commitFullStack();
+    public void processDispatch(@NonNull final Dispatch dispatch, @Nullable final Details hollowAccountCompletionsDetails) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -155,11 +124,7 @@ public class DispatchProcessor {
      * @param validation the due diligence report for the dispatch
      * @param fees the fees charged to the payer
      */
-    private void tryHandle(
-            @NonNull final Dispatch dispatch,
-            @NonNull final FeeCharging.Validation validation,
-            @NonNull final Fees fees,
-            @Nullable final HollowAccountCompletions.Details details) {
+    private void tryHandle(@NonNull final Dispatch dispatch, @NonNull final FeeCharging.Validation validation, @NonNull final Fees fees, @Nullable final HollowAccountCompletions.Details details) {
         final var functionality = dispatch.txnInfo().functionality();
         boolean success = false;
         try {
@@ -167,8 +132,7 @@ public class DispatchProcessor {
             dispatcher.dispatchHandle(dispatch.handleContext());
             dispatch.streamBuilder().status(SUCCESS);
             if (functionality == ETHEREUM_TRANSACTION) {
-                final boolean refundsEnabled =
-                        dispatch.config().getConfigData(ContractsConfig.class).evmEthTransactionZeroHapiFeesEnabled();
+                final boolean refundsEnabled = dispatch.config().getConfigData(ContractsConfig.class).evmEthTransactionZeroHapiFeesEnabled();
                 if (refundsEnabled) {
                     dispatch.feeChargingOrElse(appFeeCharging).refund(dispatch, fees);
                 }
@@ -205,17 +169,11 @@ public class DispatchProcessor {
     private void handleSystemUpdates(final Dispatch dispatch) {
         // Notify responsible facility if system-file was uploaded.
         // Returns SUCCESS if no system-file was uploaded
-        final var fileUpdateResult = systemFileUpdates.handleTxBody(
-                dispatch.stack(), dispatch.txnInfo().txBody());
-
+        final var fileUpdateResult = systemFileUpdates.handleTxBody(dispatch.stack(), dispatch.txnInfo().txBody());
         // In case we just changed the exchange rates via 0.0.112 update, reset them now
-        dispatch.streamBuilder()
-                .exchangeRate(exchangeRateManager.exchangeRates())
-                .status(fileUpdateResult);
-
+        dispatch.streamBuilder().exchangeRate(exchangeRateManager.exchangeRates()).status(fileUpdateResult);
         // Notify if platform state was updated
         platformStateUpdates.handleTxBody(dispatch.stack(), dispatch.txnInfo().txBody(), dispatch.config());
-
         if (dispatch.txnInfo().functionality() == NODE_UPDATE) {
             networkInfo.updateFrom(dispatch.stack());
         }
@@ -229,10 +187,7 @@ public class DispatchProcessor {
      * @param validation the due diligence report for the dispatch
      * @param status     the status to set
      */
-    private void rollbackAndRechargeFee(
-            @NonNull final Dispatch dispatch,
-            @NonNull final FeeCharging.Validation validation,
-            @NonNull final ResponseCodeEnum status) {
+    private void rollbackAndRechargeFee(@NonNull final Dispatch dispatch, @NonNull final FeeCharging.Validation validation, @NonNull final ResponseCodeEnum status) {
         dispatch.feeChargingOrElse(appFeeCharging).rollback();
         rollback(status, dispatch.stack(), dispatch.streamBuilder(), dispatch.feeAccumulator());
         chargePayer(dispatch, validation, true);
@@ -251,8 +206,7 @@ public class DispatchProcessor {
         if (dispatch.category() == BATCH_INNER) {
             return;
         }
-        dispatch.feeAccumulator()
-                .chargeFee(dispatch.creatorInfo().accountId(), dispatch.fees().networkFee(), null);
+        dispatch.feeAccumulator().chargeFee(dispatch.creatorInfo().accountId(), dispatch.fees().networkFee(), null);
     }
 
     /**
@@ -264,18 +218,12 @@ public class DispatchProcessor {
      * @param waiveServiceFee whether to waive the service fee from the dispatch
      * @return the fees charged
      */
-    private Fees chargePayer(
-            @NonNull final Dispatch dispatch,
-            @NonNull final FeeCharging.Validation validation,
-            final boolean waiveServiceFee) {
+    private Fees chargePayer(@NonNull final Dispatch dispatch, @NonNull final FeeCharging.Validation validation, final boolean waiveServiceFee) {
         final var fees = dispatch.fees();
         if (fees.nothingToCharge()) {
             return Fees.FREE;
         }
-        final var hasWaivedFees = authorizer.hasWaivedFees(
-                dispatch.payerId(),
-                dispatch.txnInfo().functionality(),
-                dispatch.txnInfo().txBody());
+        final var hasWaivedFees = authorizer.hasWaivedFees(dispatch.payerId(), dispatch.txnInfo().functionality(), dispatch.txnInfo().txBody());
         if (hasWaivedFees) {
             return Fees.FREE;
         }
@@ -290,11 +238,7 @@ public class DispatchProcessor {
      * @param builder the stream builder
      * @param feeAccumulator the fee accumulator to reset after rollback
      */
-    private void rollback(
-            @NonNull final ResponseCodeEnum status,
-            @NonNull final SavepointStackImpl stack,
-            @NonNull final StreamBuilder builder,
-            @NonNull final FeeAccumulator feeAccumulator) {
+    private void rollback(@NonNull final ResponseCodeEnum status, @NonNull final SavepointStackImpl stack, @NonNull final StreamBuilder builder, @NonNull final FeeAccumulator feeAccumulator) {
         builder.status(status);
         stack.rollbackFullStack();
         feeAccumulator.resetRefundableFees();
@@ -331,7 +275,8 @@ public class DispatchProcessor {
      *
      * @param dispatch the dispatch to be processed
      */
-    private @Nullable ResponseCodeEnum maybeAuthorizationFailure(@NonNull final Dispatch dispatch) {
+    @Nullable
+    private ResponseCodeEnum maybeAuthorizationFailure(@NonNull final Dispatch dispatch) {
         final var function = dispatch.txnInfo().functionality();
         // Handlers are always allowed to dispatch their child step functions
         if (dispatch.txnCategory() == CHILD && HANDLER_STEP_FUNCTIONS.contains(function)) {
@@ -349,14 +294,14 @@ public class DispatchProcessor {
             }
             return function == SYSTEM_DELETE ? NOT_SUPPORTED : UNAUTHORIZED;
         }
-        final var failure = authorizer.hasPrivilegedAuthorization(
-                dispatch.payerId(),
-                dispatch.txnInfo().functionality(),
-                dispatch.txnInfo().txBody());
-        return switch (failure) {
-            case UNAUTHORIZED -> AUTHORIZATION_FAILED;
-            case IMPERMISSIBLE -> ENTITY_NOT_ALLOWED_TO_DELETE;
-            default -> null;
+        final var failure = authorizer.hasPrivilegedAuthorization(dispatch.payerId(), dispatch.txnInfo().functionality(), dispatch.txnInfo().txBody());
+        return switch(failure) {
+            case UNAUTHORIZED ->
+                AUTHORIZATION_FAILED;
+            case IMPERMISSIBLE ->
+                ENTITY_NOT_ALLOWED_TO_DELETE;
+            default ->
+                null;
         };
     }
 

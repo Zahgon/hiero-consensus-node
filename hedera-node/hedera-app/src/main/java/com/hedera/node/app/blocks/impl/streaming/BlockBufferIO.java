@@ -2,7 +2,6 @@
 package com.hedera.node.app.blocks.impl.streaming;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.internal.BufferedBlock;
 import com.hedera.hapi.block.stream.Block;
 import com.hedera.hapi.block.stream.BlockItem;
@@ -37,6 +36,7 @@ import org.apache.logging.log4j.Logger;
  * named: {@code block-$BlockNumber.bin}
  */
 public class BlockBufferIO {
+
     private static final Logger logger = LogManager.getLogger(BlockBufferIO.class);
 
     /**
@@ -57,53 +57,32 @@ public class BlockBufferIO {
         this.maxReadDepth = maxDepth;
     }
 
-    /**
-     * Write the specified blocks to disk. Synchronized to prevent concurrent writes from racing —
-     * each write creates a new directory and cleans up old ones, so concurrent writes can delete
-     * each other's output.
-     *
-     * @param blocks the blocks to write to disk
-     * @param latestAcknowledgedBlockNumber the latest block number acknowledged
-     * @throws IOException if there is an error writing the block data to disk
-     */
-    public synchronized void write(final List<BlockState> blocks, final long latestAcknowledgedBlockNumber)
-            throws IOException {
-        new Writer(blocks, latestAcknowledgedBlockNumber).write();
+    public synchronized void write(final List<BlockState> blocks, final long latestAcknowledgedBlockNumber) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Read the latest set of blocks persisted to disk.
-     *
-     * @return a list of blocks from disk
-     * @throws IOException if there is an error reading the block data from disk
-     */
     public List<BufferedBlock> read() throws IOException {
-        return new Reader().read();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Utility class that contains logic related to reading blocks from disk.
      */
     private class Reader {
+
         private List<BufferedBlock> read() throws IOException {
             final File[] files = rootDirectory.listFiles();
-
             if (files == null) {
-                logger.info(
-                        "Block buffer directory not found and/or no files present (directory: {})",
-                        rootDirectory.getAbsolutePath());
+                logger.info("Block buffer directory not found and/or no files present (directory: {})", rootDirectory.getAbsolutePath());
                 return List.of();
             }
-
             File dirToRead = null;
             long dirMillis = -1;
-
             // determine if there are multiple subdirectories, if so select the latest one to read
             for (final File file : files) {
                 if (!file.isDirectory()) {
                     continue;
                 }
-
                 final String dirName = file.getName();
                 final long millis;
                 try {
@@ -112,19 +91,16 @@ public class BlockBufferIO {
                     // unexpected directory name... ignore it
                     continue;
                 }
-
                 if (millis > dirMillis) {
                     // newer directory found
                     dirToRead = file;
                     dirMillis = millis;
                 }
             }
-
             if (dirToRead == null) {
                 logger.warn("No valid block buffer directories found in: {}", rootDirectory.getAbsolutePath());
                 return List.of();
             }
-
             return read(dirToRead);
         }
 
@@ -142,23 +118,16 @@ public class BlockBufferIO {
             try (final Stream<Path> stream = Files.list(directory.toPath())) {
                 files = stream.map(Path::toFile).toList();
             }
-
             final List<BufferedBlock> blocks = new ArrayList<>(files.size());
-
             for (final File file : files) {
                 try {
                     final BufferedBlock bufferedBlock = readBlockFile(file);
-                    logger.debug(
-                            "Block {} (items: {}) read from file: {}",
-                            bufferedBlock.blockNumber(),
-                            bufferedBlock.block().items().size(),
-                            file.getAbsolutePath());
+                    logger.debug("Block {} (items: {}) read from file: {}", bufferedBlock.blockNumber(), bufferedBlock.block().items().size(), file.getAbsolutePath());
                     blocks.add(bufferedBlock);
                 } catch (final Exception e) {
                     logger.error("Failed to read block file; ignoring block (file: {})", file.getAbsolutePath(), e);
                 }
             }
-
             return blocks;
         }
 
@@ -174,14 +143,11 @@ public class BlockBufferIO {
             try (final RandomAccessFile raf = new RandomAccessFile(file, "r")) {
                 final FileChannel fileChannel = raf.getChannel();
                 final MappedByteBuffer byteBuffer = fileChannel.map(MapMode.READ_ONLY, 0, fileChannel.size());
-
                 final int length = byteBuffer.getInt();
                 final byte[] payload = new byte[length];
                 byteBuffer.get(payload);
                 final Bytes bytes = Bytes.wrap(payload);
-
-                return BufferedBlock.PROTOBUF.parse(
-                        bytes.toReadableSequentialData(), false, false, maxReadDepth, length);
+                return BufferedBlock.PROTOBUF.parse(bytes.toReadableSequentialData(), false, false, maxReadDepth, length);
             }
         }
     }
@@ -190,7 +156,9 @@ public class BlockBufferIO {
      * Utility class that contains logic related to writing blocks to disk.
      */
     private class Writer {
+
         private final List<BlockState> blocks;
+
         private final long latestAcknowledgedBlockNumber;
 
         Writer(final List<BlockState> blocks, final long latestAcknowledgedBlockNumber) {
@@ -208,18 +176,12 @@ public class BlockBufferIO {
             final File directory = new File(rootDirectory, Long.toString(now.toEpochMilli()));
             final Path directoryPath = directory.toPath();
             Files.createDirectories(directoryPath);
-
-            logger.debug(
-                    "Created new block buffer directory: {}",
-                    directoryPath.toFile().getAbsolutePath());
-
+            logger.debug("Created new block buffer directory: {}", directoryPath.toFile().getAbsolutePath());
             for (final BlockState block : blocks) {
                 final String fileName = "block-" + block.blockNumber() + ".bin";
                 final Path path = new File(directory, fileName).toPath();
-
                 writeBlock(path, block);
             }
-
             cleanupOldFiles(directoryPath);
         }
 
@@ -233,58 +195,30 @@ public class BlockBufferIO {
         private void writeBlock(final Path path, final BlockState block) throws IOException {
             // collect the block items to write
             final List<BlockItem> items = new ArrayList<>(block.itemCount());
-
             for (int i = 0; i < block.itemCount(); ++i) {
                 final BlockItem item = block.blockItem(i);
                 if (item != null) {
                     items.add(item);
                 }
             }
-
             final Block blk = new Block(items);
             final Instant closedInstant = block.closedTimestamp();
             final Instant openedInstant = block.openedTimestamp();
-
-            final Timestamp openedTimestamp = Timestamp.newBuilder()
-                    .seconds(openedInstant.getEpochSecond())
-                    .nanos(openedInstant.getNano())
-                    .build();
-            final Timestamp closedTimestamp = Timestamp.newBuilder()
-                    .seconds(closedInstant.getEpochSecond())
-                    .nanos(closedInstant.getNano())
-                    .build();
-            final BufferedBlock bufferedBlock = BufferedBlock.newBuilder()
-                    .blockNumber(block.blockNumber())
-                    .openedTimestamp(openedTimestamp)
-                    .closedTimestamp(closedTimestamp)
-                    .isAcknowledged(block.blockNumber() <= latestAcknowledgedBlockNumber)
-                    .block(blk)
-                    .build();
-
+            final Timestamp openedTimestamp = Timestamp.newBuilder().seconds(openedInstant.getEpochSecond()).nanos(openedInstant.getNano()).build();
+            final Timestamp closedTimestamp = Timestamp.newBuilder().seconds(closedInstant.getEpochSecond()).nanos(closedInstant.getNano()).build();
+            final BufferedBlock bufferedBlock = BufferedBlock.newBuilder().blockNumber(block.blockNumber()).openedTimestamp(openedTimestamp).closedTimestamp(closedTimestamp).isAcknowledged(block.blockNumber() <= latestAcknowledgedBlockNumber).block(blk).build();
             /*
             Build the final byte array to be written to disk. This will consist of the first 4 bytes being the
             length of the buffered block data, followed by the buffered block data: [length][data]
              */
-
             final Bytes payload = BufferedBlock.PROTOBUF.toBytes(bufferedBlock);
             final int length = (int) payload.length();
             final byte[] lenArray = ByteBuffer.allocate(4).putInt(length).array();
             final Bytes len = Bytes.wrap(lenArray);
             final Bytes bytes = Bytes.merge(len, payload);
-
-            Files.write(
-                    path,
-                    bytes.toByteArray(),
-                    StandardOpenOption.WRITE,
-                    StandardOpenOption.CREATE_NEW,
-                    StandardOpenOption.TRUNCATE_EXISTING);
+            Files.write(path, bytes.toByteArray(), StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, StandardOpenOption.TRUNCATE_EXISTING);
             if (logger.isDebugEnabled()) {
-                logger.debug(
-                        "Block {} (items: {}) written to file: {} (bytes: {})",
-                        block.blockNumber(),
-                        items.size(),
-                        path.toFile().getAbsolutePath(),
-                        bytes.length());
+                logger.debug("Block {} (items: {}) written to file: {} (bytes: {})", block.blockNumber(), items.size(), path.toFile().getAbsolutePath(), bytes.length());
             }
         }
 
@@ -297,31 +231,20 @@ public class BlockBufferIO {
         private void cleanupOldFiles(final Path newestDirectory) throws IOException {
             // Clean up any other block buffer directories
             Files.walkFileTree(rootDirectory.toPath(), new SimpleFileVisitor<>() {
+
                 @Override
                 public FileVisitResult preVisitDirectory(final Path dir, final BasicFileAttributes attrs) {
-                    if (dir.equals(newestDirectory)) {
-                        // avoid checking the directory we just created
-                        return FileVisitResult.SKIP_SUBTREE;
-                    }
-
-                    return FileVisitResult.CONTINUE;
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) throws IOException {
-                    logger.debug("Deleting old block buffer file: {}", file);
-                    Files.delete(file);
-                    return FileVisitResult.CONTINUE;
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
 
                 @Override
                 public FileVisitResult postVisitDirectory(final Path dir, final IOException exc) throws IOException {
-                    if (!dir.equals(newestDirectory) && !dir.equals(rootDirectory.toPath())) {
-                        logger.debug("Deleting old block buffer directory: {}", dir);
-                        // delete the directory (after making sure it isn't the new directory)
-                        Files.delete(dir);
-                    }
-                    return FileVisitResult.CONTINUE;
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             });
         }

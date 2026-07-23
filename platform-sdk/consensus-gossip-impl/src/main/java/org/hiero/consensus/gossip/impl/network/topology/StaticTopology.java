@@ -32,27 +32,18 @@ public class StaticTopology implements NetworkTopology {
         this.selfId = selfId;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Set<NodeId> getNeighbors() {
-        return nodeIds;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean shouldConnectToMe(@NonNull final NodeId nodeId) {
-        return nodeIds.contains(nodeId) && nodeId.id() < selfId.id();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean shouldConnectTo(@NonNull final NodeId nodeId) {
-        return nodeIds.contains(nodeId) && nodeId.id() > selfId.id();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

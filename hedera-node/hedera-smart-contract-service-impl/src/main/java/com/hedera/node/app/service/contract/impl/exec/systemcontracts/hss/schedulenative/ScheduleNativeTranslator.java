@@ -7,7 +7,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
 import static org.hyperledger.besu.datatypes.Address.fromHexString;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
@@ -35,24 +34,21 @@ import org.apache.tuweni.bytes.Bytes;
 @Singleton
 public class ScheduleNativeTranslator extends AbstractCallTranslator<HssCallAttempt> {
 
-    public static final SystemContractMethod SCHEDULED_NATIVE_CALL = SystemContractMethod.declare(
-                    "scheduleNative(address,bytes,address)", ReturnTypes.RESPONSE_CODE_ADDRESS)
-            .withCategories(Category.SCHEDULE);
+    public static final SystemContractMethod SCHEDULED_NATIVE_CALL = SystemContractMethod.declare("scheduleNative(address,bytes,address)", ReturnTypes.RESPONSE_CODE_ADDRESS).withCategories(Category.SCHEDULE);
+
     private static final int SCHEDULE_CONTRACT_ADDRESS = 0;
+
     private static final int SCHEDULE_CALL_DATA = 1;
+
     private static final int SCHEDULE_PAYER = 2;
 
     private final HtsCallFactory htsCallFactory;
 
     @Inject
-    public ScheduleNativeTranslator(
-            @NonNull final HtsCallFactory htsCallFactory,
-            @NonNull final SystemContractMethodRegistry systemContractMethodRegistry,
-            @NonNull final ContractMetrics contractMetrics) {
+    public ScheduleNativeTranslator(@NonNull final HtsCallFactory htsCallFactory, @NonNull final SystemContractMethodRegistry systemContractMethodRegistry, @NonNull final ContractMetrics contractMetrics) {
         // Dagger
         super(SystemContractMethod.SystemContract.HSS, systemContractMethodRegistry, contractMetrics);
         registerMethods(SCHEDULED_NATIVE_CALL);
-
         requireNonNull(htsCallFactory);
         this.htsCallFactory = htsCallFactory;
     }
@@ -60,47 +56,16 @@ public class ScheduleNativeTranslator extends AbstractCallTranslator<HssCallAtte
     @Override
     @NonNull
     public Optional<SystemContractMethod> identifyMethod(@NonNull final HssCallAttempt attempt) {
-        final var scheduleNativeEnabled =
-                attempt.configuration().getConfigData(ContractsConfig.class).systemContractScheduleNativeEnabled();
-
-        if (!attempt.isSelectorIfConfigEnabled(scheduleNativeEnabled, SCHEDULED_NATIVE_CALL)) return Optional.empty();
-        if (!innerCallValidation(attempt)) return Optional.empty();
-        return Optional.of(SCHEDULED_NATIVE_CALL);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Call callFrom(@NonNull final HssCallAttempt attempt) {
-        final var call = SCHEDULED_NATIVE_CALL.decodeCall(attempt.inputBytes());
-        final var innerCallData = Bytes.wrap((byte[]) call.get(SCHEDULE_CALL_DATA));
-        final var payerID = attempt.addressIdConverter().convert(call.get(SCHEDULE_PAYER));
-        return new ScheduleNativeCall(
-                attempt.systemContractID(),
-                attempt.systemContractGasCalculator(),
-                attempt.enhancement(),
-                attempt.defaultVerificationStrategy(),
-                payerID,
-                ScheduleNativeTranslator::gasRequirement,
-                attempt.keySetFor(),
-                innerCallData,
-                htsCallFactory,
-                false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Calculates the gas requirement for a {@code SCHEDULE_CREATE} call.
-     *
-     * @param body the transaction body
-     * @param systemContractGasCalculator the gas calculator
-     * @param enhancement the enhancement
-     * @param payerId the payer account ID
-     * @return the gas requirement
-     */
-    public static long gasRequirement(
-            @NonNull final TransactionBody body,
-            @NonNull final SystemContractGasCalculator systemContractGasCalculator,
-            @NonNull final HederaWorldUpdater.Enhancement enhancement,
-            @NonNull final AccountID payerId) {
-        return systemContractGasCalculator.gasRequirement(body, DispatchType.SCHEDULE_CREATE, payerId);
+    public static long gasRequirement(@NonNull final TransactionBody body, @NonNull final SystemContractGasCalculator systemContractGasCalculator, @NonNull final HederaWorldUpdater.Enhancement enhancement, @NonNull final AccountID payerId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // This method is used to validate the inner call of the scheduled create call
@@ -113,15 +78,10 @@ public class ScheduleNativeTranslator extends AbstractCallTranslator<HssCallAtte
         final var payerID = attempt.addressIdConverter().convert(payerAddress);
         validateTrue(payerID != AccountID.DEFAULT, ResponseCodeEnum.INVALID_ACCOUNT_ID);
         final var besuContractAddress = fromHexString(contractAddress.toString());
-        validateTrue(
-                besuContractAddress.equals(fromHexString(HTS_167_EVM_ADDRESS)), ResponseCodeEnum.INVALID_CONTRACT_ID);
-        final var innerCallSelector =
-                Bytes.wrap((byte[]) call.get(SCHEDULE_CALL_DATA)).slice(0, 4).toArray();
-        final var canBeCreateToken =
-                createMethodsSet.stream().anyMatch(s -> Arrays.equals(s.selector(), innerCallSelector));
-        final var canBeUpdateToken =
-                updateMethodsSet.stream().anyMatch(s -> Arrays.equals(s.selector(), innerCallSelector));
-
+        validateTrue(besuContractAddress.equals(fromHexString(HTS_167_EVM_ADDRESS)), ResponseCodeEnum.INVALID_CONTRACT_ID);
+        final var innerCallSelector = Bytes.wrap((byte[]) call.get(SCHEDULE_CALL_DATA)).slice(0, 4).toArray();
+        final var canBeCreateToken = createMethodsSet.stream().anyMatch(s -> Arrays.equals(s.selector(), innerCallSelector));
+        final var canBeUpdateToken = updateMethodsSet.stream().anyMatch(s -> Arrays.equals(s.selector(), innerCallSelector));
         return canBeCreateToken || canBeUpdateToken;
     }
 }

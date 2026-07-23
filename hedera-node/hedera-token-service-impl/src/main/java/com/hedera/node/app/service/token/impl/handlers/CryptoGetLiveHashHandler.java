@@ -3,7 +3,6 @@ package com.hedera.node.app.service.token.impl.handlers;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.NOT_SUPPORTED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.QueryHeader;
 import com.hedera.hapi.node.base.ResponseHeader;
@@ -25,6 +24,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class CryptoGetLiveHashHandler extends FreeQueryHandler {
+
     /**
      * Default constructor for injection.
      */
@@ -35,27 +35,21 @@ public class CryptoGetLiveHashHandler extends FreeQueryHandler {
 
     @Override
     public QueryHeader extractHeader(@NonNull final Query query) {
-        requireNonNull(query);
-        return query.cryptoGetLiveHashOrThrow().header();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response createEmptyResponse(@NonNull final ResponseHeader header) {
-        requireNonNull(header);
-        final var response = CryptoGetLiveHashResponse.newBuilder().header(requireNonNull(header));
-        return Response.newBuilder().cryptoGetLiveHash(response).build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void validate(@NonNull final QueryContext context) throws PreCheckException {
-        requireNonNull(context);
-        throw new PreCheckException(NOT_SUPPORTED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Response findResponse(@NonNull final QueryContext context, @NonNull final ResponseHeader header) {
-        requireNonNull(context);
-        requireNonNull(header);
-        throw new UnsupportedOperationException(NOT_SUPPORTED.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

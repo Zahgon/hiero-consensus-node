@@ -13,17 +13,17 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * offending transaction.
  */
 public class DueDiligenceException extends PreCheckException {
+
     @Nullable
     private final TransactionInfo transactionInfo;
 
-    public DueDiligenceException(
-            @NonNull final ResponseCodeEnum responseCode, @Nullable TransactionInfo transactionInfo) {
+    public DueDiligenceException(@NonNull final ResponseCodeEnum responseCode, @Nullable TransactionInfo transactionInfo) {
         super(responseCode);
         this.transactionInfo = transactionInfo;
     }
 
     @Nullable
     public TransactionInfo txInfo() {
-        return transactionInfo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

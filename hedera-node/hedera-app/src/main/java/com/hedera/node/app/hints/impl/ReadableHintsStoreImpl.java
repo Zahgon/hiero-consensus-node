@@ -9,7 +9,6 @@ import static com.hedera.node.app.hints.schemas.V059HintsSchema.PREPROCESSING_VO
 import static com.hedera.node.app.hints.schemas.V060HintsSchema.CRS_PUBLICATIONS_STATE_ID;
 import static com.hedera.node.app.hints.schemas.V060HintsSchema.CRS_STATE_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.hints.CRSState;
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.hapi.node.state.hints.HintsKeySet;
@@ -39,15 +38,20 @@ import java.util.Set;
 public class ReadableHintsStoreImpl implements ReadableHintsStore {
 
     private final ReadableKVState<HintsPartyId, HintsKeySet> hintsKeys;
+
     private final ReadableSingletonState<HintsConstruction> nextConstruction;
+
     private final ReadableSingletonState<HintsConstruction> activeConstruction;
+
     private final ReadableKVState<PreprocessingVoteId, PreprocessingVote> votes;
+
     private final ReadableSingletonState<CRSState> crs;
+
     private final ReadableKVState<NodeId, CrsPublicationTransactionBody> crsPublications;
+
     private final ReadableEntityIdStore readableEntityIdStore;
 
-    public ReadableHintsStoreImpl(
-            @NonNull final ReadableStates states, final ReadableEntityIdStore readableEntityIdStore) {
+    public ReadableHintsStoreImpl(@NonNull final ReadableStates states, final ReadableEntityIdStore readableEntityIdStore) {
         requireNonNull(states);
         this.hintsKeys = states.get(HINTS_KEY_SETS_STATE_ID);
         this.nextConstruction = states.getSingleton(NEXT_HINTS_CONSTRUCTION_STATE_ID);
@@ -59,105 +63,58 @@ public class ReadableHintsStoreImpl implements ReadableHintsStore {
     }
 
     @Override
-    public @Nullable Bytes getActiveVerificationKey() {
-        final var construction = requireNonNull(activeConstruction.get());
-        if (construction.hasHintsScheme()) {
-            return construction.hintsSchemeOrThrow().preprocessedKeysOrThrow().verificationKey();
-        }
-        return null;
+    @Nullable
+    public Bytes getActiveVerificationKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull HintsConstruction getActiveConstruction() {
-        return requireNonNull(activeConstruction.get());
+    @NonNull
+    public HintsConstruction getActiveConstruction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull HintsConstruction getNextConstruction() {
-        return requireNonNull(nextConstruction.get());
+    @NonNull
+    public HintsConstruction getNextConstruction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable HintsConstruction getConstructionFor(@NonNull final ActiveRosters activeRosters) {
-        requireNonNull(activeRosters);
-        return switch (activeRosters.phase()) {
-            case BOOTSTRAP, TRANSITION -> {
-                HintsConstruction construction;
-                if (constructionIsFor(construction = requireNonNull(activeConstruction.get()), activeRosters)) {
-                    yield construction;
-                } else if (constructionIsFor(construction = requireNonNull(nextConstruction.get()), activeRosters)) {
-                    yield construction;
-                }
-                yield null;
-            }
-            case HANDOFF -> null;
-        };
+    @Nullable
+    public HintsConstruction getConstructionFor(@NonNull final ActiveRosters activeRosters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Map<Long, PreprocessingVote> getVotes(final long constructionId, @NonNull final Set<Long> nodeIds) {
-        requireNonNull(nodeIds);
-        final Map<Long, PreprocessingVote> constructionVotes = new HashMap<>();
-        for (final var nodeId : nodeIds) {
-            final var vote = votes.get(new PreprocessingVoteId(constructionId, nodeId));
-            if (vote != null) {
-                constructionVotes.put(nodeId, vote);
-            }
-        }
-        return constructionVotes;
+    @NonNull
+    public Map<Long, PreprocessingVote> getVotes(final long constructionId, @NonNull final Set<Long> nodeIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull List<HintsKeyPublication> getHintsKeyPublications(
-            @NonNull final Set<Long> nodeIds, final int numParties) {
-        requireNonNull(nodeIds);
-        final List<HintsKeyPublication> publications = new ArrayList<>();
-        for (int partyId = 0; partyId < numParties; partyId++) {
-            final var keySet = hintsKeys.get(new HintsPartyId(partyId, numParties));
-            if (keySet != null) {
-                if (nodeIds.contains(keySet.nodeId())) {
-                    publications.add(new HintsKeyPublication(
-                            keySet.nodeId(), keySet.key(), partyId, asInstant(keySet.adoptionTimeOrThrow())));
-                }
-            }
-        }
-        return publications;
+    @NonNull
+    public List<HintsKeyPublication> getHintsKeyPublications(@NonNull final Set<Long> nodeIds, final int numParties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull CRSState getCrsState() {
-        return requireNonNull(crs.get());
+    @NonNull
+    public CRSState getCrsState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<CrsPublicationTransactionBody> getCrsPublications() {
-        final var nextNodeId = readableEntityIdStore.peekAtNextNodeId();
-        final var publications = new ArrayList<CrsPublicationTransactionBody>();
-        for (int i = 0; i < nextNodeId; i++) {
-            final var nodeId = new NodeId(i);
-            final var publication = crsPublications.get(nodeId);
-            if (publication != null) {
-                publications.add(publication);
-            }
-        }
-        return publications;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Map<Long, CrsPublicationTransactionBody> getOrderedCrsPublications(@NonNull final Set<Long> nodeIds) {
-        final Map<Long, CrsPublicationTransactionBody> publications = new HashMap<>();
-        for (final var nodeId : nodeIds) {
-            final var publication = crsPublications.get(new NodeId(nodeId));
-            if (publication != null) {
-                publications.put(nodeId, publication);
-            }
-        }
-        return publications;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private boolean constructionIsFor(
-            @NonNull final HintsConstruction construction, @NonNull final ActiveRosters activeRosters) {
-        return activeRosters.sourceRosterHash().equals(construction.sourceRosterHash())
-                && activeRosters.targetRosterHash().equals(construction.targetRosterHash());
+    private boolean constructionIsFor(@NonNull final HintsConstruction construction, @NonNull final ActiveRosters activeRosters) {
+        return activeRosters.sourceRosterHash().equals(construction.sourceRosterHash()) && activeRosters.targetRosterHash().equals(construction.targetRosterHash());
     }
 }

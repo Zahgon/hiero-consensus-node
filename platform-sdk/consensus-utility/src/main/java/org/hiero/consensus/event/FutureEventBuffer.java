@@ -2,7 +2,6 @@
 package org.hiero.consensus.event;
 
 import static org.hiero.consensus.model.hashgraph.ConsensusConstants.ROUND_FIRST;
-
 import com.swirlds.metrics.api.LongGauge;
 import com.swirlds.metrics.api.LongGauge.Config;
 import com.swirlds.metrics.api.Metrics;
@@ -40,13 +39,17 @@ public class FutureEventBuffer {
 
     private EventWindow eventWindow;
 
-    private final SequenceMap<Long /* birth round */, List<PlatformEvent>> futureEvents =
-            new StandardSequenceMap<>(ROUND_FIRST, 8, true, x -> x);
+    private final SequenceMap<Long, List<PlatformEvent>> /* birth round */
+    futureEvents = new StandardSequenceMap<>(ROUND_FIRST, 8, true, x -> x);
 
-    /** The total number of events in the buffer */
+    /**
+     * The total number of events in the buffer
+     */
     private final AtomicLong bufferedEventCount = new AtomicLong(0);
 
-    /** The maximum birth round of events in the buffer */
+    /**
+     * The maximum birth round of events in the buffer
+     */
     final LongGauge maxBufferedBirthRoundMetric;
 
     /**
@@ -56,80 +59,24 @@ public class FutureEventBuffer {
      * @param bufferingOption the buffering option that defines how future events are buffered
      * @param name the name of the future event buffer, used for metrics
      */
-    public FutureEventBuffer(
-            @NonNull final Metrics metrics,
-            @NonNull final FutureEventBufferingOption bufferingOption,
-            @NonNull final String name) {
+    public FutureEventBuffer(@NonNull final Metrics metrics, @NonNull final FutureEventBufferingOption bufferingOption, @NonNull final String name) {
         this.bufferingOption = bufferingOption;
         eventWindow = EventWindow.getGenesisEventWindow();
-
-        metrics.getOrCreate(new FunctionGauge.Config<>(
-                        "platform", "futureEventBuffer_%s_count".formatted(name), Long.class, bufferedEventCount::get)
-                .withDescription(String.format("the number of events sitting in the %s future event buffer", name))
-                .withUnit("count"));
-        maxBufferedBirthRoundMetric =
-                metrics.getOrCreate(new Config("platform", "futureEventBuffer_%s_maxBR".formatted(name))
-                        .withDescription("the maximum birth round of events in the future event buffer")
-                        .withUnit("BR"));
+        metrics.getOrCreate(new FunctionGauge.Config<>("platform", "futureEventBuffer_%s_count".formatted(name), Long.class, bufferedEventCount::get).withDescription(String.format("the number of events sitting in the %s future event buffer", name)).withUnit("count"));
+        maxBufferedBirthRoundMetric = metrics.getOrCreate(new Config("platform", "futureEventBuffer_%s_maxBR".formatted(name)).withDescription("the maximum birth round of events in the future event buffer").withUnit("BR"));
     }
 
-    /**
-     * Add an event to the future event buffer.
-     *
-     * @param event the event to add
-     * @return the event if it is not a time traveler, or null if the event is from the future and needs to be buffered.
-     */
     @Nullable
     public PlatformEvent addEvent(@NonNull final PlatformEvent event) {
-        if (eventWindow.isAncient(event)) {
-            // we can safely ignore ancient events
-            return null;
-        } else if (event.getBirthRound() <= bufferingOption.getMaximumReleasableRound(eventWindow)) {
-            // this is not a future event, no need to buffer it
-            return event;
-        }
-
-        // this is a future event, buffer it
-        futureEvents.computeIfAbsent(event.getBirthRound(), BUILD_LIST).add(event);
-        bufferedEventCount.incrementAndGet();
-        maxBufferedBirthRoundMetric.set(Math.max(maxBufferedBirthRoundMetric.get(), event.getBirthRound()));
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Update the current event window. As the event window advances, time catches up to time travelers, and events that
-     * were previously from the future are now from the present.
-     *
-     * @param eventWindow the new event window
-     * @return a list of events that were previously from the future but are now from the present, or an empty list if
-     * there are no such events.
-     */
     @NonNull
     public List<PlatformEvent> updateEventWindow(@NonNull final EventWindow eventWindow) {
-        this.eventWindow = Objects.requireNonNull(eventWindow);
-
-        // We want to release all events with birth rounds less than the oldest round to buffer.
-        // In order to do that, we tell the sequence map to shift its window to the oldest round that we want
-        // to keep within the buffer.
-        final long oldestRoundToBuffer = bufferingOption.getOldestRoundToBuffer(eventWindow);
-
-        final List<PlatformEvent> events = new ArrayList<>();
-        futureEvents.shiftWindow(oldestRoundToBuffer, (round, roundEvents) -> {
-            for (final PlatformEvent event : roundEvents) {
-                if (!eventWindow.isAncient(event)) {
-                    events.add(event);
-                }
-            }
-        });
-
-        bufferedEventCount.addAndGet(-events.size());
-        return events;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clear all data from the future event buffer.
-     */
     public void clear() {
-        futureEvents.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

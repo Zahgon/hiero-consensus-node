@@ -12,106 +12,65 @@ import org.hiero.consensus.model.node.NodeId;
  * connection will never be connected and will do nothing on disconnect. All other methods will throw an exception.
  */
 public class NotConnectedConnection implements Connection {
+
     private static final Connection SINGLETON = new NotConnectedConnection();
 
     public static Connection getSingleton() {
-        return SINGLETON;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Does nothing since its not a real connection
-     */
     @Override
     public void disconnect() {
-        // nothing to do
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public NodeId getSelfId() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public NodeId getOtherId() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public SyncInputStream getDis() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public SyncOutputStream getDos() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @return always returns false
-     */
     @Override
     public boolean connected() {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public int getTimeout() throws SocketException {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     */
     @Override
     public void setTimeout(long timeoutMillis) throws SocketException {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     */
     @Override
     public void initForSync() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Throws an {@link UnsupportedOperationException} since this is not a real connection
-     *
-     * @return never returns, always throws
-     */
     @Override
     public boolean isOutbound() {
-        throw new UnsupportedOperationException("Not implemented");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getDescription() {
-        return "NotConnectedConnection";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

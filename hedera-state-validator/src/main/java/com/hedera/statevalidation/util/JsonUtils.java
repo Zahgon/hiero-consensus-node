@@ -8,16 +8,10 @@ import java.io.IOException;
 // Misc json ops
 public final class JsonUtils {
 
-    private JsonUtils() {}
+    private JsonUtils() {
+    }
 
-    public static void write(
-            @NonNull final BufferedWriter writer, @NonNull final String value, boolean PRETTY_PRINT_ENABLED)
-            throws IOException {
-        if (PRETTY_PRINT_ENABLED) {
-            writer.write(value);
-        } else {
-            writer.write(value.replaceAll("[\\p{C}\\s]", ""));
-            writer.newLine();
-        }
+    public static void write(@NonNull final BufferedWriter writer, @NonNull final String value, boolean PRETTY_PRINT_ENABLED) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

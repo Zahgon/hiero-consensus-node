@@ -3,7 +3,6 @@ package com.swirlds.metrics.api;
 
 import static com.swirlds.metrics.api.FloatFormats.FORMAT_11_3;
 import static com.swirlds.metrics.api.Metric.ValueType.VALUE;
-
 import com.swirlds.base.utility.ToStringBuilder;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -22,44 +21,28 @@ import java.util.function.DoubleSupplier;
  */
 public interface DoubleAccumulator extends Metric {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default MetricType getMetricType() {
-        return MetricType.ACCUMULATOR;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default DataType getDataType() {
-        return DataType.FLOAT;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default EnumSet<ValueType> getValueTypes() {
-        return EnumSet.of(VALUE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     @Override
     default Double get(@NonNull final ValueType valueType) {
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        if (valueType == VALUE) {
-            return get();
-        }
-        throw new IllegalArgumentException("Unsupported ValueType: " + valueType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -92,8 +75,12 @@ public interface DoubleAccumulator extends Metric {
      */
     final class Config extends MetricConfig<DoubleAccumulator, DoubleAccumulator.Config> {
 
-        private final @NonNull DoubleBinaryOperator accumulator;
-        private final @Nullable DoubleSupplier initializer;
+        @NonNull
+        private final DoubleBinaryOperator accumulator;
+
+        @Nullable
+        private final DoubleSupplier initializer;
+
         private final double initialValue;
 
         /**
@@ -130,194 +117,73 @@ public interface DoubleAccumulator extends Metric {
          * @throws NullPointerException     if one of the parameters is {@code null}
          * @throws IllegalArgumentException if one of the parameters consists only of whitespaces
          */
-        private Config(
-                @NonNull final String category,
-                @NonNull final String name,
-                @NonNull final String description,
-                @NonNull final String unit,
-                @NonNull final String format,
-                @NonNull final DoubleBinaryOperator accumulator,
-                @Nullable final DoubleSupplier initializer,
-                final double initialValue) {
-
+        private Config(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format, @NonNull final DoubleBinaryOperator accumulator, @Nullable final DoubleSupplier initializer, final double initialValue) {
             super(category, name, description, unit, format);
             this.accumulator = Objects.requireNonNull(accumulator, "accumulator must not be null");
             this.initializer = initializer;
             this.initialValue = initialValue;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public DoubleAccumulator.Config withDescription(@NonNull final String description) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    description,
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public DoubleAccumulator.Config withUnit(@NonNull final String unit) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    unit,
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Sets the {@link Metric#getFormat() Metric.format} in fluent style.
-         *
-         * @param format the format-string
-         * @return a new configuration-object with updated {@code format}
-         * @throws NullPointerException     if {@code format} is {@code null}
-         * @throws IllegalArgumentException if {@code format} consists only of whitespaces
-         */
         public DoubleAccumulator.Config withFormat(@NonNull final String format) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    format,
-                    getAccumulator(),
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code accumulator}
-         *
-         * @return the accumulator
-         */
         @NonNull
         public DoubleBinaryOperator getAccumulator() {
-            return accumulator;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the {@code initializer}
-         *
-         * @return the initializer
-         */
         @Nullable
         public DoubleSupplier getInitializer() {
-            return initializer;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the accumulator.
-         * <p>
-         * The accumulator should be side-effect-free, since it may be re-applied when attempted updates fail due to
-         * contention among threads.
-         *
-         * @param accumulator The {@link DoubleBinaryOperator} that is used to accumulate the value.
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public DoubleAccumulator.Config withAccumulator(@NonNull final DoubleBinaryOperator accumulator) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    accumulator,
-                    getInitializer(),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Getter of the initial value
-         *
-         * @return the initial value
-         */
         public double getInitialValue() {
-            return initialValue;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         *
-         * @param initialValue the initial value
-         * @return a new configuration-object with updated {@code initialValue}
-         */
         @NonNull
         public DoubleAccumulator.Config withInitialValue(final double initialValue) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    getInitializer(),
-                    initialValue);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Fluent-style setter of the initial value.
-         * <p>
-         * If both {@code initializer} and {@code initialValue} are set, the {@code initialValue} is ignored
-         *
-         * @param initializer the initializer
-         * @return a new configuration-object with updated {@code initializer}
-         */
         @NonNull
         public DoubleAccumulator.Config withInitializer(@NonNull final DoubleSupplier initializer) {
-            return new DoubleAccumulator.Config(
-                    getCategory(),
-                    getName(),
-                    getDescription(),
-                    getUnit(),
-                    getFormat(),
-                    getAccumulator(),
-                    Objects.requireNonNull(initializer, "initializer"),
-                    getInitialValue());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @NonNull
         @Override
         public Class<DoubleAccumulator> getResultClass() {
-            return DoubleAccumulator.class;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @NonNull
         public DoubleAccumulator create(@NonNull final MetricsFactory factory) {
-            return factory.createDoubleAccumulator(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .appendSuper(super.toString())
-                    .append("initialValue", initialValue)
-                    .toString();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

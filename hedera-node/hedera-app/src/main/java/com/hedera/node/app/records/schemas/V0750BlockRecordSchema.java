@@ -5,7 +5,6 @@ import static com.hedera.hapi.util.HapiUtils.SEMANTIC_VERSION_COMPARATOR;
 import static com.hedera.node.app.records.BlockRecordService.EPOCH;
 import static com.hedera.node.app.records.schemas.V0490BlockRecordSchema.BLOCKS_STATE_ID;
 import static com.hedera.node.app.records.schemas.V0490BlockRecordSchema.RUNNING_HASHES_STATE_ID;
-
 import com.hedera.hapi.node.base.SemanticVersion;
 import com.hedera.hapi.node.state.blockrecords.BlockInfo;
 import com.hedera.node.config.data.BlockRecordStreamConfig;
@@ -31,14 +30,15 @@ import org.apache.logging.log4j.Logger;
  * when handling the next user transaction after an upgrade.
  */
 public class V0750BlockRecordSchema extends Schema<SemanticVersion> {
+
     private static final Logger log = LogManager.getLogger(V0750BlockRecordSchema.class);
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(75).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(75).patch(0).build();
 
     public static final int DEADLINE_BLOCK_NUMBER_BUFFER = 10;
 
     private static final String SHARED_BLOCK_RECORD_INFO = "SHARED_BLOCK_RECORD_INFO";
+
     private static final String SHARED_RUNNING_HASHES = "SHARED_RUNNING_HASHES";
 
     public V0750BlockRecordSchema() {
@@ -47,50 +47,7 @@ public class V0750BlockRecordSchema extends Schema<SemanticVersion> {
 
     @Override
     public void restart(@NonNull final MigrationContext ctx) {
-        if (!ctx.isGenesis()
-                && ctx.isUpgrade(ctx.appConfig()
-                        .getConfigData(VersionConfig.class)
-                        .servicesVersion()
-                        .copyBuilder()
-                        .build(""
-                                + ctx.appConfig()
-                                        .getConfigData(HederaConfig.class)
-                                        .configVersion())
-                        .build())
-                && ctx.appConfig().getConfigData(BlockRecordStreamConfig.class).liveWritePrevWrappedRecordHashes()) {
-            final var blockInfoSingleton = ctx.newStates().<BlockInfo>getSingleton(BLOCKS_STATE_ID);
-            final var existingBlockInfo = blockInfoSingleton.get();
-            if (existingBlockInfo == null) {
-                log.info("Skipping wrapped record voting initialization because BlockInfo singleton does not exist");
-                return;
-            }
-            if (hasJumpstartData(ctx)) {
-                // We only want to initialize jumpstart voting if valid jumpstart data is present
-                final long votingCompletionDeadlineBlockNumber =
-                        existingBlockInfo.lastBlockNumber() + DEADLINE_BLOCK_NUMBER_BUFFER;
-                blockInfoSingleton.put(existingBlockInfo
-                        .copyBuilder()
-                        .votingComplete(false)
-                        .votingCompletionDeadlineBlockNumber(votingCompletionDeadlineBlockNumber)
-                        .migrationRootHashVotes(List.of())
-                        .build());
-                log.info(
-                        "Initialized wrapped record voting singleton with deadline={}",
-                        votingCompletionDeadlineBlockNumber);
-            }
-        }
-        if (!ctx.isGenesis()) {
-            final var blockInfoSingleton = ctx.newStates().<BlockInfo>getSingleton(BLOCKS_STATE_ID);
-            if (ctx.appConfig().getConfigData(BlockStreamConfig.class).enableCutover()) {
-                ctx.sharedValues().put(SHARED_BLOCK_RECORD_INFO, blockInfoSingleton.get());
-                ctx.sharedValues()
-                        .put(
-                                SHARED_RUNNING_HASHES,
-                                ctx.newStates()
-                                        .getSingleton(RUNNING_HASHES_STATE_ID)
-                                        .get());
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean hasJumpstartData(@NonNull MigrationContext ctx) {
@@ -99,20 +56,6 @@ public class V0750BlockRecordSchema extends Schema<SemanticVersion> {
 
     @Override
     public void migrate(@NonNull final MigrationContext ctx) {
-        if (!ctx.isGenesis()) {
-            final var blockInfoSingleton = ctx.newStates().<BlockInfo>getSingleton(BLOCKS_STATE_ID);
-            final var existingBlockInfo = blockInfoSingleton.get();
-            if (existingBlockInfo == null) {
-                log.info("Skipping BlockInfo migration because BlockInfo singleton does not exist");
-                return;
-            }
-            log.info("Migrating BlockInfo singleton with lastBlockNumber " + (existingBlockInfo.lastBlockNumber() + 1)
-                    + " and firstConsTimeOfCurrentBlock to EPOCH");
-            blockInfoSingleton.put(existingBlockInfo
-                    .copyBuilder()
-                    .lastBlockNumber(existingBlockInfo.lastBlockNumber() + 1)
-                    .firstConsTimeOfCurrentBlock(EPOCH)
-                    .build());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

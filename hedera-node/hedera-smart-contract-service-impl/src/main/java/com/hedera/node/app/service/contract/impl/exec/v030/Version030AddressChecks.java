@@ -15,6 +15,7 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @Singleton
 public class Version030AddressChecks implements AddressChecks {
+
     private final int[] systemContractNumbers;
 
     @Inject
@@ -31,22 +32,22 @@ public class Version030AddressChecks implements AddressChecks {
 
     @Override
     public boolean isPresent(@NonNull final Address address, @NonNull final MessageFrame frame) {
-        return isHederaPrecompile(address) || frame.getWorldUpdater().get(address) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isSystemAccount(@NonNull final Address address) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isNonUserAccount(@NonNull final Address address) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isHederaPrecompile(@NonNull final Address address) {
-        return address.numberOfLeadingZeroBytes() >= 18 && isPrecompile(address.getInt(16));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean isPrecompile(final int number) {

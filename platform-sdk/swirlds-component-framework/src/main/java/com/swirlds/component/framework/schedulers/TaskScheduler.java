@@ -36,11 +36,17 @@ import java.util.function.Function;
 public abstract class TaskScheduler<OUT> extends TaskSchedulerInput<OUT> {
 
     private final boolean flushEnabled;
+
     private final TraceableWiringModel model;
+
     private final String name;
+
     private final TaskSchedulerType type;
+
     private final UncaughtExceptionHandler uncaughtExceptionHandler;
+
     private final StandardOutputWire<OUT> primaryOutputWire;
+
     private final boolean insertionIsBlocking;
 
     /**
@@ -62,125 +68,58 @@ public abstract class TaskScheduler<OUT> extends TaskSchedulerInput<OUT> {
      * @param insertionIsBlocking      when data is inserted into this task scheduler, will it block until capacity is
      *                                 available?
      */
-    protected TaskScheduler(
-            @NonNull final TraceableWiringModel model,
-            @NonNull final String name,
-            @NonNull final TaskSchedulerType type,
-            @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler,
-            final boolean flushEnabled,
-            final boolean squelchingEnabled,
-            final boolean insertionIsBlocking) {
-
+    protected TaskScheduler(@NonNull final TraceableWiringModel model, @NonNull final String name, @NonNull final TaskSchedulerType type, @NonNull final UncaughtExceptionHandler uncaughtExceptionHandler, final boolean flushEnabled, final boolean squelchingEnabled, final boolean insertionIsBlocking) {
         this.model = Objects.requireNonNull(model);
         this.name = Objects.requireNonNull(name);
         this.type = Objects.requireNonNull(type);
         this.uncaughtExceptionHandler = Objects.requireNonNull(uncaughtExceptionHandler);
         this.flushEnabled = flushEnabled;
-
         if (squelchingEnabled) {
             this.squelcher = new DefaultSquelcher();
         } else {
             this.squelcher = new ThrowingSquelcher();
         }
-
         primaryOutputWire = buildPrimaryOutputWire(model, name);
         this.insertionIsBlocking = insertionIsBlocking;
     }
 
-    /**
-     * Build an input wire for passing data to this task scheduler. In order to use this wire, a handler must be bound
-     * via {@link BindableInputWire#bind(Function)} {@link BindableInputWire#bindConsumer(Consumer)}.
-     *
-     * @param name the name of the input wire
-     * @param <I>  the type of data that is inserted via this input wire
-     * @return the input wire
-     */
     @NonNull
     public <I> BindableInputWire<I, OUT> buildInputWire(@NonNull final String name) {
-        return new BindableInputWire<>(model, this, name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Build the primary output wire for this scheduler.
-     *
-     * @param model the wiring model that contains this scheduler
-     * @param name  the name of this scheduler
-     * @return the primary output wire
-     */
     @NonNull
-    protected StandardOutputWire<OUT> buildPrimaryOutputWire(
-            @NonNull final TraceableWiringModel model, @NonNull final String name) {
-        return new StandardOutputWire<>(model, name, getUncaughtExceptionHandler());
+    protected StandardOutputWire<OUT> buildPrimaryOutputWire(@NonNull final TraceableWiringModel model, @NonNull final String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the default output wire for this task scheduler. Sometimes referred to as the "primary" output wire. All data
-     * returned by handlers is passed ot this output wire. Calling this method more than once will always return the
-     * same object.
-     *
-     * @return the primary output wire
-     */
     @NonNull
     public OutputWire<OUT> getOutputWire() {
-        return primaryOutputWire;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * By default a component has a single output wire (i.e. the primary output wire). This method allows additional
-     * output wires to be created.
-     *
-     * <p>
-     * Unlike primary wires, secondary output wires need to be passed to a component's constructor. It is considered a
-     * violation of convention to push data into a secondary output wire from any code that is not executing within this
-     * task scheduler.
-     *
-     * @param <T> the type of data that is transmitted over this output wire
-     * @return the secondary output wire
-     */
     @NonNull
     public <T> StandardOutputWire<T> buildSecondaryOutputWire() {
-        // Intentionally do not register this with the model. Connections using this output wire will be represented
-        // in the model in the same way as connections to the primary output wire.
-        return new StandardOutputWire<>(model, name, getUncaughtExceptionHandler());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the name of this task scheduler.
-     *
-     * @return the name of this task scheduler
-     */
     @NonNull
     public String getName() {
-        return name;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the type of this task scheduler.
-     *
-     * @return the type of this task scheduler
-     */
     @NonNull
     public TaskSchedulerType getType() {
-        return type;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Return the handler for uncaught exceptions
-     *
-     * @return the handler for uncaught exceptions
-     */
     @NonNull
     protected UncaughtExceptionHandler getUncaughtExceptionHandler() {
-        return uncaughtExceptionHandler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether or not this task scheduler can block when data is inserted into it.
-     *
-     * @return true if this task scheduler can block when data is inserted into it, false otherwise
-     */
     public boolean isInsertionBlocking() {
-        return insertionIsBlocking;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -200,15 +139,8 @@ public abstract class TaskScheduler<OUT> extends TaskSchedulerInput<OUT> {
      */
     public abstract long getUnprocessedTaskCount();
 
-    /**
-     * Get the number of tasks currently being executed by this scheduler. For non-concurrent schedulers this is
-     * always 0 or 1. For concurrent schedulers this reflects the number of tasks that have started executing but
-     * have not yet completed.
-     *
-     * @return the number of in-flight tasks, or 0 if tracking is not enabled
-     */
     public long getInflightTaskCount() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -236,49 +168,24 @@ public abstract class TaskScheduler<OUT> extends TaskSchedulerInput<OUT> {
      */
     public abstract void flush();
 
-    /**
-     * Throw an {@link UnsupportedOperationException} if flushing is not enabled.
-     */
     protected final void throwIfFlushDisabled() {
-        if (!flushEnabled) {
-            throw new UnsupportedOperationException("Flushing is not enabled for the task scheduler " + name);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start squelching, and continue doing so until {@link #stopSquelching()} is called.
-     *
-     * @throws UnsupportedOperationException if squelching is not supported by this scheduler
-     * @throws IllegalStateException         if scheduler is already squelching
-     */
     public void startSquelching() {
-        squelcher.startSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop squelching.
-     *
-     * @throws UnsupportedOperationException if squelching is not supported by this scheduler
-     * @throws IllegalStateException         if scheduler is not currently squelching
-     */
     public void stopSquelching() {
-        squelcher.stopSquelching();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get whether or not this task scheduler is currently squelching.
-     *
-     * @return true if this task scheduler is currently squelching, false otherwise
-     */
     public final boolean currentlySquelching() {
-        return squelcher.shouldSquelch();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void forward(@NonNull final OUT data) {
-        primaryOutputWire.forward(data);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

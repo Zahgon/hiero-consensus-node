@@ -18,52 +18,31 @@ public abstract class AbstractVirtualRoot extends AbstractReservable implements 
         immutable = false;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Hash getHash() {
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHash(final Hash hash) {
-        this.hash = hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isImmutable() {
-        return immutable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Specify the immutability status of the node.
-     *
-     * @param immutable
-     * 		if this node should be immutable
-     */
     public void setImmutable(final boolean immutable) {
-        this.immutable = immutable;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Perform any required cleanup for this node, if necessary.
-     */
     protected void destroyNode() {
-        // override if needed
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void onDestroy() {
-        destroyNode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

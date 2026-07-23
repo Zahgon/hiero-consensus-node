@@ -13,6 +13,7 @@ import java.util.Objects;
  * @param <V> The value
  */
 public class WrappedWritableKVState<K, V> extends WritableKVStateBase<K, V> {
+
     /**
      * The {@link WritableKVState} to delegate to for all read operations on cache miss, and for
      * committing changes
@@ -32,27 +33,23 @@ public class WrappedWritableKVState<K, V> extends WritableKVStateBase<K, V> {
         this.delegate = Objects.requireNonNull(delegate);
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void putIntoDataSource(@NonNull K key, @NonNull V value) {
-        delegate.put(key, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected void removeFromDataSource(@NonNull K key) {
-        delegate.remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     protected V readFromDataSource(@NonNull K key) {
-        return delegate.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
     @Override
     public long sizeOfDataSource() {
-        return delegate.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

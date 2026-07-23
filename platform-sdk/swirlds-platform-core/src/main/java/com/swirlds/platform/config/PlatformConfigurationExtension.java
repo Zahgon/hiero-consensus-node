@@ -25,35 +25,14 @@ import org.hiero.consensus.model.node.NodeId;
  */
 public class PlatformConfigurationExtension implements ConfigurationExtension {
 
-    /**
-     * {@inheritDoc}
-     */
     @NonNull
     public Set<Class<? extends Record>> getConfigDataTypes() {
-
-        // Please keep lists in this method alphabetized (enforced by unit test).
-
-        // Load Configuration Definitions
-        return Set.of(
-                MerkleDbConfig.class,
-                ModulesConfig.class,
-                OSHealthCheckConfig.class,
-                PlatformMetricsConfig.class,
-                PlatformSchedulersConfig.class,
-                PlatformStatusConfig.class,
-                StateCommonConfig.class,
-                TemporaryFileConfig.class,
-                UptimeConfig.class,
-                VirtualMapConfig.class,
-                WiringConfig.class,
-                InternalLoggingConfig.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Set<ConverterPair<?>> getConverters() {
-        return Set.of(
-                new ConverterPair<>(TaskSchedulerConfiguration.class, TaskSchedulerConfiguration::parse),
-                new ConverterPair<>(NodeId.class, new NodeIdConverter()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

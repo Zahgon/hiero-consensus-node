@@ -3,7 +3,6 @@ package com.hedera.node.app.service.contract.impl;
 
 import static com.hedera.node.app.service.contract.impl.hevm.HederaEvmVersion.*;
 import static org.hyperledger.besu.evm.internal.EvmConfiguration.WorldUpdaterMode.JOURNALED;
-
 import com.hedera.node.app.service.contract.impl.annotations.*;
 import com.hedera.node.app.service.contract.impl.exec.QueryComponent;
 import com.hedera.node.app.service.contract.impl.exec.TransactionComponent;
@@ -50,53 +49,13 @@ import org.hyperledger.besu.evm.precompile.PrecompiledContract;
  * and Hedera {@link PrecompiledContract} instances that have not changed since the
  * first EVM version we explicitly support (which is {@code v0.30}).
  */
-@Module(
-        includes = {
-            V030Module.class,
-            V034Module.class,
-            V038Module.class,
-            V046Module.class,
-            V050Module.class,
-            V051Module.class,
-            V065Module.class,
-            V066Module.class,
-            V067Module.class,
-            ProcessorModule.class
-        },
-        subcomponents = {TransactionComponent.class, QueryComponent.class})
+@Module(includes = { V030Module.class, V034Module.class, V038Module.class, V046Module.class, V050Module.class, V051Module.class, V065Module.class, V066Module.class, V067Module.class, ProcessorModule.class }, subcomponents = { TransactionComponent.class, QueryComponent.class })
 public interface ContractServiceModule {
+
     @Provides
     @Singleton
-    static ContractHandlers provideHandlers(
-            @NonNull final ContractCallHandler contractCallHandler,
-            @NonNull final ContractCallLocalHandler contractCallLocalHandler,
-            @NonNull final ContractCreateHandler contractCreateHandler,
-            @NonNull final ContractDeleteHandler contractDeleteHandler,
-            @NonNull final ContractGetBySolidityIDHandler contractGetBySolidityIDHandler,
-            @NonNull final ContractGetBytecodeHandler contractGetBytecodeHandler,
-            @NonNull final ContractGetInfoHandler contractGetInfoHandler,
-            @NonNull final ContractGetRecordsHandler contractGetRecordsHandler,
-            @NonNull final ContractSystemDeleteHandler contractSystemDeleteHandler,
-            @NonNull final ContractSystemUndeleteHandler contractSystemUndeleteHandler,
-            @NonNull final ContractUpdateHandler contractUpdateHandler,
-            @NonNull final EthereumTransactionHandler ethereumTransactionHandler,
-            @NonNull final HookStoreHandler hookStoreHandler,
-            @NonNull final HookDispatchHandler hookDispatchHandler) {
-        return new ContractHandlers(
-                contractCallHandler,
-                contractCallLocalHandler,
-                contractCreateHandler,
-                contractDeleteHandler,
-                contractGetBySolidityIDHandler,
-                contractGetBytecodeHandler,
-                contractGetInfoHandler,
-                contractGetRecordsHandler,
-                contractSystemDeleteHandler,
-                contractSystemUndeleteHandler,
-                contractUpdateHandler,
-                ethereumTransactionHandler,
-                hookStoreHandler,
-                hookDispatchHandler);
+    static ContractHandlers provideHandlers(@NonNull final ContractCallHandler contractCallHandler, @NonNull final ContractCallLocalHandler contractCallLocalHandler, @NonNull final ContractCreateHandler contractCreateHandler, @NonNull final ContractDeleteHandler contractDeleteHandler, @NonNull final ContractGetBySolidityIDHandler contractGetBySolidityIDHandler, @NonNull final ContractGetBytecodeHandler contractGetBytecodeHandler, @NonNull final ContractGetInfoHandler contractGetInfoHandler, @NonNull final ContractGetRecordsHandler contractGetRecordsHandler, @NonNull final ContractSystemDeleteHandler contractSystemDeleteHandler, @NonNull final ContractSystemUndeleteHandler contractSystemUndeleteHandler, @NonNull final ContractUpdateHandler contractUpdateHandler, @NonNull final EthereumTransactionHandler ethereumTransactionHandler, @NonNull final HookStoreHandler hookStoreHandler, @NonNull final HookDispatchHandler hookDispatchHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -109,13 +68,10 @@ public interface ContractServiceModule {
     @Singleton
     GasCalculator bindGasCalculator(@NonNull final CustomGasCalculator gasCalculator);
 
-    /**
-     * @return the EVM configuration to use
-     */
     @Provides
     @Singleton
     static EvmConfiguration provideEvmConfiguration() {
-        return new EvmConfiguration(EvmConfiguration.DEFAULT.jumpDestCacheWeightKB(), JOURNALED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

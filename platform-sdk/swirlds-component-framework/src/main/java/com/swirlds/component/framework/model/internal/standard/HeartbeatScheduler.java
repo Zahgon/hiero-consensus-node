@@ -13,7 +13,9 @@ import org.hiero.base.utility.InstantUtils;
  * A scheduler that produces heartbeats at a specified rate.
  */
 public class HeartbeatScheduler extends AbstractHeartbeatScheduler {
+
     private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
+
     /**
      * Constructor.
      *
@@ -24,30 +26,13 @@ public class HeartbeatScheduler extends AbstractHeartbeatScheduler {
         super(model, time);
     }
 
-    /**
-     * Start the heartbeats.
-     */
     @Override
     public void start() {
-        if (started) {
-            throw new IllegalStateException("Cannot start the heartbeat more than once");
-        }
-        started = true;
-
-        for (final HeartbeatTask task : tasks) {
-            timer.scheduleAtFixedRate(
-                    task, 0, task.getPeriod().toNanos() / InstantUtils.NANOS_IN_MICRO, TimeUnit.MICROSECONDS);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop the heartbeats.
-     */
     @Override
     public void stop() {
-        if (!started) {
-            throw new IllegalStateException("Cannot stop the heartbeat before it has started");
-        }
-        timer.shutdownNow();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

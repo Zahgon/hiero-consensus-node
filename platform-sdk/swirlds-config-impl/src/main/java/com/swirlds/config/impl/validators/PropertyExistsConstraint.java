@@ -13,16 +13,8 @@ import java.util.Objects;
  */
 public class PropertyExistsConstraint<T> implements ConfigPropertyConstraint<T> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ConfigViolation check(final PropertyMetadata<T> metadata) {
-        Objects.requireNonNull(metadata, "metadata must not be null");
-        if (metadata.exists()) {
-            return null;
-        }
-        final String message = "Property '" + metadata.getName() + "' must be defined";
-        return DefaultConfigViolation.of(metadata, message);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

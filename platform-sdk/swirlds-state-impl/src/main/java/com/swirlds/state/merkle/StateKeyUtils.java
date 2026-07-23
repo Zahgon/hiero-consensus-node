@@ -2,7 +2,6 @@
 package com.swirlds.state.merkle;
 
 import static java.lang.StrictMath.toIntExact;
-
 import com.hedera.pbj.runtime.Codec;
 import com.hedera.pbj.runtime.ParseException;
 import com.hedera.pbj.runtime.ProtoConstants;
@@ -44,113 +43,41 @@ public class StateKeyUtils {
     // StateKey.key OneOf field number for singletons
     public static final int FIELD_NUM_SINGLETON = 1;
 
-    private StateKeyUtils() {}
+    private StateKeyUtils() {
+    }
 
     // Singleton key: OneOf field number is FIELD_NUM_SINGLETON (1), field value is varint,
     // the value is singleton state ID
     public static Bytes singletonKey(final int stateId) {
-        try (final ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
-            final WritableSequentialData out = new WritableStreamingData(bout);
-            // Write tag: field number == FIELD_NUM_SINGLETON (1), wire type == VARINT
-            out.writeVarInt(
-                    (FIELD_NUM_SINGLETON << ProtoParserTools.TAG_FIELD_OFFSET)
-                            | ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal(),
-                    false);
-            // Write varint value, singleton state ID
-            out.writeVarInt(stateId, false);
-            return Bytes.wrap(bout.toByteArray());
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Queue key: OneOf field number is queue state ID, field value is varint, the value
     // is a long index in the queue
     public static Bytes queueKey(final int stateId, final long index) {
-        try (final ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
-            final WritableSequentialData out = new WritableStreamingData(bout);
-            // Write tag: field number == state ID, wire type == VARINT
-            out.writeVarInt(
-                    (stateId << ProtoParserTools.TAG_FIELD_OFFSET)
-                            | ProtoConstants.WIRE_TYPE_VARINT_OR_ZIGZAG.ordinal(),
-                    false);
-            // Write index, varlong
-            out.writeVarLong(index, false);
-            return Bytes.wrap(bout.toByteArray());
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // Queue state key: same as a singleton with the corresponding state ID
     public static Bytes queueStateKey(final int stateId) {
-        return singletonKey(stateId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // K/V key: OneOf field number is K/V state ID, field value is the key
     public static <K> Bytes kvKey(final int stateId, final K key, final Codec<K> keyCodec) {
-        try (final ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
-            final WritableSequentialData out = new WritableStreamingData(bout);
-            // Write tag: field number == state ID, wire type == DELIMITED
-            out.writeVarInt(
-                    (stateId << ProtoParserTools.TAG_FIELD_OFFSET) | ProtoConstants.WIRE_TYPE_DELIMITED.ordinal(),
-                    false);
-            // Write length, varint
-            out.writeVarInt(keyCodec.measureRecord(key), false);
-            // Write key
-            keyCodec.write(key, out);
-            return Bytes.wrap(bout.toByteArray());
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // K/V key: OneOf field number is K/V state ID, field value is the key
     public static Bytes kvKey(final int stateId, final Bytes key) {
-        try (final ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
-            final WritableSequentialData out = new WritableStreamingData(bout);
-            // Write tag: field number == state ID, wire type == DELIMITED
-            out.writeVarInt(
-                    (stateId << ProtoParserTools.TAG_FIELD_OFFSET) | ProtoConstants.WIRE_TYPE_DELIMITED.ordinal(),
-                    false);
-            // Write length, varint
-            out.writeVarInt(toIntExact(key.length()), false);
-            // Write key
-            out.writeBytes(key);
-            return Bytes.wrap(bout.toByteArray());
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given state key bytes, extract state ID from them. Key bytes must be in
-     * com.hedera.hapi.platform.state.StateKey format, that it a domain key wrapped into a
-     * OneOf field.
-     */
     public static int extractStateIdFromStateKeyOneOf(@NonNull final Bytes stateKey) {
-        Objects.requireNonNull(stateKey, "Null state key");
-        // Assumption is the key bytes are a OneOf
-        return ProtoParserTools.readNextFieldNumber(stateKey.toReadableSequentialData());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given state key bytes, extract a key from them. Key bytes must be in
-     * com.hedera.hapi.platform.state.StateKey format, that it a domain key wrapped into a
-     * OneOf field.
-     *
-     * @throws ParseException if domain key bytes cannot be parsed using the provided codec
-     */
-    public static <K> K extractKeyFromStateKeyOneOf(@NonNull final Bytes stateKey, @NonNull final Codec<K> keyCodec)
-            throws ParseException {
-        Objects.requireNonNull(stateKey, "Null state key");
-        Objects.requireNonNull(keyCodec, "Null key codec");
-        final ReadableSequentialData in = stateKey.toReadableSequentialData();
-        final int tag = in.readVarInt(false);
-        assert tag >> ProtoParserTools.TAG_FIELD_OFFSET == extractStateIdFromStateKeyOneOf(stateKey);
-        assert tag >> ProtoParserTools.TAG_FIELD_OFFSET != FIELD_NUM_SINGLETON; // must not be a singleton key
-        final int size = in.readVarInt(false);
-        assert in.position() + size == stateKey.length();
-        return keyCodec.parse(in);
+    public static <K> K extractKeyFromStateKeyOneOf(@NonNull final Bytes stateKey, @NonNull final Codec<K> keyCodec) throws ParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -12,6 +12,7 @@ import org.hyperledger.besu.evm.frame.ExceptionalHaltReason;
  * contained the initiating {@code CALL} operation.
  */
 public enum HevmPropagatedCallFailure {
+
     /**
      * No special failure occurred.
      */
@@ -33,21 +34,18 @@ public enum HevmPropagatedCallFailure {
      */
     INVALID_CONTRACT_ID(CustomExceptionalHaltReason.INVALID_CONTRACT_ID);
 
-    private final @Nullable CustomExceptionalHaltReason exceptionalHaltReason;
+    @Nullable
+    private final CustomExceptionalHaltReason exceptionalHaltReason;
 
     HevmPropagatedCallFailure(@Nullable final CustomExceptionalHaltReason exceptionalHaltReason) {
         this.exceptionalHaltReason = exceptionalHaltReason;
     }
 
     public ExceptionalHaltReason exceptionalHaltReasonOrNull() {
-        return exceptionalHaltReason;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    /**
-     * Returns the {@link ExceptionalHaltReason} that should be used to halt the parent frame, if any.
-     *
-     * @return the halt reason, if any
-     */
+
     public Optional<ExceptionalHaltReason> exceptionalHaltReason() {
-        return Optional.ofNullable(exceptionalHaltReason);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

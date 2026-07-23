@@ -17,76 +17,33 @@ public final class AutoLock implements AutoClosableLock {
 
     private final Lock lock = new ReentrantLock();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked lock() {
-        lock.lock();
-        return lock::unlock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Locked lockInterruptibly() throws InterruptedException {
-        lock.lockInterruptibly();
-        return lock::unlock;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLocked tryLock() {
-        final boolean locked = lock.tryLock();
-        return new MaybeLocked() {
-            @Override
-            public boolean isLockAcquired() {
-                return locked;
-            }
-
-            @Override
-            public void close() {
-                if (locked) {
-                    lock.unlock();
-                }
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public MaybeLocked tryLock(final long time, final TimeUnit unit) throws InterruptedException {
-        final boolean locked = lock.tryLock(time, unit);
-        return new MaybeLocked() {
-            @Override
-            public boolean isLockAcquired() {
-                return locked;
-            }
-
-            @Override
-            public void close() {
-                if (locked) {
-                    lock.unlock();
-                }
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     @NonNull
     public Condition newCondition() {
-        return lock.newCondition();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

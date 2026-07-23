@@ -12,6 +12,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * {@link com.hedera.hapi.node.token.CryptoTransferTransactionBody} for some condition.
  */
 public interface TransferAuditTest {
+
     /**
      * Returns {@code true} if the given hbar or fungible token {@link AccountAmount}
      * adjustment raises the audit flag.
@@ -29,35 +30,7 @@ public interface TransferAuditTest {
      */
     boolean flagsNftTransfer(@NonNull NftTransfer nftTransfer);
 
-    /**
-     * Returns {@code true} if the given {@link CryptoTransferTransactionBody} raises the audit flag.
-     *
-     * @param op the {@link CryptoTransferTransactionBody} to test
-     * @param auditTest the {@link TransferAuditTest} to use
-     * @return whether the audit flag is raised
-     */
     static boolean isAuditFlagRaised(@NonNull CryptoTransferTransactionBody op, @NonNull TransferAuditTest auditTest) {
-        final var hbarAdjusts = op.transfersOrElse(TransferList.DEFAULT).accountAmounts();
-        for (final var adjust : hbarAdjusts) {
-            if (auditTest.flagsAdjustment(adjust)) {
-                return true;
-            }
-        }
-        final var tokenTransferLists = op.tokenTransfers();
-        for (final var tokenTransferList : tokenTransferLists) {
-            final var tokenAdjusts = tokenTransferList.transfers();
-            for (final var adjust : tokenAdjusts) {
-                if (auditTest.flagsAdjustment(adjust)) {
-                    return true;
-                }
-            }
-            final var nftTransfers = tokenTransferList.nftTransfers();
-            for (final var nftTransfer : nftTransfers) {
-                if (auditTest.flagsNftTransfer(nftTransfer)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -12,7 +12,6 @@ import static com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.asHeadlongAddress;
 import static com.hedera.node.app.service.contract.impl.utils.ConversionUtils.headlongAddressOf;
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.TokenType;
 import com.hedera.hapi.node.state.token.Token;
@@ -28,7 +27,9 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public class GetApprovedCall extends AbstractRevertibleTokenViewCall {
 
     private final long serialNo;
+
     private final boolean isErcCall;
+
     private final boolean isStaticCall;
 
     /**
@@ -39,13 +40,7 @@ public class GetApprovedCall extends AbstractRevertibleTokenViewCall {
      * @param isErcCall true whether the call is ERC call
      * @param isStaticCall true whether the call is static call
      */
-    public GetApprovedCall(
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull HederaWorldUpdater.Enhancement enhancement,
-            @Nullable Token token,
-            final long serialNo,
-            final boolean isErcCall,
-            final boolean isStaticCall) {
+    public GetApprovedCall(@NonNull final SystemContractGasCalculator gasCalculator, @NonNull HederaWorldUpdater.Enhancement enhancement, @Nullable Token token, final long serialNo, final boolean isErcCall, final boolean isStaticCall) {
         super(gasCalculator, enhancement, token);
         this.serialNo = serialNo;
         this.isErcCall = isErcCall;
@@ -53,45 +48,8 @@ public class GetApprovedCall extends AbstractRevertibleTokenViewCall {
     }
 
     @Override
-    protected @NonNull PricedResult resultOfViewingToken(@NonNull final Token token) {
-        requireNonNull(token);
-        if (token.tokenType() != TokenType.NON_FUNGIBLE_UNIQUE) {
-            if (!isStaticCall) {
-                return gasOnly(
-                        revertResult(INVALID_TOKEN_NFT_SERIAL_NUMBER, gasCalculator.viewGasRequirement()),
-                        INVALID_TOKEN_NFT_SERIAL_NUMBER,
-                        true);
-            } else {
-                return gasOnly(
-                        revertResult(INVALID_TOKEN_ID, gasCalculator.viewGasRequirement()), INVALID_TOKEN_ID, true);
-            }
-        }
-        final var nft = nativeOperations().getNft(token.tokenId(), serialNo);
-        if (nft == null || !nft.hasNftId()) {
-            return gasOnly(
-                    revertResult(INVALID_TOKEN_NFT_SERIAL_NUMBER, gasCalculator.viewGasRequirement()),
-                    INVALID_TOKEN_NFT_SERIAL_NUMBER,
-                    true);
-        }
-        var spenderAddress = asHeadlongAddress(new byte[20]);
-        if (nft.spenderId() != null) {
-            final var spender = nativeOperations().getAccount(nft.spenderIdOrThrow());
-            if (spender != null) {
-                spenderAddress = headlongAddressOf(spender);
-            }
-        }
-        return isErcCall
-                ? gasOnly(
-                        successResult(
-                                ERC_GET_APPROVED.getOutputs().encode(Tuple.singleton(spenderAddress)),
-                                gasCalculator.viewGasRequirement()),
-                        SUCCESS,
-                        true)
-                : gasOnly(
-                        successResult(
-                                HAPI_GET_APPROVED.getOutputs().encode(Tuple.of(SUCCESS.protoOrdinal(), spenderAddress)),
-                                gasCalculator.viewGasRequirement()),
-                        SUCCESS,
-                        true);
+    @NonNull
+    protected PricedResult resultOfViewingToken(@NonNull final Token token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

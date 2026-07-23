@@ -12,46 +12,27 @@ import org.hiero.consensus.model.hashgraph.ConsensusConstants;
  * last seen event (i.e. lastSee()) and is calculated every time metadata is recalculated.
  */
 public class DeGen {
+
     /**
      * The generation value that indicates that the event has not been assigned a DeGen value. (this event is not a
      * degen)
      */
     public static final int GENERATION_UNDEFINED = 0;
-    /** The first DeGen value */
+
+    /**
+     * The first DeGen value
+     */
     public static final int FIRST_GENERATION = 1;
 
-    /**
-     * Calculates and sets the DeGen value for the event.
-     * @param event the event to set the DeGen value for
-     */
     public static void calculateDeGen(@NonNull final EventImpl event) {
-        final int maxParentDeGen = event.getAllParents().stream()
-                .mapToInt(DeGen::parentDeGen)
-                .max()
-                .orElse(GENERATION_UNDEFINED);
-        if (maxParentDeGen == GENERATION_UNDEFINED) {
-            event.setDeGen(FIRST_GENERATION);
-        } else {
-            event.setDeGen(maxParentDeGen + 1);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Gets the DeGen value for the parent event.
-     * @param event the event to get the DeGen value for
-     * @return the DeGen value
-     */
     public static int parentDeGen(@Nullable final EventImpl event) {
-        return event == null || event.getRoundCreated() == ConsensusConstants.ROUND_NEGATIVE_INFINITY
-                ? GENERATION_UNDEFINED
-                : event.getDeGen();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clears the DeGen value for the event.
-     * @param event the event to clear the DeGen value for
-     */
     public static void clearDeGen(@NonNull final EventImpl event) {
-        event.setDeGen(GENERATION_UNDEFINED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

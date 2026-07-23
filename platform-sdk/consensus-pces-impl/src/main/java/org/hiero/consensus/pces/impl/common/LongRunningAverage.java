@@ -2,7 +2,6 @@
 package org.hiero.consensus.pces.impl.common;
 
 import static com.swirlds.base.formatting.StringFormattingUtils.formattedList;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -20,7 +19,9 @@ import java.util.Deque;
 public class LongRunningAverage {
 
     private final Deque<Long> values;
+
     private final int capacity;
+
     private long runningSum;
 
     /**
@@ -37,61 +38,24 @@ public class LongRunningAverage {
         this.capacity = capacity;
     }
 
-    /**
-     * Add a value to the running average. Removes the oldest value from the
-     * running average if too many values have been observed.
-     *
-     * @param value
-     * 		the value to add
-     */
     public void add(final long value) {
-        if (values.size() == capacity) {
-            runningSum -= values.removeFirst();
-        }
-
-        values.addLast(value);
-        runningSum += value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the current running average, or 0 if no values have been added.
-     *
-     * @return the current running average
-     */
     public long getAverage() {
-        if (values.isEmpty()) {
-            return 0;
-        }
-
-        return runningSum / values.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of elements currently being averaged.
-     *
-     * @return the number of elements currently being averaged
-     */
     public int size() {
-        return values.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if any values have been added to the running average.
-     *
-     * @return true if no values have been added, otherwise false
-     */
     public boolean isEmpty() {
-        return values.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-
-        sb.append(getAverage()).append(" [");
-        formattedList(sb, values.iterator());
-        sb.append("]");
-
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

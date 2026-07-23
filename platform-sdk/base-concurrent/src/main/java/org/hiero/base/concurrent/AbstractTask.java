@@ -34,42 +34,23 @@ public abstract class AbstractTask extends ForkJoinTask<Void> {
         this.dependencyCount = dependencyCount > 0 ? new AtomicInteger(dependencyCount) : null;
     }
 
-    /**
-     * Unused.
-     */
     @Override
     public final Void getRawResult() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Unused.
-     */
     @Override
-    protected final void setRawResult(Void value) {}
+    protected final void setRawResult(Void value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * If the task has no dependencies then execute it. If the task has dependencies, decrement the dependency count and
-     * execute it if the resulting number of dependencies is zero.
-     */
     public void send() {
-        if (dependencyCount == null || dependencyCount.decrementAndGet() == 0) {
-            if ((Thread.currentThread() instanceof ForkJoinWorkerThread t) && (t.getPool() == pool)) {
-                fork();
-            } else {
-                pool.execute(this);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected final boolean exec() {
-        try {
-            return onExecute();
-        } catch (final Throwable t) {
-            completeExceptionally(t);
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -82,13 +63,10 @@ public abstract class AbstractTask extends ForkJoinTask<Void> {
 
     @Override
     public final void completeExceptionally(final Throwable t) {
-        super.completeExceptionally(t);
-        onException(t);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Implement this method in subclasses to handle exceptions occurred in {@link #onExecute()}
-     * or in dependency tasks.
-     */
-    protected void onException(final Throwable t) {}
+    protected void onException(final Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

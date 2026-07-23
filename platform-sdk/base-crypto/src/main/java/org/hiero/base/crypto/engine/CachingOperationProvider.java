@@ -29,8 +29,7 @@ import java.util.HashMap;
  * @param <AlgType>
  * 		the type of the enumeration providing the list of available algorithms
  */
-public abstract class CachingOperationProvider<Element, OptionalData, Result, Alg, AlgType extends Enum<AlgType>>
-        extends OperationProvider<Element, OptionalData, Result, Alg, AlgType> {
+public abstract class CachingOperationProvider<Element, OptionalData, Result, Alg, AlgType extends Enum<AlgType>> extends OperationProvider<Element, OptionalData, Result, Alg, AlgType> {
 
     private final ThreadLocal<HashMap<AlgType, Alg>> context = ThreadLocal.withInitial(HashMap::new);
 
@@ -41,30 +40,9 @@ public abstract class CachingOperationProvider<Element, OptionalData, Result, Al
         super();
     }
 
-    /**
-     * Loads a concrete implementation of the required algorithm. This method may choose to return the same instance
-     * or a new instance of the algorithm on each invocation.
-     *
-     * @param algorithmType
-     * 		the type of algorithm to be loaded
-     * @return a concrete implementation of the required algorithm
-     * @throws NoSuchAlgorithmException
-     * 		if an implementation of the required algorithm cannot be located or loaded
-     * @see CachingOperationProvider#loadAlgorithm(Enum)
-     * @see CachingOperationProvider#handleAlgorithmRequired(Enum)
-     */
     @Override
     protected Alg loadAlgorithm(final AlgType algorithmType) throws NoSuchAlgorithmException {
-        final HashMap<AlgType, Alg> algorithmCache = context.get();
-
-        if (algorithmCache.containsKey(algorithmType)) {
-            return algorithmCache.get(algorithmType);
-        }
-
-        final Alg algorithm = handleAlgorithmRequired(algorithmType);
-        algorithmCache.putIfAbsent(algorithmType, algorithm);
-
-        return algorithm;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

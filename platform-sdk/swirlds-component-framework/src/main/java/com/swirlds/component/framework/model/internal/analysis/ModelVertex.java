@@ -65,16 +65,10 @@ public interface ModelVertex extends Comparable<ModelVertex> {
      * @param nameProvider provides short names for vertices
      * @param styleManager manages the styles of vertices
      */
-    void render(
-            @NonNull final StringBuilder sb,
-            @NonNull final MermaidNameShortener nameProvider,
-            @NonNull final MermaidStyleManager styleManager);
+    void render(@NonNull final StringBuilder sb, @NonNull final MermaidNameShortener nameProvider, @NonNull final MermaidStyleManager styleManager);
 
-    /**
-     * Sorts by name.
-     */
     default int compareTo(@NonNull final ModelVertex that) {
-        return this.getName().compareTo(that.getName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

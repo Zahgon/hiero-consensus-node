@@ -3,7 +3,6 @@ package com.hedera.node.app.workflows.ingest;
 
 import static com.hedera.hapi.node.base.ResponseCodeEnum.OK;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.transaction.TransactionResponse;
 import com.hedera.node.app.quiescence.TxPipelineTracker;
@@ -26,17 +25,24 @@ import javax.inject.Singleton;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Implementation of {@link IngestWorkflow} */
+/**
+ * Implementation of {@link IngestWorkflow}
+ */
 @Singleton
 public final class IngestWorkflowImpl implements IngestWorkflow {
 
     private static final Logger logger = LogManager.getLogger(IngestWorkflowImpl.class);
 
     private final Supplier<AutoCloseableWrapper<State>> stateAccessor;
+
     private final IngestChecker ingestChecker;
+
     private final SubmissionManager submissionManager;
+
     private final TxPipelineTracker txPipelineTracker;
+
     private final ConfigProvider configProvider;
+
     private final boolean quiescenceEnabled;
 
     /**
@@ -48,91 +54,17 @@ public final class IngestWorkflowImpl implements IngestWorkflow {
      * @throws NullPointerException if one of the arguments is {@code null}
      */
     @Inject
-    public IngestWorkflowImpl(
-            @NonNull final Supplier<AutoCloseableWrapper<State>> stateAccessor,
-            @NonNull final IngestChecker ingestChecker,
-            @NonNull final SubmissionManager submissionManager,
-            @NonNull final TxPipelineTracker txPipelineTracker,
-            @NonNull final ConfigProvider configProvider) {
+    public IngestWorkflowImpl(@NonNull final Supplier<AutoCloseableWrapper<State>> stateAccessor, @NonNull final IngestChecker ingestChecker, @NonNull final SubmissionManager submissionManager, @NonNull final TxPipelineTracker txPipelineTracker, @NonNull final ConfigProvider configProvider) {
         this.stateAccessor = requireNonNull(stateAccessor);
         this.ingestChecker = requireNonNull(ingestChecker);
         this.submissionManager = requireNonNull(submissionManager);
         this.txPipelineTracker = requireNonNull(txPipelineTracker);
         this.configProvider = requireNonNull(configProvider);
-        this.quiescenceEnabled = configProvider
-                .getConfiguration()
-                .getConfigData(QuiescenceConfig.class)
-                .enabled();
+        this.quiescenceEnabled = configProvider.getConfiguration().getConfigData(QuiescenceConfig.class).enabled();
     }
 
     @Override
     public void submitTransaction(@NonNull final Bytes requestBuffer, @NonNull final BufferedData responseBuffer) {
-        requireNonNull(requestBuffer);
-        requireNonNull(responseBuffer);
-
-        try {
-            if (quiescenceEnabled) {
-                txPipelineTracker.incrementPreFlight();
-            }
-            ResponseCodeEnum result = OK;
-            long estimatedFee = 0L;
-
-            // Track any throttle capacity used so we can reclaim it if we don't actually submit to consensus
-            final var checkerResult = new IngestChecker.Result();
-            // Grab (and reference count) the state, so we have a consistent view of things
-            try (final var wrappedState = stateAccessor.get()) {
-                // 0. Node state pre-checks
-                ingestChecker.verifyReadyForTransactions();
-
-                // 1.-6. Parse and check the transaction
-                final var state = wrappedState.get();
-                final var configuration = configProvider.getConfiguration();
-                ingestChecker.runAllChecks(state, requestBuffer, configuration, checkerResult);
-
-                // 7. Submit to platform with priority=false vs network consensus and TSS txs
-                final var txInfo = checkerResult.txnInfoOrThrow();
-                submissionManager.submit(txInfo.txBody(), txInfo.serializedSignedTxOrThrow(), false);
-                if (quiescenceEnabled) {
-                    txPipelineTracker.incrementInFlight();
-                }
-            } catch (final InsufficientBalanceException e) {
-                estimatedFee = e.getEstimatedFee();
-                result = e.responseCode();
-            } catch (final PreCheckException e) {
-                logger.debug("Transaction failed pre-check", e);
-                result = e.responseCode();
-            } catch (final HandleException e) {
-                logger.debug("Transaction failed pre-check", e);
-                // Conceptually, this should never happen, because we should use PreCheckException only during
-                // pre-checks
-                // But we catch it here to play it safe
-                result = e.getStatus();
-            } catch (final Exception e) {
-                logger.error("Possibly CATASTROPHIC failure while running the ingest workflow", e);
-                result = ResponseCodeEnum.FAIL_INVALID;
-            }
-            // Reclaim any used throttle capacity if we failed (i.e., did not submit the transaction to consensus)
-            if (result != OK) {
-                checkerResult.throttleUsages().forEach(ThrottleUsage::reclaimCapacity);
-            }
-
-            // 8. Return PreCheck code and estimated fee
-            final var transactionResponse = TransactionResponse.newBuilder()
-                    .nodeTransactionPrecheckCode(result)
-                    .cost(estimatedFee)
-                    .build();
-
-            try {
-                TransactionResponse.PROTOBUF.write(transactionResponse, responseBuffer);
-            } catch (IOException ex) {
-                // It may be that the response couldn't be written because the response buffer was
-                // too small, which would be an internal server error.
-                throw new UncheckedIOException("Failed to write bytes to response buffer", ex);
-            }
-        } finally {
-            if (quiescenceEnabled) {
-                txPipelineTracker.decrementPreFlight();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

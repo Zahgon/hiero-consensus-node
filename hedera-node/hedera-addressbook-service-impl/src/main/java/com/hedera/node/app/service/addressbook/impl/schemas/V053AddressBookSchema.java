@@ -7,7 +7,6 @@ import static java.util.Collections.emptyMap;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toMap;
 import static org.hiero.base.utility.CommonUtils.unhex;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,16 +37,16 @@ public class V053AddressBookSchema extends Schema<SemanticVersion> {
 
     private static final Logger log = LogManager.getLogger(V053AddressBookSchema.class);
 
-    private static final Pattern IPV4_ADDRESS_PATTERN =
-            Pattern.compile("^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$");
+    private static final Pattern IPV4_ADDRESS_PATTERN = Pattern.compile("^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$");
 
     private static final long MAX_NODES = 100L;
 
-    private static final SemanticVersion VERSION =
-            SemanticVersion.newBuilder().major(0).minor(53).patch(0).build();
+    private static final SemanticVersion VERSION = SemanticVersion.newBuilder().major(0).minor(53).patch(0).build();
 
     public static final String NODES_KEY = "NODES";
+
     public static final int NODES_STATE_ID = StateKey.KeyOneOfType.ADDRESSBOOKSERVICE_I_NODES.protoOrdinal();
+
     public static final String NODES_STATE_LABEL = computeLabel(AddressBookService.NAME, NODES_KEY);
 
     public V053AddressBookSchema() {
@@ -57,64 +56,18 @@ public class V053AddressBookSchema extends Schema<SemanticVersion> {
     @NonNull
     @Override
     public Set<StateDefinition> statesToCreate() {
-        return Set.of(StateDefinition.keyValue(NODES_STATE_ID, NODES_KEY, EntityNumber.PROTOBUF, Node.PROTOBUF));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Given a host and port, creates a {@link ServiceEndpoint} object with either an IP address or domain name
-     * depending on the given host.
-     *
-     * @param host the host
-     * @param port the port
-     * @return the {@link ServiceEndpoint} object
-     */
     public static ServiceEndpoint endpointFor(@NonNull final String host, final int port) {
-        final var builder = ServiceEndpoint.newBuilder().port(port);
-        if (IPV4_ADDRESS_PATTERN.matcher(host).matches()) {
-            final var octets = host.split("[.]");
-            builder.ipAddressV4(Bytes.wrap(new byte[] {
-                (byte) Integer.parseInt(octets[0]),
-                (byte) Integer.parseInt(octets[1]),
-                (byte) Integer.parseInt(octets[2]),
-                (byte) Integer.parseInt(octets[3])
-            }));
-        } else {
-            builder.domainName(host);
-        }
-        return builder.build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parses the given JSON file as a map from node ids to hexed Ed25519 public keys.
-     * @param loc the location of the JSON file
-     * @return the map from node ids to Ed25519 keys
-     */
     public static Map<Long, Key> parseEd25519NodeAdminKeysFrom(@NonNull final String loc) {
-        final var path = Paths.get(loc);
-        try {
-            final var json = Files.readString(path);
-            return parseEd25519NodeAdminKeys(json);
-        } catch (IOException ignore) {
-            return emptyMap();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Parses the given JSON string as a map from node ids to hexed Ed25519 public keys.
-     * @param json the JSON string
-     * @return the map from node ids to Ed25519 keys
-     */
     public static Map<Long, Key> parseEd25519NodeAdminKeys(@NonNull final String json) {
-        requireNonNull(json);
-        final var mapper = new ObjectMapper();
-        try {
-            final Map<Long, String> result = mapper.readValue(json, new TypeReference<>() {});
-            return result.entrySet().stream().collect(toMap(Map.Entry::getKey, e -> Key.newBuilder()
-                    .ed25519(Bytes.wrap(unhex(e.getValue())))
-                    .build()));
-        } catch (JsonProcessingException e) {
-            log.warn("Unable to parse override keys", e);
-            return emptyMap();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

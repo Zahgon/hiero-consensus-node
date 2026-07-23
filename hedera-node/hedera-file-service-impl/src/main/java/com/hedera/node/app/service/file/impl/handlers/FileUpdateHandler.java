@@ -14,7 +14,6 @@ import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategor
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.FileID;
 import com.hedera.hapi.node.base.HederaFunctionality;
@@ -57,9 +56,11 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class FileUpdateHandler implements TransactionHandler {
-    private static final Timestamp EXPIRE_NEVER =
-            Timestamp.newBuilder().seconds(Long.MAX_VALUE - 1).build();
+
+    private static final Timestamp EXPIRE_NEVER = Timestamp.newBuilder().seconds(Long.MAX_VALUE - 1).build();
+
     private final FileOpsUsage fileOpsUsage;
+
     private final FileSignatureWaivers fileSignatureWaivers;
 
     /**
@@ -73,164 +74,49 @@ public class FileUpdateHandler implements TransactionHandler {
         this.fileSignatureWaivers = fileSignatureWaivers;
     }
 
-    /**
-     * Performs checks independent of state or context.
-     * @param context the context to check
-     */
     @Override
     public void pureChecks(@NonNull final PureChecksContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var txn = context.body();
-        final var transactionBody = txn.fileUpdateOrThrow();
-
-        if (transactionBody.fileID() == null) {
-            throw new PreCheckException(INVALID_FILE_ID);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * This method is called during the pre-handle workflow.
-     *
-     * <p>Determines signatures needed for update a file
-     *
-     * @param context the {@link PreHandleContext} which collects all information that will be
-     *                passed to {@code #handle()}
-     * @throws PreCheckException if any issue happens on the pre handle level
-     */
     @Override
     public void preHandle(@NonNull final PreHandleContext context) throws PreCheckException {
-        requireNonNull(context);
-        final var body = context.body();
-        final var op = body.fileUpdateOrThrow();
-        final var fileStore = context.createStore(ReadableFileStore.class);
-        final var transactionFileId = requireNonNull(op.fileID());
-        preValidate(transactionFileId, fileStore, context);
-        final var areSignaturesWaived = fileSignatureWaivers.areFileUpdateSignaturesWaived(body, context.payer());
-        if (areSignaturesWaived) {
-            return;
-        }
-
-        var file = fileStore.getFileLeaf(transactionFileId);
-        if (wantsToMutateNonExpiryField(op)) {
-            validateAndAddRequiredKeys(file, op.keys(), context);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void handle(@NonNull final HandleContext handleContext) throws HandleException {
-        requireNonNull(handleContext);
-
-        final var fileStore = handleContext.storeFactory().writableStore(WritableFileStore.class);
-        final var fileUpdate = handleContext.body().fileUpdateOrThrow();
-
-        final var fileServiceConfig = handleContext.configuration().getConfigData(FilesConfig.class);
-
-        if (fileUpdate.fileID() == null) {
-            throw new HandleException(INVALID_FILE_ID);
-        }
-
-        // the update file always will be for the node, not a particular ledger that's why we just compare the fileNum
-        // and ignore shard and realm
-        FileID fileID = fileUpdate.fileIDOrThrow();
-        LongPair upgradeFileRange = fileServiceConfig.softwareUpdateRange();
-        if (fileID.fileNum() >= upgradeFileRange.left() && fileID.fileNum() <= upgradeFileRange.right()) {
-            handleUpdateUpgradeFile(fileUpdate, handleContext);
-            return;
-        }
-
-        final var maybeFile = fileStore.get(fileUpdate.fileIDOrElse(FileID.DEFAULT));
-        if (maybeFile.isEmpty()) {
-            throw new HandleException(INVALID_FILE_ID);
-        }
-
-        final var file = maybeFile.get();
-        validateFalse(file.deleted(), FILE_DELETED);
-
-        // First validate this file is mutable; and the pending mutations are allowed
-        if (wantsToMutateNonExpiryField(fileUpdate)) {
-            if (handleContext.hasPrivilegedAuthorization() != SystemPrivilege.AUTHORIZED) {
-                validateTrue(file.hasKeys() && !file.keys().keys().isEmpty(), UNAUTHORIZED);
-            }
-
-            validateMaybeNewMemo(handleContext.attributeValidator(), fileUpdate);
-        }
-
-        validateAutoRenew(fileUpdate, handleContext);
-
-        // Now we apply the mutations to a builder
-        final var builder = new File.Builder();
-        // But first copy over the immutable topic attributes to the builder
-        builder.fileId(file.fileId());
-        builder.deleted(file.deleted());
-
-        // And then resolve mutable attributes, and put the new topic back
-        final var accountsConfig = handleContext.configuration().getConfigData(AccountsConfig.class);
-        resolveMutableBuilderAttributes(
-                fileUpdate, builder, fileServiceConfig, file, fileID, accountsConfig, handleContext.payer());
-        fileStore.put(builder.build());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public Fees calculateFees(@NonNull FeeContext feeContext) {
-        final var op = feeContext.body();
-        final var file = feeContext
-                .readableStore(ReadableFileStore.class)
-                .getFileLeaf(op.fileUpdateOrThrow().fileIDOrThrow());
-
-        final AccountID payerId = op.transactionID().accountID();
-
-        final SystemPrivilege privilege =
-                feeContext.authorizer().hasPrivilegedAuthorization(payerId, HederaFunctionality.FILE_UPDATE, op);
-
-        // Even if the privilege is UNAUTHORIZED or IMPERMISSIBLE continue with a free fee
-        // The appropriate error is thrown at a later stage of the workflow
-        if (privilege != SystemPrivilege.UNNECESSARY) {
-            return Fees.FREE;
-        }
-
-        return feeContext
-                .feeCalculatorFactory()
-                .feeCalculator(SubType.DEFAULT)
-                .legacyCalculate(sigValueObj ->
-                        usageGiven(CommonPbjConverters.fromPbj(op), sigValueObj, CommonPbjConverters.fromPbj(file)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void handleUpdateUpgradeFile(FileUpdateTransactionBody fileUpdate, HandleContext handleContext) {
         final var fileStore = handleContext.storeFactory().writableStore(WritableUpgradeFileStore.class);
         // empty old upgrade file
         FileID fileId = fileUpdate.fileIDOrThrow();
-
         if (fileUpdate.contents() != null && fileUpdate.contents().length() > 0) {
             fileStore.resetFileContents(fileId);
             fileStore.addUpgradeContent(fileId, fileUpdate.contents());
         }
         // Note that upgrade file memos are generated programmatically
         // as the SHA-384 hash of their contents
-        final var file = new File.Builder()
-                .fileId(fileId)
-                .deleted(false)
-                .expirationSecond(fileUpdate.expirationTimeOrElse(EXPIRE_NEVER).seconds())
-                .build();
+        final var file = new File.Builder().fileId(fileId).deleted(false).expirationSecond(fileUpdate.expirationTimeOrElse(EXPIRE_NEVER).seconds()).build();
         fileStore.add(file);
     }
 
-    private void resolveMutableBuilderAttributes(
-            @NonNull final FileUpdateTransactionBody op,
-            @NonNull final File.Builder builder,
-            @NonNull final FilesConfig filesConfig,
-            @NonNull final File file,
-            @NonNull final FileID fileId,
-            @NonNull final AccountsConfig accountsConfig,
-            @NonNull final AccountID payerId) {
+    private void resolveMutableBuilderAttributes(@NonNull final FileUpdateTransactionBody op, @NonNull final File.Builder builder, @NonNull final FilesConfig filesConfig, @NonNull final File file, @NonNull final FileID fileId, @NonNull final AccountsConfig accountsConfig, @NonNull final AccountID payerId) {
         if (op.hasKeys()) {
             builder.keys(op.keys());
         } else {
             builder.keys(file.keys());
         }
         final var contentLength = op.contents().length();
-        final var zeroLengthShouldClearTarget =
-                accountsConfig.isSuperuser(payerId) && filesConfig.isOverrideFile(fileId);
+        final var zeroLengthShouldClearTarget = accountsConfig.isSuperuser(payerId) && filesConfig.isOverrideFile(fileId);
         if (contentLength > 0 || zeroLengthShouldClearTarget) {
             if (contentLength > filesConfig.maxSizeKb() * 1024L) {
                 throw new HandleException(MAX_FILE_SIZE_EXCEEDED);
@@ -239,13 +125,11 @@ public class FileUpdateHandler implements TransactionHandler {
         } else {
             builder.contents(file.contents());
         }
-
         if (op.hasMemo()) {
             builder.memo(op.memo());
         } else {
             builder.memo(file.memo());
         }
-
         if (op.hasExpirationTime() && op.expirationTime().seconds() > file.expirationSecond()) {
             builder.expirationSecond(op.expirationTime().seconds());
         } else {
@@ -255,60 +139,32 @@ public class FileUpdateHandler implements TransactionHandler {
 
     private void validateAutoRenew(FileUpdateTransactionBody op, HandleContext handleContext) {
         if (op.hasExpirationTime()) {
-            final var category = handleContext
-                    .savepointStack()
-                    .getBaseBuilder(StreamBuilder.class)
-                    .category();
+            final var category = handleContext.savepointStack().getBaseBuilder(StreamBuilder.class).category();
             final var isInternalDispatch = category == CHILD || category == PRECEDING;
-            final long startSeconds = isInternalDispatch
-                    ? handleContext.consensusNow().getEpochSecond()
-                    : handleContext
-                            .body()
-                            .transactionID()
-                            .transactionValidStart()
-                            .seconds();
+            final long startSeconds = isInternalDispatch ? handleContext.consensusNow().getEpochSecond() : handleContext.body().transactionID().transactionValidStart().seconds();
             final long effectiveDuration = op.expirationTime().seconds() - startSeconds;
-
             final var ledgerConfig = handleContext.configuration().getConfigData(LedgerConfig.class);
             final long maxEntityLifetime = ledgerConfig.autoRenewPeriodMaxDuration();
             final long minEntityLifetime = ledgerConfig.autoRenewPeriodMinDuration();
-
-            validateTrue(
-                    effectiveDuration >= minEntityLifetime && effectiveDuration <= maxEntityLifetime,
-                    AUTORENEW_DURATION_NOT_IN_RANGE);
+            validateTrue(effectiveDuration >= minEntityLifetime && effectiveDuration <= maxEntityLifetime, AUTORENEW_DURATION_NOT_IN_RANGE);
         }
     }
 
-    /**
-     * Determines if the update operation wants to mutate non-expiry fields.
-     *
-     * @param op the update operation transaction body
-     * @return {@code true} if the operation wants to mutate non-expiry fields, {@code false} otherwise
-     */
     public static boolean wantsToMutateNonExpiryField(@NonNull final FileUpdateTransactionBody op) {
-        return op.hasMemo() || op.hasKeys() || op.contents().length() > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private void validateMaybeNewMemo(
-            @NonNull final AttributeValidator attributeValidator, @NonNull final FileUpdateTransactionBody op) {
+    private void validateMaybeNewMemo(@NonNull final AttributeValidator attributeValidator, @NonNull final FileUpdateTransactionBody op) {
         if (op.hasMemo()) {
             attributeValidator.validateMemo(op.memo());
         }
     }
 
-    private FeeData usageGiven(
-            final com.hederahashgraph.api.proto.java.TransactionBody txn,
-            final SigValueObj svo,
-            final com.hederahashgraph.api.proto.java.File file) {
+    private FeeData usageGiven(final com.hederahashgraph.api.proto.java.TransactionBody txn, final SigValueObj svo, final com.hederahashgraph.api.proto.java.File file) {
         final var sigUsage = new SigUsage(svo.getTotalSigCount(), svo.getSignatureSize(), svo.getPayerAcctSigCount());
         if (file != null) {
             final var contents = file.getContents();
-            final var ctx = ExtantFileContext.newBuilder()
-                    .setCurrentSize(contents == null ? 0 : contents.size())
-                    .setCurrentWacl(file.getKeys())
-                    .setCurrentMemo(file.getMemo())
-                    .setCurrentExpiry(file.getExpirationSecond())
-                    .build();
+            final var ctx = ExtantFileContext.newBuilder().setCurrentSize(contents == null ? 0 : contents.size()).setCurrentWacl(file.getKeys()).setCurrentMemo(file.getMemo()).setCurrentExpiry(file.getExpirationSecond()).build();
             return fileOpsUsage.fileUpdateUsage(txn, sigUsage, ctx);
         } else {
             final long now = txn.getTransactionID().getTransactionValidStart().getSeconds();
@@ -317,11 +173,6 @@ public class FileUpdateHandler implements TransactionHandler {
     }
 
     static ExtantFileContext missingCtx(final long now) {
-        return ExtantFileContext.newBuilder()
-                .setCurrentExpiry(now)
-                .setCurrentMemo(DEFAULT_MEMO)
-                .setCurrentWacl(KeyList.getDefaultInstance())
-                .setCurrentSize(0)
-                .build();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

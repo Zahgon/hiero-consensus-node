@@ -18,11 +18,6 @@ public class NegativeConstraintsValidation implements ConfigValidator {
 
     @Override
     public Stream<ConfigViolation> validate(final Configuration configuration) {
-        return ConfigReflectionUtils.getAllMatchingPropertiesForConstraintAnnotation(Negative.class, configuration)
-                .stream()
-                .filter(property -> ConfigNumberUtils.isNumber(property.propertyType()))
-                .filter(property -> 0 <= ConfigNumberUtils.getLongValue(property.propertyValue()))
-                .map(property -> new DefaultConfigViolation(
-                        property.propertyName(), property.propertyValue() + "", true, "Value must be < 0"));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

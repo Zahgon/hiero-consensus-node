@@ -3,7 +3,6 @@ package com.hedera.node.app.throttle;
 
 import static com.hedera.hapi.node.base.HederaFunctionality.CRYPTO_TRANSFER;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.SignatureMap;
@@ -26,70 +25,54 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class NetworkUtilizationManagerImpl implements NetworkUtilizationManager {
+
     private final ThrottleAccumulator backendThrottle;
+
     private final CongestionMultipliers congestionMultipliers;
 
     @Inject
-    public NetworkUtilizationManagerImpl(
-            @NonNull @BackendThrottle final ThrottleAccumulator backendThrottle,
-            @NonNull final CongestionMultipliers congestionMultipliers) {
+    public NetworkUtilizationManagerImpl(@NonNull @BackendThrottle final ThrottleAccumulator backendThrottle, @NonNull final CongestionMultipliers congestionMultipliers) {
         this.backendThrottle = requireNonNull(backendThrottle, "backendThrottle must not be null");
         this.congestionMultipliers = requireNonNull(congestionMultipliers, "congestionMultipliers must not be null");
     }
 
     @Override
-    public boolean trackTxn(
-            @NonNull final TransactionInfo txnInfo, @NonNull final Instant consensusTime, @NonNull final State state) {
-        final var shouldThrottle = backendThrottle.checkAndEnforceThrottle(txnInfo, consensusTime, state, null, false);
-        congestionMultipliers.updateMultiplier(consensusTime);
-        return shouldThrottle;
+    public boolean trackTxn(@NonNull final TransactionInfo txnInfo, @NonNull final Instant consensusTime, @NonNull final State state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void trackFeePayments(@NonNull final Instant consensusNow, @NonNull final State state) {
-        // Used to update network utilization after charging fees for an invalid transaction
-        final var chargingFeesCryptoTransfer = new TransactionInfo(
-                SignedTransaction.DEFAULT,
-                TransactionBody.DEFAULT,
-                TransactionID.DEFAULT,
-                AccountID.DEFAULT,
-                SignatureMap.DEFAULT,
-                Bytes.EMPTY,
-                CRYPTO_TRANSFER,
-                null);
-        trackTxn(chargingFeesCryptoTransfer, consensusNow, state);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean wasLastTxnGasThrottled() {
-        return backendThrottle.wasLastTxnGasThrottled();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void leakUnusedGasPreviouslyReserved(@NonNull final TransactionInfo txnInfo, long value) {
-        backendThrottle.leakUnusedGasPreviouslyReserved(txnInfo, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long availableOpsDurationCapacity(@NonNull final Instant consensusTime) {
-        return backendThrottle.availableOpsDurationCapacity(consensusTime);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void consumeOpsDurationThrottleCapacity(
-            final long opsDurationUnitsToConsume, @NonNull final Instant consensusTime) {
-        backendThrottle.consumeOpsDurationThrottleCapacity(opsDurationUnitsToConsume, consensusTime);
+    public void consumeOpsDurationThrottleCapacity(final long opsDurationUnitsToConsume, @NonNull final Instant consensusTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean shouldThrottleNOfUnscaled(
-            final int n, @NonNull final HederaFunctionality function, @NonNull final Instant consensusTime) {
-        return backendThrottle.shouldThrottleNOfUnscaled(n, function, consensusTime);
+    public boolean shouldThrottleNOfUnscaled(final int n, @NonNull final HederaFunctionality function, @NonNull final Instant consensusTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public int highVolumeThrottleUtilization(
-            @NonNull final HederaFunctionality function, @NonNull final Instant consensusTime) {
-        return backendThrottle.getHighVolumeThrottleInstantaneousUtilizationBps(function, consensusTime);
+    public int highVolumeThrottleUtilization(@NonNull final HederaFunctionality function, @NonNull final Instant consensusTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

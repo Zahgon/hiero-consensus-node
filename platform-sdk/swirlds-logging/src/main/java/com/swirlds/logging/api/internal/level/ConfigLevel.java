@@ -11,6 +11,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Note: The UNDEFINED level is intended for internal use and should not be exposed in public APIs.
  */
 public enum ConfigLevel {
+
     UNDEFINED(null),
     OFF(Level.OFF),
     ERROR(Level.ERROR),
@@ -21,8 +22,9 @@ public enum ConfigLevel {
 
     final Level level;
 
-    public @NonNull Level level() {
-        return level;
+    @NonNull
+    public Level level() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ConfigLevel(final Level level) {

@@ -29,30 +29,13 @@ import java.time.Duration;
  * 		   half life of some of the various statistics (give half the weight to the last halfLife seconds)
  */
 @ConfigData("metrics")
-public record MetricsConfig(
-        @Min(0) @ConfigProperty(defaultValue = "1000") long metricsUpdatePeriodMillis,
-        @ConfigProperty(defaultValue = "false") boolean disableMetricsOutput,
-        @ConfigProperty(defaultValue = "data/stats") String csvOutputFolder,
-        @ConfigProperty(defaultValue = "MainNetStats") String csvFileName,
-        @ConfigProperty(defaultValue = "true") boolean csvOverwrite,
-        @Min(0) @ConfigProperty(defaultValue = "3000") int csvWriteFrequency,
-        @ConfigProperty(defaultValue = "10") double halfLife) {
+public record MetricsConfig(@Min(0) @ConfigProperty(defaultValue = "1000") long metricsUpdatePeriodMillis, @ConfigProperty(defaultValue = "false") boolean disableMetricsOutput, @ConfigProperty(defaultValue = "data/stats") String csvOutputFolder, @ConfigProperty(defaultValue = "MainNetStats") String csvFileName, @ConfigProperty(defaultValue = "true") boolean csvOverwrite, @Min(0) @ConfigProperty(defaultValue = "3000") int csvWriteFrequency, @ConfigProperty(defaultValue = "10") double halfLife) {
 
-    /**
-     * Returns the metrics update interval time as a {@link Duration}.
-     *
-     * @return the metrics update duration
-     */
     public Duration getMetricsUpdateDuration() {
-        return Duration.ofMillis(metricsUpdatePeriodMillis);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the metrics snapshot interval time as a {@link Duration}.
-     *
-     * @return the metrics snapshot duration
-     */
     public Duration getMetricsSnapshotDuration() {
-        return Duration.ofMillis(csvWriteFrequency);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

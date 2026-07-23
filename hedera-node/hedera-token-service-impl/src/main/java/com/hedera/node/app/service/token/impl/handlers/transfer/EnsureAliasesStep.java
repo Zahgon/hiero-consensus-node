@@ -7,7 +7,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_ALIAS_KEY;
 import static com.hedera.node.app.spi.workflows.HandleException.validateFalse;
 import static com.hedera.node.app.spi.workflows.HandleException.validateTrue;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.NftTransfer;
@@ -25,6 +24,7 @@ import java.util.Map;
  * The resolved forms are stored in TransferContext and then used in the rest of the transfer logic.
  */
 public class EnsureAliasesStep implements TransferStep {
+
     private final CryptoTransferTransactionBody op;
 
     /**
@@ -44,14 +44,7 @@ public class EnsureAliasesStep implements TransferStep {
 
     @Override
     public void doIn(@NonNull final TransferContext transferContext) {
-        requireNonNull(transferContext);
-        final var hbarTransfers = op.transfersOrElse(TransferList.DEFAULT).accountAmounts();
-        final var tokenTransfers = op.tokenTransfers();
-        // resolve hbar adjusts and add all alias resolutions to resolutions map in TransferContext
-        resolveHbarAdjusts(hbarTransfers, transferContext);
-        // resolve hbar adjusts and add all alias resolutions to resolutions map
-        // and token resolutions map in TransferContext
-        resolveTokenAdjusts(tokenTransfers, transferContext);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -61,8 +54,7 @@ public class EnsureAliasesStep implements TransferStep {
      * @param tokenTransfers the token transfers to resolve
      * @param transferContext the transfer context
      */
-    private void resolveTokenAdjusts(
-            @NonNull final List<TokenTransferList> tokenTransfers, @NonNull final TransferContext transferContext) {
+    private void resolveTokenAdjusts(@NonNull final List<TokenTransferList> tokenTransfers, @NonNull final TransferContext transferContext) {
         for (final var tt : tokenTransfers) {
             tokenTransferResolutions.clear();
             for (final var adjust : tt.transfers()) {
@@ -73,15 +65,13 @@ public class EnsureAliasesStep implements TransferStep {
                     validateTrue(account != null, INVALID_ACCOUNT_ID);
                 }
             }
-
             for (final var nftAdjust : tt.nftTransfers()) {
                 resolveForNft(nftAdjust, transferContext);
             }
         }
     }
 
-    private AccountID resolveForFungibleToken(
-            @NonNull final AccountAmount adjust, @NonNull final TransferContext transferContext) {
+    private AccountID resolveForFungibleToken(@NonNull final AccountAmount adjust, @NonNull final TransferContext transferContext) {
         final var accountId = adjust.accountIDOrThrow();
         validateFalse(tokenTransferResolutions.containsKey(accountId.alias()), INVALID_ALIAS_KEY);
         final var account = transferContext.getFromAlias(accountId);
@@ -110,20 +100,17 @@ public class EnsureAliasesStep implements TransferStep {
      * @param hbarTransfers the hbar transfers to resolve
      * @param transferContext the transfer context
      */
-    private void resolveHbarAdjusts(
-            @NonNull final List<AccountAmount> hbarTransfers, @NonNull final TransferContext transferContext) {
+    private void resolveHbarAdjusts(@NonNull final List<AccountAmount> hbarTransfers, @NonNull final TransferContext transferContext) {
         for (final var aa : hbarTransfers) {
             final var accountId = aa.accountIDOrThrow();
             if (isAlias(accountId)) {
                 // If an alias is repeated for hbar transfers, it will fail
                 final var isInResolutions = transferContext.resolutions().containsKey(accountId.alias());
                 validateTrue(!isInResolutions, ACCOUNT_REPEATED_IN_ACCOUNT_AMOUNTS);
-
                 final var account = transferContext.getFromAlias(accountId);
                 if (aa.amount() > 0) {
                     if (account == null) {
-                        transferContext.createFromAlias(
-                                accountId.alias(), impliedAutoAssociationsForAlias(accountId, op));
+                        transferContext.createFromAlias(accountId.alias(), impliedAutoAssociationsForAlias(accountId, op));
                     }
                 } else {
                     validateTrue(account != null, INVALID_ACCOUNT_ID);
@@ -151,8 +138,7 @@ public class EnsureAliasesStep implements TransferStep {
             if (receiver == null) {
                 final var isInResolutions = transferContext.resolutions().containsKey(receiverId.alias());
                 if (!isInResolutions) {
-                    transferContext.createFromAlias(
-                            receiverId.alias(), impliedAutoAssociationsForAlias(receiverId, op));
+                    transferContext.createFromAlias(receiverId.alias(), impliedAutoAssociationsForAlias(receiverId, op));
                 }
             } else {
                 validateTrue(receiver != null, INVALID_ACCOUNT_ID);
@@ -160,49 +146,11 @@ public class EnsureAliasesStep implements TransferStep {
         }
     }
 
-    /**
-     * Check if the given accountID is an alias.
-     * @param accountID the accountID to check
-     * @return true if the accountID is an alias, false otherwise
-     */
     public static boolean isAlias(@NonNull AccountID accountID) {
-        requireNonNull(accountID);
-        return accountID.hasAlias() && accountID.accountNumOrElse(0L) == 0L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the number of auto-associations implied by the given alias in the given
-     * {@link com.hedera.hapi.node.token.CryptoTransferTransactionBody}.
-     *
-     * @param aliasedReceiverId the aliased receiver ID
-     * @param op the crypto transfer transaction body
-     * @return the number of auto-associations implied by the given alias
-     */
-    public static int impliedAutoAssociationsForAlias(
-            @NonNull AccountID aliasedReceiverId, @NonNull CryptoTransferTransactionBody op) {
-        requireNonNull(op);
-        requireNonNull(aliasedReceiverId);
-        int ans = 0;
-        for (final var tokenTransferList : op.tokenTransfers()) {
-            boolean impliedAutoAssociationHere = false;
-            for (final var unitAdjust : tokenTransferList.transfers()) {
-                if (unitAdjust.amount() > 0 && unitAdjust.accountIDOrThrow().equals(aliasedReceiverId)) {
-                    impliedAutoAssociationHere = true;
-                    break;
-                }
-            }
-            // If impliedAutoAssociationHere is true, we don't need to check nftTransfers; but it will
-            // also be empty because that means this token has fungible balance adjustments
-            for (final var nftTransfer : tokenTransferList.nftTransfers()) {
-                if (nftTransfer.receiverAccountIDOrThrow().equals(aliasedReceiverId)) {
-                    impliedAutoAssociationHere = true;
-                    break;
-                }
-            }
-            if (impliedAutoAssociationHere) {
-                ans++;
-            }
-        }
-        return ans;
+    public static int impliedAutoAssociationsForAlias(@NonNull AccountID aliasedReceiverId, @NonNull CryptoTransferTransactionBody op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

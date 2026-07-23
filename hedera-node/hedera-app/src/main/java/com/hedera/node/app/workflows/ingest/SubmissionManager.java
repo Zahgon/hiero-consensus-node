@@ -5,7 +5,6 @@ import static com.hedera.hapi.node.base.ResponseCodeEnum.DUPLICATE_TRANSACTION;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.INVALID_TRANSACTION;
 import static com.hedera.hapi.node.base.ResponseCodeEnum.PLATFORM_TRANSACTION_NOT_CREATED;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.transaction.SignedTransaction;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.workflows.PreCheckException;
@@ -54,23 +53,36 @@ import org.hiero.consensus.transaction.TransactionPoolNexus;
  */
 @Singleton
 public class SubmissionManager {
-    /** Metric settings for keeping track of rejected transactions */
+
+    /**
+     * Metric settings for keeping track of rejected transactions
+     */
     private static final String PLATFORM_TXN_REJECTIONS_NAME = "platformTxnNotCreated_per_sec";
 
     private static final String PLATFORM_TXN_REJECTIONS_DESC = "number of platform transactions not created per second";
+
     private static final String SPEEDOMETER_FORMAT = "%,13.2f";
+
     private static final Bytes MAIN_NET_LEDGER_ID = Bytes.fromHex("00");
+
     private static final Bytes TEST_NET_LEDGER_ID = Bytes.fromHex("01");
+
     private static final Bytes PREVIEW_NET_LEDGER_ID = Bytes.fromHex("02");
 
     // FUTURE Consider adding a metric to keep track of the number of duplicate transactions submitted by users.
-
-    /** The transaction pool to which transactions will be submitted */
+    /**
+     * The transaction pool to which transactions will be submitted
+     */
     private final TransactionPoolNexus transactionPool;
 
-    /** Metrics related to submissions */
+    /**
+     * Metrics related to submissions
+     */
     private final SpeedometerMetric platformTxnRejections;
-    /** The {@link DeduplicationCache} that keeps track of transactions that have been submitted */
+
+    /**
+     * The {@link DeduplicationCache} that keeps track of transactions that have been submitted
+     */
     private final DeduplicationCache submittedTxns;
 
     private final ConfigProvider configProvider;
@@ -84,110 +96,15 @@ public class SubmissionManager {
      * @param metrics             metrics related to submissions
      */
     @Inject
-    public SubmissionManager(
-            @NonNull final TransactionPoolNexus transactionPool,
-            @NonNull final DeduplicationCache deduplicationCache,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final Metrics metrics) {
+    public SubmissionManager(@NonNull final TransactionPoolNexus transactionPool, @NonNull final DeduplicationCache deduplicationCache, @NonNull final ConfigProvider configProvider, @NonNull final Metrics metrics) {
         this.transactionPool = requireNonNull(transactionPool);
         this.submittedTxns = requireNonNull(deduplicationCache);
         this.configProvider = requireNonNull(configProvider);
-
         final var statsConfig = configProvider.getConfiguration().getConfigData(StatsConfig.class);
-        this.platformTxnRejections =
-                metrics.getOrCreate(new SpeedometerMetric.Config("app", PLATFORM_TXN_REJECTIONS_NAME)
-                        .withDescription(PLATFORM_TXN_REJECTIONS_DESC)
-                        .withFormat(SPEEDOMETER_FORMAT)
-                        .withHalfLife(statsConfig.speedometerHalfLifeSecs()));
+        this.platformTxnRejections = metrics.getOrCreate(new SpeedometerMetric.Config("app", PLATFORM_TXN_REJECTIONS_NAME).withDescription(PLATFORM_TXN_REJECTIONS_DESC).withFormat(SPEEDOMETER_FORMAT).withHalfLife(statsConfig.speedometerHalfLifeSecs()));
     }
 
-    /**
-     * Submit a transaction to the {@link Platform}. If the transaction is an unchecked submit, we ignored the given tx
-     * bytes and send in the other bytes.
-     *
-     * @param txBody the {@link TransactionBody} that should be submitted to the platform
-     * @param serializedSignedTx the bytes of the data that should be submitted
-     * @param priority whether to submit this transaction with priority or not
-     * @throws NullPointerException if one of the arguments is {@code null}
-     * @throws PreCheckException if the transaction could not be submitted
-     */
-    public void submit(
-            @NonNull final TransactionBody txBody, @NonNull final Bytes serializedSignedTx, final boolean priority)
-            throws PreCheckException {
-        requireNonNull(txBody);
-        requireNonNull(serializedSignedTx);
-
-        Bytes payload = serializedSignedTx;
-
-        // Unchecked submits are a mechanism to inject transaction to the system, that bypass all
-        // pre-checks. This is used in tests to check the reaction to illegal input.
-        // FUTURE This should be deprecated and removed. We do not want this in our production system.
-        if (txBody.hasUncheckedSubmit()) {
-            // We do NOT allow this call in production!
-            // check profile dynamically, this way we allow profile overriding in Hapi tests
-            final var configuration = configProvider.getConfiguration();
-            final var hederaConfig = configuration.getConfigData(HederaConfig.class);
-            final var ledgerConfig = configuration.getConfigData(LedgerConfig.class);
-            if (hederaConfig.activeProfile() == Profile.PROD
-                    || MAIN_NET_LEDGER_ID.equals(ledgerConfig.id())
-                    || TEST_NET_LEDGER_ID.equals(ledgerConfig.id())
-                    || PREVIEW_NET_LEDGER_ID.equals(ledgerConfig.id())) {
-                throw new PreCheckException(PLATFORM_TRANSACTION_NOT_CREATED);
-            }
-
-            // We allow it outside of prod, but it really shouldn't be used.
-            payload = txBody.uncheckedSubmitOrThrow().transactionBytes();
-        }
-
-        // This method is not called at a super high rate, so synchronizing here is perfectly fine. We need to check
-        // for containment and then do a bunch of logic that might throw an exception before doing the `add` and we
-        // want to be REALLY SURE that we're not submitting duplicate transactions to the network.
-        synchronized (submittedTxns) {
-            // If we have already submitted this transaction, then fail. Note that both of these calls will throw if
-            // the transaction is malformed. This should NEVER happen, because the transaction was already checked
-            // before we got here. But if it ever does happen, for any reason, we want it to happen BEFORE we submit,
-            // and BEFORE we record the transaction as a duplicate.
-            final var txId = txBody.transactionIDOrThrow();
-            if (submittedTxns.contains(txId)) {
-                throw new PreCheckException(DUPLICATE_TRANSACTION);
-            }
-
-            // This call to submit to the platform should almost always work. Maybe under extreme load it will fail,
-            // or while the system is being shut down. In any event, the user will receive an error code indicating
-            // that the transaction was not submitted and they can retry.
-
-            final boolean success;
-            if (priority) {
-                transactionPool.submitPriorityTransaction(payload);
-                success = true;
-            } else {
-                success = transactionPool.submitApplicationTransaction(payload);
-            }
-            if (success) {
-                submittedTxns.add(txId);
-
-                if (txBody.hasAtomicBatch()
-                        && !txBody.atomicBatchOrThrow().transactions().isEmpty()) {
-                    final var transactions = txBody.atomicBatchOrThrow().transactions();
-                    for (final Bytes buffer : transactions) {
-                        try {
-                            final var signedTransaction =
-                                    SignedTransaction.PROTOBUF.parseStrict(buffer.toReadableSequentialData());
-                            final var body = TransactionBody.PROTOBUF.parseStrict(
-                                    signedTransaction.bodyBytes().toReadableSequentialData());
-                            final var innerTxnId = body.transactionIDOrThrow();
-                            submittedTxns.add(innerTxnId);
-                        } catch (ParseException e) {
-                            // This should never happen. All inner batch transactions should be validated by the
-                            // IngestChecker before they get submitted here.
-                            throw new PreCheckException(INVALID_TRANSACTION);
-                        }
-                    }
-                }
-            } else {
-                platformTxnRejections.cycle();
-                throw new PreCheckException(PLATFORM_TRANSACTION_NOT_CREATED);
-            }
-        }
+    public void submit(@NonNull final TransactionBody txBody, @NonNull final Bytes serializedSignedTx, final boolean priority) throws PreCheckException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

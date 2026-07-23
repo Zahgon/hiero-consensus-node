@@ -25,17 +25,12 @@ public record ConfigMapping(@NonNull String mappedName, @NonNull String original
         ArgumentUtils.throwArgBlank(mappedName, "mappedName");
         ArgumentUtils.throwArgBlank(originalName, "originalName");
         if (Objects.equals(originalName, mappedName)) {
-            throw new IllegalArgumentException(
-                    "originalName and mappedName are the same (%s)! Will not create an mappedName"
-                            .formatted(mappedName));
+            throw new IllegalArgumentException("originalName and mappedName are the same (%s)! Will not create an mappedName".formatted(mappedName));
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
-        return "'" + mappedName + "'<->'" + originalName + "'";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

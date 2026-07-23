@@ -5,7 +5,6 @@ import static org.hiero.hapi.fees.FeeKeyUtils.countKeys;
 import static org.hiero.hapi.fees.FeeScheduleUtils.lookupServiceFee;
 import static org.hiero.hapi.support.fees.Extra.HOOK_UPDATES;
 import static org.hiero.hapi.support.fees.Extra.KEYS;
-
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.transaction.TransactionBody;
 import com.hedera.node.app.spi.fees.ServiceFeeCalculator;
@@ -16,30 +15,14 @@ import org.hiero.hapi.support.fees.FeeSchedule;
 import org.hiero.hapi.support.fees.ServiceFeeDefinition;
 
 public class ContractCreateFeeCalculator implements ServiceFeeCalculator {
+
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-        final var op = txnBody.contractCreateInstanceOrThrow();
-        final var adminKey = op.adminKey();
-        final long keys = adminKey != null ? countKeys(adminKey) : 0;
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.CONTRACT_CREATE);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        addExtraFee(feeResult, serviceDef, KEYS, feeSchedule, keys);
-        if (!op.hookCreationDetails().isEmpty()) {
-            addExtraFee(
-                    feeResult,
-                    serviceDef,
-                    HOOK_UPDATES,
-                    feeSchedule,
-                    op.hookCreationDetails().size());
-        }
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.CONTRACT_CREATE_INSTANCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -4,7 +4,6 @@ package com.swirlds.platform.uptime;
 import static com.swirlds.base.units.TimeUnit.UNIT_MICROSECONDS;
 import static com.swirlds.base.units.TimeUnit.UNIT_NANOSECONDS;
 import static com.swirlds.platform.uptime.UptimeData.NO_ROUND;
-
 import com.hedera.hapi.node.state.roster.Roster;
 import com.hedera.hapi.node.state.roster.RosterEntry;
 import com.swirlds.base.time.Time;
@@ -31,8 +30,11 @@ import org.hiero.consensus.roster.RosterUtils;
 public class UptimeTracker {
 
     private final NodeId selfId;
+
     private final Time time;
+
     private final UptimeMetrics uptimeMetrics;
+
     private final Duration degradationThreshold;
 
     /**
@@ -52,43 +54,15 @@ public class UptimeTracker {
      * @param selfId                the ID of this node
      */
     public UptimeTracker(@NonNull final PlatformContext platformContext, @NonNull final NodeId selfId) {
-
         this.selfId = Objects.requireNonNull(selfId, "selfId must not be null");
         this.time = Objects.requireNonNull(platformContext).getTime();
-        this.degradationThreshold = platformContext
-                .getConfiguration()
-                .getConfigData(UptimeConfig.class)
-                .degradationThreshold();
+        this.degradationThreshold = platformContext.getConfiguration().getConfigData(UptimeConfig.class).degradationThreshold();
         this.uptimeMetrics = new UptimeMetrics(platformContext.getMetrics(), this::isSelfDegraded);
         this.uptimeData = new UptimeData();
     }
 
-    /**
-     * Look at the events in a round to determine which nodes are up and which nodes are down.
-     *
-     * @param round       the round to analyze
-     * @return true if a new self event was found in this round
-     */
     public boolean trackRound(@NonNull final ConsensusRound round) {
-
-        if (round.isEmpty()) {
-            return false;
-        }
-
-        final Instant start = time.now();
-
-        addAndRemoveNodes(uptimeData, round.getConsensusRoster());
-        final Map<NodeId, ConsensusEvent> lastEventsInRoundByCreator = new HashMap<>();
-        final boolean newSelfEvent = scanRound(round, lastEventsInRoundByCreator);
-        updateUptimeData(round.getConsensusRoster(), uptimeData, lastEventsInRoundByCreator, round.getRoundNum());
-        reportUptime(round.getConsensusRoster(), uptimeData, round.getConsensusTimestamp(), round.getRoundNum());
-
-        final Instant end = time.now();
-        final Duration elapsed = Duration.between(start, end);
-        uptimeMetrics
-                .getUptimeComputationTimeMetric()
-                .update(UNIT_NANOSECONDS.convertTo(elapsed.toNanos(), UNIT_MICROSECONDS));
-        return newSelfEvent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -99,9 +73,7 @@ public class UptimeTracker {
      * @param roster the current roster
      */
     private void addAndRemoveNodes(@NonNull final UptimeData uptimeData, @NonNull final Roster roster) {
-        final Set<NodeId> rosterNodes = roster.rosterEntries().stream()
-                .map(entry -> NodeId.of(entry.nodeId()))
-                .collect(Collectors.toSet());
+        final Set<NodeId> rosterNodes = roster.rosterEntries().stream().map(entry -> NodeId.of(entry.nodeId())).collect(Collectors.toSet());
         final Set<NodeId> trackedNodes = uptimeData.getTrackedNodes();
         for (final NodeId nodeId : rosterNodes) {
             if (!trackedNodes.contains(nodeId)) {
@@ -119,21 +91,8 @@ public class UptimeTracker {
         }
     }
 
-    /**
-     * Check if this node should consider itself to be degraded.
-     *
-     * @return true if this node should consider itself to be degraded
-     */
     public boolean isSelfDegraded() {
-        final Instant eventTime = lastSelfEventTime.get();
-        if (eventTime == null) {
-            // Consider a node to be degraded until it has its first event reach consensus.
-            return true;
-        }
-
-        final Instant now = time.now();
-        final Duration durationSinceLastEvent = Duration.between(eventTime, now);
-        return CompareTo.isGreaterThan(durationSinceLastEvent, degradationThreshold);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -143,17 +102,13 @@ public class UptimeTracker {
      * @param lastEventsInRoundByCreator the last event in the round by creator, is updated by this method
      * @return true if a new self event was found in this round
      */
-    private boolean scanRound(
-            @NonNull final Round round, @NonNull final Map<NodeId, ConsensusEvent> lastEventsInRoundByCreator) {
-
+    private boolean scanRound(@NonNull final Round round, @NonNull final Map<NodeId, ConsensusEvent> lastEventsInRoundByCreator) {
         // capture previous self event consensus timestamp, so we can tell if the current round contains a
         // new self event
         final Instant previousSelfEventConsensusTimestamp = lastSelfEventTime.get();
-
         round.forEach(event -> {
             lastEventsInRoundByCreator.put(event.getCreatorId(), event);
         });
-
         final ConsensusEvent lastSelfEvent = lastEventsInRoundByCreator.get(selfId);
         if (lastSelfEvent != null) {
             final Instant lastSelfEventConsensusTimestamp = lastSelfEvent.getConsensusTimestamp();
@@ -173,18 +128,12 @@ public class UptimeTracker {
      * @param lastEventsInRoundByCreator the last event in the round by creator
      * @param roundNum                   the round number
      */
-    private void updateUptimeData(
-            @NonNull final Roster roster,
-            @NonNull final UptimeData uptimeData,
-            @NonNull final Map<NodeId, ConsensusEvent> lastEventsInRoundByCreator,
-            final long roundNum) {
-
+    private void updateUptimeData(@NonNull final Roster roster, @NonNull final UptimeData uptimeData, @NonNull final Map<NodeId, ConsensusEvent> lastEventsInRoundByCreator, final long roundNum) {
         for (final RosterEntry rosterEntry : roster.rosterEntries()) {
             final ConsensusEvent lastEvent = lastEventsInRoundByCreator.get(NodeId.of(rosterEntry.nodeId()));
             if (lastEvent != null) {
                 uptimeData.recordLastEvent(lastEvent, roundNum);
             }
-
             // Temporarily disabled until we properly detect judges in a round
             //            final ConsensusEvent judge = judgesByCreator.get(address.getNodeId());
             //            if (judge != null) {
@@ -198,38 +147,28 @@ public class UptimeTracker {
      *
      * @param uptimeData the uptime data
      */
-    private void reportUptime(
-            @NonNull final Roster roster,
-            @NonNull final UptimeData uptimeData,
-            @NonNull final Instant lastRoundEndTime,
-            final long currentRound) {
-
+    private void reportUptime(@NonNull final Roster roster, @NonNull final UptimeData uptimeData, @NonNull final Instant lastRoundEndTime, final long currentRound) {
         long nonDegradedConsensusWeight = 0;
         for (final RosterEntry entry : roster.rosterEntries()) {
             final NodeId id = NodeId.of(entry.nodeId());
-
             final Instant lastConsensusEventTime = uptimeData.getLastEventTime(id);
             if (lastConsensusEventTime != null) {
                 final Duration timeSinceLastConsensusEvent = Duration.between(lastConsensusEventTime, lastRoundEndTime);
-
                 if (CompareTo.isLessThanOrEqualTo(timeSinceLastConsensusEvent, degradationThreshold)) {
                     nonDegradedConsensusWeight += entry.weight();
                 }
             }
-
             final long lastEventRound = uptimeData.getLastEventRound(id);
             if (lastEventRound != NO_ROUND) {
                 uptimeMetrics.getRoundsSinceLastConsensusEventMetric(id).update(currentRound - lastEventRound);
             }
-
             // Temporarily disabled until we properly detect judges in a round
             //            final long lastJudgeRound = uptimeData.getLastJudgeRound(id);
             //            if (lastJudgeRound != NO_ROUND) {
             //                uptimeMetrics.getRoundsSinceLastJudgeMetric(id).update(currentRound - lastJudgeRound);
             //            }
         }
-        final double fractionOfNetworkAlive =
-                (double) nonDegradedConsensusWeight / RosterUtils.computeTotalWeight(roster);
+        final double fractionOfNetworkAlive = (double) nonDegradedConsensusWeight / RosterUtils.computeTotalWeight(roster);
         uptimeMetrics.getHealthyNetworkFraction().update(fractionOfNetworkAlive);
     }
 }

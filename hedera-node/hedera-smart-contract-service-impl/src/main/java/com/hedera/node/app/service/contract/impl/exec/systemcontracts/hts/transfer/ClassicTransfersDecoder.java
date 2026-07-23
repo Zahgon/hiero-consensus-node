@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.systemcontracts.hts.transfer;
 
 import static java.util.Objects.requireNonNull;
-
 import com.esaulpaugh.headlong.abi.Address;
 import com.esaulpaugh.headlong.abi.Tuple;
 import com.hedera.hapi.node.base.AccountAmount;
@@ -36,6 +35,7 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class ClassicTransfersDecoder {
+
     /**
      * Default constructor for injection.
      */
@@ -45,203 +45,66 @@ public class ClassicTransfersDecoder {
     }
 
     enum IsApproval {
-        TRUE,
-        FALSE
+
+        TRUE, FALSE
     }
 
     @FunctionalInterface
     interface FungibleAdjustmentConverter {
-        TokenTransferList convert(
-                @NonNull Address token, @NonNull Tuple[] adjustments, @NonNull HtsCallAttempt attempt);
+
+        TokenTransferList convert(@NonNull Address token, @NonNull Tuple[] adjustments, @NonNull HtsCallAttempt attempt);
     }
 
     @FunctionalInterface
     interface OwnershipChangeConverter {
-        TokenTransferList convert(
-                @NonNull Address token, @NonNull Tuple[] ownershipChanges, @NonNull HtsCallAttempt attempt);
+
+        TokenTransferList convert(@NonNull Address token, @NonNull Tuple[] ownershipChanges, @NonNull HtsCallAttempt attempt);
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#CRYPTO_TRANSFER} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeCryptoTransfer(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.CRYPTO_TRANSFER.decodeCall(encoded);
-        return bodyOf(tokenTransfers(convertTokenTransfers(
-                call.get(0), this::convertingAdjustments, this::convertingOwnershipChanges, attempt)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#CRYPTO_TRANSFER_V2} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
-    public TransactionBody decodeCryptoTransferV2(
-            @NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.CRYPTO_TRANSFER_V2.decodeCall(encoded);
-        final var transferList =
-                consolidatedTransferList(convertingMaybeApprovedAdjustments(((Tuple) call.get(0)).get(0), attempt));
-
-        final var cryptoTransfersBody = tokenTransfers(convertTokenTransfers(
-                call.get(1),
-                this::convertingMaybeApprovedAdjustments,
-                this::convertingMaybeApprovedOwnershipChanges,
-                attempt));
-
-        if (!transferList.accountAmounts().isEmpty()) {
-            return bodyOf(cryptoTransfersBody.transfers(transferList));
-        }
-        return bodyOf(cryptoTransfersBody);
+    public TransactionBody decodeCryptoTransferV2(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_TOKENS} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTransferTokens(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_TOKENS.decodeCall(encoded);
-        return bodyOf(tokenTransfers(convertingAdjustments(call.get(0), call.get(1), call.get(2), attempt)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_TOKEN} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
-    public @Nullable TransactionBody decodeTransferToken(
-            @NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_TOKEN.decodeCall(encoded);
-        final long amount = call.get(3);
-        if (amount < 0) {
-            return null;
-        }
-        return bodyOf(tokenTransfers(sendingUnitsFromTo(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(0)),
-                attempt.addressIdConverter().convert(call.get(1)),
-                attempt.addressIdConverter().convertCredit(call.get(2)),
-                amount,
-                IsApproval.FALSE,
-                TransferPrecedence.DEBIT)));
+    @Nullable
+    public TransactionBody decodeTransferToken(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_NFTS} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTransferNfts(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_NFTS.decodeCall(encoded);
-        final Address[] from = call.get(1);
-        final Address[] to = call.get(2);
-        final long[] serialNo = call.get(3);
-        if (from.length != to.length || from.length != serialNo.length) {
-            throw new IllegalArgumentException("Mismatched argument arrays (# from=" + from.length + ", # to="
-                    + to.length + ", # serialNo=" + serialNo.length + ")");
-        }
-        final var ownershipChanges = new NftTransfer[from.length];
-        for (int i = 0; i < from.length; i++) {
-            ownershipChanges[i] = nftTransfer(
-                    attempt.addressIdConverter().convert(from[i]),
-                    attempt.addressIdConverter().convertCredit(to[i]),
-                    serialNo[i],
-                    IsApproval.FALSE);
-        }
-        return bodyOf(tokenTransfers(changingOwners(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(0)),
-                ownershipChanges)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_NFT} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeTransferNft(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_NFT.decodeCall(encoded);
-        return bodyOf(tokenTransfers(changingOwner(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(0)),
-                attempt.addressIdConverter().convert(call.get(1)),
-                attempt.addressIdConverter().convertCredit(call.get(2)),
-                call.get(3),
-                IsApproval.FALSE)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_FROM} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
     public TransactionBody decodeHrcTransferFrom(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_FROM.decodeCall(encoded);
-        return bodyOf(tokenTransfers(sendingUnitsFromTo(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(0)),
-                attempt.addressIdConverter().convert(call.get(1)),
-                attempt.addressIdConverter().convertCredit(call.get(2)),
-                exactLongValueOrThrow(call.get(3)),
-                IsApproval.TRUE,
-                TransferPrecedence.CREDIT)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Decodes a call to {@link ClassicTransfersTranslator#TRANSFER_NFT_FROM} into a synthetic {@link TransactionBody}.
-     *
-     * @param encoded the encoded call
-     * @param attempt the call attempt
-     * @return the synthetic transaction body
-     */
-    public TransactionBody decodeHrcTransferNftFrom(
-            @NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
-        final var call = ClassicTransfersTranslator.TRANSFER_NFT_FROM.decodeCall(encoded);
-        return bodyOf(tokenTransfers(changingOwner(
-                ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), call.get(0)),
-                attempt.addressIdConverter().convert(call.get(1)),
-                attempt.addressIdConverter().convertCredit(call.get(2)),
-                exactLongValueOrThrow(call.get(3)),
-                IsApproval.TRUE)));
+    public TransactionBody decodeHrcTransferNftFrom(@NonNull final byte[] encoded, @NonNull final HtsCallAttempt attempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * @param attempt the HTS call attempt
-     * @return return the response code of the failure, if present
-     */
     public ResponseCodeEnum checkForFailureStatus(@NonNull final HtsCallAttempt attempt) {
-        if (Arrays.equals(attempt.selector(), ClassicTransfersTranslator.TRANSFER_TOKEN.selector())) {
-            final var call = ClassicTransfersTranslator.TRANSFER_TOKEN.decodeCall(attempt.inputBytes());
-            if ((long) call.get(3) < 0) {
-                return ResponseCodeEnum.INVALID_TRANSACTION_BODY;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private TokenTransferList[] convertTokenTransfers(
-            @NonNull final Tuple[] transfersByToken,
-            @NonNull final FungibleAdjustmentConverter fungibleAdjustmentConverter,
-            @NonNull final OwnershipChangeConverter ownershipChangeConverter,
-            @NonNull final HtsCallAttempt attempt) {
+    private TokenTransferList[] convertTokenTransfers(@NonNull final Tuple[] transfersByToken, @NonNull final FungibleAdjustmentConverter fungibleAdjustmentConverter, @NonNull final OwnershipChangeConverter ownershipChangeConverter, @NonNull final HtsCallAttempt attempt) {
         final TokenTransferList[] allImpliedTransfers = new TokenTransferList[transfersByToken.length];
         for (int i = 0; i < transfersByToken.length; i++) {
             final var transfers = transfersByToken[i];
             final Tuple[] unitAdjustments = transfers.get(1);
             if (unitAdjustments.length > 0) {
-                allImpliedTransfers[i] =
-                        fungibleAdjustmentConverter.convert(transfers.get(0), unitAdjustments, attempt);
+                allImpliedTransfers[i] = fungibleAdjustmentConverter.convert(transfers.get(0), unitAdjustments, attempt);
             } else {
                 allImpliedTransfers[i] = ownershipChangeConverter.convert(transfers.get(0), transfers.get(2), attempt);
             }
@@ -253,8 +116,7 @@ public class ClassicTransfersDecoder {
         if (repeatsTokenId(tokenTransferLists)) {
             final Map<TokenID, TokenTransferList> consolidatedTokenTransfers = new LinkedHashMap<>();
             for (final var tokenTransferList : tokenTransferLists) {
-                consolidatedTokenTransfers.merge(
-                        tokenTransferList.tokenOrThrow(), tokenTransferList, this::mergeTokenTransferLists);
+                consolidatedTokenTransfers.merge(tokenTransferList.tokenOrThrow(), tokenTransferList, this::mergeTokenTransferLists);
             }
             tokenTransferLists = consolidatedTokenTransfers.values().toArray(TokenTransferList[]::new);
         }
@@ -269,16 +131,11 @@ public class ClassicTransfersDecoder {
         return new TransferList(consolidatedTransfers.values().stream().toList());
     }
 
-    private TokenTransferList mergeTokenTransferLists(
-            @NonNull final TokenTransferList from, @NonNull final TokenTransferList to) {
-        return from.copyBuilder()
-                .transfers(mergeTransfers(from.transfers(), to.transfers()))
-                .nftTransfers(mergeNftTransfers(from.nftTransfers(), to.nftTransfers()))
-                .build();
+    private TokenTransferList mergeTokenTransferLists(@NonNull final TokenTransferList from, @NonNull final TokenTransferList to) {
+        return from.copyBuilder().transfers(mergeTransfers(from.transfers(), to.transfers())).nftTransfers(mergeNftTransfers(from.nftTransfers(), to.nftTransfers())).build();
     }
 
-    private List<AccountAmount> mergeTransfers(
-            @NonNull final List<AccountAmount> from, @NonNull final List<AccountAmount> to) {
+    private List<AccountAmount> mergeTransfers(@NonNull final List<AccountAmount> from, @NonNull final List<AccountAmount> to) {
         requireNonNull(from);
         requireNonNull(to);
         final Map<AccountID, AccountAmount> consolidated = new LinkedHashMap<>();
@@ -287,22 +144,17 @@ public class ClassicTransfersDecoder {
         return consolidated.values().stream().toList();
     }
 
-    private void consolidateInto(
-            @NonNull final Map<AccountID, AccountAmount> consolidated, @NonNull final List<AccountAmount> transfers) {
+    private void consolidateInto(@NonNull final Map<AccountID, AccountAmount> consolidated, @NonNull final List<AccountAmount> transfers) {
         for (final var transfer : transfers) {
             consolidated.merge(transfer.accountID(), transfer, this::mergeAdjusts);
         }
     }
 
     private AccountAmount mergeAdjusts(@NonNull final AccountAmount from, @NonNull final AccountAmount to) {
-        return from.copyBuilder()
-                .amount(Math.addExact(from.amount(), to.amount()))
-                .isApproval(from.isApproval() || to.isApproval())
-                .build();
+        return from.copyBuilder().amount(Math.addExact(from.amount(), to.amount())).isApproval(from.isApproval() || to.isApproval()).build();
     }
 
-    private List<NftTransfer> mergeNftTransfers(
-            @NonNull final List<NftTransfer> from, @NonNull final List<NftTransfer> to) {
+    private List<NftTransfer> mergeNftTransfers(@NonNull final List<NftTransfer> from, @NonNull final List<NftTransfer> to) {
         final Set<NftTransfer> present = new HashSet<>();
         final List<NftTransfer> consolidated = new ArrayList<>();
         consolidateInto(present, consolidated, from);
@@ -310,10 +162,7 @@ public class ClassicTransfersDecoder {
         return consolidated;
     }
 
-    private void consolidateInto(
-            @NonNull final Set<NftTransfer> present,
-            @NonNull final List<NftTransfer> consolidated,
-            @NonNull final List<NftTransfer> transfers) {
+    private void consolidateInto(@NonNull final Set<NftTransfer> present, @NonNull final List<NftTransfer> consolidated, @NonNull final List<NftTransfer> transfers) {
         for (final var transfer : transfers) {
             if (present.add(transfer)) {
                 consolidated.add(transfer);
@@ -322,20 +171,11 @@ public class ClassicTransfersDecoder {
     }
 
     private boolean repeatsTokenId(@NonNull final TokenTransferList[] tokenTransferList) {
-        return tokenTransferList.length > 1
-                && Arrays.stream(tokenTransferList)
-                                .map(TokenTransferList::token)
-                                .collect(Collectors.toSet())
-                                .size()
-                        < tokenTransferList.length;
+        return tokenTransferList.length > 1 && Arrays.stream(tokenTransferList).map(TokenTransferList::token).collect(Collectors.toSet()).size() < tokenTransferList.length;
     }
 
-    private TokenTransferList adjustingUnits(
-            @NonNull final TokenID tokenId, @NonNull final AccountAmount... unitAdjustments) {
-        return TokenTransferList.newBuilder()
-                .token(tokenId)
-                .transfers(unitAdjustments)
-                .build();
+    private TokenTransferList adjustingUnits(@NonNull final TokenID tokenId, @NonNull final AccountAmount... unitAdjustments) {
+        return TokenTransferList.newBuilder().token(tokenId).transfers(unitAdjustments).build();
     }
 
     /**
@@ -345,18 +185,13 @@ public class ClassicTransfersDecoder {
      * following enum to indicate which of the debit or credit should be added first to the transfer list.
      */
     private enum TransferPrecedence {
+
         // A value of DEBIT indicates that the debit account amount should be added first
         DEBIT,
         CREDIT
     }
 
-    private TokenTransferList sendingUnitsFromTo(
-            @NonNull final TokenID tokenId,
-            @NonNull final AccountID from,
-            @NonNull final AccountID to,
-            final long amount,
-            final IsApproval isApproval,
-            @NonNull final TransferPrecedence precedence) {
+    private TokenTransferList sendingUnitsFromTo(@NonNull final TokenID tokenId, @NonNull final AccountID from, @NonNull final AccountID to, final long amount, final IsApproval isApproval, @NonNull final TransferPrecedence precedence) {
         final var accountAmounts = new ArrayList<AccountAmount>();
         if (precedence == TransferPrecedence.DEBIT) {
             accountAmounts.add(debit(from, amount, isApproval));
@@ -365,34 +200,18 @@ public class ClassicTransfersDecoder {
             accountAmounts.add(credit(to, amount));
             accountAmounts.add(debit(from, amount, isApproval));
         }
-        return TokenTransferList.newBuilder()
-                .token(tokenId)
-                .transfers(accountAmounts)
-                .build();
+        return TokenTransferList.newBuilder().token(tokenId).transfers(accountAmounts).build();
     }
 
-    private TokenTransferList changingOwner(
-            @NonNull final TokenID tokenId,
-            @NonNull final AccountID from,
-            @NonNull final AccountID to,
-            final long serialNo,
-            final IsApproval isApproval) {
-        return TokenTransferList.newBuilder()
-                .token(tokenId)
-                .nftTransfers(nftTransfer(from, to, serialNo, isApproval))
-                .build();
+    private TokenTransferList changingOwner(@NonNull final TokenID tokenId, @NonNull final AccountID from, @NonNull final AccountID to, final long serialNo, final IsApproval isApproval) {
+        return TokenTransferList.newBuilder().token(tokenId).nftTransfers(nftTransfer(from, to, serialNo, isApproval)).build();
     }
 
-    private TokenTransferList changingOwners(
-            @NonNull final TokenID tokenId, @NonNull final NftTransfer... ownershipChanges) {
-        return TokenTransferList.newBuilder()
-                .token(tokenId)
-                .nftTransfers(ownershipChanges)
-                .build();
+    private TokenTransferList changingOwners(@NonNull final TokenID tokenId, @NonNull final NftTransfer... ownershipChanges) {
+        return TokenTransferList.newBuilder().token(tokenId).nftTransfers(ownershipChanges).build();
     }
 
-    private AccountAmount debit(
-            @NonNull final AccountID account, final long amount, @NonNull final IsApproval isApproval) {
+    private AccountAmount debit(@NonNull final AccountID account, final long amount, @NonNull final IsApproval isApproval) {
         return adjust(account, -amount, isApproval);
     }
 
@@ -400,26 +219,12 @@ public class ClassicTransfersDecoder {
         return adjust(account, amount, IsApproval.FALSE);
     }
 
-    private AccountAmount adjust(
-            @NonNull final AccountID account, final long amount, @NonNull final IsApproval isApproval) {
-        return AccountAmount.newBuilder()
-                .accountID(account)
-                .amount(amount)
-                .isApproval(isApproval == IsApproval.TRUE)
-                .build();
+    private AccountAmount adjust(@NonNull final AccountID account, final long amount, @NonNull final IsApproval isApproval) {
+        return AccountAmount.newBuilder().accountID(account).amount(amount).isApproval(isApproval == IsApproval.TRUE).build();
     }
 
-    private NftTransfer nftTransfer(
-            @NonNull final AccountID from,
-            @NonNull final AccountID to,
-            final long serialNo,
-            final IsApproval isApproval) {
-        return NftTransfer.newBuilder()
-                .serialNumber(serialNo)
-                .senderAccountID(from)
-                .receiverAccountID(to)
-                .isApproval(isApproval == IsApproval.TRUE)
-                .build();
+    private NftTransfer nftTransfer(@NonNull final AccountID from, @NonNull final AccountID to, final long serialNo, final IsApproval isApproval) {
+        return NftTransfer.newBuilder().serialNumber(serialNo).senderAccountID(from).receiverAccountID(to).isApproval(isApproval == IsApproval.TRUE).build();
     }
 
     private TransactionBody bodyOf(@NonNull final CryptoTransferTransactionBody.Builder cryptoTransfer) {
@@ -430,19 +235,15 @@ public class ClassicTransfersDecoder {
         return value.longValueExact();
     }
 
-    private TokenTransferList convertingAdjustments(
-            @NonNull final Address token, @NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
+    private TokenTransferList convertingAdjustments(@NonNull final Address token, @NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
         return convertingAdjustmentsAsGiven(attempt, token, adjustments, adjustment -> {
             final Address party = adjustment.get(0);
             final long amount = adjustment.get(1);
-            return amount > 0
-                    ? credit(attempt.addressIdConverter().convertCredit(party), amount)
-                    : debit(attempt.addressIdConverter().convert(party), -amount, IsApproval.FALSE);
+            return amount > 0 ? credit(attempt.addressIdConverter().convertCredit(party), amount) : debit(attempt.addressIdConverter().convert(party), -amount, IsApproval.FALSE);
         });
     }
 
-    private TransferList convertingMaybeApprovedAdjustments(
-            @NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
+    private TransferList convertingMaybeApprovedAdjustments(@NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
         final var hbarAdjustments = new AccountAmount[adjustments.length];
         for (int i = 0; i < hbarAdjustments.length; i++) {
             hbarAdjustments[i] = asMaybeApprovedAdjustment(adjustments[i], attempt);
@@ -450,17 +251,11 @@ public class ClassicTransfersDecoder {
         return TransferList.newBuilder().accountAmounts(hbarAdjustments).build();
     }
 
-    private TokenTransferList convertingMaybeApprovedAdjustments(
-            @NonNull final Address token, @NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
-        return convertingAdjustmentsAsGiven(
-                attempt, token, adjustments, adjustment -> asMaybeApprovedAdjustment(adjustment, attempt));
+    private TokenTransferList convertingMaybeApprovedAdjustments(@NonNull final Address token, @NonNull final Tuple[] adjustments, @NonNull final HtsCallAttempt attempt) {
+        return convertingAdjustmentsAsGiven(attempt, token, adjustments, adjustment -> asMaybeApprovedAdjustment(adjustment, attempt));
     }
 
-    private TokenTransferList convertingAdjustmentsAsGiven(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final Address token,
-            @NonNull final Tuple[] adjustments,
-            @NonNull final Function<Tuple, AccountAmount> adjustmentFn) {
+    private TokenTransferList convertingAdjustmentsAsGiven(@NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Tuple[] adjustments, @NonNull final Function<Tuple, AccountAmount> adjustmentFn) {
         final var tokenId = ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token);
         final var unitAdjustments = new AccountAmount[adjustments.length];
         for (int i = 0; i < unitAdjustments.length; i++) {
@@ -469,42 +264,20 @@ public class ClassicTransfersDecoder {
         return adjustingUnits(tokenId, unitAdjustments);
     }
 
-    private TokenTransferList convertingOwnershipChanges(
-            @NonNull final Address token,
-            @NonNull final Tuple[] ownershipChanges,
-            @NonNull final HtsCallAttempt attempt) {
+    private TokenTransferList convertingOwnershipChanges(@NonNull final Address token, @NonNull final Tuple[] ownershipChanges, @NonNull final HtsCallAttempt attempt) {
         final var tokenId = ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token);
         final var nftTransfers = new NftTransfer[ownershipChanges.length];
         for (int i = 0; i < ownershipChanges.length; i++) {
-            nftTransfers[i] = nftTransfer(
-                    attempt.addressIdConverter().convert(ownershipChanges[i].get(0)),
-                    attempt.addressIdConverter().convertCredit(ownershipChanges[i].get(1)),
-                    ownershipChanges[i].get(2),
-                    IsApproval.FALSE);
+            nftTransfers[i] = nftTransfer(attempt.addressIdConverter().convert(ownershipChanges[i].get(0)), attempt.addressIdConverter().convertCredit(ownershipChanges[i].get(1)), ownershipChanges[i].get(2), IsApproval.FALSE);
         }
         return changingOwners(tokenId, nftTransfers);
     }
 
-    private TokenTransferList convertingMaybeApprovedOwnershipChanges(
-            @NonNull final Address token,
-            @NonNull final Tuple[] ownershipChanges,
-            @NonNull final HtsCallAttempt attempt) {
-        return convertingOwnershipChangesAsGiven(
-                attempt,
-                token,
-                ownershipChanges,
-                ownershipChange -> nftTransfer(
-                        attempt.addressIdConverter().convert(ownershipChange.get(0)),
-                        attempt.addressIdConverter().convertCredit(ownershipChange.get(1)),
-                        ownershipChange.get(2),
-                        ownershipChange.get(3) ? IsApproval.TRUE : IsApproval.FALSE));
+    private TokenTransferList convertingMaybeApprovedOwnershipChanges(@NonNull final Address token, @NonNull final Tuple[] ownershipChanges, @NonNull final HtsCallAttempt attempt) {
+        return convertingOwnershipChangesAsGiven(attempt, token, ownershipChanges, ownershipChange -> nftTransfer(attempt.addressIdConverter().convert(ownershipChange.get(0)), attempt.addressIdConverter().convertCredit(ownershipChange.get(1)), ownershipChange.get(2), ownershipChange.get(3) ? IsApproval.TRUE : IsApproval.FALSE));
     }
 
-    private TokenTransferList convertingOwnershipChangesAsGiven(
-            @NonNull final HtsCallAttempt attempt,
-            @NonNull final Address token,
-            @NonNull final Tuple[] ownershipChanges,
-            @NonNull final Function<Tuple, NftTransfer> ownershipChangeFn) {
+    private TokenTransferList convertingOwnershipChangesAsGiven(@NonNull final HtsCallAttempt attempt, @NonNull final Address token, @NonNull final Tuple[] ownershipChanges, @NonNull final Function<Tuple, NftTransfer> ownershipChangeFn) {
         final var tokenId = ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token);
         final var nftTransfers = new NftTransfer[ownershipChanges.length];
         for (int i = 0; i < ownershipChanges.length; i++) {
@@ -513,34 +286,21 @@ public class ClassicTransfersDecoder {
         return changingOwners(tokenId, nftTransfers);
     }
 
-    private TokenTransferList convertingAdjustments(
-            @NonNull final Address token,
-            @NonNull final Address[] party,
-            @NonNull final long[] amount,
-            @NonNull final HtsCallAttempt attempt) {
+    private TokenTransferList convertingAdjustments(@NonNull final Address token, @NonNull final Address[] party, @NonNull final long[] amount, @NonNull final HtsCallAttempt attempt) {
         final var tokenId = ConversionUtils.asTokenId(attempt.nativeOperations().entityIdFactory(), token);
         if (party.length != amount.length) {
-            throw new IllegalArgumentException(
-                    "Mismatched argument arrays (# party=" + party.length + ", # amount=" + amount.length + ")");
+            throw new IllegalArgumentException("Mismatched argument arrays (# party=" + party.length + ", # amount=" + amount.length + ")");
         }
         final var unitAdjustments = new AccountAmount[party.length];
         for (int i = 0; i < party.length; i++) {
-            unitAdjustments[i] = amount[i] > 0
-                    ? credit(attempt.addressIdConverter().convertCredit(party[i]), amount[i])
-                    : debit(attempt.addressIdConverter().convert(party[i]), -amount[i], IsApproval.FALSE);
+            unitAdjustments[i] = amount[i] > 0 ? credit(attempt.addressIdConverter().convertCredit(party[i]), amount[i]) : debit(attempt.addressIdConverter().convert(party[i]), -amount[i], IsApproval.FALSE);
         }
         return adjustingUnits(tokenId, unitAdjustments);
     }
 
-    private AccountAmount asMaybeApprovedAdjustment(
-            @NonNull final Tuple adjustment, @NonNull final HtsCallAttempt attempt) {
+    private AccountAmount asMaybeApprovedAdjustment(@NonNull final Tuple adjustment, @NonNull final HtsCallAttempt attempt) {
         final Address party = adjustment.get(0);
         final long amount = adjustment.get(1);
-        return adjust(
-                amount > 0
-                        ? attempt.addressIdConverter().convertCredit(party)
-                        : attempt.addressIdConverter().convert(party),
-                amount,
-                adjustment.get(2) ? IsApproval.TRUE : IsApproval.FALSE);
+        return adjust(amount > 0 ? attempt.addressIdConverter().convertCredit(party) : attempt.addressIdConverter().convert(party), amount, adjustment.get(2) ? IsApproval.TRUE : IsApproval.FALSE);
     }
 }

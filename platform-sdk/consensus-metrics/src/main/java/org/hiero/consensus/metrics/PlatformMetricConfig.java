@@ -24,12 +24,7 @@ public abstract class PlatformMetricConfig<T extends Metric, C extends MetricCon
      * @param unit        the unit of the {@link Metric}
      * @param format      the format of the {@link Metric}
      */
-    protected PlatformMetricConfig(
-            @NonNull final String category,
-            @NonNull final String name,
-            @NonNull final String description,
-            @NonNull final String unit,
-            @NonNull final String format) {
+    protected PlatformMetricConfig(@NonNull final String category, @NonNull final String name, @NonNull final String description, @NonNull final String unit, @NonNull final String format) {
         super(category, name, description, unit, format);
     }
 
@@ -40,8 +35,7 @@ public abstract class PlatformMetricConfig<T extends Metric, C extends MetricCon
      * @param name          the name of the {@link Metric}
      * @param defaultFormat the default format of the {@link Metric}
      */
-    protected PlatformMetricConfig(
-            @NonNull final String category, @NonNull final String name, @NonNull final String defaultFormat) {
+    protected PlatformMetricConfig(@NonNull final String category, @NonNull final String name, @NonNull final String defaultFormat) {
         super(category, name, defaultFormat);
     }
 
@@ -56,9 +50,6 @@ public abstract class PlatformMetricConfig<T extends Metric, C extends MetricCon
     @NonNull
     @Override
     public final T create(@NonNull MetricsFactory factory) {
-        if (factory instanceof PlatformMetricsFactory) {
-            return create((PlatformMetricsFactory) factory);
-        }
-        throw new IllegalStateException("MetricsFactory must be a PlatformMetricsFactory");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

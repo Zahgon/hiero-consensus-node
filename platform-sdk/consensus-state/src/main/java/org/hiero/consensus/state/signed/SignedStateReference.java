@@ -2,7 +2,6 @@
 package org.hiero.consensus.state.signed;
 
 import static org.hiero.consensus.state.signed.ReservedSignedState.createNullReservation;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 import org.hiero.base.concurrent.locks.AutoClosableLock;
@@ -16,12 +15,14 @@ import org.hiero.base.concurrent.locks.locked.Locked;
 public class SignedStateReference {
 
     private ReservedSignedState reservedSignedState = createNullReservation();
+
     private final AutoClosableLock lock = Locks.createAutoLock();
 
     /**
      * Create a new signed state reference with a null initial state.
      */
-    public SignedStateReference() {}
+    public SignedStateReference() {
+    }
 
     /**
      * Create a new signed state reference with an initial state.
@@ -35,67 +36,23 @@ public class SignedStateReference {
         set(signedState, reason);
     }
 
-    /**
-     * Set a signed state, replacing the existing state.
-     *
-     * @param signedState a signed state, may be null
-     * @param reason      a short description of why this SignedState is being reserved. Each location where a
-     *                    SignedState is reserved should attempt to use a unique reason, as this makes debugging
-     *                    reservation bugs easier.
-     */
     public void set(@Nullable final SignedState signedState, @NonNull final String reason) {
-        try (final Locked l = lock.lock()) {
-            if (signedState == reservedSignedState.getNullable()) {
-                // Same object, no action required
-                return;
-            }
-
-            reservedSignedState.close();
-            reservedSignedState = signedState == null
-                    ? createNullReservation()
-                    : ReservedSignedState.createAndReserve(signedState, reason);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set this reference to null.
-     */
     public void clear() {
-        set(null, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Check if the current value referenced by this object is null.
-     *
-     * @return true if the referenced state is null
-     */
     public boolean isNull() {
-        try (final Locked l = lock.lock()) {
-            return reservedSignedState.isNull();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the round of the signed state contained by this reference.
-     *
-     * @return the signed state's round, or -1 if this object references a null object
-     */
     public long getRound() {
-        try (final Locked l = lock.lock()) {
-            return reservedSignedState.isNull() ? -1 : reservedSignedState.get().getRound();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the signed state and take a reservation on it.
-     *
-     * @param reason a short description of why this SignedState is being reserved. Each location where a SignedState is
-     *               reserved should attempt to use a unique reason, as this makes debugging reservation bugs easier.
-     * @return an autocloseable wrapper with the state, when closed the state is released
-     */
     public ReservedSignedState getAndReserve(@NonNull final String reason) {
-        try (final Locked l = lock.lock()) {
-            return reservedSignedState.getAndReserve(reason);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

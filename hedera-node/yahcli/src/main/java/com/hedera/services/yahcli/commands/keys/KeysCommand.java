@@ -6,15 +6,7 @@ import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ParentCommand;
 
-@Command(
-        name = "keys",
-        subcommands = {
-            picocli.CommandLine.HelpCommand.class,
-            NewPemCommand.class,
-            ExtractPublicCommand.class,
-            ExtractDetailsCommand.class
-        },
-        description = "Generates and inspects keys of various kinds")
+@Command(name = "keys", subcommands = { picocli.CommandLine.HelpCommand.class, NewPemCommand.class, ExtractPublicCommand.class, ExtractDetailsCommand.class }, description = "Generates and inspects keys of various kinds")
 public class KeysCommand implements Callable<Integer> {
 
     @ParentCommand
@@ -22,11 +14,10 @@ public class KeysCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        throw new picocli.CommandLine.ParameterException(
-                yahcli.getSpec().commandLine(), "Please specify an keys subcommand!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Yahcli getYahcli() {
-        return yahcli;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

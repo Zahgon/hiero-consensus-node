@@ -4,7 +4,6 @@ package com.hedera.services.yahcli.commands.ivy.suites;
 import static com.hedera.services.bdd.spec.transactions.TxnVerbs.cryptoTransfer;
 import static com.hedera.services.bdd.spec.transactions.crypto.HapiCryptoTransfer.tinyBarsFromTo;
 import static com.hedera.services.yahcli.commands.ivy.scenarios.ScenariosConfig.SCENARIO_PAYER_NAME;
-
 import com.hedera.services.bdd.spec.HapiSpec;
 import com.hedera.services.bdd.spec.SpecOperation;
 import com.hedera.services.yahcli.commands.ivy.scenarios.ScenariosConfig;
@@ -20,42 +19,27 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.DynamicTest;
 
 public class IvyXfersScenarioSuite extends AbstractIvySuite {
+
     private static final Logger log = LogManager.getLogger(IvyXfersScenarioSuite.class);
 
     private final int networkSize;
 
-    public IvyXfersScenarioSuite(
-            @NonNull final Map<String, String> specConfig,
-            @NonNull final ScenariosConfig scenariosConfig,
-            @NonNull final Supplier<Supplier<String>> nodeAccounts,
-            @NonNull final Runnable persistUpdatedScenarios,
-            @NonNull final YahcliKeys yahcliKeys,
-            final int networkSize) {
+    public IvyXfersScenarioSuite(@NonNull final Map<String, String> specConfig, @NonNull final ScenariosConfig scenariosConfig, @NonNull final Supplier<Supplier<String>> nodeAccounts, @NonNull final Runnable persistUpdatedScenarios, @NonNull final YahcliKeys yahcliKeys, final int networkSize) {
         super(specConfig, scenariosConfig, nodeAccounts, persistUpdatedScenarios, yahcliKeys);
         this.networkSize = networkSize;
     }
 
     @Override
     public List<Stream<DynamicTest>> getSpecsInSuite() {
-        return List.of(xfersScenario());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final Stream<DynamicTest> xfersScenario() {
-        return HapiSpec.customHapiSpec("XfersScenario")
-                .withProperties(specConfig)
-                .given(ensureScenarioPayer())
-                .when()
-                .then(IntStream.range(0, networkSize)
-                        // Each transfer must wait for consensus so records are available for the test assertion
-                        .mapToObj(i -> cryptoTransfer(tinyBarsFromTo(SCENARIO_PAYER_NAME, FUNDING, 1L))
-                                .payingWith(SCENARIO_PAYER_NAME)
-                                .setNodeFrom(nodeAccounts.get())
-                                .logged())
-                        .toArray(SpecOperation[]::new));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected Logger getResultsLogger() {
-        return log;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

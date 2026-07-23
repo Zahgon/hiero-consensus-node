@@ -13,7 +13,6 @@ import static com.hedera.node.app.state.recordcache.schemas.V0490RecordCacheSche
 import static com.hedera.node.config.types.StreamMode.RECORDS;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.BlockItem;
 import com.hedera.hapi.block.stream.output.StateChanges;
 import com.hedera.hapi.node.base.AccountID;
@@ -81,13 +80,13 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class RecordCacheImpl implements HederaRecordCache {
+
     private static final Logger logger = LogManager.getLogger(RecordCacheImpl.class);
+
     /**
      * Comparator for sorting {@link TransactionReceiptEntry} by the transaction valid start timestamp.
      */
-    public static final Comparator<TransactionReceiptEntry> TRANSACTION_VALID_START_COMPARATOR = Comparator.comparing(
-            e -> e.transactionIdOrElse(TransactionID.DEFAULT).transactionValidStartOrElse(Timestamp.DEFAULT),
-            TIMESTAMP_COMPARATOR);
+    public static final Comparator<TransactionReceiptEntry> TRANSACTION_VALID_START_COMPARATOR = Comparator.comparing(e -> e.transactionIdOrElse(TransactionID.DEFAULT).transactionValidStartOrElse(Timestamp.DEFAULT), TIMESTAMP_COMPARATOR);
 
     /**
      * This empty History is returned whenever a transaction is known to the deduplication cache, but not yet
@@ -105,10 +104,12 @@ public class RecordCacheImpl implements HederaRecordCache {
      * Used for looking up fee collection account for a node that failed due diligence. This must be looked up dynamically.
      */
     private final NetworkInfo networkInfo;
+
     /**
      * Used for looking up the max valid duration window for a transaction. This must be looked up dynamically.
      */
     private final ConfigProvider configProvider;
+
     /**
      * Every record added to the cache has a unique transaction ID. Each of these must be recorded in the dedupe cache
      * to help avoid duplicate transactions being ingested. And, when a history is looked up, if the transaction ID is
@@ -116,10 +117,12 @@ public class RecordCacheImpl implements HederaRecordCache {
      * null.
      */
     private final DeduplicationCache deduplicationCache;
+
     /**
      * A map of transaction IDs to the sources of records for those transaction ids and their children.
      */
     private final Map<TransactionID, HistorySource> historySources = new ConcurrentHashMap<>();
+
     /**
      * A secondary index that maps from the AccountID of the payer account to a set of transaction IDs that were
      * submitted by this payer. This is only needed for answering queries. Ideally such queries would exist on the
@@ -127,6 +130,7 @@ public class RecordCacheImpl implements HederaRecordCache {
      * of the original user transaction, but not any preceding records triggered by it.
      */
     private final Map<AccountID, Set<TransactionID>> payerTxnIds = new ConcurrentHashMap<>();
+
     /**
      * The list of transaction receipts for the current round.
      */
@@ -149,81 +153,38 @@ public class RecordCacheImpl implements HederaRecordCache {
      * @param nodeIds The set of node ids that have submitted a properly screened transaction
      * @param recordSources The sources of records for the relevant base {@link TransactionID}
      */
-    private record HistorySource(@NonNull Set<Long> nodeIds, @NonNull List<RecordSource> recordSources)
-            implements ReceiptSource {
+    private record HistorySource(@NonNull Set<Long> nodeIds, @NonNull List<RecordSource> recordSources) implements ReceiptSource {
+
         public HistorySource() {
             this(new HashSet<>(), new ArrayList<>());
         }
 
         @Override
-        public @NonNull TransactionReceipt priorityReceipt(@NonNull final TransactionID txnId) {
-            requireNonNull(txnId);
-            if (recordSources.isEmpty()) {
-                return PENDING_RECEIPT;
-            }
-            final var firstPriorityReceipt = recordSources.getFirst().receiptOf(txnId);
-            if (!NODE_FAILURES.contains(firstPriorityReceipt.status())) {
-                return firstPriorityReceipt;
-            } else {
-                for (int i = 1, n = recordSources.size(); i < n; i++) {
-                    final var nextPriorityReceipt = recordSources.get(i).receiptOf(txnId);
-                    if (!NODE_FAILURES.contains(nextPriorityReceipt.status())) {
-                        return nextPriorityReceipt;
-                    }
-                }
-            }
-            return firstPriorityReceipt;
+        @NonNull
+        public TransactionReceipt priorityReceipt(@NonNull final TransactionID txnId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public @Nullable TransactionReceipt childReceipt(@NonNull final TransactionID txnId) {
-            requireNonNull(txnId);
-            for (final var source : recordSources) {
-                try {
-                    return source.receiptOf(txnId);
-                } catch (IllegalArgumentException ignore) {
-                }
-            }
-            return null;
+        @Nullable
+        public TransactionReceipt childReceipt(@NonNull final TransactionID txnId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public @NonNull List<TransactionReceipt> duplicateReceipts(@NonNull final TransactionID txnId) {
-            requireNonNull(txnId);
-            final List<TransactionReceipt> receipts = new ArrayList<>();
-            recordSources.forEach(source -> receipts.add(source.receiptOf(txnId)));
-            receipts.remove(priorityReceipt(txnId));
-            return receipts;
+        @NonNull
+        public List<TransactionReceipt> duplicateReceipts(@NonNull final TransactionID txnId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public @NonNull List<TransactionReceipt> childReceipts(@NonNull final TransactionID txnId) {
-            requireNonNull(txnId);
-            final List<TransactionReceipt> receipts = new ArrayList<>();
-            recordSources.forEach(source -> receipts.addAll(source.childReceiptsOf(txnId)));
-            return receipts;
+        @NonNull
+        public List<TransactionReceipt> childReceipts(@NonNull final TransactionID txnId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        /**
-         * Returns a {@link History} that summarizes all duplicate and child records for a given {@link TransactionID}
-         * from this history source in canonical order.
-         *
-         * @param userTxnId the user {@link TransactionID} to summarize records for
-         * @return the canonical history
-         */
         History historyOf(@NonNull final TransactionID userTxnId) {
-            final List<TransactionRecord> duplicateRecords = new ArrayList<>();
-            final List<TransactionRecord> childRecords = new ArrayList<>();
-            for (final var recordSource : recordSources) {
-                recordSource.forEachTxnRecord(txnRecord -> {
-                    final var txnId = txnRecord.transactionIDOrThrow();
-                    if (matchesExceptNonce(txnId, userTxnId)) {
-                        final var source = txnId.nonce() > 0 ? childRecords : duplicateRecords;
-                        source.add(txnRecord);
-                    }
-                });
-            }
-            return new History(nodeIds, duplicateRecords, childRecords);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -245,15 +206,10 @@ public class RecordCacheImpl implements HederaRecordCache {
      * @param networkInfo the network information
      */
     @Inject
-    public RecordCacheImpl(
-            @NonNull final DeduplicationCache deduplicationCache,
-            @NonNull final WorkingStateAccessor workingStateAccessor,
-            @NonNull final ConfigProvider configProvider,
-            @NonNull final NetworkInfo networkInfo) {
+    public RecordCacheImpl(@NonNull final DeduplicationCache deduplicationCache, @NonNull final WorkingStateAccessor workingStateAccessor, @NonNull final ConfigProvider configProvider, @NonNull final NetworkInfo networkInfo) {
         this.deduplicationCache = requireNonNull(deduplicationCache);
         this.configProvider = requireNonNull(configProvider);
         this.networkInfo = requireNonNull(networkInfo);
-
         deduplicationCache.clear();
         final var iter = getReadableQueue(workingStateAccessor).iterator();
         while (iter.hasNext()) {
@@ -261,9 +217,7 @@ public class RecordCacheImpl implements HederaRecordCache {
             for (final var receipt : roundReceipts.entries()) {
                 final var txnId = receipt.transactionIdOrThrow();
                 // We group history by the base transaction ID, which is the transaction ID with a nonce of 0
-                final var baseTxnId = txnId.nonce() == 0
-                        ? txnId
-                        : txnId.copyBuilder().nonce(0).build();
+                final var baseTxnId = txnId.nonce() == 0 ? txnId : txnId.copyBuilder().nonce(0).build();
                 // Ensure this node won't submit duplicate transactions and be penalized for it
                 deduplicationCache.add(baseTxnId);
                 // Now update the history of this transaction id
@@ -280,9 +234,7 @@ public class RecordCacheImpl implements HederaRecordCache {
                     historySource.recordSources().add(new PartialRecordSource());
                 }
                 ((PartialRecordSource) historySource.recordSources.getFirst()).incorporate(asTxnRecord(receipt));
-                payerTxnIds
-                        .computeIfAbsent(txnId.accountIDOrThrow(), ignored -> new HashSet<>())
-                        .add(txnId);
+                payerTxnIds.computeIfAbsent(txnId.accountIDOrThrow(), ignored -> new HashSet<>()).add(txnId);
             }
         }
     }
@@ -291,118 +243,38 @@ public class RecordCacheImpl implements HederaRecordCache {
     // Implementation methods of HederaRecordCache
     // ---------------------------------------------------------------------------------------------------------------
     @Override
-    public void addRecordSource(
-            final long nodeId,
-            @NonNull final TransactionID userTxnId,
-            @NonNull final DueDiligenceFailure dueDiligenceFailure,
-            @NonNull final RecordSource recordSource) {
-        requireNonNull(userTxnId);
-        requireNonNull(recordSource);
-        for (final var identifiedReceipt : recordSource.identifiedReceipts()) {
-            final var txnId = identifiedReceipt.txnId();
-            final var status = identifiedReceipt.receipt().status();
-            transactionReceipts.add(new TransactionReceiptEntry(nodeId, txnId, status));
-            final var baseTxnId =
-                    txnId.nonce() == 0 ? txnId : txnId.copyBuilder().nonce(0).build();
-            final var historySource = historySources.computeIfAbsent(baseTxnId, ignore -> new HistorySource());
-            // We don't let improperly submitted transactions keep properly submitted transactions from using an id
-            if (!NODE_FAILURES.contains(status)) {
-                historySource.nodeIds().add(nodeId);
-            }
-            // Only add each record source once per history; since very few record sources contain more than one
-            // transaction id, and few transaction ids have duplicates, this is almost always an existence check
-            // in an empty list
-            if (!historySource.recordSources().contains(recordSource)) {
-                historySource.recordSources.add(recordSource);
-            }
-            final AccountID effectivePayerId;
-            if (dueDiligenceFailure == DueDiligenceFailure.YES && matchesExceptNonce(txnId, userTxnId)) {
-                effectivePayerId = requireNonNull(networkInfo.nodeInfo(nodeId)).accountId();
-            } else {
-                effectivePayerId = txnId.accountIDOrThrow();
-            }
-            payerTxnIds
-                    .computeIfAbsent(effectivePayerId, ignored -> new HashSet<>())
-                    .add(txnId);
-        }
+    public void addRecordSource(final long nodeId, @NonNull final TransactionID userTxnId, @NonNull final DueDiligenceFailure dueDiligenceFailure, @NonNull final RecordSource recordSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void resetRoundReceipts() {
-        transactionReceipts.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void maybeCommitReceiptsBatch(
-            @NonNull final State state,
-            @NonNull final Instant consensusNow,
-            @NonNull final ImmediateStateChangeListener immediateStateChangeListener,
-            final int receiptEntriesBatchSize,
-            @NonNull final BlockStreamManager blockStreamManager,
-            @NonNull final StreamMode streamMode) {
-        if (transactionReceipts.size() >= receiptEntriesBatchSize) {
-            commitReceipts(state, consensusNow, immediateStateChangeListener, blockStreamManager, streamMode);
-            transactionReceipts.clear();
-        }
+    public void maybeCommitReceiptsBatch(@NonNull final State state, @NonNull final Instant consensusNow, @NonNull final ImmediateStateChangeListener immediateStateChangeListener, final int receiptEntriesBatchSize, @NonNull final BlockStreamManager blockStreamManager, @NonNull final StreamMode streamMode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void commitReceipts(
-            @NonNull final State state,
-            @NonNull final Instant consensusNow,
-            @NonNull final ImmediateStateChangeListener immediateStateChangeListener,
-            @NonNull final BlockStreamManager blockStreamManager,
-            @NonNull final StreamMode streamMode) {
-        requireNonNull(state);
-        requireNonNull(consensusNow);
-        requireNonNull(blockStreamManager);
-        requireNonNull(streamMode);
-        if (streamMode != RECORDS) {
-            immediateStateChangeListener.resetQueueStateChanges();
-        }
-        final var states = state.getWritableStates(NAME);
-        final var queue = states.<TransactionReceiptEntries>getQueue(TRANSACTION_RECEIPTS_STATE_ID);
-        purgeExpiredReceiptEntries(queue, consensusNow);
-        if (!transactionReceipts.isEmpty()) {
-            queue.add(new TransactionReceiptEntries(new ArrayList<>(transactionReceipts)));
-        }
-        if (states instanceof CommittableWritableStates committable) {
-            committable.commit();
-        }
-        if (streamMode != RECORDS) {
-            final var changes = immediateStateChangeListener.getQueueStateChanges();
-            if (!changes.isEmpty()) {
-                blockStreamManager.writeItem((now -> BlockItem.newBuilder()
-                        .stateChanges(new StateChanges(now, new ArrayList<>(changes)))
-                        .build()));
-            }
-        }
+    public void commitReceipts(@NonNull final State state, @NonNull final Instant consensusNow, @NonNull final ImmediateStateChangeListener immediateStateChangeListener, @NonNull final BlockStreamManager blockStreamManager, @NonNull final StreamMode streamMode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public DuplicateCheckResult hasDuplicate(@NonNull final TransactionID txnId, final long nodeId) {
-        requireNonNull(txnId);
-        final var historySource = historySources.get(txnId);
-        // If there is no history for this transaction id; or all its history consists of
-        // unclassifiable records, return that it is effectively a unique id
-        if (historySource == null || historySource.nodeIds().isEmpty()) {
-            return NO_DUPLICATE;
-        }
-        return historySource.nodeIds().contains(nodeId) ? SAME_NODE : OTHER_NODE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Removes all expired {@link TransactionID}s from the cache.
      */
-    private void purgeExpiredReceiptEntries(
-            @NonNull final WritableQueueState<TransactionReceiptEntries> queue,
-            @NonNull final Instant consensusTimestamp) {
+    private void purgeExpiredReceiptEntries(@NonNull final WritableQueueState<TransactionReceiptEntries> queue, @NonNull final Instant consensusTimestamp) {
         // Compute the earliest valid start timestamp that is still within the max transaction duration window.
         final var config = configProvider.getConfiguration().getConfigData(HederaConfig.class);
-        final var earliestValidStart = new Timestamp(
-                consensusTimestamp.getEpochSecond() - config.transactionMaxValidDuration(),
-                consensusTimestamp.getNano());
+        final var earliestValidStart = new Timestamp(consensusTimestamp.getEpochSecond() - config.transactionMaxValidDuration(), consensusTimestamp.getNano());
         // Loop in order and expunge the entry if even the latest TransactionReceiptEntry is expired
         TransactionReceiptEntries roundReceipts;
         while ((roundReceipts = queue.peek()) != null) {
@@ -411,11 +283,7 @@ public class RecordCacheImpl implements HederaRecordCache {
                 queue.poll();
                 continue;
             }
-            final var latestReceiptValidStart = roundReceipts.entries().stream()
-                    .max(TRANSACTION_VALID_START_COMPARATOR)
-                    .map(entry -> entry.transactionIdOrElse(TransactionID.DEFAULT)
-                            .transactionValidStartOrElse(Timestamp.DEFAULT))
-                    .orElseThrow();
+            final var latestReceiptValidStart = roundReceipts.entries().stream().max(TRANSACTION_VALID_START_COMPARATOR).map(entry -> entry.transactionIdOrElse(TransactionID.DEFAULT).transactionValidStartOrElse(Timestamp.DEFAULT)).orElseThrow();
             // If even the latest valid start time is before the earliest valid start, then all transaction
             // ids used in this round are expired and cannot be duplicated
             if (isBefore(latestReceiptValidStart, earliestValidStart)) {
@@ -424,23 +292,16 @@ public class RecordCacheImpl implements HederaRecordCache {
                 // and "child" transaction records associated with that ID.
                 for (final var receipt : roundReceipts.entries()) {
                     final var txnId = receipt.transactionIdOrThrow();
-                    historySources.remove(
-                            txnId.nonce() == 0
-                                    ? txnId
-                                    : txnId.copyBuilder().nonce(0).build());
+                    historySources.remove(txnId.nonce() == 0 ? txnId : txnId.copyBuilder().nonce(0).build());
                     // Remove from the payer to transaction index
                     var payerId = txnId.accountIDOrThrow();
                     var txnIds = payerTxnIds.computeIfAbsent(payerId, ignored -> new HashSet<>());
                     if (!txnIds.remove(txnId)) {
                         // The submitting node account must have been the payer
-                        payerId = requireNonNull(networkInfo.nodeInfo(receipt.nodeId()))
-                                .accountId();
+                        payerId = requireNonNull(networkInfo.nodeInfo(receipt.nodeId())).accountId();
                         txnIds = payerTxnIds.computeIfAbsent(payerId, ignored -> new HashSet<>());
                         if (!txnIds.remove(txnId) && receipt.status() != DUPLICATE_TRANSACTION) {
-                            logger.warn(
-                                    "Non-duplicate {} not cached for either payer or submitting node {}",
-                                    txnId,
-                                    payerId);
+                            logger.warn("Non-duplicate {} not cached for either payer or submitting node {}", txnId, payerId);
                         }
                     }
                     if (txnIds.isEmpty()) {
@@ -454,86 +315,37 @@ public class RecordCacheImpl implements HederaRecordCache {
             }
         }
     }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Implementation methods of RecordCache
     // ---------------------------------------------------------------------------------------------------------------
-
     @Nullable
     @Override
     public History getHistory(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        final var historySource = historySources.get(txnId);
-        return historySource != null
-                ? historySource.historyOf(txnId)
-                : (deduplicationCache.contains(txnId) ? EMPTY_HISTORY : null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable ReceiptSource getReceipts(@NonNull final TransactionID txnId) {
-        requireNonNull(txnId);
-        final var historySource = historySources.get(txnId);
-        return historySource != null
-                ? historySource
-                : (deduplicationCache.contains(txnId) ? EMPTY_HISTORY_SOURCE : null);
+    @Nullable
+    public ReceiptSource getReceipts(@NonNull final TransactionID txnId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
     @Override
     public List<TransactionRecord> getRecords(@NonNull final AccountID accountID) {
-        final var txnIds = payerTxnIds.get(accountID);
-        if (txnIds == null) {
-            return emptyList();
-        }
-        // Note that at **most** LedgerConfig#recordsMaxQueryableByAccount() records will be available, even if the
-        // given account has paid for more than this number of transactions in the last 180 seconds.
-        var maxRemaining = configProvider
-                .getConfiguration()
-                .getConfigData(LedgerConfig.class)
-                .recordsMaxQueryableByAccount();
-        // While we still need to gather more records, collect them from the different histories.
-        final var records = new ArrayList<TransactionRecord>(maxRemaining);
-        // Because the set of transaction IDs could be concurrently modified by
-        // the handle thread, wrap this in a try-catch block to deal with a CME
-        // and return whatever we are able to gather. (I.e. this is a best-effort
-        // query, and not a critical path; unused in production environments)
-        try {
-            for (final var txnId : txnIds) {
-                final var historySource = historySources.get(txnId);
-                if (historySource != null) {
-                    final var history = historySource.historyOf(txnId);
-                    final var sourcedRecords = history.orderedRecords();
-                    records.addAll(
-                            sourcedRecords.size() > maxRemaining
-                                    ? sourcedRecords.subList(0, maxRemaining)
-                                    : sourcedRecords);
-                    maxRemaining -= sourcedRecords.size();
-                    if (maxRemaining <= 0) {
-                        break;
-                    }
-                }
-            }
-        } catch (ConcurrentModificationException ignore) {
-            // Ignore the exception and return what we found; this query is unused in production environments
-        }
-        records.sort((a, b) -> TIMESTAMP_COMPARATOR.compare(
-                a.consensusTimestampOrElse(Timestamp.DEFAULT), b.consensusTimestampOrElse(Timestamp.DEFAULT)));
-        return records;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Utility method that get the readable queue from the working state
      */
-    private ReadableQueueState<TransactionReceiptEntries> getReadableQueue(
-            final WorkingStateAccessor workingStateAccessor) {
+    private ReadableQueueState<TransactionReceiptEntries> getReadableQueue(final WorkingStateAccessor workingStateAccessor) {
         final var states = requireNonNull(workingStateAccessor.getState()).getReadableStates(NAME);
         return states.getQueue(TRANSACTION_RECEIPTS_STATE_ID);
     }
 
     private static TransactionRecord asTxnRecord(final TransactionReceiptEntry receipt) {
-        return TransactionRecord.newBuilder()
-                .receipt(
-                        TransactionReceipt.newBuilder().status(receipt.status()).build())
-                .transactionID(receipt.transactionId())
-                .build();
+        return TransactionRecord.newBuilder().receipt(TransactionReceipt.newBuilder().status(receipt.status()).build()).transactionID(receipt.transactionId()).build();
     }
 }

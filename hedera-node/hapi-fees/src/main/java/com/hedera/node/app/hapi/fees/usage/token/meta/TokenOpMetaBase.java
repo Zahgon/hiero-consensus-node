@@ -5,8 +5,11 @@ import com.google.common.base.MoreObjects;
 import com.hederahashgraph.api.proto.java.SubType;
 
 public abstract class TokenOpMetaBase {
+
     private final int bpt;
+
     private final SubType subType;
+
     private final long transferRecordRb;
 
     protected TokenOpMetaBase(final int bpt, final SubType subType, final long transferRecordRb) {
@@ -16,26 +19,23 @@ public abstract class TokenOpMetaBase {
     }
 
     public SubType getSubType() {
-        return subType;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getBpt() {
-        return bpt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getTransferRecordDb() {
-        return transferRecordRb;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return toStringHelper().toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MoreObjects.ToStringHelper toStringHelper() {
-        return MoreObjects.toStringHelper(this)
-                .add("bpt", bpt)
-                .add("transferRecordDb", transferRecordRb)
-                .add("subType", subType);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

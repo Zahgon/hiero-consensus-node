@@ -11,11 +11,8 @@ import java.math.BigInteger;
  */
 public final class BigIntegerConverter implements ConfigConverter<BigInteger> {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public BigInteger convert(@NonNull final String value) throws IllegalArgumentException {
-        return new BigInteger(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

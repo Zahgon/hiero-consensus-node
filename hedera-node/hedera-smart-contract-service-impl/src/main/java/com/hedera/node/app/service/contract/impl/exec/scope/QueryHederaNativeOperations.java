@@ -26,165 +26,100 @@ import org.hyperledger.besu.evm.frame.MessageFrame;
  */
 @QueryScope
 public class QueryHederaNativeOperations implements HederaNativeOperations {
+
     private final QueryContext context;
 
     private final EntityIdFactory entityIdFactory;
 
     @Override
     public boolean checkForCustomFees(@NonNull final CryptoTransferTransactionBody op) {
-        throw new UnsupportedOperationException("Cannot dispatch child transfers in query context");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Inject
-    public QueryHederaNativeOperations(
-            @NonNull final QueryContext context, @NonNull final EntityIdFactory entityIdFactory) {
+    public QueryHederaNativeOperations(@NonNull final QueryContext context, @NonNull final EntityIdFactory entityIdFactory) {
         this.context = Objects.requireNonNull(context);
         this.entityIdFactory = Objects.requireNonNull(entityIdFactory);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ReadableNftStore readableNftStore() {
-        return context.createStore(ReadableNftStore.class);
+    @NonNull
+    public ReadableNftStore readableNftStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ReadableTokenRelationStore readableTokenRelationStore() {
-        return context.createStore(ReadableTokenRelationStore.class);
+    @NonNull
+    public ReadableTokenRelationStore readableTokenRelationStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ReadableTokenStore readableTokenStore() {
-        return context.createStore(ReadableTokenStore.class);
+    @NonNull
+    public ReadableTokenStore readableTokenStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ReadableAccountStore readableAccountStore() {
-        return context.createStore(ReadableAccountStore.class);
+    @NonNull
+    public ReadableAccountStore readableAccountStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull ReadableScheduleStore readableScheduleStore() {
-        return context.createStore(ReadableScheduleStore.class);
+    @NonNull
+    public ReadableScheduleStore readableScheduleStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull WritableEvmHookStore writableEvmHookStore() {
-        return context.createStore(WritableEvmHookStore.class);
+    @NonNull
+    public WritableEvmHookStore writableEvmHookStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to set the nonce of a contract.
-     *
-     * @param contractNumber the contract number
-     * @param nonce          the new nonce
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void setNonce(final long contractNumber, final long nonce) {
-        throw new UnsupportedOperationException("Cannot set nonce in query context");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to create a new hollow account.
-     * @param evmAddress the EVM address of the new hollow account
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public ResponseCodeEnum createHollowAccount(@NonNull final Bytes evmAddress) {
-        throw new UnsupportedOperationException("Cannot create hollow account in query context");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to finalize a hollow account as a contract.
-     * @param evmAddress the EVM address of the hollow account to finalize as a contract
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public void finalizeHollowAccountAsContract(@NonNull final Bytes evmAddress) {
-        throw new UnsupportedOperationException("Cannot finalize hollow account as contract in query context");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to schedule a contract call.
-     * @param expiry the consensus second at which the call is to be scheduled
-     * @param gasLimit the gas limit for the contract call
-     * @param payerId the ID of the account that will pay for the contract call
-     * @return false
-     */
     @Override
     public boolean canScheduleContractCall(final long expiry, final long gasLimit, @NonNull final AccountID payerId) {
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to transfer value.
-     *
-     * @param amount           the amount to transfer
-     * @param fromEntityId the id of the account to transfer from
-     * @param toEntityId   the id of the account to transfer to
-     * @param strategy         the {@link VerificationStrategy} to use
-     * @throws UnsupportedOperationException always
-     */
     @Override
-    public ResponseCodeEnum transferWithReceiverSigCheck(
-            final long amount,
-            final AccountID fromEntityId,
-            final AccountID toEntityId,
-            @NonNull final VerificationStrategy strategy) {
-        throw new UnsupportedOperationException("Cannot transfer value in query context");
+    public ResponseCodeEnum transferWithReceiverSigCheck(final long amount, final AccountID fromEntityId, final AccountID toEntityId, @NonNull final VerificationStrategy strategy) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to track a deletion.
-     *
-     * @param deletedId the number of the deleted contract
-     * @param beneficiaryId the number of the beneficiary
-     * @param frame the frame in which to track the beneficiary
-     */
     @Override
-    public void trackSelfDestructBeneficiary(
-            final AccountID deletedId, final AccountID beneficiaryId, @NonNull final MessageFrame frame) {
-        throw new UnsupportedOperationException("Cannot track deletion in query context");
+    public void trackSelfDestructBeneficiary(final AccountID deletedId, final AccountID beneficiaryId, @NonNull final MessageFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Refuses to get the transactionID of the top level call in this context.
-     *
-     * @throws UnsupportedOperationException always
-     */
     @Override
     public TransactionID getTransactionID() {
-        throw new UnsupportedOperationException("Cannot get top level transaction ID in query context");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public EntityIdFactory entityIdFactory() {
-        return entityIdFactory;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Configuration configuration() {
-        return context.configuration();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

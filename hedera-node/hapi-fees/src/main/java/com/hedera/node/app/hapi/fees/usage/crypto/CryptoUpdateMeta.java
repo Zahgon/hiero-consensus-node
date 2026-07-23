@@ -5,7 +5,6 @@ import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.BASIC_ENTITY_ID_SIZE
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.INT_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.LONG_SIZE;
 import static com.hedera.node.app.hapi.utils.fee.FeeBuilder.getAccountKeyStorageSize;
-
 import com.google.common.base.MoreObjects;
 import com.hederahashgraph.api.proto.java.CryptoUpdateTransactionBody;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -14,14 +13,23 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 public class CryptoUpdateMeta {
 
     private final long keyBytesUsed;
+
     private final long msgBytesUsed;
+
     private final long memoSize;
+
     private final long effectiveNow;
+
     private final long expiry;
+
     private final boolean hasProxy;
+
     private final int maxAutomaticAssociations;
+
     private final boolean hasMaxAutomaticAssociations;
+
     private final int numHookCreations;
+
     private final int numHookDeletions;
 
     public CryptoUpdateMeta(Builder builder) {
@@ -40,78 +48,80 @@ public class CryptoUpdateMeta {
     public CryptoUpdateMeta(CryptoUpdateTransactionBody cryptoUpdateTxnBody, long transactionValidStartSecs) {
         keyBytesUsed = cryptoUpdateTxnBody.hasKey() ? getAccountKeyStorageSize(cryptoUpdateTxnBody.getKey()) : 0;
         msgBytesUsed = bytesUsedInTxn(cryptoUpdateTxnBody) + keyBytesUsed;
-        memoSize = cryptoUpdateTxnBody.hasMemo()
-                ? cryptoUpdateTxnBody.getMemo().getValueBytes().size()
-                : 0;
+        memoSize = cryptoUpdateTxnBody.hasMemo() ? cryptoUpdateTxnBody.getMemo().getValueBytes().size() : 0;
         effectiveNow = transactionValidStartSecs;
         expiry = cryptoUpdateTxnBody.getExpirationTime().getSeconds();
         hasProxy = cryptoUpdateTxnBody.hasProxyAccountID();
         hasMaxAutomaticAssociations = cryptoUpdateTxnBody.hasMaxAutomaticTokenAssociations();
-        maxAutomaticAssociations =
-                cryptoUpdateTxnBody.getMaxAutomaticTokenAssociations().getValue();
+        maxAutomaticAssociations = cryptoUpdateTxnBody.getMaxAutomaticTokenAssociations().getValue();
         numHookCreations = cryptoUpdateTxnBody.getHookCreationDetailsCount();
         numHookDeletions = cryptoUpdateTxnBody.getHookIdsToDeleteCount();
     }
 
     public long getMsgBytesUsed() {
-        return msgBytesUsed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getKeyBytesUsed() {
-        return keyBytesUsed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getMemoSize() {
-        return memoSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getEffectiveNow() {
-        return effectiveNow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getExpiry() {
-        return expiry;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasProxy() {
-        return hasProxy;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getMaxAutomaticAssociations() {
-        return maxAutomaticAssociations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean hasMaxAutomaticAssociations() {
-        return hasMaxAutomaticAssociations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumHookCreations() {
-        return numHookCreations;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int getNumHookDeletions() {
-        return numHookDeletions;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int bytesUsedInTxn(CryptoUpdateTransactionBody op) {
-        return BASIC_ENTITY_ID_SIZE
-                + op.getMemo().getValueBytes().size()
-                + (op.hasExpirationTime() ? LONG_SIZE : 0)
-                + (op.hasAutoRenewPeriod() ? LONG_SIZE : 0)
-                + (op.hasProxyAccountID() ? BASIC_ENTITY_ID_SIZE : 0)
-                + (op.hasMaxAutomaticTokenAssociations() ? INT_SIZE : 0);
+        return BASIC_ENTITY_ID_SIZE + op.getMemo().getValueBytes().size() + (op.hasExpirationTime() ? LONG_SIZE : 0) + (op.hasAutoRenewPeriod() ? LONG_SIZE : 0) + (op.hasProxyAccountID() ? BASIC_ENTITY_ID_SIZE : 0) + (op.hasMaxAutomaticTokenAssociations() ? INT_SIZE : 0);
     }
 
     public static class Builder {
+
         private long keyBytesUsed;
+
         private long msgBytesUsed;
+
         private long memoSize;
+
         private long effectiveNow;
+
         private long expiry;
+
         private boolean hasProxy;
+
         private int maxAutomaticAssociations;
+
         private boolean hasMaxAutomaticAssociations;
+
         private int numHookCreations;
+
         private int numHookDeletions;
 
         public Builder() {
@@ -119,81 +129,62 @@ public class CryptoUpdateMeta {
         }
 
         public CryptoUpdateMeta.Builder keyBytesUsed(long keyBytesUsed) {
-            this.keyBytesUsed = keyBytesUsed;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder msgBytesUsed(long msgBytesUsed) {
-            this.msgBytesUsed = msgBytesUsed;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder memoSize(long memoSize) {
-            this.memoSize = memoSize;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder effectiveNow(long effectiveNow) {
-            this.effectiveNow = effectiveNow;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder expiry(long expiry) {
-            this.expiry = expiry;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder hasProxy(boolean hasProxy) {
-            this.hasProxy = hasProxy;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder maxAutomaticAssociations(int maxAutomaticAssociations) {
-            this.maxAutomaticAssociations = maxAutomaticAssociations;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder hasMaxAutomaticAssociations(boolean hasMaxAutomaticAssociations) {
-            this.hasMaxAutomaticAssociations = hasMaxAutomaticAssociations;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder numHookCreations(int numHookCreations) {
-            this.numHookCreations = numHookCreations;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta.Builder numHookDeletions(int numHookDeletions) {
-            this.numHookDeletions = numHookDeletions;
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public CryptoUpdateMeta build() {
-            return new CryptoUpdateMeta(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Override
     public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this)
-                .add("keyBytesUsed", keyBytesUsed)
-                .add("msgBytesUsed", msgBytesUsed)
-                .add("memoSize", memoSize)
-                .add("effectiveNow", effectiveNow)
-                .add("expiry", expiry)
-                .add("hasProxy", hasProxy)
-                .add("maxAutomaticAssociations", maxAutomaticAssociations)
-                .add("hasMaxAutomaticAssociations", hasMaxAutomaticAssociations)
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -4,7 +4,6 @@ package com.hedera.node.app.service.contract.impl.state;
 import static com.hedera.node.app.service.contract.impl.schemas.V065ContractSchema.EVM_HOOK_STATES_STATE_ID;
 import static com.hedera.node.app.service.contract.impl.schemas.V065ContractSchema.EVM_HOOK_STORAGE_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.HookId;
 import com.hedera.hapi.node.state.contract.SlotValue;
 import com.hedera.hapi.node.state.hooks.EvmHookSlotKey;
@@ -21,7 +20,9 @@ import java.util.List;
  * Read-only access to EVM hook states.
  */
 public class ReadableEvmHookStoreImpl implements ReadableEvmHookStore {
+
     private final ReadableKVState<EvmHookSlotKey, SlotValue> storage;
+
     private final ReadableKVState<HookId, EvmHookState> hookStates;
 
     public ReadableEvmHookStoreImpl(@NonNull final ReadableStates states) {
@@ -30,51 +31,48 @@ public class ReadableEvmHookStoreImpl implements ReadableEvmHookStore {
         this.hookStates = states.get(EVM_HOOK_STATES_STATE_ID);
     }
 
-    public record EvmHookView(
-            @NonNull EvmHookState state, @NonNull List<Slot> selectedSlots) {
+    public record EvmHookView(@NonNull EvmHookState state, @NonNull List<Slot> selectedSlots) {
+
         public EvmHookView {
             requireNonNull(state);
             requireNonNull(selectedSlots);
         }
 
         public Bytes firstStorageKey() {
-            return state.firstContractStorageKey();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    public record Slot(
-            @NonNull EvmHookSlotKey key, @Nullable SlotValue value) {
+    public record Slot(@NonNull EvmHookSlotKey key, @Nullable SlotValue value) {
+
         public Slot {
             requireNonNull(key);
         }
 
         @Nullable
         public Bytes maybeBytesValue() {
-            return (value == null || Bytes.EMPTY.equals(value.value())) ? null : value.value();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Bytes effectivePrevKey() {
-            return value == null ? Bytes.EMPTY : value.previousKey();
+        @NonNull
+        public Bytes effectivePrevKey() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        public @NonNull Bytes effectiveNextKey() {
-            return value == null ? Bytes.EMPTY : value.nextKey();
+        @NonNull
+        public Bytes effectiveNextKey() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    /**
-     * Returns the EVM hook state for the given hook ID.
-     * @param hookId the hook ID
-     * @return the EVM hook state, or null if not found
-     */
     @Override
-    public @Nullable EvmHookState getEvmHook(@NonNull final HookId hookId) {
-        requireNonNull(hookId);
-        return hookStates.get(hookId);
+    @Nullable
+    public EvmHookState getEvmHook(@NonNull final HookId hookId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @Nullable SlotValue getSlotValue(@NonNull final EvmHookSlotKey key) {
-        requireNonNull(key);
-        return storage.get(key);
+    @Nullable
+    public SlotValue getSlotValue(@NonNull final EvmHookSlotKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

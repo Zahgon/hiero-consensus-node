@@ -17,7 +17,9 @@ public class MemoryUtils {
      */
     private static final Unsafe UNSAFE;
 
-    /** Offset of the {@code java.nio.Buffer#address} field. */
+    /**
+     * Offset of the {@code java.nio.Buffer#address} field.
+     */
     private static final long BYTE_BUFFER_ADDRESS_FIELD_OFFSET;
 
     static {
@@ -35,49 +37,28 @@ public class MemoryUtils {
         }
     }
 
-    /**
-     * Releases the mapped byte buffer.
-     *
-     * @param buffer the buffer to release, must not be null
-     */
     public static void closeMmapBuffer(@NonNull final MappedByteBuffer buffer) {
-        Objects.requireNonNull(buffer);
-        UNSAFE.invokeCleaner(buffer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Releases the direct byte buffer.
-     *
-     * @param buffer the buffer to release, must not be null, must be direct
-     */
     public static void closeDirectByteBuffer(@NonNull final ByteBuffer buffer) {
-        Objects.requireNonNull(buffer);
-        if (!buffer.isDirect()) {
-            throw new IllegalArgumentException("Byte buffer is not direct");
-        }
-        UNSAFE.invokeCleaner(buffer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static long getLongVolatile(@NonNull final ByteBuffer buffer, final long offset) {
-        final long address = bufferAddress(buffer);
-        return UNSAFE.getLongVolatile(null, address + offset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void putLongVolatile(@NonNull final ByteBuffer buffer, final long offset, final long value) {
-        final long address = bufferAddress(buffer);
-        UNSAFE.putLongVolatile(null, address + offset, value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean compareAndSwapLong(
-            @NonNull final ByteBuffer buffer, final long offset, final long expected, final long value) {
-        final long address = bufferAddress(buffer);
-        return UNSAFE.compareAndSwapLong(null, address + offset, expected, value);
+    public static boolean compareAndSwapLong(@NonNull final ByteBuffer buffer, final long offset, final long expected, final long value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static void setMemory(
-            @NonNull final ByteBuffer buffer, final long offset, final long len, final byte value) {
-        final long address = bufferAddress(buffer);
-        UNSAFE.setMemory(address + offset, len, value);
+    public static void setMemory(@NonNull final ByteBuffer buffer, final long offset, final long len, final byte value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

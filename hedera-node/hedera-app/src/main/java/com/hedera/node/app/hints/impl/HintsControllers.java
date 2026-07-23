@@ -5,7 +5,6 @@ import static com.hedera.node.app.hints.HintsService.maybeWeightsFrom;
 import static com.hedera.node.app.hints.HintsService.partySizeForRosterNodeCount;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
-
 import com.hedera.hapi.node.state.hints.HintsConstruction;
 import com.hedera.node.app.hints.HintsLibrary;
 import com.hedera.node.app.hints.HintsService;
@@ -32,17 +31,25 @@ import org.apache.logging.log4j.Logger;
  */
 @Singleton
 public class HintsControllers {
+
     private static final Logger log = LogManager.getLogger(HintsControllers.class);
 
     private static final long NO_CONSTRUCTION_ID = -1L;
 
     private final Executor executor;
+
     private final HintsKeyAccessor keyAccessor;
+
     private final HintsLibrary library;
+
     private final HintsSubmissions submissions;
+
     private final HintsContext context;
+
     private final Supplier<NodeInfo> selfNodeInfoSupplier;
+
     private final Supplier<Configuration> configurationSupplier;
+
     private final OnHintsFinished onHintsFinished;
 
     /**
@@ -53,15 +60,7 @@ public class HintsControllers {
     private HintsController controller;
 
     @Inject
-    public HintsControllers(
-            @NonNull final Executor executor,
-            @NonNull final HintsKeyAccessor keyAccessor,
-            @NonNull final HintsLibrary library,
-            @NonNull final HintsSubmissions submissions,
-            @NonNull final HintsContext context,
-            @NonNull final Supplier<NodeInfo> selfNodeInfoSupplier,
-            @NonNull final Supplier<Configuration> configurationSupplier,
-            @NonNull final OnHintsFinished onHintsFinished) {
+    public HintsControllers(@NonNull final Executor executor, @NonNull final HintsKeyAccessor keyAccessor, @NonNull final HintsLibrary library, @NonNull final HintsSubmissions submissions, @NonNull final HintsContext context, @NonNull final Supplier<NodeInfo> selfNodeInfoSupplier, @NonNull final Supplier<Configuration> configurationSupplier, @NonNull final OnHintsFinished onHintsFinished) {
         this.executor = requireNonNull(executor);
         this.keyAccessor = requireNonNull(keyAccessor);
         this.context = requireNonNull(context);
@@ -72,71 +71,25 @@ public class HintsControllers {
         this.onHintsFinished = requireNonNull(onHintsFinished);
     }
 
-    /**
-     * Creates a new controller for the given hinTS construction, sourcing its rosters from the given store.
-     *
-     * @param activeRosters the active rosters
-     * @param construction the hinTS construction
-     * @param hintsStore the hinTS store
-     * @param activeHintsConstruction the active hinTS construction
-     * @return the result of the operation
-     */
-    public @NonNull HintsController getOrCreateFor(
-            @NonNull final ActiveRosters activeRosters,
-            @NonNull final HintsConstruction construction,
-            @NonNull final WritableHintsStore hintsStore,
-            @Nullable final HintsConstruction activeHintsConstruction) {
-        requireNonNull(activeRosters);
-        requireNonNull(construction);
-        requireNonNull(hintsStore);
-        if (currentConstructionId() != construction.constructionId()) {
-            if (controller != null) {
-                controller.cancelPendingWork();
-            }
-            controller = newControllerFor(activeRosters, construction, hintsStore, activeHintsConstruction);
-        }
-        return requireNonNull(controller);
+    @NonNull
+    public HintsController getOrCreateFor(@NonNull final ActiveRosters activeRosters, @NonNull final HintsConstruction construction, @NonNull final WritableHintsStore hintsStore, @Nullable final HintsConstruction activeHintsConstruction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the in-progress controller for the hinTS construction with the given ID, if it exists.
-     *
-     * @param constructionId the ID of the hinTS construction
-     * @return the controller, if it exists
-     */
     public Optional<HintsController> getInProgressById(final long constructionId) {
-        return currentConstructionId() == constructionId
-                ? Optional.ofNullable(controller).filter(HintsController::isStillInProgress)
-                : Optional.empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the in-progress controller for the hinTS construction with the given party size.
-     *
-     * @param m the number of parties
-     * @return the controller, if it exists
-     */
     public Optional<HintsController> getInProgressForNumParties(final int m) {
-        return Optional.ofNullable(controller).filter(c -> c.hasNumParties(m));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns the in-progress controller for the hinTS construction with the given party size.
-     *
-     * @return the controller, if it exists
-     */
     public Optional<HintsController> getAnyInProgress() {
-        return Optional.ofNullable(controller);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stops the current controller, if it exists.
-     */
     public void stop() {
-        if (controller != null) {
-            controller.cancelPendingWork();
-            controller = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,47 +101,19 @@ public class HintsControllers {
      * @param activeHintsConstruction the active hinTS construction, if any
      * @return the controller
      */
-    private HintsController newControllerFor(
-            @NonNull final ActiveRosters activeRosters,
-            @NonNull final HintsConstruction construction,
-            @NonNull final WritableHintsStore hintsStore,
-            @Nullable final HintsConstruction activeHintsConstruction) {
+    private HintsController newControllerFor(@NonNull final ActiveRosters activeRosters, @NonNull final HintsConstruction construction, @NonNull final WritableHintsStore hintsStore, @Nullable final HintsConstruction activeHintsConstruction) {
         final var weights = activeRosters.transitionWeights(maybeWeightsFrom(activeHintsConstruction));
         if (!weights.sourceNodesHaveTargetThreshold()) {
             return new InertHintsController(construction.constructionId());
         } else {
             final int numParties = partySizeForRosterNodeCount(weights.targetRosterSize());
-            log.info(
-                    "Creating controller for construction #{} from nodes {} to {} with {} hinTS parties",
-                    construction.constructionId(),
-                    weights.sourceNodeIds(),
-                    weights.targetNodeIds(),
-                    numParties);
+            log.info("Creating controller for construction #{} from nodes {} to {} with {} hinTS parties", construction.constructionId(), weights.sourceNodeIds(), weights.targetNodeIds(), numParties);
             final var publications = hintsStore.getHintsKeyPublications(weights.targetNodeIds(), numParties);
-            log.info(
-                    "Construction #{} already has {} relevant keys published [{}]",
-                    construction.constructionId(),
-                    publications.size(),
-                    publications.stream()
-                            .map(p -> "(" + p.nodeId() + " -> " + p.partyId() + ")")
-                            .collect(joining(", ")));
+            log.info("Construction #{} already has {} relevant keys published [{}]", construction.constructionId(), publications.size(), publications.stream().map(p -> "(" + p.nodeId() + " -> " + p.partyId() + ")").collect(joining(", ")));
             final var votes = hintsStore.getVotes(construction.constructionId(), weights.sourceNodeIds());
             final var selfId = selfNodeInfoSupplier.get().nodeId();
             final var blsKeyPair = keyAccessor.getOrCreateBlsPrivateKey(construction.constructionId());
-            return new HintsControllerImpl(
-                    selfId,
-                    blsKeyPair,
-                    construction,
-                    weights,
-                    executor,
-                    library,
-                    votes,
-                    publications,
-                    submissions,
-                    context,
-                    configurationSupplier,
-                    hintsStore,
-                    onHintsFinished);
+            return new HintsControllerImpl(selfId, blsKeyPair, construction, weights, executor, library, votes, publications, submissions, context, configurationSupplier, hintsStore, onHintsFinished);
         }
     }
 

@@ -9,7 +9,9 @@ import org.hiero.consensus.model.event.CesEvent;
  */
 public class EventStreamRoundLowerBound implements EventStreamLowerBound {
 
-    /** the round of the lower bound */
+    /**
+     * the round of the lower bound
+     */
     private final long round;
 
     /**
@@ -25,20 +27,12 @@ public class EventStreamRoundLowerBound implements EventStreamLowerBound {
         this.round = round;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int compareTo(@NonNull final CesEvent consensusEvent) {
-        return Long.compare(consensusEvent.getRoundReceived(), round);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * get the round of the lower bound.
-     *
-     * @return the round of the lower bound.
-     */
     public long getRound() {
-        return round;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

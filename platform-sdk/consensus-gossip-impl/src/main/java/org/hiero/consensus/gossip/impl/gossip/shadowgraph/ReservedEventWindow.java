@@ -10,7 +10,9 @@ import org.hiero.consensus.model.hashgraph.EventWindow;
  * unlink any events that are non-expired with respect to the reserved window.
  */
 public class ReservedEventWindow implements AutoCloseable {
+
     private final EventWindow eventWindow;
+
     private final ShadowgraphReservation shadowgraphReservation;
 
     /**
@@ -19,37 +21,22 @@ public class ReservedEventWindow implements AutoCloseable {
      * @param eventWindow            the event window
      * @param shadowgraphReservation the shadowgraph reservation
      */
-    public ReservedEventWindow(
-            @NonNull final EventWindow eventWindow, @NonNull final ShadowgraphReservation shadowgraphReservation) {
+    public ReservedEventWindow(@NonNull final EventWindow eventWindow, @NonNull final ShadowgraphReservation shadowgraphReservation) {
         this.eventWindow = Objects.requireNonNull(eventWindow);
         this.shadowgraphReservation = Objects.requireNonNull(shadowgraphReservation);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void close() {
-        shadowgraphReservation.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the reserved event window. No events will be unlinked that are non-expired with respect to this window, as
-     * long as this reservation is held.
-     *
-     * @return the reserved event window
-     */
     @NonNull
     public EventWindow getEventWindow() {
-        return eventWindow;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Get the number of reservations in the underlying shadowgraph reservation. Exposed for unit tests.
-     *
-     * @return the number of reservations
-     */
     public long getReservationCount() {
-        return shadowgraphReservation.getReservationCount();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

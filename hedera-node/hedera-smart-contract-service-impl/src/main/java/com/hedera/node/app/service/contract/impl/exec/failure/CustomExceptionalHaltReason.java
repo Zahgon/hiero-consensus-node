@@ -2,7 +2,6 @@
 package com.hedera.node.app.service.contract.impl.exec.failure;
 
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import java.util.Collections;
@@ -16,6 +15,7 @@ import org.hyperledger.besu.evm.frame.ExceptionalHaltReason;
  */
 @SuppressWarnings("ALL")
 public enum CustomExceptionalHaltReason implements ExceptionalHaltReason {
+
     INVALID_CONTRACT_ID("Invalid contract id"),
     INVALID_SOLIDITY_ADDRESS("Invalid account reference"),
     INVALID_ALIAS_KEY("Invalid alias key"),
@@ -39,7 +39,7 @@ public enum CustomExceptionalHaltReason implements ExceptionalHaltReason {
 
     @Override
     public String getDescription() {
-        return description;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Map<ExceptionalHaltReason, ResponseCodeEnum> HALT_REASON_TO_STATUS;
@@ -59,24 +59,11 @@ public enum CustomExceptionalHaltReason implements ExceptionalHaltReason {
         HALT_REASON_TO_STATUS = Collections.unmodifiableMap(map);
     }
 
-    /**
-     * Returns the "preferred" status for the given halt reason.
-     *
-     * @param reason the halt reason
-     * @return the status
-     */
     public static ResponseCodeEnum statusFor(@NonNull final ExceptionalHaltReason reason) {
-        requireNonNull(reason);
-        return HALT_REASON_TO_STATUS.getOrDefault(reason, ResponseCodeEnum.CONTRACT_EXECUTION_EXCEPTION);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String errorMessageFor(@NonNull final ExceptionalHaltReason reason) {
-        requireNonNull(reason);
-        // #10568 - We add this check to match mono behavior
-        if (reason == CustomExceptionalHaltReason.INSUFFICIENT_CHILD_RECORDS) {
-            return Bytes.of(ResponseCodeEnum.MAX_CHILD_RECORDS_EXCEEDED.name().getBytes())
-                    .toHexString();
-        }
-        return reason.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

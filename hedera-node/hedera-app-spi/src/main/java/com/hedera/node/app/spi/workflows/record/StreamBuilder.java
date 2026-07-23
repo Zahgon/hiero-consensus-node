@@ -8,7 +8,6 @@ import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategor
 import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategory.SCHEDULED;
 import static com.hedera.node.app.spi.workflows.HandleContext.TransactionCategory.USER;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.block.stream.output.StateChange;
 import com.hedera.hapi.node.base.AccountAmount;
 import com.hedera.hapi.node.base.AccountID;
@@ -35,12 +34,9 @@ import java.util.function.UnaryOperator;
  * The implementation may produce only records or could produce block items
  */
 public interface StreamBuilder {
-    /**
-     * Adds state changes to this stream builder.
-     * @return this builder
-     */
+
     default StreamBuilder stateChanges(@NonNull List<StateChange> stateChanges) {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -48,14 +44,9 @@ public interface StreamBuilder {
      */
     List<StateChange> getStateChanges();
 
-    /**
-     * If applicable, returns a test that can be used to check whether a map value in this builder's state changes
-     * is logically identical to the previous value of the key.
-     *
-     * @return if applicable, a predicate that checks whether a value is logically identical to the previous value
-     */
-    default @Nullable Predicate<Object> logicallyIdenticalValueTest() {
-        return null;
+    @Nullable
+    default Predicate<Object> logicallyIdenticalValueTest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -241,54 +232,24 @@ public interface StreamBuilder {
      */
     StreamBuilder blockNumber(final Long blockNumber);
 
-    /**
-     * Returns true if this builder's transaction originated from inside another handler or workflow; and not
-     * a user transaction (or scheduled user transaction).
-     * @return true if this transaction is internal
-     */
     default boolean isInternalDispatch() {
-        return category() == CHILD || category() == PRECEDING;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns true if this builder's transaction originated from a user transaction or scheduled user transaction; and
-     * not from inside another handler or workflow.
-     * @return true if this transaction is internal
-     */
     default boolean isUserDispatch() {
-        return category() == USER || category() == SCHEDULED || category() == NODE || category() == BATCH_INNER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method to package as {@link TransactionBody} as a {@link SignedTransaction} whose
-     * {@link SignedTransaction} has an unset {@link SignatureMap}.
-     *
-     * @param body the transaction body
-     * @return the transaction
-     */
     static SignedTransaction signedTxWith(@NonNull final TransactionBody body) {
-        requireNonNull(body);
-        return signedTxWith(body, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convenience method to package a {@link TransactionBody} as a {@link Transaction} whose
-     * {@link SignedTransaction} has an empty {@link SignatureMap}.
-     *
-     * @param body the transaction body
-     * @return the transaction
-     */
     static SignedTransaction nodeSignedTxWith(@NonNull final TransactionBody body) {
-        requireNonNull(body);
-        return signedTxWith(body, SignatureMap.DEFAULT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Returns whether the transaction is a preceding transaction.
-     * @return {@code true} if the transaction is a preceding transaction; otherwise {@code false}
-     */
     default boolean isPreceding() {
-        return category().equals(HandleContext.TransactionCategory.PRECEDING);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -296,25 +257,23 @@ public interface StreamBuilder {
      * and it is asked to be reverted
      */
     enum ReversingBehavior {
+
         /**
          * Changes are not committed. The record is kept in the record stream,
          * but the status is set to {@link ResponseCodeEnum#REVERTED_SUCCESS}
          */
         REVERSIBLE,
-
         /**
          * Changes are not committed and the record is removed from the record stream.
          */
         REMOVABLE,
-
         /**
          * Changes are committed independent of the user and parent transactions.
          */
         IRREVERSIBLE
     }
 
-    private static SignedTransaction signedTxWith(
-            @NonNull final TransactionBody body, @Nullable final SignatureMap sigMap) {
+    private static SignedTransaction signedTxWith(@NonNull final TransactionBody body, @Nullable final SignatureMap sigMap) {
         final var bodyBytes = TransactionBody.PROTOBUF.toBytes(body);
         return new SignedTransaction(bodyBytes, sigMap, false);
     }
@@ -337,28 +296,24 @@ public interface StreamBuilder {
      */
     @FunctionalInterface
     interface SignedTxCustomizer extends UnaryOperator<SignedTransaction> {
+
         SignedTxCustomizer NOOP_SIGNED_TX_CUSTOMIZER = t -> t;
 
         SignedTxCustomizer SUPPRESSING_SIGNED_TX_CUSTOMIZER = new SignedTxCustomizer() {
+
             @Override
             public SignedTransaction apply(@NonNull final SignedTransaction signedTx) {
-                throw new UnsupportedOperationException(
-                        "Will not customize a transaction that should have been suppressed");
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean isSuppressed() {
-                return true;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
 
-        /**
-         * Indicates whether the record of a dispatched transaction should be suppressed.
-         *
-         * @return {@code true} if the record should be suppressed; {@code false} otherwise
-         */
         default boolean isSuppressed() {
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

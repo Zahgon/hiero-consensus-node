@@ -16,54 +16,38 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ItemDao {
 
     private static class InstanceHolder {
+
         private static final ItemDao INSTANCE = new ItemDao();
     }
 
-    public static @NonNull ItemDao getInstance() {
-        return InstanceHolder.INSTANCE;
+    @NonNull
+    public static ItemDao getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static final Map<UUID, Item> ITEMS = new ConcurrentHashMap<>();
 
-    public @NonNull Item save(@NonNull final Item item) {
-        Objects.requireNonNull(item, "item must not be null");
-        UUID uuid;
-        if (Objects.isNull(item.id())) {
-            uuid = UUID.randomUUID();
-            while (ITEMS.containsKey(uuid)) {
-                uuid = UUID.randomUUID();
-            }
-        } else {
-            uuid = UUID.fromString(item.id());
-            if (!ITEMS.containsKey(uuid)) {
-                throw new EntityNotFoundException(Item.class, item.id());
-            }
-        }
-        final Item value =
-                new Item(item.description(), item.sku(), item.minimumStockLevel(), item.category(), uuid.toString());
-        ITEMS.put(uuid, value);
-        return value;
+    @NonNull
+    public Item save(@NonNull final Item item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Item findById(@NonNull final String id) {
-        if (!ITEMS.containsKey(UUID.fromString(id))) {
-            throw new EntityNotFoundException(Item.class, id);
-        }
-        return ITEMS.get(UUID.fromString(id));
+    @NonNull
+    public Item findById(@NonNull final String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void deleteById(@NonNull final String id) {
-        if (!ITEMS.containsKey(UUID.fromString(id))) {
-            throw new EntityNotFoundException(Item.class, id);
-        }
-        ITEMS.remove(UUID.fromString(id));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull List<Item> findAll() {
-        return ITEMS.values().stream().toList();
+    @NonNull
+    public List<Item> findAll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public @NonNull Integer countAll() {
-        return ITEMS.size();
+    @NonNull
+    public Integer countAll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

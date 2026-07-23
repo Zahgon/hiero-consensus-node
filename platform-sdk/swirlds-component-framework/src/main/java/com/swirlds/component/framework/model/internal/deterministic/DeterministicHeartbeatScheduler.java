@@ -2,7 +2,6 @@
 package com.swirlds.component.framework.model.internal.deterministic;
 
 import static org.hiero.base.CompareTo.isGreaterThanOrEqualTo;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.component.framework.model.TraceableWiringModel;
 import com.swirlds.component.framework.model.internal.standard.AbstractHeartbeatScheduler;
@@ -41,54 +40,17 @@ public class DeterministicHeartbeatScheduler extends AbstractHeartbeatScheduler 
         super(model, time);
     }
 
-    /**
-     * Send out heartbeats based on the amount of time that has passed.
-     */
     public void tick() {
-        if (!started) {
-            throw new IllegalStateException("Cannot tick the heartbeat before it has started");
-        }
-
-        final Instant currentTime = time.now();
-
-        for (final Entry<Duration, List<HeartbeatTask>> entry : heartbeatsByPeriod.entrySet()) {
-            final Duration period = entry.getKey();
-            final List<HeartbeatTask> tasksForPeriod = entry.getValue();
-            final Instant previousHeartbeat = previousHeartbeats.get(period);
-            final Duration timeSinceLastHeartbeat = Duration.between(previousHeartbeat, currentTime);
-            if (isGreaterThanOrEqualTo(timeSinceLastHeartbeat, period)) {
-                for (final HeartbeatTask task : tasksForPeriod) {
-                    task.run();
-                }
-                previousHeartbeats.put(period, currentTime);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        if (started) {
-            throw new IllegalStateException("Cannot start the heartbeat more than once");
-        }
-
-        final Instant currentTime = time.now();
-        for (final HeartbeatTask task : tasks) {
-            final List<HeartbeatTask> tasksForPeriod =
-                    heartbeatsByPeriod.computeIfAbsent(task.getPeriod(), k -> new ArrayList<>());
-            tasksForPeriod.add(task);
-            previousHeartbeats.put(task.getPeriod(), currentTime);
-        }
-
-        started = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void stop() {
-        if (!started) {
-            throw new IllegalStateException("Cannot stop the heartbeat before it has started");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

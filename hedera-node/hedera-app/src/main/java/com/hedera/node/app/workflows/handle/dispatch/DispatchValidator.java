@@ -15,7 +15,6 @@ import static com.hedera.node.app.workflows.handle.dispatch.ValidationResult.new
 import static com.hedera.node.app.workflows.handle.dispatch.ValidationResult.newPayerUniqueError;
 import static com.hedera.node.app.workflows.prehandle.PreHandleResult.Status.SO_FAR_SO_GOOD;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ResponseCodeEnum;
 import com.hedera.hapi.node.state.token.Account;
@@ -41,8 +40,11 @@ import javax.inject.Singleton;
  */
 @Singleton
 public class DispatchValidator {
+
     private final HederaRecordCache recordCache;
+
     private final TransactionChecker transactionChecker;
+
     private final AppFeeCharging feeCharging;
 
     @Nullable
@@ -55,57 +57,15 @@ public class DispatchValidator {
      * @param transactionChecker the transaction checker
      */
     @Inject
-    public DispatchValidator(
-            @NonNull final HederaRecordCache recordCache,
-            @NonNull final TransactionChecker transactionChecker,
-            @NonNull final AppFeeCharging feeCharging,
-            @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
+    public DispatchValidator(@NonNull final HederaRecordCache recordCache, @NonNull final TransactionChecker transactionChecker, @NonNull final AppFeeCharging feeCharging, @Nullable final AtomicBoolean systemEntitiesCreatedFlag) {
         this.recordCache = requireNonNull(recordCache);
         this.transactionChecker = requireNonNull(transactionChecker);
         this.feeCharging = requireNonNull(feeCharging);
         this.systemEntitiesCreatedFlag = systemEntitiesCreatedFlag;
     }
 
-    /**
-     * Reports an error for the given dispatch. This first checks if there is a creator error, and if so, returns it.
-     * Otherwise, checks signatures for non-hollow payer. Also checks if the user transaction is duplicate and if payer
-     * can pay the fees.
-     *
-     * @param dispatch the dispatch
-     * @return the error report
-     */
     public FeeCharging.Validation validateFeeChargingScenario(@NonNull final Dispatch dispatch) {
-        if (systemEntitiesCreatedFlag != null && !systemEntitiesCreatedFlag.get()) {
-            return newGenesisWaiver(dispatch.creatorInfo().accountId());
-        }
-        final var creatorError = creatorErrorIfKnown(dispatch);
-        if (creatorError != null) {
-            return newCreatorError(dispatch.creatorInfo().accountId(), creatorError);
-        } else {
-            final var payer =
-                    getPayerAccount(dispatch.readableStoreFactory(), dispatch.payerId(), dispatch.txnCategory());
-            final var category = dispatch.txnCategory();
-            // Check payer signature for all batch inner transactions, scheduled, and user transactions
-            final var requiresPayerSig = category == SCHEDULED || category == USER || category == BATCH_INNER;
-            if (requiresPayerSig && !isHollow(payer)) {
-                // Skip payer verification for hollow accounts because ingest only submits valid signatures
-                // for hollow payers; and if an account is still hollow here, its alias cannot have changed
-                final var verification = dispatch.keyVerifier().verificationFor(payer.keyOrThrow());
-                if (verification.failed()) {
-                    return newCreatorError(dispatch.creatorInfo().accountId(), INVALID_PAYER_SIGNATURE);
-                }
-            }
-            final var duplicateCheckResult = category != USER && category != NODE && category != BATCH_INNER
-                    ? NO_DUPLICATE
-                    : recordCache.hasDuplicate(
-                            dispatch.txnInfo().txBody().transactionIDOrThrow(),
-                            dispatch.creatorInfo().nodeId());
-            return switch (duplicateCheckResult) {
-                case NO_DUPLICATE -> getFinalPayerValidation(payer, DuplicateStatus.NO_DUPLICATE, dispatch);
-                case SAME_NODE -> newCreatorError(dispatch.creatorInfo().accountId(), DUPLICATE_TRANSACTION);
-                case OTHER_NODE -> getFinalPayerValidation(payer, DuplicateStatus.DUPLICATE, dispatch);
-            };
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -117,31 +77,18 @@ public class DispatchValidator {
      * @return the error report
      */
     @NonNull
-    private FeeCharging.Validation getFinalPayerValidation(
-            @NonNull final Account payer,
-            @NonNull final DuplicateStatus duplicateStatus,
-            @NonNull final Dispatch dispatch) {
+    private FeeCharging.Validation getFinalPayerValidation(@NonNull final Account payer, @NonNull final DuplicateStatus duplicateStatus, @NonNull final Dispatch dispatch) {
         final var creatorId = dispatch.creatorInfo().accountId();
         final boolean isDuplicate = duplicateStatus == DuplicateStatus.DUPLICATE;
-        final var validation = dispatch.feeChargingOrElse(feeCharging)
-                .validate(
-                        payer,
-                        creatorId,
-                        dispatch.fees(),
-                        dispatch.txnInfo().txBody(),
-                        isDuplicate,
-                        dispatch.txnInfo().functionality(),
-                        dispatch.txnCategory());
+        final var validation = dispatch.feeChargingOrElse(feeCharging).validate(payer, creatorId, dispatch.fees(), dispatch.txnInfo().txBody(), isDuplicate, dispatch.txnInfo().functionality(), dispatch.txnCategory());
         if (validation.maybeErrorStatus() != null) {
             return validation;
         }
-        return switch (duplicateStatus) {
-            case DUPLICATE -> newPayerDuplicateError(creatorId, payer);
+        return switch(duplicateStatus) {
+            case DUPLICATE ->
+                newPayerDuplicateError(creatorId, payer);
             case NO_DUPLICATE ->
-                dispatch.preHandleResult().status() == SO_FAR_SO_GOOD
-                        ? validation
-                        : newPayerUniqueError(
-                                creatorId, payer, dispatch.preHandleResult().responseCode());
+                dispatch.preHandleResult().status() == SO_FAR_SO_GOOD ? validation : newPayerUniqueError(creatorId, payer, dispatch.preHandleResult().responseCode());
         };
     }
 
@@ -155,10 +102,13 @@ public class DispatchValidator {
     @Nullable
     private ResponseCodeEnum creatorErrorIfKnown(@NonNull final Dispatch dispatch) {
         final var preHandleResult = dispatch.preHandleResult();
-        return switch (preHandleResult.status()) {
-            case NODE_DUE_DILIGENCE_FAILURE -> preHandleResult.responseCode();
-            case SO_FAR_SO_GOOD -> getExpiryError(dispatch);
-            case UNKNOWN_FAILURE, PAYER_UNWILLING_OR_UNABLE_TO_PAY_SERVICE_FEE, PRE_HANDLE_FAILURE -> null;
+        return switch(preHandleResult.status()) {
+            case NODE_DUE_DILIGENCE_FAILURE ->
+                preHandleResult.responseCode();
+            case SO_FAR_SO_GOOD ->
+                getExpiryError(dispatch);
+            case UNKNOWN_FAILURE, PAYER_UNWILLING_OR_UNABLE_TO_PAY_SERVICE_FEE, PRE_HANDLE_FAILURE ->
+                null;
         };
     }
 
@@ -169,15 +119,12 @@ public class DispatchValidator {
      * @return the response code
      */
     @Nullable
-    private ResponseCodeEnum getExpiryError(final @NonNull Dispatch dispatch) {
+    private ResponseCodeEnum getExpiryError(@NonNull final Dispatch dispatch) {
         if (dispatch.txnCategory() != USER && dispatch.txnCategory() != NODE && dispatch.txnCategory() != BATCH_INNER) {
             return null;
         }
         try {
-            transactionChecker.checkTimeBox(
-                    dispatch.txnInfo().txBody(),
-                    dispatch.consensusNow(),
-                    TransactionChecker.RequireMinValidLifetimeBuffer.NO);
+            transactionChecker.checkTimeBox(dispatch.txnInfo().txBody(), dispatch.consensusNow(), TransactionChecker.RequireMinValidLifetimeBuffer.NO);
         } catch (PreCheckException e) {
             return e.responseCode();
         }
@@ -196,35 +143,30 @@ public class DispatchValidator {
      * @param category the transaction category
      * @return the payer account
      */
-    private Account getPayerAccount(
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final AccountID accountID,
-            @NonNull final HandleContext.TransactionCategory category) {
+    private Account getPayerAccount(@NonNull final ReadableStoreFactory storeFactory, @NonNull final AccountID accountID, @NonNull final HandleContext.TransactionCategory category) {
         final var accountStore = storeFactory.readableStore(ReadableAccountStore.class);
         final var account = accountStore.getAccountById(accountID);
-        return switch (category) {
-            case USER, NODE, BATCH_INNER -> {
-                if (account == null) {
-                    throw new IllegalStateException(
-                            String.format("Category %s payer account with id %s does not exists", category, accountID));
+        return switch(category) {
+            case USER, NODE, BATCH_INNER ->
+                {
+                    if (account == null) {
+                        throw new IllegalStateException(String.format("Category %s payer account with id %s does not exists", category, accountID));
+                    }
+                    if (account.deleted()) {
+                        throw new IllegalStateException(String.format("Category %s payer account with id %s is deleted", category, accountID));
+                    }
+                    if (account.smartContract()) {
+                        throw new IllegalStateException(String.format("Category %s payer account with id %s is a smart contract", category, accountID));
+                    }
+                    yield account;
                 }
-                if (account.deleted()) {
-                    throw new IllegalStateException(
-                            String.format("Category %s payer account with id %s is deleted", category, accountID));
+            case CHILD, PRECEDING, SCHEDULED ->
+                {
+                    if (account == null) {
+                        throw new IllegalStateException("Category " + category + " payer account should have been rejected " + account);
+                    }
+                    yield account;
                 }
-                if (account.smartContract()) {
-                    throw new IllegalStateException(String.format(
-                            "Category %s payer account with id %s is a smart contract", category, accountID));
-                }
-                yield account;
-            }
-            case CHILD, PRECEDING, SCHEDULED -> {
-                if (account == null) {
-                    throw new IllegalStateException(
-                            "Category " + category + " payer account should have been rejected " + account);
-                }
-                yield account;
-            }
         };
     }
 
@@ -232,6 +174,7 @@ public class DispatchValidator {
      * Enumerates whether the transaction is a duplicate.
      */
     public enum DuplicateStatus {
+
         /**
          * The transaction is a duplicate.
          */
@@ -248,6 +191,7 @@ public class DispatchValidator {
      * transactions.
      */
     public enum OfferedFeeCheck {
+
         /**
          * The offered fee should be checked.
          */
@@ -263,6 +207,7 @@ public class DispatchValidator {
      * generated by TransactionValidator. If the payer cannot pay service fee.
      */
     public enum ServiceFeeStatus {
+
         /**
          * The payer can pay the service fee.
          */
@@ -277,7 +222,7 @@ public class DispatchValidator {
      * Enumerates whether the workflow is an ingest or not ingest workflow.
      */
     public enum WorkflowCheck {
-        INGEST,
-        NOT_INGEST
+
+        INGEST, NOT_INGEST
     }
 }

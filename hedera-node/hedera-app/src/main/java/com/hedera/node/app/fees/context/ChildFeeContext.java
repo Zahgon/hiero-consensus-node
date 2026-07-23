@@ -3,7 +3,6 @@ package com.hedera.node.app.fees.context;
 
 import static com.hedera.hapi.util.HapiUtils.functionOf;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.Key;
@@ -31,34 +30,33 @@ import java.time.Instant;
  * a given {@link com.hedera.node.app.spi.workflows.HandleContext}.
  */
 public class ChildFeeContext implements FeeContext {
+
     private final FeeManager feeManager;
+
     private final FeeContext context;
+
     private final TransactionBody body;
+
     private final AccountID payerId;
+
     private final boolean computeFeesAsInternalDispatch;
+
     private final Authorizer authorizer;
+
     private final ReadableStoreFactory storeFactory;
+
     private final Instant consensusNow;
+
     // The verifier is non-null only for batch inner transactions.
     // Since other synthetic child transactions have no signatures to verify, the verifier is no needed.
     @Nullable
     private final AppKeyVerifier verifier;
 
     private final int signatureMapSize;
+
     private final HederaFunctionality functionality;
 
-    public ChildFeeContext(
-            @NonNull final FeeManager feeManager,
-            @NonNull final FeeContext context,
-            @NonNull final TransactionBody body,
-            @NonNull final AccountID payerId,
-            final boolean computeFeesAsInternalDispatch,
-            @NonNull final Authorizer authorizer,
-            @NonNull final ReadableStoreFactory storeFactory,
-            @NonNull final Instant consensusNow,
-            @Nullable final AppKeyVerifier verifier,
-            final int signatureMapSize,
-            @NonNull final HederaFunctionality functionality) {
+    public ChildFeeContext(@NonNull final FeeManager feeManager, @NonNull final FeeContext context, @NonNull final TransactionBody body, @NonNull final AccountID payerId, final boolean computeFeesAsInternalDispatch, @NonNull final Authorizer authorizer, @NonNull final ReadableStoreFactory storeFactory, @NonNull final Instant consensusNow, @Nullable final AppKeyVerifier verifier, final int signatureMapSize, @NonNull final HederaFunctionality functionality) {
         this.feeManager = requireNonNull(feeManager);
         this.context = requireNonNull(context);
         this.body = requireNonNull(body);
@@ -73,77 +71,74 @@ public class ChildFeeContext implements FeeContext {
     }
 
     @Override
-    public @NonNull AccountID payer() {
-        return payerId;
+    @NonNull
+    public AccountID payer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull TransactionBody body() {
-        return body;
+    @NonNull
+    public TransactionBody body() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private @NonNull FeeCalculator createFeeCalculator(@NonNull final SubType subType) {
+    @NonNull
+    private FeeCalculator createFeeCalculator(@NonNull final SubType subType) {
         try {
-            return feeManager.createFeeCalculator(
-                    body,
-                    getPayerKey(),
-                    functionOf(body),
-                    numTxnSignatures(),
-                    signatureMapSize,
-                    consensusNow,
-                    subType,
-                    computeFeesAsInternalDispatch,
-                    storeFactory);
+            return feeManager.createFeeCalculator(body, getPayerKey(), functionOf(body), numTxnSignatures(), signatureMapSize, consensusNow, subType, computeFeesAsInternalDispatch, storeFactory);
         } catch (UnknownHederaFunctionality e) {
-            throw new IllegalStateException(
-                    "Child fee context was constructed with invalid transaction body " + body, e);
+            throw new IllegalStateException("Child fee context was constructed with invalid transaction body " + body, e);
         }
     }
 
     @NonNull
     @Override
     public FeeCalculatorFactory feeCalculatorFactory() {
-        return this::createFeeCalculator;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public SimpleFeeCalculator getSimpleFeeCalculator() {
-        return feeManager.getSimpleFeeCalculator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull ReadableStoreFactory readableStoreFactory() {
-        return storeFactory;
+    @NonNull
+    public ReadableStoreFactory readableStoreFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <T> @NonNull T readableStore(@NonNull final Class<T> storeInterface) {
-        return storeFactory.readableStore(storeInterface);
+    @NonNull
+    public <T> T readableStore(@NonNull final Class<T> storeInterface) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @NonNull Configuration configuration() {
-        return context.configuration();
+    @NonNull
+    public Configuration configuration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable Authorizer authorizer() {
-        return authorizer;
+    @Nullable
+    public Authorizer authorizer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnSignatures() {
-        return verifier == null ? 0 : verifier.numSignaturesVerified();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int numTxnBytes() {
-        return TransactionBody.PROTOBUF.measureRecord(body) + signatureMapSize;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Fees dispatchComputeFees(@NonNull final TransactionBody txBody, @NonNull final AccountID syntheticPayerId) {
-        return context.dispatchComputeFees(txBody, syntheticPayerId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -164,21 +159,21 @@ public class ChildFeeContext implements FeeContext {
     }
 
     public ExchangeRate activeRate() {
-        return context.activeRate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getGasPriceInTinycents() {
-        return feeManager.getGasPriceInTinyCents(consensusNow);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public HederaFunctionality functionality() {
-        return functionality;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getHighVolumeThrottleUtilization(@NonNull HederaFunctionality functionality) {
-        return context.getHighVolumeThrottleUtilization(functionality);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -2,7 +2,6 @@
 package org.hiero.consensus.gossip.impl.network.protocol.rpc;
 
 import static com.swirlds.logging.legacy.LogMarker.FREEZE;
-
 import com.hedera.hapi.platform.event.GossipEvent;
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
@@ -45,15 +44,25 @@ public class RpcProtocol implements Protocol, GossipController {
     private static final Logger logger = LogManager.getLogger(RpcProtocol.class);
 
     private final CachedPoolParallelExecutor executor;
+
     private final AtomicReference<PlatformStatus> platformStatus = new AtomicReference<>(PlatformStatus.STARTING_UP);
+
     private final NetworkMetrics networkMetrics;
+
     private final Time time;
+
     private final SyncMetrics syncMetrics;
+
     private final SyncConfig syncConfig;
+
     private final BroadcastConfig broadcastConfig;
+
     private final ShadowgraphSynchronizer synchronizer;
+
     private final SyncPermitProvider permitProvider;
+
     private final AtomicBoolean gossipHalted = new AtomicBoolean(false);
+
     private final IntakeEventCounter intakeEventCounter;
 
     /**
@@ -68,6 +77,7 @@ public class RpcProtocol implements Protocol, GossipController {
     private final SyncGuard syncGuard;
 
     private final FallenBehindMonitor fallenBehindMonitor;
+
     private final Consumer<PlatformEvent> receivedEventHandler;
 
     private volatile boolean started;
@@ -93,23 +103,9 @@ public class RpcProtocol implements Protocol, GossipController {
      * @param fallenBehindMonitor shared monitoring of our event window falling behind peers
      * @param receivedEventHandler events that are received are passed here
      */
-    public RpcProtocol(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final ShadowgraphSynchronizer synchronizer,
-            @NonNull final CachedPoolParallelExecutor executor,
-            @NonNull final IntakeEventCounter intakeEventCounter,
-            final int rosterSize,
-            @NonNull final NetworkMetrics networkMetrics,
-            @NonNull final SyncMetrics syncMetrics,
-            @NonNull final NodeId selfId,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor,
-            @NonNull final Consumer<PlatformEvent> receivedEventHandler) {
-
+    public RpcProtocol(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final ShadowgraphSynchronizer synchronizer, @NonNull final CachedPoolParallelExecutor executor, @NonNull final IntakeEventCounter intakeEventCounter, final int rosterSize, @NonNull final NetworkMetrics networkMetrics, @NonNull final SyncMetrics syncMetrics, @NonNull final NodeId selfId, @NonNull final FallenBehindMonitor fallenBehindMonitor, @NonNull final Consumer<PlatformEvent> receivedEventHandler) {
         this.synchronizer = synchronizer;
         this.intakeEventCounter = Objects.requireNonNull(intakeEventCounter);
-
         this.syncConfig = configuration.getConfigData(SyncConfig.class);
         this.broadcastConfig = configuration.getConfigData(BroadcastConfig.class);
         final int permitCount;
@@ -118,159 +114,56 @@ public class RpcProtocol implements Protocol, GossipController {
         } else {
             permitCount = syncConfig.syncProtocolPermitCount();
         }
-
         this.permitProvider = new SyncPermitProvider(configuration, metrics, time, permitCount);
         this.executor = Objects.requireNonNull(executor);
         this.networkMetrics = Objects.requireNonNull(networkMetrics);
         this.time = Objects.requireNonNull(time);
         this.syncMetrics = Objects.requireNonNull(syncMetrics);
         this.selfId = selfId;
-
-        this.syncGuard = SyncGuardFactory.create(
-                syncConfig.fairMaxConcurrentSyncs(), syncConfig.fairMinimalRoundRobinSize(), rosterSize);
+        this.syncGuard = SyncGuardFactory.create(syncConfig.fairMaxConcurrentSyncs(), syncConfig.fairMinimalRoundRobinSize(), rosterSize);
         this.fallenBehindMonitor = fallenBehindMonitor;
         this.receivedEventHandler = receivedEventHandler;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public PeerProtocol createPeerInstance(@NonNull final NodeId peerId) {
-        final RpcPeerProtocol peerProtocol = new RpcPeerProtocol(
-                peerId,
-                executor,
-                gossipHalted::get,
-                platformStatus::get,
-                permitProvider,
-                networkMetrics,
-                time,
-                syncMetrics,
-                syncConfig,
-                broadcastConfig,
-                NetworkUtils::handleNetworkException);
-
-        final RpcPeerHandler handler = new RpcPeerHandler(
-                synchronizer,
-                peerProtocol,
-                selfId,
-                peerId,
-                syncMetrics,
-                time,
-                intakeEventCounter,
-                receivedEventHandler,
-                syncGuard,
-                fallenBehindMonitor,
-                syncConfig,
-                broadcastConfig);
-
-        peerProtocol.setRpcPeerHandler(handler);
-        allRpcPeers.add(handler);
-        return peerProtocol;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updatePlatformStatus(@NonNull final PlatformStatus status) {
-        platformStatus.set(status);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Handle new event fully processed by the event intake. In this case used to optionally broadcast self events to
-     * peer directly, skipping sync process
-     *
-     * @param platformEvent event to be processed
-     */
     public void addEvent(@NonNull final PlatformEvent platformEvent) {
-        // broadcast event to other nodes as part of simplistic broadcast
-        if (broadcastConfig.enableBroadcast() && selfId.equals(platformEvent.getCreatorId())) {
-            final GossipEvent gossipEvent = platformEvent.getGossipEvent();
-            allRpcPeers.forEach(rpcPeer -> rpcPeer.broadcastEvent(gossipEvent));
-            syncMetrics.broadcastEventSent();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Start gossiping
-     */
     public void start() {
-        if (started) {
-            throw new IllegalStateException("Gossip already started");
-        }
-        started = true;
-        synchronizer.start();
-        this.executor.start();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop gossiping. This method is not fully working. It stops some threads, but leaves others running In particular,
-     * you cannot call {@link #start()} () after calling stop (use {@link #pause()}{@link #resume()} as needed)
-     */
     public void stop() {
-        if (!started) {
-            throw new IllegalStateException("Gossip not started");
-        }
-        logger.info(FREEZE.getMarker(), "Gossip frozen, reason: stopping gossip");
-        gossipHalted.set(true);
-        // wait for all existing syncs to stop. no new ones will be started, since gossip has been halted, and
-        // we've fallen behind
-        permitProvider.waitForAllPermitsToBeReleased();
-        synchronizer.stop();
-        this.executor.stop();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Set total number of permits to previous number + passed difference
-     *
-     * @param permitsDifference positive to add permits, negative to remove permits
-     */
     public void adjustTotalPermits(final int permitsDifference) {
-        permitProvider.adjustTotalPermits(permitsDifference);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Stop gossiping until {@link #resume()} is called. If called when already paused then this has no effect.
-     */
     public void pause() {
-        if (!started) {
-            throw new IllegalStateException("Gossip not started");
-        }
-        gossipHalted.set(true);
-        permitProvider.waitForAllPermitsToBeReleased();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Resume gossiping. Undoes the effect of {@link #pause()}. Should be called exactly once after each call to
-     * {@link #pause()}.
-     */
     public void resume() {
-        if (!started) {
-            throw new IllegalStateException("Gossip not started");
-        }
-        intakeEventCounter.reset();
-        gossipHalted.set(false);
-
-        // Revoke all permits when we begin gossiping again. Presumably we are behind the pack,
-        // and so we want to avoid talking to too many peers at once until we've had a chance
-        // to properly catch up.
-        permitProvider.revokeAll();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Report the health of the system
-     *
-     * @param duration duration that the system has been in an unhealthy state
-     */
     public void reportUnhealthyDuration(@NonNull final Duration duration) {
-        permitProvider.reportUnhealthyDuration(duration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Clear the internal state of the gossip engine.
-     */
     public void clear() {
-        synchronizer.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

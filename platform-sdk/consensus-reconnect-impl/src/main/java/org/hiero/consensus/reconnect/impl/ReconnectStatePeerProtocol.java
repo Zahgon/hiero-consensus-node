@@ -8,7 +8,6 @@ import static com.swirlds.metrics.api.Metrics.PLATFORM_CATEGORY;
 import static java.util.Objects.requireNonNull;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.getInfoString;
 import static org.hiero.consensus.platformstate.PlatformStateUtils.roundOf;
-
 import com.swirlds.base.time.Time;
 import com.swirlds.config.api.Configuration;
 import com.swirlds.logging.legacy.payload.ReconnectFinishPayload;
@@ -49,13 +48,21 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
     private static final Logger logger = LogManager.getLogger(ReconnectStatePeerProtocol.class);
 
     private final NodeId peerId;
+
     private final ReconnectStateTeacherThrottle teacherThrottle;
+
     private final Supplier<ReservedSignedState> lastCompleteSignedState;
+
     private final Duration reconnectSocketTimeout;
+
     private final ReconnectMetrics reconnectMetrics;
+
     private final CountPerSecond reconnectRejectionMetrics;
+
     private InitiatedBy initiatedBy = InitiatedBy.NO_ONE;
+
     private final ThreadManager threadManager;
+
     private final FallenBehindMonitor fallenBehindMonitor;
 
     /**
@@ -64,27 +71,35 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
     private final Supplier<PlatformStatus> platformStatusSupplier;
 
     private ReservedSignedState teacherState;
+
     /**
      * A rate limited logger for when rejecting teacher role due to state being null.
      */
     private final RateLimitedLogger stateNullLogger;
+
     /**
      * A rate limited logger for when rejecting teacher role due to state being incomplete.
      */
     private final RateLimitedLogger stateIncompleteLogger;
+
     /**
      * A rate limited logger for when rejecting teacher role due to falling behind.
      */
     private final RateLimitedLogger fallenBehindLogger;
+
     /**
      * A rate limited logger for when rejecting teacher role due to not having a status of ACTIVE
      */
     private final RateLimitedLogger notActiveLogger;
 
     private final Configuration configuration;
+
     private final Metrics metrics;
+
     private final Time time;
+
     private final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultProvider;
+
     private final StateLifecycleManager<VirtualMapState, VirtualMap> stateLifecycleManager;
 
     /**
@@ -104,21 +119,7 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
      * @param reservedSignedStateResultProvider a mechanism to get a SignedState or block while it is not available
      * @param stateLifecycleManager the state lifecycle manager
      */
-    public ReconnectStatePeerProtocol(
-            @NonNull final Configuration configuration,
-            @NonNull final Metrics metrics,
-            @NonNull final Time time,
-            @NonNull final ThreadManager threadManager,
-            @NonNull final NodeId peerId,
-            @NonNull final ReconnectStateTeacherThrottle teacherThrottle,
-            @NonNull final Supplier<ReservedSignedState> lastCompleteSignedState,
-            @NonNull final Duration reconnectSocketTimeout,
-            @NonNull final ReconnectMetrics reconnectMetrics,
-            @NonNull final FallenBehindMonitor fallenBehindMonitor,
-            @NonNull final Supplier<PlatformStatus> platformStatusSupplier,
-            @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultProvider,
-            @NonNull final StateLifecycleManager stateLifecycleManager) {
-
+    public ReconnectStatePeerProtocol(@NonNull final Configuration configuration, @NonNull final Metrics metrics, @NonNull final Time time, @NonNull final ThreadManager threadManager, @NonNull final NodeId peerId, @NonNull final ReconnectStateTeacherThrottle teacherThrottle, @NonNull final Supplier<ReservedSignedState> lastCompleteSignedState, @NonNull final Duration reconnectSocketTimeout, @NonNull final ReconnectMetrics reconnectMetrics, @NonNull final FallenBehindMonitor fallenBehindMonitor, @NonNull final Supplier<PlatformStatus> platformStatusSupplier, @NonNull final BlockingResourceProvider<ReservedSignedStateResult> reservedSignedStateResultProvider, @NonNull final StateLifecycleManager stateLifecycleManager) {
         this.configuration = requireNonNull(configuration);
         this.metrics = requireNonNull(metrics);
         this.time = requireNonNull(time);
@@ -132,114 +133,27 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
         this.platformStatusSupplier = requireNonNull(platformStatusSupplier);
         this.reservedSignedStateResultProvider = requireNonNull(reservedSignedStateResultProvider);
         this.stateLifecycleManager = requireNonNull(stateLifecycleManager);
-
-        final Duration minimumTimeBetweenReconnects =
-                configuration.getConfigData(ReconnectConfig.class).minimumTimeBetweenReconnects();
-
+        final Duration minimumTimeBetweenReconnects = configuration.getConfigData(ReconnectConfig.class).minimumTimeBetweenReconnects();
         stateNullLogger = new RateLimitedLogger(logger, time, minimumTimeBetweenReconnects);
         stateIncompleteLogger = new RateLimitedLogger(logger, time, minimumTimeBetweenReconnects);
         fallenBehindLogger = new RateLimitedLogger(logger, time, minimumTimeBetweenReconnects);
         notActiveLogger = new RateLimitedLogger(logger, time, minimumTimeBetweenReconnects);
-
-        this.reconnectRejectionMetrics = new CountPerSecond(
-                reconnectMetrics.getMetrics(),
-                new CountPerSecond.Config(
-                                PLATFORM_CATEGORY, String.format("reconnectRejections_per_sec_%02d", peerId.id()))
-                        .withDescription(String.format(
-                                "number of reconnections rejected per second from node %02d", peerId.id()))
-                        .withUnit("rejectionsPerSec")
-                        .withFormat(FORMAT_10_0));
+        this.reconnectRejectionMetrics = new CountPerSecond(reconnectMetrics.getMetrics(), new CountPerSecond.Config(PLATFORM_CATEGORY, String.format("reconnectRejections_per_sec_%02d", peerId.id())).withDescription(String.format("number of reconnections rejected per second from node %02d", peerId.id())).withUnit("rejectionsPerSec").withFormat(FORMAT_10_0));
     }
 
     @Override
     public boolean shouldInitiate() {
-        // if this neighbor has not told me I have fallen behind, I will not reconnect with him
-        if (!fallenBehindMonitor.hasFallenBehind()) {
-            return false;
-        }
-        if (!fallenBehindMonitor.isBehindPeer(peerId)) {
-            return false;
-        }
-
-        // if a permit is acquired, it will be released by either initiateFailed or runProtocol
-        final boolean acquiredPermit = reservedSignedStateResultProvider.acquireProvidePermit();
-        if (acquiredPermit) {
-            initiatedBy = InitiatedBy.SELF;
-        }
-        return acquiredPermit;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void initiateFailed() {
-        reservedSignedStateResultProvider.releaseProvidePermit();
-        initiatedBy = InitiatedBy.NO_ONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean shouldAccept() {
-        // we should not be the teacher if we have fallen behind
-        if (fallenBehindMonitor.hasFallenBehind()) {
-            fallenBehindLogger.info(
-                    RECONNECT.getMarker(),
-                    "Rejecting reconnect request from node {} because this node has fallen behind",
-                    peerId);
-            reconnectRejected();
-            return false;
-        }
-
-        // only teach if the platform is active
-        if (platformStatusSupplier.get() != PlatformStatus.ACTIVE) {
-            notActiveLogger.info(
-                    RECONNECT.getMarker(),
-                    "Rejecting reconnect request from node {} because this node isn't ACTIVE",
-                    peerId);
-            reconnectRejected();
-            return false;
-        }
-
-        // Check if we have a state that is legal to send to a learner.
-        teacherState = lastCompleteSignedState.get();
-
-        if (teacherState == null || teacherState.isNull()) {
-            stateNullLogger.info(
-                    RECONNECT.getMarker(),
-                    "Rejecting reconnect request from node {} due to lack of a fully signed state",
-                    peerId);
-            reconnectRejected();
-            return false;
-        }
-
-        if (!teacherState.get().isComplete()) {
-            // this is only possible if signed state manager violates its contractual obligations
-            stateIncompleteLogger.error(
-                    EXCEPTION.getMarker(),
-                    "Rejecting reconnect request from node {} due to lack of a fully signed state."
-                            + " The signed state manager attempted to provide a state that was not"
-                            + " fully signed, which should not be possible.",
-                    peerId);
-            reconnectRejected();
-            return false;
-        }
-
-        // we should not become a learner while we are teaching
-        // this can happen if we fall behind while we are teaching
-        // in this case, we want to finish teaching before we start learning
-        // so we acquire the learner permit and release it when we are done teaching
-        if (!reservedSignedStateResultProvider.tryBlockProvidePermit()) {
-            reconnectRejected();
-            return false;
-        }
-
-        // Check if a reconnect with the learner is permitted by the throttle.
-        final boolean reconnectPermittedByThrottle = teacherThrottle.initiateReconnect(peerId);
-        if (!reconnectPermittedByThrottle) {
-            reconnectRejected();
-            reservedSignedStateResultProvider.releaseProvidePermit();
-            return false;
-        }
-
-        initiatedBy = InitiatedBy.PEER;
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -255,33 +169,17 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
 
     @Override
     public void acceptFailed() {
-        teacherState.close();
-        teacherState = null;
-        teacherThrottle.reconnectAttemptFinished();
-        // cancel the permit acquired in shouldAccept() so that we can start learning if we need to
-        reservedSignedStateResultProvider.releaseProvidePermit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean acceptOnSimultaneousInitiate() {
-        // if both nodes fall behind, it makes no sense to reconnect with each other
-        // also, it would not be clear who the teacher and who the learner is
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void runProtocol(final Connection connection) throws NetworkProtocolException {
-        try {
-            switch (initiatedBy) {
-                case PEER -> teacher(connection);
-                case SELF -> learner(connection);
-                default ->
-                    throw new NetworkProtocolException(
-                            "runProtocol() called but it is unclear who the teacher and who the learner is");
-            }
-        } finally {
-            initiatedBy = InitiatedBy.NO_ONE;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -292,44 +190,15 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
     private void learner(final Connection connection) {
         try {
             final VirtualMapState consensusState = stateLifecycleManager.getMutableState();
-            final ReconnectStateLearner learner = new ReconnectStateLearner(
-                    configuration,
-                    metrics,
-                    threadManager,
-                    connection,
-                    consensusState,
-                    reconnectSocketTimeout,
-                    reconnectMetrics,
-                    stateLifecycleManager);
-
-            logger.info(RECONNECT.getMarker(), () -> new ReconnectStartPayload(
-                            "Starting reconnect in the role of the receiver",
-                            true,
-                            connection.getSelfId().id(),
-                            connection.getOtherId().id(),
-                            roundOf(consensusState))
-                    .toString());
-
+            final ReconnectStateLearner learner = new ReconnectStateLearner(configuration, metrics, threadManager, connection, consensusState, reconnectSocketTimeout, reconnectMetrics, stateLifecycleManager);
+            logger.info(RECONNECT.getMarker(), () -> new ReconnectStartPayload("Starting reconnect in the role of the receiver", true, connection.getSelfId().id(), connection.getOtherId().id(), roundOf(consensusState)).toString());
             final ReservedSignedState reservedSignedState = learner.execute();
-
-            logger.info(RECONNECT.getMarker(), () -> new ReconnectFinishPayload(
-                            "Finished reconnect in the role of the receiver",
-                            true,
-                            connection.getSelfId().id(),
-                            connection.getOtherId().id(),
-                            reservedSignedState.get().getRound())
-                    .toString());
-            final var debugHashDepth =
-                    configuration.getConfigData(StateConfig.class).debugHashDepth();
-            logger.info(
-                    RECONNECT.getMarker(),
-                    """
-                            Information for state received during reconnect:
-                            {}""",
-                    () -> getInfoString(reservedSignedState.get().getState()));
-
+            logger.info(RECONNECT.getMarker(), () -> new ReconnectFinishPayload("Finished reconnect in the role of the receiver", true, connection.getSelfId().id(), connection.getOtherId().id(), reservedSignedState.get().getRound()).toString());
+            final var debugHashDepth = configuration.getConfigData(StateConfig.class).debugHashDepth();
+            logger.info(RECONNECT.getMarker(), """
+                Information for state received during reconnect:
+                {}""", () -> getInfoString(reservedSignedState.get().getState()));
             reservedSignedStateResultProvider.provide(new ReservedSignedStateResult(reservedSignedState, null));
-
         } catch (final RuntimeException e) {
             if (!ThrowableUtilities.isOrCausedBySocketException(e)) {
                 // We are closing the connection as we don't know the state in which is in
@@ -358,17 +227,7 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
             final SignedState state = teacherState.get();
             final ReconnectStateTeacher teacher;
             try {
-                teacher = new ReconnectStateTeacher(
-                        configuration,
-                        time,
-                        threadManager,
-                        connection,
-                        reconnectSocketTimeout,
-                        connection.getSelfId(),
-                        connection.getOtherId(),
-                        state.getRound(),
-                        state,
-                        reconnectMetrics);
+                teacher = new ReconnectStateTeacher(configuration, time, threadManager, connection, reconnectSocketTimeout, connection.getSelfId(), connection.getOtherId(), state.getRound(), state, reconnectMetrics);
             } finally {
                 // The teacher now has all the information needed to teach. In particular, teacher view
                 // object initialized by the teacher is a snapshot of all data in the state. It's time to
@@ -385,8 +244,7 @@ public class ReconnectStatePeerProtocol implements PeerProtocol {
     }
 
     private enum InitiatedBy {
-        NO_ONE,
-        SELF,
-        PEER
+
+        NO_ONE, SELF, PEER
     }
 }

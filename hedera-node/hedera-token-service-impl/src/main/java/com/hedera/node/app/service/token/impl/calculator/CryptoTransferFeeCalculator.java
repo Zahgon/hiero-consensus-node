@@ -9,7 +9,6 @@ import static org.hiero.hapi.support.fees.Extra.HOOK_EXECUTION;
 import static org.hiero.hapi.support.fees.Extra.TOKEN_TRANSFER_BASE;
 import static org.hiero.hapi.support.fees.Extra.TOKEN_TRANSFER_BASE_CUSTOM_FEES;
 import static org.hiero.hapi.support.fees.Extra.TOKEN_TYPES;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.HederaFunctionality;
 import com.hedera.hapi.node.base.TokenType;
@@ -48,57 +47,17 @@ import org.hiero.hapi.support.fees.ServiceFeeDefinition;
  * </ul>
  */
 public class CryptoTransferFeeCalculator implements ServiceFeeCalculator {
+
     private static final long INTRINSIC_ESTIMATE_MAX_GAS_PER_TRANSACTION = 15_000_000L;
 
     @Override
     public TransactionBody.DataOneOfType getTransactionType() {
-        return TransactionBody.DataOneOfType.CRYPTO_TRANSFER;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void accumulateServiceFee(
-            @NonNull final TransactionBody txnBody,
-            @NonNull SimpleFeeContext simpleFeeContext,
-            @NonNull final FeeResult feeResult,
-            @NonNull final FeeSchedule feeSchedule) {
-
-        final ServiceFeeDefinition serviceDef = lookupServiceFee(feeSchedule, HederaFunctionality.CRYPTO_TRANSFER);
-        feeResult.setServiceBaseFeeTinycents(serviceDef.baseFee());
-        final var op = txnBody.cryptoTransferOrThrow();
-        final long numAccounts = countUniqueAccounts(op);
-        addExtraFee(feeResult, serviceDef, ACCOUNTS, feeSchedule, numAccounts);
-        // Could be null if the context is an intrinsic fee estimate w/o state access
-        final var maybeFeeContext = simpleFeeContext.feeContext();
-        final var hookInfo = getHookInfo(
-                op,
-                maybeFeeContext == null
-                        ? INTRINSIC_ESTIMATE_MAX_GAS_PER_TRANSACTION
-                        : maybeFeeContext
-                                .configuration()
-                                .getConfigData(ContractsConfig.class)
-                                .maxGasPerTransaction());
-        if (hookInfo.numHookInvocations() > 0) {
-            addExtraFee(feeResult, serviceDef, HOOK_EXECUTION, feeSchedule, hookInfo.numHookInvocations());
-            // We clamp each gas limit summed by the hook info in the [0, maxTxGasLimit] range already
-            addExtraFee(feeResult, serviceDef, GAS, feeSchedule, hookInfo.totalGasLimitOfHooks());
-        }
-        if (maybeFeeContext != null) {
-            final ReadableTokenStore tokenStore = maybeFeeContext.readableStore(ReadableTokenStore.class);
-            final TokenCounts tokenCounts = analyzeTokenTransfers(op, tokenStore);
-            final Extra transferType = determineTransferType(tokenCounts);
-            if (transferType != null) {
-                addExtraFee(feeResult, serviceDef, transferType, feeSchedule, 1);
-            }
-            final long totalFungible = tokenCounts.standardFungible() + tokenCounts.customFeeFungible();
-            final long totalNft = tokenCounts.standardNft() + tokenCounts.customFeeNft();
-            addExtraFee(feeResult, serviceDef, TOKEN_TYPES, feeSchedule, totalFungible + totalNft);
-        } else {
-            for (final var ttl : op.tokenTransfers()) {
-                var regular_count = ttl.transfers().size();
-                var nft_count = ttl.nftTransfers().size();
-                addExtraFee(feeResult, serviceDef, TOKEN_TYPES, feeSchedule, regular_count + nft_count);
-            }
-        }
+    public void accumulateServiceFee(@NonNull final TransactionBody txnBody, @NonNull SimpleFeeContext simpleFeeContext, @NonNull final FeeResult feeResult, @NonNull final FeeSchedule feeSchedule) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -108,16 +67,15 @@ public class CryptoTransferFeeCalculator implements ServiceFeeCalculator {
     @Nullable
     private Extra determineTransferType(@NonNull final TokenCounts tokenCounts) {
         final boolean hasCustomFeeTokens = tokenCounts.customFeeNft() > 0 || tokenCounts.customFeeFungible() > 0;
-        final boolean hasAnyTokens =
-                hasCustomFeeTokens || tokenCounts.standardNft() > 0 || tokenCounts.standardFungible() > 0;
-
+        final boolean hasAnyTokens = hasCustomFeeTokens || tokenCounts.standardNft() > 0 || tokenCounts.standardFungible() > 0;
         if (hasCustomFeeTokens) {
             return TOKEN_TRANSFER_BASE_CUSTOM_FEES;
         }
         if (hasAnyTokens) {
             return TOKEN_TRANSFER_BASE;
         }
-        return null; // HBAR-only (uses baseFee)
+        // HBAR-only (uses baseFee)
+        return null;
     }
 
     /**
@@ -139,13 +97,11 @@ public class CryptoTransferFeeCalculator implements ServiceFeeCalculator {
     /**
      * Counts token transfers by type (standard vs custom fee, fungible vs NFT).
      */
-    private TokenCounts analyzeTokenTransfers(
-            @NonNull final CryptoTransferTransactionBody op, @NonNull final ReadableTokenStore tokenStore) {
+    private TokenCounts analyzeTokenTransfers(@NonNull final CryptoTransferTransactionBody op, @NonNull final ReadableTokenStore tokenStore) {
         int standardFungible = 0;
         int standardNft = 0;
         int customFeeFungible = 0;
         int customFeeNft = 0;
-
         for (final var ttl : op.tokenTransfers()) {
             final var tokenId = ttl.tokenOrThrow();
             final var token = tokenStore.get(tokenId);
@@ -176,5 +132,6 @@ public class CryptoTransferFeeCalculator implements ServiceFeeCalculator {
     /**
      * Record holding token transfer counts.
      */
-    private record TokenCounts(int standardFungible, int standardNft, int customFeeFungible, int customFeeNft) {}
+    private record TokenCounts(int standardFungible, int standardNft, int customFeeFungible, int customFeeNft) {
+    }
 }

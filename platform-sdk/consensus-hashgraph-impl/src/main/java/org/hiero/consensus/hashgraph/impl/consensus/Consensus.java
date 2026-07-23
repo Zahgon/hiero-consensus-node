@@ -8,7 +8,9 @@ import org.hiero.consensus.hashgraph.impl.EventImpl;
 import org.hiero.consensus.model.hashgraph.ConsensusConstants;
 import org.hiero.consensus.model.hashgraph.ConsensusRound;
 
-/** An interface for classes that calculate consensus of events */
+/**
+ * An interface for classes that calculate consensus of events
+ */
 public interface Consensus {
 
     /**
@@ -67,10 +69,7 @@ public interface Consensus {
      */
     long getFameDecidedBelow();
 
-    /**
-     * @return the latest round for which fame has been decided
-     */
     default long getLastRoundDecided() {
-        return getFameDecidedBelow() - 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

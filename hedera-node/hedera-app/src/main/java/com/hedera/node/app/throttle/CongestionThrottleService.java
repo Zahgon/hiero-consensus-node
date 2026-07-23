@@ -4,7 +4,6 @@ package com.hedera.node.app.throttle;
 import static com.hedera.node.app.throttle.schemas.V0490CongestionThrottleSchema.CONGESTION_LEVEL_STARTS_STATE_ID;
 import static com.hedera.node.app.throttle.schemas.V0490CongestionThrottleSchema.THROTTLE_USAGE_SNAPSHOTS_STATE_ID;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.state.congestion.CongestionLevelStarts;
 import com.hedera.hapi.node.state.throttles.ThrottleUsageSnapshots;
 import com.hedera.node.app.throttle.schemas.V0490CongestionThrottleSchema;
@@ -19,6 +18,7 @@ import org.apache.logging.log4j.Logger;
 
 @Singleton
 public class CongestionThrottleService implements Service {
+
     private static final Logger log = LogManager.getLogger(CongestionThrottleService.class);
 
     public static final String NAME = "CongestionThrottleService";
@@ -26,25 +26,16 @@ public class CongestionThrottleService implements Service {
     @NonNull
     @Override
     public String getServiceName() {
-        return NAME;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void registerSchemas(@NonNull final SchemaRegistry registry) {
-        registry.register(new V0490CongestionThrottleSchema());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public boolean doGenesisSetup(
-            @NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
-        requireNonNull(writableStates);
-        requireNonNull(configuration);
-        writableStates
-                .<ThrottleUsageSnapshots>getSingleton(THROTTLE_USAGE_SNAPSHOTS_STATE_ID)
-                .put(ThrottleUsageSnapshots.DEFAULT);
-        writableStates
-                .<CongestionLevelStarts>getSingleton(CONGESTION_LEVEL_STARTS_STATE_ID)
-                .put(CongestionLevelStarts.DEFAULT);
-        return true;
+    public boolean doGenesisSetup(@NonNull final WritableStates writableStates, @NonNull final Configuration configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

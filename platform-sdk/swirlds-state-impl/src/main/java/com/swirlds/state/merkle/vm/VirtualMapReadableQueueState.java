@@ -29,11 +29,7 @@ public class VirtualMapReadableQueueState<V> extends ReadableQueueStateBase<V> {
      * @param label       the service label
      * @param virtualMap  the backing merkle data structure to use
      */
-    public VirtualMapReadableQueueState(
-            final int stateId,
-            @NonNull final String label,
-            @NonNull final Codec<V> valueCodec,
-            @NonNull final VirtualMap virtualMap) {
+    public VirtualMapReadableQueueState(final int stateId, @NonNull final String label, @NonNull final Codec<V> valueCodec, @NonNull final VirtualMap virtualMap) {
         super(stateId, label);
         this.virtualMapQueueHelper = new VirtualMapQueueHelper<>(stateId, valueCodec, virtualMap);
     }
@@ -41,21 +37,12 @@ public class VirtualMapReadableQueueState<V> extends ReadableQueueStateBase<V> {
     @Nullable
     @Override
     protected V peekOnDataSource() {
-        final QueueState state = virtualMapQueueHelper.getState();
-        Objects.requireNonNull(state);
-        return VirtualMapQueueHelper.isEmpty(state) ? null : virtualMapQueueHelper.getFromStore(state.head());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** Iterate over all elements */
     @NonNull
     @Override
     protected Iterator<V> iterateOnDataSource() {
-        final QueueState state = virtualMapQueueHelper.getState();
-        if (state == null) {
-            // Empty iterator
-            return virtualMapQueueHelper.iterateOnDataSource(0, 0);
-        } else {
-            return virtualMapQueueHelper.iterateOnDataSource(state.head(), state.tail());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -30,48 +30,31 @@ final class ConstraintValidator implements ConfigValidator {
     @NonNull
     @Override
     public Stream<ConfigViolation> validate(@NonNull final Configuration configuration) {
-        Objects.requireNonNull(configuration, "configuration must not be null");
-        return constraintData.stream()
-                .map(d -> {
-                    final PropertyMetadata<?> propertyMetadata =
-                            createMetadata(d.propertyName, d.valueType, configuration);
-                    return d.validator.check(propertyMetadata);
-                })
-                .filter(Objects::nonNull);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NonNull
-    private <T> PropertyMetadata<T> createMetadata(
-            @NonNull final String propertyName,
-            @NonNull final Class<T> valueType,
-            @NonNull final Configuration configuration) {
+    private <T> PropertyMetadata<T> createMetadata(@NonNull final String propertyName, @NonNull final Class<T> valueType, @NonNull final Configuration configuration) {
         ArgumentUtils.throwArgBlank(propertyName, "propertyName");
         Objects.requireNonNull(valueType, "valueType must not be null");
         Objects.requireNonNull(configuration, "configuration must not be null");
         if (configuration.exists(propertyName)) {
             final ConfigConverter<T> converter = converterService.getConverterForType(valueType);
-            return new PropertyMetadataImpl<>(
-                    propertyName, configuration.getValue(propertyName), valueType, true, converter);
+            return new PropertyMetadataImpl<>(propertyName, configuration.getValue(propertyName), valueType, true, converter);
         } else {
             final ConfigConverter<T> converter = converterService.getConverterForType(valueType);
             return new PropertyMetadataImpl<>(propertyName, null, valueType, false, converter);
         }
     }
 
-    <T> void addConstraint(
-            @NonNull final String propertyName,
-            @NonNull final Class<T> valueType,
-            @NonNull final ConfigPropertyConstraint<T> validator) {
-        ArgumentUtils.throwArgBlank(propertyName, "propertyName");
-        Objects.requireNonNull(valueType, "valueType must not be null");
-        Objects.requireNonNull(validator, "validator must not be null");
-        constraintData.add(new ConfigPropertyConstraintData<>(propertyName, valueType, validator));
+    <T> void addConstraint(@NonNull final String propertyName, @NonNull final Class<T> valueType, @NonNull final ConfigPropertyConstraint<T> validator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void clear() {
-        constraintData.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private record ConfigPropertyConstraintData<T>(
-            String propertyName, Class<T> valueType, ConfigPropertyConstraint<T> validator) {}
+    private record ConfigPropertyConstraintData<T>(String propertyName, Class<T> valueType, ConfigPropertyConstraint<T> validator) {
+    }
 }

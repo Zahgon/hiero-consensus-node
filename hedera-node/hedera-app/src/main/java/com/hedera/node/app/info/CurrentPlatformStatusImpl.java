@@ -12,16 +12,16 @@ import org.hiero.consensus.model.status.PlatformStatus;
  */
 @Singleton
 public class CurrentPlatformStatusImpl implements CurrentPlatformStatus {
+
     private volatile PlatformStatus status = PlatformStatus.STARTING_UP;
 
     public CurrentPlatformStatusImpl(@NonNull final Platform platform) {
-        platform.getNotificationEngine()
-                .register(PlatformStatusChangeListener.class, notification -> status = notification.getNewStatus());
+        platform.getNotificationEngine().register(PlatformStatusChangeListener.class, notification -> status = notification.getNewStatus());
     }
 
     @NonNull
     @Override
     public PlatformStatus get() {
-        return status;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

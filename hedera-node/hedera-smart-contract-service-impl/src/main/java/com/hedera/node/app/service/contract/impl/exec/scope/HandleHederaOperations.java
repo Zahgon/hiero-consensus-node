@@ -15,7 +15,6 @@ import static com.hedera.node.app.spi.workflows.DispatchOptions.stepDispatch;
 import static com.hedera.node.app.spi.workflows.record.StreamBuilder.SignedTxCustomizer.SUPPRESSING_SIGNED_TX_CUSTOMIZER;
 import static com.hedera.node.app.spi.workflows.record.StreamBuilder.signedTxWith;
 import static java.util.Objects.requireNonNull;
-
 import com.hedera.hapi.node.base.AccountID;
 import com.hedera.hapi.node.base.ContractID;
 import com.hedera.hapi.node.base.Duration;
@@ -64,39 +63,35 @@ import org.hyperledger.besu.datatypes.Address;
  */
 @TransactionScope
 public class HandleHederaOperations implements HederaOperations {
-    public static final Bytes ZERO_ENTROPY = Bytes.fromHex(
-            "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
-    private static final CryptoCreateTransactionBody.Builder CREATE_TXN_BODY_BUILDER =
-            CryptoCreateTransactionBody.newBuilder()
-                    .initialBalance(0)
-                    .maxAutomaticTokenAssociations(-1)
-                    .autoRenewPeriod(Duration.newBuilder().seconds(THREE_MONTHS_IN_SECONDS))
-                    .key(IMMUTABILITY_SENTINEL_KEY);
+
+    public static final Bytes ZERO_ENTROPY = Bytes.fromHex("000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
+
+    private static final CryptoCreateTransactionBody.Builder CREATE_TXN_BODY_BUILDER = CryptoCreateTransactionBody.newBuilder().initialBalance(0).maxAutomaticTokenAssociations(-1).autoRenewPeriod(Duration.newBuilder().seconds(THREE_MONTHS_IN_SECONDS)).key(IMMUTABILITY_SENTINEL_KEY);
 
     private final TinybarValues tinybarValues;
+
     private final ContractsConfig contractsConfig;
+
     private final SystemContractGasCalculator gasCalculator;
+
     private final HederaConfig hederaConfig;
+
     private final HandleContext context;
+
     private final HederaFunctionality functionality;
+
     private final PendingCreationMetadataRef pendingCreationMetadataRef;
+
     private final AccountsConfig accountsConfig;
+
     private final EntityIdFactory entityIdFactory;
+
     private final List<GasChargingEvent> gasChargingEvents = new ArrayList<>(1);
+
     private final ContractMetrics contractMetrics;
 
     @Inject
-    public HandleHederaOperations(
-            @NonNull final ContractsConfig contractsConfig,
-            @NonNull final HandleContext context,
-            @NonNull final TinybarValues tinybarValues,
-            @NonNull final SystemContractGasCalculator gasCalculator,
-            @NonNull final HederaConfig hederaConfig,
-            @NonNull final HederaFunctionality functionality,
-            @NonNull final PendingCreationMetadataRef pendingCreationMetadataRef,
-            @NonNull final AccountsConfig accountsConfig,
-            @NonNull final EntityIdFactory entityIdFactory,
-            @NonNull final ContractMetrics contractMetrics) {
+    public HandleHederaOperations(@NonNull final ContractsConfig contractsConfig, @NonNull final HandleContext context, @NonNull final TinybarValues tinybarValues, @NonNull final SystemContractGasCalculator gasCalculator, @NonNull final HederaConfig hederaConfig, @NonNull final HederaFunctionality functionality, @NonNull final PendingCreationMetadataRef pendingCreationMetadataRef, @NonNull final AccountsConfig accountsConfig, @NonNull final EntityIdFactory entityIdFactory, @NonNull final ContractMetrics contractMetrics) {
         this.contractsConfig = requireNonNull(contractsConfig);
         this.context = requireNonNull(context);
         this.tinybarValues = requireNonNull(tinybarValues);
@@ -109,303 +104,162 @@ public class HandleHederaOperations implements HederaOperations {
         this.contractMetrics = requireNonNull(contractMetrics);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull HandleHederaOperations begin() {
-        context.savepointStack().createSavepoint();
-        return this;
+    @NonNull
+    public HandleHederaOperations begin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void commit() {
-        context.savepointStack().commit();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void revert() {
-        context.savepointStack().rollback();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ContractStateStore getStore() {
-        return context.storeFactory().writableStore(WritableContractStateStore.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long peekNextEntityNumber() {
-        return context.entityNumGenerator().peekAtNewEntityNum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long useNextEntityNumber() {
-        return context.entityNumGenerator().newEntityNum();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long contractCreationLimit() {
-        return contractsConfig.maxNumber();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long accountCreationLimit() {
-        return accountsConfig.maxNumber();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public @NonNull Bytes entropy() {
-        final var entropy = context.blockRecordInfo().prngSeed();
-        return (entropy == null || entropy.equals(Bytes.EMPTY)) ? ZERO_ENTROPY : entropy;
+    @NonNull
+    public Bytes entropy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long lazyCreationCostInGas(@NonNull final Address recipient) {
-        final var payerId = context.payer();
-        // Calculate gas for a CryptoCreateTransactionBody with an alias address
-        final var synthCreation = TransactionBody.newBuilder()
-                .cryptoCreateAccount(CREATE_TXN_BODY_BUILDER.alias(tuweniToPbjBytes(recipient)))
-                .build();
-        final var createFee = gasCalculator.feeCalculatorPriceInTinyBars(synthCreation, payerId);
-
-        return (createFee) * FEE_SCHEDULE_UNITS_PER_TINYCENT / gasCalculator.topLevelGasPriceInTinyBars();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long gasPriceInTinybars() {
-        return tinybarValues.topLevelTinybarGasPrice();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long valueInTinybars(final long tinycents) {
-        return tinybarValues.asTinybars(tinycents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void collectHtsFee(@NonNull final AccountID payerId, final long amount) {
-        requireNonNull(payerId);
-        context.tryToCharge(payerId, amount);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void collectGasFee(@NonNull final AccountID payerId, final long amount, final boolean withNonceIncrement) {
-        requireNonNull(payerId);
-        context.tryToCharge(payerId, amount);
-        gasChargingEvents.add(new GasChargingEvent(GasChargingAction.CHARGE, payerId, amount, withNonceIncrement));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void refundGasFee(@NonNull final AccountID payerId, final long amount) {
-        requireNonNull(payerId);
-        context.refundBestEffort(payerId, amount);
-        gasChargingEvents.add(new GasChargingEvent(GasChargingAction.REFUND, payerId, amount, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<GasChargingEvent> gasChargingEvents() {
-        return this.gasChargingEvents;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void chargeStorageRent(
-            final ContractID contractID, final long amount, final boolean itemizeStoragePayments) {
-        // (FUTURE) Needed before enabling contract expiry
+    public void chargeStorageRent(final ContractID contractID, final long amount, final boolean itemizeStoragePayments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void updateStorageMetadata(
-            final ContractID contractID, @NonNull final Bytes firstKey, final int netChangeInSlotsUsed) {
-        requireNonNull(firstKey);
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        tokenServiceApi.updateStorageMetadata(contractID, firstKey, netChangeInSlotsUsed);
+    public void updateStorageMetadata(final ContractID contractID, @NonNull final Bytes firstKey, final int netChangeInSlotsUsed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void updateHookStorageSlots(@NonNull final AccountID accountId, int netChangeInSlotsUsed) {
-        requireNonNull(accountId);
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        // Inside a hook's EVM transaction we never care whether the hook owner is a contract
-        tokenServiceApi.updateHookStorageSlots(accountId, netChangeInSlotsUsed, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void createContract(final long number, final long parentNumber, @Nullable final Bytes evmAddress) {
-        final var accountStore = context.storeFactory().readableStore(ReadableAccountStore.class);
-        final var parent = accountStore.getAccountById(entityIdFactory.newAccountId(parentNumber));
-        final var impliedContractCreation =
-                synthContractCreationFromParent(entityIdFactory.newContractId(number), requireNonNull(parent));
-        try {
-            dispatchAndMarkCreation(
-                    entityIdFactory.newContractId(number),
-                    synthAccountCreationFromHapi(
-                            entityIdFactory.newContractId(number), evmAddress, impliedContractCreation),
-                    impliedContractCreation,
-                    parent.autoRenewAccountId(),
-                    evmAddress,
-                    ExternalizeInitcodeOnSuccess.YES);
-        } catch (final HandleException e) {
-            throw new ResourceExhaustedException(e.getStatus());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
-    public void createContract(
-            final long number, @NonNull final ContractCreateTransactionBody body, @Nullable final Bytes evmAddress) {
-        requireNonNull(body);
-        // Note that a EthereumTransaction with a top-level creation still needs to externalize its
-        // implied ContractCreateTransactionBody (unlike ContractCreate, which evidently already does so)
-        dispatchAndMarkCreation(
-                entityIdFactory.newContractId(number),
-                synthAccountCreationFromHapi(entityIdFactory.newContractId(number), evmAddress, body),
-                functionality == HederaFunctionality.ETHEREUM_TRANSACTION
-                        ? selfManagedCustomizedCreation(body, entityIdFactory.newContractId(number))
-                        : null,
-                body.autoRenewAccountId(),
-                evmAddress,
-                body.hasInitcode() ? ExternalizeInitcodeOnSuccess.NO : ExternalizeInitcodeOnSuccess.YES);
+    public void createContract(final long number, @NonNull final ContractCreateTransactionBody body, @Nullable final Bytes evmAddress) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deleteAliasedContract(@NonNull final Bytes evmAddress) {
-        requireNonNull(evmAddress);
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        tokenServiceApi.deleteContract(entityIdFactory.newContractIdWithEvmAddress(evmAddress));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deleteUnaliasedContract(final long number) {
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        tokenServiceApi.deleteContract(entityIdFactory.newContractId(number));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<Long> getModifiedAccountNumbers() {
-        return Collections.emptyList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ContractChangeSummary summarizeContractChanges() {
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        return tokenServiceApi.summarizeContractChanges();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long getOriginalSlotsUsed(final ContractID contractID) {
-        final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        return tokenServiceApi.originalKvUsageFor(contractID);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void externalizeHollowAccountMerge(@NonNull final ContractID contractId, @NonNull final Bytes evmAddress) {
-        requireNonNull(contractId);
-        requireNonNull(evmAddress);
-        final var recordBuilder = context.savepointStack()
-                .addRemovableChildRecordBuilder(ContractCreateStreamBuilder.class, CONTRACT_CREATE)
-                .createdContractID(contractId)
-                .createdEvmAddress(evmAddress)
-                .status(SUCCESS)
-                .signedTx(signedTxWith(TransactionBody.newBuilder()
-                        .contractCreateInstance(synthContractCreationForExternalization(contractId))
-                        .build()))
-                .evmCreateTransactionResult(
-                        EvmTransactionResult.newBuilder().contractId(contractId).build())
-                .contractCreateResult(ContractFunctionResult.newBuilder()
-                        .contractID(contractId)
-                        .evmAddress(evmAddress)
-                        .build());
-        final var pendingCreationMetadata = new PendingCreationMetadata(recordBuilder, true);
-        pendingCreationMetadataRef.set(contractId, pendingCreationMetadata);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ContractID shardAndRealmValidated(@NonNull final ContractID contractId) {
-        return configValidated(contractId, hederaConfig);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private enum ExternalizeInitcodeOnSuccess {
-        YES,
-        NO
+
+        YES, NO
     }
 
-    private void dispatchAndMarkCreation(
-            @NonNull final ContractID contractID,
-            @NonNull final CryptoCreateTransactionBody bodyToDispatch,
-            @Nullable final ContractCreateTransactionBody bodyToExternalize,
-            @Nullable final AccountID autoRenewAccountId,
-            @Nullable final Bytes evmAddress,
-            @NonNull final ExternalizeInitcodeOnSuccess externalizeInitcodeOnSuccess) {
+    private void dispatchAndMarkCreation(@NonNull final ContractID contractID, @NonNull final CryptoCreateTransactionBody bodyToDispatch, @Nullable final ContractCreateTransactionBody bodyToExternalize, @Nullable final AccountID autoRenewAccountId, @Nullable final Bytes evmAddress, @NonNull final ExternalizeInitcodeOnSuccess externalizeInitcodeOnSuccess) {
         // Create should have conditional child record, but we only externalize this child if it's not already
         // externalized by the top-level HAPI transaction; and we "finish" the synthetic transaction by swapping
         // in the contract creation body for the dispatched crypto create body. This child transaction will not
         // be throttled at consensus.
         final var isTopLevelCreation = bodyToExternalize == null;
-        final var body =
-                TransactionBody.newBuilder().cryptoCreateAccount(bodyToDispatch).build();
-        final var transactionCustomizer = isTopLevelCreation
-                ? SUPPRESSING_SIGNED_TX_CUSTOMIZER
-                : contractBodyCustomizerFor(contractID, bodyToExternalize);
-        final var streamBuilder = context.dispatch(
-                stepDispatch(context.payer(), body, ContractCreateStreamBuilder.class, transactionCustomizer));
+        final var body = TransactionBody.newBuilder().cryptoCreateAccount(bodyToDispatch).build();
+        final var transactionCustomizer = isTopLevelCreation ? SUPPRESSING_SIGNED_TX_CUSTOMIZER : contractBodyCustomizerFor(contractID, bodyToExternalize);
+        final var streamBuilder = context.dispatch(stepDispatch(context.payer(), body, ContractCreateStreamBuilder.class, transactionCustomizer));
         if (streamBuilder.status() != SUCCESS) {
             // The only plausible failure mode (MAX_ENTITIES_IN_PRICE_REGIME_HAVE_BEEN_CREATED) should
             // have been pre-validated in ProxyWorldUpdater.createAccount() so this is an invariant failure
@@ -416,48 +270,25 @@ public class HandleHederaOperations implements HederaOperations {
         // goes in the top-level record or the just-created child record depending on whether
         // we are doing this on behalf of a HAPI ContractCreate call; we only include the
         // initcode in the bytecode sidecar if it's not already externalized via a body
-        final var pendingCreationMetadata = new PendingCreationMetadata(
-                isTopLevelCreation
-                        ? context.savepointStack().getBaseBuilder(ContractOperationStreamBuilder.class)
-                        : streamBuilder,
-                externalizeInitcodeOnSuccess == ExternalizeInitcodeOnSuccess.YES);
+        final var pendingCreationMetadata = new PendingCreationMetadata(isTopLevelCreation ? context.savepointStack().getBaseBuilder(ContractOperationStreamBuilder.class) : streamBuilder, externalizeInitcodeOnSuccess == ExternalizeInitcodeOnSuccess.YES);
         final var newContractId = contractID.copyBuilder().build();
         pendingCreationMetadataRef.set(newContractId, pendingCreationMetadata);
-        streamBuilder
-                .createdContractID(newContractId)
-                .createdEvmAddress(evmAddress)
-                .evmCreateTransactionResult(EvmTransactionResult.newBuilder()
-                        .contractId(newContractId)
-                        .build())
-                .contractCreateResult(ContractFunctionResult.newBuilder()
-                        .contractID(newContractId)
-                        .evmAddress(evmAddress)
-                        .build());
+        streamBuilder.createdContractID(newContractId).createdEvmAddress(evmAddress).evmCreateTransactionResult(EvmTransactionResult.newBuilder().contractId(newContractId).build()).contractCreateResult(ContractFunctionResult.newBuilder().contractID(newContractId).evmAddress(evmAddress).build());
         // Mark the created account as a contract with the given auto-renew account id
         final var tokenServiceApi = context.storeFactory().serviceApi(TokenServiceApi.class);
-        final var accountId = AccountID.newBuilder()
-                .shardNum(contractID.shardNum())
-                .realmNum(contractID.realmNum())
-                .accountNum(contractID.contractNumOrThrow())
-                .build();
+        final var accountId = AccountID.newBuilder().shardNum(contractID.shardNum()).realmNum(contractID.realmNum()).accountNum(contractID.contractNumOrThrow()).build();
         tokenServiceApi.markAsContract(accountId, autoRenewAccountId);
     }
 
-    private StreamBuilder.SignedTxCustomizer contractBodyCustomizerFor(
-            @NonNull final ContractID contractID, @NonNull final ContractCreateTransactionBody op) {
+    private StreamBuilder.SignedTxCustomizer contractBodyCustomizerFor(@NonNull final ContractID contractID, @NonNull final ContractCreateTransactionBody op) {
         return signedTx -> {
             try {
-                final var dispatchedBody = TransactionBody.PROTOBUF.parseStrict(
-                        signedTx.bodyBytes().toReadableSequentialData());
+                final var dispatchedBody = TransactionBody.PROTOBUF.parseStrict(signedTx.bodyBytes().toReadableSequentialData());
                 if (!dispatchedBody.hasCryptoCreateAccount()) {
-                    throw new IllegalArgumentException(
-                            "Dispatched transaction body was not a crypto create" + dispatchedBody);
+                    throw new IllegalArgumentException("Dispatched transaction body was not a crypto create" + dispatchedBody);
                 }
                 final var standardizedOp = standardized(contractID, op);
-                return signedTxWith(dispatchedBody
-                        .copyBuilder()
-                        .contractCreateInstance(standardizedOp)
-                        .build());
+                return signedTxWith(dispatchedBody.copyBuilder().contractCreateInstance(standardizedOp).build());
             } catch (ParseException e) {
                 // Should be impossible
                 throw new UncheckedParseException(e);
@@ -473,35 +304,16 @@ public class HandleHederaOperations implements HederaOperations {
      * @param op the operation to standardize
      * @return the standardized operation
      */
-    private ContractCreateTransactionBody standardized(
-            @NonNull final ContractID contractID, @NonNull final ContractCreateTransactionBody op) {
+    private ContractCreateTransactionBody standardized(@NonNull final ContractID contractID, @NonNull final ContractCreateTransactionBody op) {
         if (needsStandardization(op)) {
             Key newAdminKey = op.adminKey();
             // If the admin key is not set, we set it to the contract itself for externalization
             // Typically, the op will not have an adminkey if the transaction's HederaFunctionality is
             // ETHEREUM_TRANSACTION
             if (!op.hasAdminKey()) {
-                newAdminKey = Key.newBuilder()
-                        .contractID(contractID.copyBuilder().build())
-                        .build();
+                newAdminKey = Key.newBuilder().contractID(contractID.copyBuilder().build()).build();
             }
-            return new ContractCreateTransactionBody(
-                    com.hedera.hapi.node.contract.codec.ContractCreateTransactionBodyProtoCodec.INITCODE_SOURCE_UNSET,
-                    newAdminKey,
-                    0L,
-                    0L,
-                    op.proxyAccountID(),
-                    op.autoRenewPeriod(),
-                    op.constructorParameters(),
-                    op.shardID(),
-                    op.realmID(),
-                    op.newRealmAdminKey(),
-                    op.memo(),
-                    op.maxAutomaticTokenAssociations(),
-                    op.autoRenewAccountId(),
-                    op.stakedId(),
-                    op.declineReward(),
-                    List.of());
+            return new ContractCreateTransactionBody(com.hedera.hapi.node.contract.codec.ContractCreateTransactionBodyProtoCodec.INITCODE_SOURCE_UNSET, newAdminKey, 0L, 0L, op.proxyAccountID(), op.autoRenewPeriod(), op.constructorParameters(), op.shardID(), op.realmID(), op.newRealmAdminKey(), op.memo(), op.maxAutomaticTokenAssociations(), op.autoRenewAccountId(), op.stakedId(), op.declineReward(), List.of());
         } else {
             return op;
         }
@@ -514,11 +326,11 @@ public class HandleHederaOperations implements HederaOperations {
     @Override
     @Nullable
     public ThrottleAdviser getThrottleAdviser() {
-        return context.throttleAdviser();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public ContractMetrics contractMetrics() {
-        return contractMetrics;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

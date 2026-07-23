@@ -13,49 +13,28 @@ public class StandardThreadManager implements ThreadManager {
 
     private LifecyclePhase phase = LifecyclePhase.NOT_STARTED;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Thread createThread(final ThreadGroup threadGroup, final Runnable runnable) {
-        throwIfNotInPhase(LifecyclePhase.STARTED);
-        return new Thread(threadGroup, runnable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ThreadFactory createThreadFactory(final String component, final String threadName) {
-        return new ThreadConfiguration(this)
-                .setComponent(component)
-                .setThreadName(threadName)
-                .buildFactory();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void start() {
-        throwIfNotInPhase(LifecyclePhase.NOT_STARTED);
-        phase = LifecyclePhase.STARTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void stop() {
-        throwIfNotInPhase(LifecyclePhase.STARTED);
-        phase = LifecyclePhase.STOPPED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public LifecyclePhase getLifecyclePhase() {
-        return phase;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
